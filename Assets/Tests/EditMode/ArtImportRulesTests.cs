@@ -27,6 +27,9 @@ namespace Poinpy.Tests
         [TestCase("Gacha_Shop/Kit/x.png", 100f, SpriteAlignment.Center)]
         [TestCase("Tutorial/UI/Hub/Tutorial_Hub_Panel.png", 100f, SpriteAlignment.Center)]
         [TestCase("Extra_v1/Effects/x.png", 38f, SpriteAlignment.Center)]
+        [TestCase("Extra_v1/Rarity_Cards/Card_Epic_Galaxy_Cat.png", 100f, SpriteAlignment.Center)]
+        [TestCase("Extra_v1/Rope_Coop/Rope_Coop.png", 92f, SpriteAlignment.Center)]
+        [TestCase("Extra_v1/UI_Icons/01_head_classic.png", 100f, SpriteAlignment.Center)]
         public void SingleSprites_FollowFolderRule(string relative, float ppu, SpriteAlignment alignment)
         {
             var s = rules.Resolve(ArtPaths.ArtRoot + "/" + relative);

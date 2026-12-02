@@ -25,3 +25,6 @@ Panels,100,Center,Single,ASSET_MAP UI
 Icons,100,Center,Single,ASSET_MAP UI
 Extra_v1,38,Center,Single,ASSET_MAP default E
 Extra_v1/Portraits,100,Center,Single,ASSET_MAP default E (UI)
+Extra_v1/Rarity_Cards,100,Center,Single,ASSET_MAP (UI)
+Extra_v1/Rope_Coop,92,Center,Single,ASSET_MAP (như Player_Animations/Coop_Rope)
+Extra_v1/UI_Icons,100,Center,Single,ASSET_MAP default (UI)
