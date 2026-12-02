@@ -1,0 +1,134 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: acc64a4f056cec44488aeb2c6a6dfc0d, type: 3}
+  m_Name: GameBalance
+  m_EditorClassIdentifier: 
+  maxAirLaunches: 2
+  launchForce: 12
+  maxDragDistance: 3
+  aimSlowMoScale: 0.2
+  launchRefillOnFruit: 1
+  launchRefillOnKill: 1
+  stompNormalThreshold: 0.5
+  stompBounceVelocity: 6
+  comboBaseMultiplier: 1
+  comboStartLaunches: 5
+  comboStartMultiplier: 1.5
+  comboMaxLaunches: 10
+  comboMaxMultiplier: 2
+  fruitPoints: 10
+  enemyKillPoints: 25
+  bossKillPoints: 500
+  bossKillAppliesCombo: 1
+  fruitCoinPoints: 0
+  heightPointsPerUnit: 1
+  stagesPerRun: 4
+  stages:
+  - type: 0
+    heightToPortal: 150
+    fruitRate: 100
+    enemyRate: 0
+    hazardRate: 0
+  - type: 1
+    heightToPortal: 250
+    fruitRate: 10
+    enemyRate: 50
+    hazardRate: 40
+  - type: 2
+    heightToPortal: 300
+    fruitRate: 50
+    enemyRate: 25
+    hazardRate: 25
+  - type: 3
+    heightToPortal: 150
+    fruitRate: 40
+    enemyRate: 30
+    hazardRate: 30
+  spawnIntervalY: 5
+  speedRushTimeLimit: 90
+  speedRushReviveBonusSeconds: 15
+  checkpointSpacing: 50
+  bossWeakPointHits: 3
+  reviveCountdownSeconds: 5
+  reviveInvulnerableSeconds: 2
+  adRevivesPerStage: 1
+  reviveOverlayAlphaMin: 0.5
+  reviveOverlayAlphaMax: 0.7
+  shieldBlocksFall: 0
+  pointsPerFruitCoin: 100
+  fullRunCoinMultiplier: 2
+  badgesPerFullRun: 1
+  lossCoinKeepRatio: 1
+  singlePullCost: 500
+  tenPullCost: 4500
+  tenPullCount: 10
+  gachaRates:
+    common: 70
+    rare: 20
+    epic: 9
+    legendary: 1
+  pityPulls: 50
+  duplicateRefundRatio: 0.5
+  shopPrices:
+    common: 2000
+    rare: 4000
+    epic: 7000
+    legendary: 10000
+  defaultSkinId: Classic_Cat
+  skinBuffs:
+  - rarity: 0
+    coinBonus: 0
+    launchForceBonus: 0
+    extraAirLaunches: 0
+    shieldsPerStage: 0
+  - rarity: 1
+    coinBonus: 0.05
+    launchForceBonus: 0
+    extraAirLaunches: 0
+    shieldsPerStage: 0
+  - rarity: 2
+    coinBonus: 0.05
+    launchForceBonus: 0.05
+    extraAirLaunches: 0
+    shieldsPerStage: 0
+  - rarity: 3
+    coinBonus: 0.1
+    launchForceBonus: 0
+    extraAirLaunches: 1
+    shieldsPerStage: 1
+  skinRarities:
+  - skinId: Classic_Cat
+    rarity: 0
+  - skinId: Panda_Poinpy
+    rarity: 0
+  - skinId: Dino_Poinpy
+    rarity: 0
+  - skinId: Sakura_Cat
+    rarity: 1
+  - skinId: Angel_Poinpy
+    rarity: 1
+  - skinId: Galaxy_Cat
+    rarity: 2
+  - skinId: Devil_Poinpy
+    rarity: 2
+  - skinId: Golden_King
+    rarity: 3
+  roguelikeLaunchForceBonus: 0.1
+  roguelikeFruitMagnetRadius: 2
+  roguelikeRopeRangeBonus: 0.2
+  roguelikeExtraLifeCount: 1
+  buffChoicesPerStage: 3
+  roguelikeBuffsStack: 1
+  noRepeatBiomeMinUnlocked: 2
+  teamRescueBonusPerSave: 0.1
+  teamMultiplierCap: 1.5
+  coopLoseOnlyWhenBothFall: 1
