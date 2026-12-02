@@ -9,3 +9,7 @@
 - Thêm `Assets/_Project/` + asmdef `Poinpy.Runtime` / `Poinpy.Editor` / `Poinpy.Tests.EditMode`; `GameBalance` SO đủ trường GDD_v2 §11 + §10; `SceneLoader`, `Bootstrap`, `GameEvents`; menu `Poinpy/Setup/{Create GameBalance Asset, Build Scenes}` (Boot → Hub → Game).
 - Pipeline art: `PoinpyAssetPostprocessor` đọc `ArtImportRules.csv` + Strips/Tutorial manifest; menu `Poinpy/Art/{Reapply Import Settings, Slice Strips, Generate Animations, Build Contact Sheets}`, `Poinpy/Debug/Spawn Test Scene`; `_Manifests/sprite_roles.csv` mẫu (95 file, cột role để trống). 62 EditMode test pass.
 - Thứ tự chạy menu: Reapply Import Settings → Generate Animations → Setup/Build Scenes → Debug/Spawn Test Scene → Build Contact Sheets.
+
+## 2026-12-02 – Phase 0 (xác nhận)
+- Người dùng xác nhận trong Unity: animation chạy đúng, không lệch pivot, Console 0 lỗi → Phase 0 xong. Commit `.meta` art + clip/controller/override, scene Boot/Hub/Game/AnimTest, `GameBalance.asset`.
+- Thêm việc Phase 7: làm sạch viền pixel lẻ frame boss Bat_King, Lava_Golem.

@@ -14,7 +14,7 @@ Tick `[x]` khi xong. Ghi chú ngắn vào `docs/CHANGELOG.md`.
 - [x] Editor `Poinpy/Art/Build Contact Sheets` + file `sprite_roles.csv` mẫu.
 - [x] `GameBalance` ScriptableObject chứa mọi hằng số trong GDD_v2.
 - [x] Scene `Boot`, `Hub`, `Game` trống + `SceneLoader`; Build Settings đúng thứ tự.
-- [ ] **Người dùng xác nhận trong Unity** (chạy menu theo thứ tự trong CHANGELOG 2026-12-02, xem scene AnimTest) → mới tính Phase 0 "Xong khi".
+- [x] **Người dùng xác nhận trong Unity** (chạy menu theo thứ tự trong CHANGELOG 2026-12-02, xem scene AnimTest) → mới tính Phase 0 "Xong khi".
 
 ## Phase 1 – Vòng chơi Solo cốt lõi (P0)
 **Xong khi:** từ Hub bấm Play → chơi 1 ải Khu Vườn bằng hình thật → rơi vực → bảng hồi sinh (5s, quảng cáo giả, 2s bất tử ở checkpoint) hoặc Game Over → về Hub.
@@ -74,6 +74,7 @@ Tick `[x]` khi xong. Ghi chú ngắn vào `docs/CHANGELOG.md`.
 - [ ] Bảng xếp hạng (cục bộ) & Thành tựu + popup nhận thưởng.
 - [ ] AdMob Rewarded thật thay FakeRewardedAd (người dùng tự import plugin + ID).
 - [ ] Hạt ở sảnh theo độ hiếm, Rope Trail theo skin, props trang trí.
+- [ ] Làm sạch viền pixel lẻ của frame boss Bat_King, Lava_Golem (art tự động bị lem).
 
 ## Phase 8 – Cân bằng, tối ưu, build
 - [ ] Bảng cân bằng (độ khó theo ải/biome, tốc độ kiếm coin vs giá Gacha).
