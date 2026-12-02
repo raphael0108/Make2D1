@@ -1,0 +1,38 @@
+atlas,sprites
+Player & Skins (ảnh nguồn 01),36
+PLR_Supplement (sao chép nguyên vẹn),48
+COOP rope (sheet + 6 frame lưới),6
+Enemies_Reference_Atlas.png,33
+Boss_Reference_Atlas.png,20
+01_Bat_King_Source_Crop.png,34
+02_Lava_Golem_Source_Crop.png,19
+Items_Fruits_Reference_Atlas.png,28
+Tileset_Platforms_16x16_Reference_Atlas.png,24
+Environment_Tileset_16x16_Reference_Atlas.png,37
+Portals_Checkpoints_Reference_Atlas.png,7
+Portals_Checkpoints_States_Reference.png,7
+VFX_Particles_Reference_Atlas.png,27
+InGame_Effects_Reference.png,15
+Rope_Jump_FX_Animation_Reference.png,6
+UI_VFX_States_Reference.png,16
+Button_States_Normal_Hover_Pressed_Disabled.png,24
+UI_Kit_Buttons_Reference_Atlas.png,25
+HUD_Reference_Atlas.png,10
+HUD_States_Heart_Coin_Combo_Timer.png,20
+Joystick_Controls_Reference_Atlas.png,2
+Joystick_Controls_States.png,4
+Gacha_Machine_Shaking_Spinning_Result_Reference.png,19
+Gacha_Shop_Reference_Atlas.png,9
+Popups_Reference_Atlas.png,2
+Popup_States_Confirm_Reward.png,2
+HUB_Main_Menu_Reference_Atlas.png,1
+Menu_HUB_Buttons_Reference.png,9
+Mode_Select_Reference_Atlas.png,2
+InGame_Pause_GameOver_Reference_Atlas.png,2
+Pause_GameOver_Achievement_Notification_Tips_Quest.png,17
+Settings_Reference_Atlas.png,2
+Settings_UI_States_Reference.png,1
+Achievement_Reference_Atlas.png,1
+Leaderboard_Reference_Atlas.png,1
+Leaderboard_Friends_Global_Reference.png,6
+Other_Icons_Reference.png,11

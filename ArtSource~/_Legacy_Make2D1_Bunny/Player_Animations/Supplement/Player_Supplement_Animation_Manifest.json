@@ -1,0 +1,57 @@
+{
+  "sheet": "01_Player_Animations/PLR_Supplement_Animation_Atlas_8x6.png",
+  "cell_size": [
+    128,
+    128
+  ],
+  "clips": [
+    {
+      "clip": "PLR_Idle_Supplement",
+      "frames": "00-07",
+      "fps": 8,
+      "loop": true,
+      "source": "AI-generated supplementary poses",
+      "notes": "Idle / blink / breathing"
+    },
+    {
+      "clip": "PLR_Aim_Fire_Supplement",
+      "frames": "00-07",
+      "fps": 10,
+      "loop": false,
+      "source": "AI-generated supplementary poses",
+      "notes": "Aim, draw, release, hit spark"
+    },
+    {
+      "clip": "PLR_Jump_Fly_Supplement",
+      "frames": "00-07",
+      "fps": 10,
+      "loop": false,
+      "source": "AI-generated supplementary poses",
+      "notes": "Run-up, jump, airborne poses"
+    },
+    {
+      "clip": "PLR_Hurt_Fall_Supplement",
+      "frames": "00-07",
+      "fps": 10,
+      "loop": false,
+      "source": "AI-generated supplementary poses",
+      "notes": "Hurt, dizzy, fall / down"
+    },
+    {
+      "clip": "PLR_Land_Rescue_Victory_Supplement",
+      "frames": "00-07",
+      "fps": 10,
+      "loop": false,
+      "source": "AI-generated supplementary poses",
+      "notes": "Landing, recovery, rescue/victory poses"
+    },
+    {
+      "clip": "PLR_Special_Buff_Supplement",
+      "frames": "00-07",
+      "fps": 10,
+      "loop": false,
+      "source": "AI-generated supplementary poses",
+      "notes": "Celebrate, defeat, coin/fruit/shield/dash"
+    }
+  ]
+}

@@ -1,0 +1,2802 @@
+[
+  {
+    "Group": "Player_Skins",
+    "Asset": "Common_White",
+    "AnimationName": "PLR_Common_White_Idle",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 8,
+    "Loop": "true",
+    "ReferenceStatus": "Visible frame sequence in reference atlas",
+    "ImplementationNotes": "Use matching skin row; loop while grounded and not moving."
+  },
+  {
+    "Group": "Player_Skins",
+    "Asset": "Common_White",
+    "AnimationName": "PLR_Common_White_Jump",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Visible pose sequence in reference atlas",
+    "ImplementationNotes": "Use on launch/ascent; tune to launch arc."
+  },
+  {
+    "Group": "Player_Skins",
+    "Asset": "Common_White",
+    "AnimationName": "PLR_Common_White_Land",
+    "States_or_FrameOrder": "00-02",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Visible pose sequence in reference atlas",
+    "ImplementationNotes": "Play on landing; return to Idle."
+  },
+  {
+    "Group": "Player_Skins",
+    "Asset": "Rare_Blue",
+    "AnimationName": "PLR_Rare_Blue_Idle",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 8,
+    "Loop": "true",
+    "ReferenceStatus": "Visible frame sequence in reference atlas",
+    "ImplementationNotes": "Use matching skin row; loop while grounded and not moving."
+  },
+  {
+    "Group": "Player_Skins",
+    "Asset": "Rare_Blue",
+    "AnimationName": "PLR_Rare_Blue_Jump",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Visible pose sequence in reference atlas",
+    "ImplementationNotes": "Use on launch/ascent; tune to launch arc."
+  },
+  {
+    "Group": "Player_Skins",
+    "Asset": "Rare_Blue",
+    "AnimationName": "PLR_Rare_Blue_Land",
+    "States_or_FrameOrder": "00-02",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Visible pose sequence in reference atlas",
+    "ImplementationNotes": "Play on landing; return to Idle."
+  },
+  {
+    "Group": "Player_Skins",
+    "Asset": "Epic_Pink",
+    "AnimationName": "PLR_Epic_Pink_Idle",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 8,
+    "Loop": "true",
+    "ReferenceStatus": "Visible frame sequence in reference atlas",
+    "ImplementationNotes": "Use matching skin row; loop while grounded and not moving."
+  },
+  {
+    "Group": "Player_Skins",
+    "Asset": "Epic_Pink",
+    "AnimationName": "PLR_Epic_Pink_Jump",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Visible pose sequence in reference atlas",
+    "ImplementationNotes": "Use on launch/ascent; tune to launch arc."
+  },
+  {
+    "Group": "Player_Skins",
+    "Asset": "Epic_Pink",
+    "AnimationName": "PLR_Epic_Pink_Land",
+    "States_or_FrameOrder": "00-02",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Visible pose sequence in reference atlas",
+    "ImplementationNotes": "Play on landing; return to Idle."
+  },
+  {
+    "Group": "Player_Skins",
+    "Asset": "Legendary_Gold",
+    "AnimationName": "PLR_Legendary_Gold_Idle",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 8,
+    "Loop": "true",
+    "ReferenceStatus": "Visible frame sequence in reference atlas",
+    "ImplementationNotes": "Use matching skin row; loop while grounded and not moving."
+  },
+  {
+    "Group": "Player_Skins",
+    "Asset": "Legendary_Gold",
+    "AnimationName": "PLR_Legendary_Gold_Jump",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Visible pose sequence in reference atlas",
+    "ImplementationNotes": "Use on launch/ascent; tune to launch arc."
+  },
+  {
+    "Group": "Player_Skins",
+    "Asset": "Legendary_Gold",
+    "AnimationName": "PLR_Legendary_Gold_Land",
+    "States_or_FrameOrder": "00-02",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Visible pose sequence in reference atlas",
+    "ImplementationNotes": "Play on landing; return to Idle."
+  },
+  {
+    "Group": "Enemies",
+    "Asset": "Slime",
+    "AnimationName": "ENM_Slime_Idle",
+    "States_or_FrameOrder": "00-02",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Multiple poses visible; exact frame isolation required",
+    "ImplementationNotes": "Ground enemies idle in place; flying enemies may bob/flap."
+  },
+  {
+    "Group": "Enemies",
+    "Asset": "Slime",
+    "AnimationName": "ENM_Slime_ApproachJumpAttack",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Gameplay behavior specified; full attack frames not all visible",
+    "ImplementationNotes": "Ground enemy jumps toward player when player enters aggro range; create missing anticipation/air/landing frames."
+  },
+  {
+    "Group": "Enemies",
+    "Asset": "Mushroom",
+    "AnimationName": "ENM_Mushroom_Idle",
+    "States_or_FrameOrder": "00-02",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Multiple poses visible; exact frame isolation required",
+    "ImplementationNotes": "Ground enemies idle in place; flying enemies may bob/flap."
+  },
+  {
+    "Group": "Enemies",
+    "Asset": "Mushroom",
+    "AnimationName": "ENM_Mushroom_ApproachJumpAttack",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Gameplay behavior specified; full attack frames not all visible",
+    "ImplementationNotes": "Ground enemy jumps toward player when player enters aggro range; create missing anticipation/air/landing frames."
+  },
+  {
+    "Group": "Enemies",
+    "Asset": "Bird",
+    "AnimationName": "ENM_Bird_Idle",
+    "States_or_FrameOrder": "00-02",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Multiple poses visible; exact frame isolation required",
+    "ImplementationNotes": "Ground enemies idle in place; flying enemies may bob/flap."
+  },
+  {
+    "Group": "Enemies",
+    "Asset": "Bird",
+    "AnimationName": "ENM_Bird_ApproachJumpAttack",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Gameplay behavior specified; full attack frames not all visible",
+    "ImplementationNotes": "Ground enemy jumps toward player when player enters aggro range; create missing anticipation/air/landing frames."
+  },
+  {
+    "Group": "Enemies",
+    "Asset": "Cactus",
+    "AnimationName": "ENM_Cactus_Idle",
+    "States_or_FrameOrder": "00-02",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Multiple poses visible; exact frame isolation required",
+    "ImplementationNotes": "Ground enemies idle in place; flying enemies may bob/flap."
+  },
+  {
+    "Group": "Enemies",
+    "Asset": "Cactus",
+    "AnimationName": "ENM_Cactus_ApproachJumpAttack",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Gameplay behavior specified; full attack frames not all visible",
+    "ImplementationNotes": "Ground enemy jumps toward player when player enters aggro range; create missing anticipation/air/landing frames."
+  },
+  {
+    "Group": "Enemies",
+    "Asset": "Bat",
+    "AnimationName": "ENM_Bat_Idle",
+    "States_or_FrameOrder": "00-02",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Multiple poses visible; exact frame isolation required",
+    "ImplementationNotes": "Ground enemies idle in place; flying enemies may bob/flap."
+  },
+  {
+    "Group": "Enemies",
+    "Asset": "Bat",
+    "AnimationName": "ENM_Bat_ApproachJumpAttack",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Gameplay behavior specified; full attack frames not all visible",
+    "ImplementationNotes": "Ground enemy jumps toward player when player enters aggro range; create missing anticipation/air/landing frames."
+  },
+  {
+    "Group": "Enemies",
+    "Asset": "Flower",
+    "AnimationName": "ENM_Flower_Idle",
+    "States_or_FrameOrder": "00-02",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Multiple poses visible; exact frame isolation required",
+    "ImplementationNotes": "Ground enemies idle in place; flying enemies may bob/flap."
+  },
+  {
+    "Group": "Enemies",
+    "Asset": "Flower",
+    "AnimationName": "ENM_Flower_ApproachJumpAttack",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Gameplay behavior specified; full attack frames not all visible",
+    "ImplementationNotes": "Ground enemy jumps toward player when player enters aggro range; create missing anticipation/air/landing frames."
+  },
+  {
+    "Group": "Enemies",
+    "Asset": "Ghost",
+    "AnimationName": "ENM_Ghost_Idle",
+    "States_or_FrameOrder": "00-02",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Multiple poses visible; exact frame isolation required",
+    "ImplementationNotes": "Ground enemies idle in place; flying enemies may bob/flap."
+  },
+  {
+    "Group": "Enemies",
+    "Asset": "Ghost",
+    "AnimationName": "ENM_Ghost_ApproachJumpAttack",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Gameplay behavior specified; full attack frames not all visible",
+    "ImplementationNotes": "Ground enemy jumps toward player when player enters aggro range; create missing anticipation/air/landing frames."
+  },
+  {
+    "Group": "Enemies",
+    "Asset": "Snail",
+    "AnimationName": "ENM_Snail_Idle",
+    "States_or_FrameOrder": "00-02",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Multiple poses visible; exact frame isolation required",
+    "ImplementationNotes": "Ground enemies idle in place; flying enemies may bob/flap."
+  },
+  {
+    "Group": "Enemies",
+    "Asset": "Snail",
+    "AnimationName": "ENM_Snail_ApproachJumpAttack",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Gameplay behavior specified; full attack frames not all visible",
+    "ImplementationNotes": "Ground enemy jumps toward player when player enters aggro range; create missing anticipation/air/landing frames."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "King_Slime",
+    "AnimationName": "BOSS_King_Slime_Idle",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 10,
+    "Loop": "true",
+    "ReferenceStatus": "Pose/effect references visible",
+    "ImplementationNotes": "Boss skill timing and hitbox timing should be synchronized."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "King_Slime",
+    "AnimationName": "BOSS_King_Slime_Jump",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Pose/effect references visible",
+    "ImplementationNotes": "Boss skill timing and hitbox timing should be synchronized."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "King_Slime",
+    "AnimationName": "BOSS_King_Slime_Attack_Split",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Pose/effect references visible",
+    "ImplementationNotes": "Boss skill timing and hitbox timing should be synchronized."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "King_Slime",
+    "AnimationName": "BOSS_King_Slime_Special_Meteor",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Pose/effect references visible",
+    "ImplementationNotes": "Boss skill timing and hitbox timing should be synchronized."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "King_Slime",
+    "AnimationName": "BOSS_King_Slime_Telegraph_Split",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Additional telegraph frames required",
+    "ImplementationNotes": "Telegraph should precede attack for readable dodge timing."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "King_Slime",
+    "AnimationName": "BOSS_King_Slime_Telegraph_Meteor",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Additional telegraph frames required",
+    "ImplementationNotes": "Telegraph should precede attack for readable dodge timing."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "King_Slime",
+    "AnimationName": "BOSS_King_Slime_Projectile_Impact",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Additional telegraph frames required",
+    "ImplementationNotes": "Boss skill timing and hitbox timing should be synchronized."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "Bat_King",
+    "AnimationName": "BOSS_Bat_King_Idle",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 10,
+    "Loop": "true",
+    "ReferenceStatus": "Pose/effect references visible",
+    "ImplementationNotes": "Boss skill timing and hitbox timing should be synchronized."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "Bat_King",
+    "AnimationName": "BOSS_Bat_King_Fly",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 10,
+    "Loop": "true",
+    "ReferenceStatus": "Pose/effect references visible",
+    "ImplementationNotes": "Boss skill timing and hitbox timing should be synchronized."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "Bat_King",
+    "AnimationName": "BOSS_Bat_King_Shoot",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Pose/effect references visible",
+    "ImplementationNotes": "Boss skill timing and hitbox timing should be synchronized."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "Bat_King",
+    "AnimationName": "BOSS_Bat_King_Dive",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Pose/effect references visible",
+    "ImplementationNotes": "Boss skill timing and hitbox timing should be synchronized."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "Bat_King",
+    "AnimationName": "BOSS_Bat_King_Rain_Attack",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Pose/effect references visible",
+    "ImplementationNotes": "Boss skill timing and hitbox timing should be synchronized."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "Bat_King",
+    "AnimationName": "BOSS_Bat_King_Telegraph_Shoot",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Additional telegraph frames required",
+    "ImplementationNotes": "Telegraph should precede attack for readable dodge timing."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "Bat_King",
+    "AnimationName": "BOSS_Bat_King_Telegraph_Dive",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Additional telegraph frames required",
+    "ImplementationNotes": "Telegraph should precede attack for readable dodge timing."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "Bat_King",
+    "AnimationName": "BOSS_Bat_King_Telegraph_Rain",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Additional telegraph frames required",
+    "ImplementationNotes": "Telegraph should precede attack for readable dodge timing."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "Lava_Golem",
+    "AnimationName": "BOSS_Lava_Golem_Idle",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 10,
+    "Loop": "true",
+    "ReferenceStatus": "Pose/effect references visible",
+    "ImplementationNotes": "Boss skill timing and hitbox timing should be synchronized."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "Lava_Golem",
+    "AnimationName": "BOSS_Lava_Golem_Punch",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Pose/effect references visible",
+    "ImplementationNotes": "Boss skill timing and hitbox timing should be synchronized."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "Lava_Golem",
+    "AnimationName": "BOSS_Lava_Golem_Ground_Slam",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Pose/effect references visible",
+    "ImplementationNotes": "Boss skill timing and hitbox timing should be synchronized."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "Lava_Golem",
+    "AnimationName": "BOSS_Lava_Golem_Fire_Beam",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Pose/effect references visible",
+    "ImplementationNotes": "Boss skill timing and hitbox timing should be synchronized."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "Lava_Golem",
+    "AnimationName": "BOSS_Lava_Golem_Meteor_Rain",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Pose/effect references visible",
+    "ImplementationNotes": "Boss skill timing and hitbox timing should be synchronized."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "Lava_Golem",
+    "AnimationName": "BOSS_Lava_Golem_Telegraph_Punch",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Additional telegraph frames required",
+    "ImplementationNotes": "Telegraph should precede attack for readable dodge timing."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "Lava_Golem",
+    "AnimationName": "BOSS_Lava_Golem_Telegraph_Slam",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Additional telegraph frames required",
+    "ImplementationNotes": "Telegraph should precede attack for readable dodge timing."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "Lava_Golem",
+    "AnimationName": "BOSS_Lava_Golem_Telegraph_Beam",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Additional telegraph frames required",
+    "ImplementationNotes": "Telegraph should precede attack for readable dodge timing."
+  },
+  {
+    "Group": "Bosses",
+    "Asset": "Lava_Golem",
+    "AnimationName": "BOSS_Lava_Golem_Telegraph_Meteor",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Additional telegraph frames required",
+    "ImplementationNotes": "Telegraph should precede attack for readable dodge timing."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Strawberry",
+    "AnimationName": "ITM_Strawberry_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static item art; animation frames need authoring",
+    "ImplementationNotes": "Recommended subtle bob/shine; do not alter pickup collider."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Strawberry",
+    "AnimationName": "ITM_Strawberry_Collect",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Collection VFX shown separately; item-specific frames need authoring",
+    "ImplementationNotes": "Scale pop, sparkle burst, then despawn."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Grape",
+    "AnimationName": "ITM_Grape_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static item art; animation frames need authoring",
+    "ImplementationNotes": "Recommended subtle bob/shine; do not alter pickup collider."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Grape",
+    "AnimationName": "ITM_Grape_Collect",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Collection VFX shown separately; item-specific frames need authoring",
+    "ImplementationNotes": "Scale pop, sparkle burst, then despawn."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Orange",
+    "AnimationName": "ITM_Orange_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static item art; animation frames need authoring",
+    "ImplementationNotes": "Recommended subtle bob/shine; do not alter pickup collider."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Orange",
+    "AnimationName": "ITM_Orange_Collect",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Collection VFX shown separately; item-specific frames need authoring",
+    "ImplementationNotes": "Scale pop, sparkle burst, then despawn."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Watermelon",
+    "AnimationName": "ITM_Watermelon_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static item art; animation frames need authoring",
+    "ImplementationNotes": "Recommended subtle bob/shine; do not alter pickup collider."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Watermelon",
+    "AnimationName": "ITM_Watermelon_Collect",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Collection VFX shown separately; item-specific frames need authoring",
+    "ImplementationNotes": "Scale pop, sparkle burst, then despawn."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Fruit_Coin",
+    "AnimationName": "ITM_Fruit_Coin_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static item art; animation frames need authoring",
+    "ImplementationNotes": "Recommended subtle bob/shine; do not alter pickup collider."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Fruit_Coin",
+    "AnimationName": "ITM_Fruit_Coin_Collect",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Collection VFX shown separately; item-specific frames need authoring",
+    "ImplementationNotes": "Scale pop, sparkle burst, then despawn."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Coin",
+    "AnimationName": "ITM_Coin_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static item art; animation frames need authoring",
+    "ImplementationNotes": "Recommended subtle bob/shine; do not alter pickup collider."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Coin",
+    "AnimationName": "ITM_Coin_Collect",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Collection VFX shown separately; item-specific frames need authoring",
+    "ImplementationNotes": "Scale pop, sparkle burst, then despawn."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Gem",
+    "AnimationName": "ITM_Gem_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static item art; animation frames need authoring",
+    "ImplementationNotes": "Recommended subtle bob/shine; do not alter pickup collider."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Gem",
+    "AnimationName": "ITM_Gem_Collect",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Collection VFX shown separately; item-specific frames need authoring",
+    "ImplementationNotes": "Scale pop, sparkle burst, then despawn."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Star",
+    "AnimationName": "ITM_Star_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static item art; animation frames need authoring",
+    "ImplementationNotes": "Recommended subtle bob/shine; do not alter pickup collider."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Star",
+    "AnimationName": "ITM_Star_Collect",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Collection VFX shown separately; item-specific frames need authoring",
+    "ImplementationNotes": "Scale pop, sparkle burst, then despawn."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Heart",
+    "AnimationName": "ITM_Heart_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static item art; animation frames need authoring",
+    "ImplementationNotes": "Recommended subtle bob/shine; do not alter pickup collider."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Heart",
+    "AnimationName": "ITM_Heart_Collect",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Collection VFX shown separately; item-specific frames need authoring",
+    "ImplementationNotes": "Scale pop, sparkle burst, then despawn."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Wing",
+    "AnimationName": "ITM_Wing_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static item art; animation frames need authoring",
+    "ImplementationNotes": "Recommended subtle bob/shine; do not alter pickup collider."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Wing",
+    "AnimationName": "ITM_Wing_Collect",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Collection VFX shown separately; item-specific frames need authoring",
+    "ImplementationNotes": "Scale pop, sparkle burst, then despawn."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Crown",
+    "AnimationName": "ITM_Crown_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static item art; animation frames need authoring",
+    "ImplementationNotes": "Recommended subtle bob/shine; do not alter pickup collider."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Crown",
+    "AnimationName": "ITM_Crown_Collect",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Collection VFX shown separately; item-specific frames need authoring",
+    "ImplementationNotes": "Scale pop, sparkle burst, then despawn."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Magnet",
+    "AnimationName": "ITM_Magnet_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static item art; animation frames need authoring",
+    "ImplementationNotes": "Recommended subtle bob/shine; do not alter pickup collider."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Magnet",
+    "AnimationName": "ITM_Magnet_Collect",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Collection VFX shown separately; item-specific frames need authoring",
+    "ImplementationNotes": "Scale pop, sparkle burst, then despawn."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Hourglass",
+    "AnimationName": "ITM_Hourglass_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static item art; animation frames need authoring",
+    "ImplementationNotes": "Recommended subtle bob/shine; do not alter pickup collider."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Hourglass",
+    "AnimationName": "ITM_Hourglass_Collect",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Collection VFX shown separately; item-specific frames need authoring",
+    "ImplementationNotes": "Scale pop, sparkle burst, then despawn."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Potion",
+    "AnimationName": "ITM_Potion_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static item art; animation frames need authoring",
+    "ImplementationNotes": "Recommended subtle bob/shine; do not alter pickup collider."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Potion",
+    "AnimationName": "ITM_Potion_Collect",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Collection VFX shown separately; item-specific frames need authoring",
+    "ImplementationNotes": "Scale pop, sparkle burst, then despawn."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Shield",
+    "AnimationName": "ITM_Shield_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static item art; animation frames need authoring",
+    "ImplementationNotes": "Recommended subtle bob/shine; do not alter pickup collider."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Shield",
+    "AnimationName": "ITM_Shield_Collect",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Collection VFX shown separately; item-specific frames need authoring",
+    "ImplementationNotes": "Scale pop, sparkle burst, then despawn."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Chest",
+    "AnimationName": "ITM_Chest_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static item art; animation frames need authoring",
+    "ImplementationNotes": "Recommended subtle bob/shine; do not alter pickup collider."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Chest",
+    "AnimationName": "ITM_Chest_Collect",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Collection VFX shown separately; item-specific frames need authoring",
+    "ImplementationNotes": "Scale pop, sparkle burst, then despawn."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Gift",
+    "AnimationName": "ITM_Gift_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static item art; animation frames need authoring",
+    "ImplementationNotes": "Recommended subtle bob/shine; do not alter pickup collider."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Gift",
+    "AnimationName": "ITM_Gift_Collect",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Collection VFX shown separately; item-specific frames need authoring",
+    "ImplementationNotes": "Scale pop, sparkle burst, then despawn."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Key",
+    "AnimationName": "ITM_Key_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static item art; animation frames need authoring",
+    "ImplementationNotes": "Recommended subtle bob/shine; do not alter pickup collider."
+  },
+  {
+    "Group": "Items_Fruits",
+    "Asset": "Key",
+    "AnimationName": "ITM_Key_Collect",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Collection VFX shown separately; item-specific frames need authoring",
+    "ImplementationNotes": "Scale pop, sparkle burst, then despawn."
+  },
+  {
+    "Group": "Tiles_Environment",
+    "Asset": "Garden",
+    "AnimationName": "ENV_Garden_Tile_Idle",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Static tile art visible",
+    "ImplementationNotes": "Tile is static; animate only optional ambient overlays."
+  },
+  {
+    "Group": "Tiles_Environment",
+    "Asset": "Garden",
+    "AnimationName": "ENV_Garden_Ambient",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Additional ambient frames required",
+    "ImplementationNotes": "Optional wind/snow/embers/flowers; keep collision tiles static."
+  },
+  {
+    "Group": "Tiles_Environment",
+    "Asset": "Ice",
+    "AnimationName": "ENV_Ice_Tile_Idle",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Static tile art visible",
+    "ImplementationNotes": "Tile is static; animate only optional ambient overlays."
+  },
+  {
+    "Group": "Tiles_Environment",
+    "Asset": "Ice",
+    "AnimationName": "ENV_Ice_Ambient",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Additional ambient frames required",
+    "ImplementationNotes": "Optional wind/snow/embers/flowers; keep collision tiles static."
+  },
+  {
+    "Group": "Tiles_Environment",
+    "Asset": "Lava",
+    "AnimationName": "ENV_Lava_Tile_Idle",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Static tile art visible",
+    "ImplementationNotes": "Tile is static; animate only optional ambient overlays."
+  },
+  {
+    "Group": "Tiles_Environment",
+    "Asset": "Lava",
+    "AnimationName": "ENV_Lava_Ambient",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Additional ambient frames required",
+    "ImplementationNotes": "Optional wind/snow/embers/flowers; keep collision tiles static."
+  },
+  {
+    "Group": "Tiles_Environment",
+    "Asset": "Tree",
+    "AnimationName": "ENV_Tree_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static or multiple variants visible; sequence needs authoring",
+    "ImplementationNotes": "Separate decorative animation from collision geometry."
+  },
+  {
+    "Group": "Tiles_Environment",
+    "Asset": "Bush",
+    "AnimationName": "ENV_Bush_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static or multiple variants visible; sequence needs authoring",
+    "ImplementationNotes": "Separate decorative animation from collision geometry."
+  },
+  {
+    "Group": "Tiles_Environment",
+    "Asset": "Flower",
+    "AnimationName": "ENV_Flower_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static or multiple variants visible; sequence needs authoring",
+    "ImplementationNotes": "Separate decorative animation from collision geometry."
+  },
+  {
+    "Group": "Tiles_Environment",
+    "Asset": "Crystal",
+    "AnimationName": "ENV_Crystal_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static or multiple variants visible; sequence needs authoring",
+    "ImplementationNotes": "Separate decorative animation from collision geometry."
+  },
+  {
+    "Group": "Tiles_Environment",
+    "Asset": "Spike",
+    "AnimationName": "ENV_Spike_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static or multiple variants visible; sequence needs authoring",
+    "ImplementationNotes": "Separate decorative animation from collision geometry."
+  },
+  {
+    "Group": "Tiles_Environment",
+    "Asset": "Moving_Platform",
+    "AnimationName": "ENV_Moving_Platform_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static or multiple variants visible; sequence needs authoring",
+    "ImplementationNotes": "Separate decorative animation from collision geometry."
+  },
+  {
+    "Group": "Tiles_Environment",
+    "Asset": "Breakable_Block",
+    "AnimationName": "ENV_Breakable_Block_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Static or multiple variants visible; sequence needs authoring",
+    "ImplementationNotes": "Separate decorative animation from collision geometry."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Blue_Portal",
+    "AnimationName": "PRT_Blue_Portal_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Portal idle art visible; frame sequence needs authoring",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Blue_Portal",
+    "AnimationName": "PRT_Blue_Portal_Charge",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Additional charge frames required",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Blue_Portal",
+    "AnimationName": "PRT_Blue_Portal_Open_Activate",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Portal/checkpoint activation frames required",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Blue_Portal",
+    "AnimationName": "PRT_Blue_Portal_Close_Deactivate",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Additional close/deactivate frames required",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Pink_Portal",
+    "AnimationName": "PRT_Pink_Portal_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Portal idle art visible; frame sequence needs authoring",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Pink_Portal",
+    "AnimationName": "PRT_Pink_Portal_Charge",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Additional charge frames required",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Pink_Portal",
+    "AnimationName": "PRT_Pink_Portal_Open_Activate",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Portal/checkpoint activation frames required",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Pink_Portal",
+    "AnimationName": "PRT_Pink_Portal_Close_Deactivate",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Additional close/deactivate frames required",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Gold_Portal",
+    "AnimationName": "PRT_Gold_Portal_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Portal idle art visible; frame sequence needs authoring",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Gold_Portal",
+    "AnimationName": "PRT_Gold_Portal_Charge",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Additional charge frames required",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Gold_Portal",
+    "AnimationName": "PRT_Gold_Portal_Open_Activate",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Portal/checkpoint activation frames required",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Gold_Portal",
+    "AnimationName": "PRT_Gold_Portal_Close_Deactivate",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Additional close/deactivate frames required",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Purple_Portal",
+    "AnimationName": "PRT_Purple_Portal_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Portal idle art visible; frame sequence needs authoring",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Purple_Portal",
+    "AnimationName": "PRT_Purple_Portal_Charge",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Additional charge frames required",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Purple_Portal",
+    "AnimationName": "PRT_Purple_Portal_Open_Activate",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Portal/checkpoint activation frames required",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Purple_Portal",
+    "AnimationName": "PRT_Purple_Portal_Close_Deactivate",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Additional close/deactivate frames required",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Checkpoint_Flag",
+    "AnimationName": "PRT_Checkpoint_Flag_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Portal idle art visible; frame sequence needs authoring",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Checkpoint_Flag",
+    "AnimationName": "PRT_Checkpoint_Flag_Charge",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Additional charge frames required",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Checkpoint_Flag",
+    "AnimationName": "PRT_Checkpoint_Flag_Open_Activate",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Portal/checkpoint activation frames required",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Checkpoint_Flag",
+    "AnimationName": "PRT_Checkpoint_Flag_Close_Deactivate",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Additional close/deactivate frames required",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Checkpoint_Post",
+    "AnimationName": "PRT_Checkpoint_Post_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Portal idle art visible; frame sequence needs authoring",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Checkpoint_Post",
+    "AnimationName": "PRT_Checkpoint_Post_Charge",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Additional charge frames required",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Checkpoint_Post",
+    "AnimationName": "PRT_Checkpoint_Post_Open_Activate",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Portal/checkpoint activation frames required",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Checkpoint_Post",
+    "AnimationName": "PRT_Checkpoint_Post_Close_Deactivate",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Additional close/deactivate frames required",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Signpost",
+    "AnimationName": "PRT_Signpost_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Portal idle art visible; frame sequence needs authoring",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Signpost",
+    "AnimationName": "PRT_Signpost_Charge",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Additional charge frames required",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Signpost",
+    "AnimationName": "PRT_Signpost_Open_Activate",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Portal/checkpoint activation frames required",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "Portals_Checkpoints",
+    "Asset": "Signpost",
+    "AnimationName": "PRT_Signpost_Close_Deactivate",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Additional close/deactivate frames required",
+    "ImplementationNotes": "Portal glow and checkpoint flag should remain separate layers."
+  },
+  {
+    "Group": "VFX",
+    "Asset": "Jump_Dust",
+    "AnimationName": "VFX_Jump_Dust",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Effect references visible; exact frame extraction/cleanup required",
+    "ImplementationNotes": "Use additive blending only if project render pipeline supports it."
+  },
+  {
+    "Group": "VFX",
+    "Asset": "Hit_Spark",
+    "AnimationName": "VFX_Hit_Spark",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Effect references visible; exact frame extraction/cleanup required",
+    "ImplementationNotes": "Use additive blending only if project render pipeline supports it."
+  },
+  {
+    "Group": "VFX",
+    "Asset": "Collect_Sparkle",
+    "AnimationName": "VFX_Collect_Sparkle",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Effect references visible; exact frame extraction/cleanup required",
+    "ImplementationNotes": "Use additive blending only if project render pipeline supports it."
+  },
+  {
+    "Group": "VFX",
+    "Asset": "Explosion",
+    "AnimationName": "VFX_Explosion",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Effect references visible; exact frame extraction/cleanup required",
+    "ImplementationNotes": "Use additive blending only if project render pipeline supports it."
+  },
+  {
+    "Group": "VFX",
+    "Asset": "Magic_Ring",
+    "AnimationName": "VFX_Magic_Ring",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Effect references visible; exact frame extraction/cleanup required",
+    "ImplementationNotes": "Use additive blending only if project render pipeline supports it."
+  },
+  {
+    "Group": "VFX",
+    "Asset": "Trail",
+    "AnimationName": "VFX_Trail",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Effect references visible; exact frame extraction/cleanup required",
+    "ImplementationNotes": "Use additive blending only if project render pipeline supports it."
+  },
+  {
+    "Group": "VFX",
+    "Asset": "Rope_Trail",
+    "AnimationName": "VFX_Rope_Trail",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Effect references visible; exact frame extraction/cleanup required",
+    "ImplementationNotes": "Use additive blending only if project render pipeline supports it."
+  },
+  {
+    "Group": "VFX",
+    "Asset": "Shield",
+    "AnimationName": "VFX_Shield",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Effect references visible; exact frame extraction/cleanup required",
+    "ImplementationNotes": "Use additive blending only if project render pipeline supports it."
+  },
+  {
+    "Group": "VFX",
+    "Asset": "Heal",
+    "AnimationName": "VFX_Heal",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Effect references visible; exact frame extraction/cleanup required",
+    "ImplementationNotes": "Use additive blending only if project render pipeline supports it."
+  },
+  {
+    "Group": "VFX",
+    "Asset": "Combo",
+    "AnimationName": "VFX_Combo",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Effect references visible; exact frame extraction/cleanup required",
+    "ImplementationNotes": "Use additive blending only if project render pipeline supports it."
+  },
+  {
+    "Group": "VFX",
+    "Asset": "Boss_Projectile",
+    "AnimationName": "VFX_Boss_Projectile",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Effect references visible; exact frame extraction/cleanup required",
+    "ImplementationNotes": "Use additive blending only if project render pipeline supports it."
+  },
+  {
+    "Group": "VFX",
+    "Asset": "Meteor",
+    "AnimationName": "VFX_Meteor",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Effect references visible; exact frame extraction/cleanup required",
+    "ImplementationNotes": "Use additive blending only if project render pipeline supports it."
+  },
+  {
+    "Group": "VFX",
+    "Asset": "Fire_Beam",
+    "AnimationName": "VFX_Fire_Beam",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Effect references visible; exact frame extraction/cleanup required",
+    "ImplementationNotes": "Use additive blending only if project render pipeline supports it."
+  },
+  {
+    "Group": "VFX",
+    "Asset": "Level_Up",
+    "AnimationName": "VFX_Level_Up",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Effect references visible; exact frame extraction/cleanup required",
+    "ImplementationNotes": "Use additive blending only if project render pipeline supports it."
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Primary_Button",
+    "AnimationName": "UI_Primary_Button_Normal",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Normal state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Primary_Button",
+    "AnimationName": "UI_Primary_Button_Hover",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Hover state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Primary_Button",
+    "AnimationName": "UI_Primary_Button_Pressed",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Pressed state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Primary_Button",
+    "AnimationName": "UI_Primary_Button_Disabled",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Disabled state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Primary_Button",
+    "AnimationName": "UI_Primary_Button_ClickPulse",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Additional transition frames required",
+    "ImplementationNotes": "Optional scale punch on activation."
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Secondary_Button",
+    "AnimationName": "UI_Secondary_Button_Normal",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Normal state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Secondary_Button",
+    "AnimationName": "UI_Secondary_Button_Hover",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Hover state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Secondary_Button",
+    "AnimationName": "UI_Secondary_Button_Pressed",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Pressed state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Secondary_Button",
+    "AnimationName": "UI_Secondary_Button_Disabled",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Disabled state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Secondary_Button",
+    "AnimationName": "UI_Secondary_Button_ClickPulse",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Additional transition frames required",
+    "ImplementationNotes": "Optional scale punch on activation."
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Play_Icon",
+    "AnimationName": "UI_Play_Icon_Normal",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Normal state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Play_Icon",
+    "AnimationName": "UI_Play_Icon_Hover",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Hover state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Play_Icon",
+    "AnimationName": "UI_Play_Icon_Pressed",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Pressed state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Play_Icon",
+    "AnimationName": "UI_Play_Icon_Disabled",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Disabled state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Play_Icon",
+    "AnimationName": "UI_Play_Icon_ClickPulse",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Additional transition frames required",
+    "ImplementationNotes": "Optional scale punch on activation."
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Pause_Icon",
+    "AnimationName": "UI_Pause_Icon_Normal",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Normal state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Pause_Icon",
+    "AnimationName": "UI_Pause_Icon_Hover",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Hover state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Pause_Icon",
+    "AnimationName": "UI_Pause_Icon_Pressed",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Pressed state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Pause_Icon",
+    "AnimationName": "UI_Pause_Icon_Disabled",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Disabled state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Pause_Icon",
+    "AnimationName": "UI_Pause_Icon_ClickPulse",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Additional transition frames required",
+    "ImplementationNotes": "Optional scale punch on activation."
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Home_Icon",
+    "AnimationName": "UI_Home_Icon_Normal",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Normal state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Home_Icon",
+    "AnimationName": "UI_Home_Icon_Hover",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Hover state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Home_Icon",
+    "AnimationName": "UI_Home_Icon_Pressed",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Pressed state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Home_Icon",
+    "AnimationName": "UI_Home_Icon_Disabled",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Disabled state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Home_Icon",
+    "AnimationName": "UI_Home_Icon_ClickPulse",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Additional transition frames required",
+    "ImplementationNotes": "Optional scale punch on activation."
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Settings_Icon",
+    "AnimationName": "UI_Settings_Icon_Normal",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Normal state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Settings_Icon",
+    "AnimationName": "UI_Settings_Icon_Hover",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Hover state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Settings_Icon",
+    "AnimationName": "UI_Settings_Icon_Pressed",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Pressed state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Settings_Icon",
+    "AnimationName": "UI_Settings_Icon_Disabled",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Disabled state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Settings_Icon",
+    "AnimationName": "UI_Settings_Icon_ClickPulse",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Additional transition frames required",
+    "ImplementationNotes": "Optional scale punch on activation."
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Shop_Icon",
+    "AnimationName": "UI_Shop_Icon_Normal",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Normal state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Shop_Icon",
+    "AnimationName": "UI_Shop_Icon_Hover",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Hover state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Shop_Icon",
+    "AnimationName": "UI_Shop_Icon_Pressed",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Pressed state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Shop_Icon",
+    "AnimationName": "UI_Shop_Icon_Disabled",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Disabled state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Shop_Icon",
+    "AnimationName": "UI_Shop_Icon_ClickPulse",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Additional transition frames required",
+    "ImplementationNotes": "Optional scale punch on activation."
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Trophy_Icon",
+    "AnimationName": "UI_Trophy_Icon_Normal",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Normal state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Trophy_Icon",
+    "AnimationName": "UI_Trophy_Icon_Hover",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Hover state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Trophy_Icon",
+    "AnimationName": "UI_Trophy_Icon_Pressed",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Pressed state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Trophy_Icon",
+    "AnimationName": "UI_Trophy_Icon_Disabled",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Disabled state visible in UI reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "UI_Kit",
+    "Asset": "Trophy_Icon",
+    "AnimationName": "UI_Trophy_Icon_ClickPulse",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Additional transition frames required",
+    "ImplementationNotes": "Optional scale punch on activation."
+  },
+  {
+    "Group": "HUD",
+    "Asset": "HUD",
+    "AnimationName": "HUD_Heart_Full",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Full heart icon visible",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "HUD",
+    "Asset": "HUD",
+    "AnimationName": "HUD_Heart_Lost",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Full/half/empty heart states visible; transition frames required",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "HUD",
+    "Asset": "HUD",
+    "AnimationName": "HUD_Heart_Damage_Flash",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Damage flash sequence needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "HUD",
+    "Asset": "HUD",
+    "AnimationName": "HUD_Coin_Idle",
+    "States_or_FrameOrder": "00-02",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Coin variants visible; rotation frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "HUD",
+    "Asset": "HUD",
+    "AnimationName": "HUD_Coin_Collect",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Coin pickup animation needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "HUD",
+    "Asset": "HUD",
+    "AnimationName": "HUD_Combo_Fill",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Progress bar visual shown; fill interpolation is runtime UI",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "HUD",
+    "Asset": "HUD",
+    "AnimationName": "HUD_Combo_Max",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Max combo pulse needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "HUD",
+    "Asset": "HUD",
+    "AnimationName": "HUD_Timer_Tick",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 4,
+    "Loop": "true",
+    "ReferenceStatus": "Timer states visible; tick transition needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "HUD",
+    "Asset": "HUD",
+    "AnimationName": "HUD_HUD_Damage_Shake",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Runtime transform animation needed",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Joystick",
+    "Asset": "Joystick",
+    "AnimationName": "JOY_Idle",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Idle joystick visible",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Joystick",
+    "Asset": "Joystick",
+    "AnimationName": "JOY_Touch_Down",
+    "States_or_FrameOrder": "00-02",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Touch state art visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Joystick",
+    "Asset": "Joystick",
+    "AnimationName": "JOY_Drag_Directions",
+    "States_or_FrameOrder": "00-07",
+    "FPS": 12,
+    "Loop": "true",
+    "ReferenceStatus": "Directional control represented; runtime position driven by input",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Joystick",
+    "Asset": "Joystick",
+    "AnimationName": "JOY_Release_Return",
+    "States_or_FrameOrder": "00-02",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Release animation needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Joystick",
+    "Asset": "Joystick",
+    "AnimationName": "JOY_Jump_Button_Press",
+    "States_or_FrameOrder": "00-02",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Pressed control state visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Gacha_Shop",
+    "Asset": "Gacha_Machine",
+    "AnimationName": "GACHA_Machine_Idle",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 6,
+    "Loop": "true",
+    "ReferenceStatus": "Idle machine visual shown",
+    "ImplementationNotes": "Keep result rarity color, sound cue and reward data synchronized."
+  },
+  {
+    "Group": "Gacha_Shop",
+    "Asset": "Gacha_Machine",
+    "AnimationName": "GACHA_Machine_Shake",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Shaking state shown; individual frames need extraction",
+    "ImplementationNotes": "Keep result rarity color, sound cue and reward data synchronized."
+  },
+  {
+    "Group": "Gacha_Shop",
+    "Asset": "Gacha_Machine",
+    "AnimationName": "GACHA_Capsule_Spin",
+    "States_or_FrameOrder": "00-07",
+    "FPS": 12,
+    "Loop": "true",
+    "ReferenceStatus": "Spinning visual shown; intermediate frames need authoring",
+    "ImplementationNotes": "Keep result rarity color, sound cue and reward data synchronized."
+  },
+  {
+    "Group": "Gacha_Shop",
+    "Asset": "Gacha_Machine",
+    "AnimationName": "GACHA_Capsule_Eject",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Ejection sequence needs authoring",
+    "ImplementationNotes": "Keep result rarity color, sound cue and reward data synchronized."
+  },
+  {
+    "Group": "Gacha_Shop",
+    "Asset": "Gacha_Machine",
+    "AnimationName": "GACHA_Capsule_Open",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Opening sequence needs authoring",
+    "ImplementationNotes": "Keep result rarity color, sound cue and reward data synchronized."
+  },
+  {
+    "Group": "Gacha_Shop",
+    "Asset": "Gacha_Machine",
+    "AnimationName": "GACHA_Reveal_Common",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Result cards shown; reveal transition needs authoring",
+    "ImplementationNotes": "Keep result rarity color, sound cue and reward data synchronized."
+  },
+  {
+    "Group": "Gacha_Shop",
+    "Asset": "Gacha_Machine",
+    "AnimationName": "GACHA_Reveal_Rare",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Result cards shown; reveal transition needs authoring",
+    "ImplementationNotes": "Keep result rarity color, sound cue and reward data synchronized."
+  },
+  {
+    "Group": "Gacha_Shop",
+    "Asset": "Gacha_Machine",
+    "AnimationName": "GACHA_Reveal_Epic",
+    "States_or_FrameOrder": "00-07",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Result cards shown; rarity burst needs authoring",
+    "ImplementationNotes": "Keep result rarity color, sound cue and reward data synchronized."
+  },
+  {
+    "Group": "Gacha_Shop",
+    "Asset": "Gacha_Machine",
+    "AnimationName": "GACHA_Reveal_Legendary",
+    "States_or_FrameOrder": "00-09",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Result cards shown; legendary burst needs authoring",
+    "ImplementationNotes": "Keep result rarity color, sound cue and reward data synchronized."
+  },
+  {
+    "Group": "Gacha_Shop",
+    "Asset": "Gacha_Machine",
+    "AnimationName": "GACHA_Ten_Pull_Results",
+    "States_or_FrameOrder": "00-09",
+    "FPS": 8,
+    "Loop": "false",
+    "ReferenceStatus": "Ten-pull layout/result presentation needs authoring",
+    "ImplementationNotes": "Keep result rarity color, sound cue and reward data synchronized."
+  },
+  {
+    "Group": "Gacha_Shop",
+    "Asset": "Shop",
+    "AnimationName": "SHOP_Shop_Idle",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Shop screen shown",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Gacha_Shop",
+    "Asset": "Shop",
+    "AnimationName": "SHOP_Tab_Switch",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Tab transition needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Gacha_Shop",
+    "Asset": "Shop",
+    "AnimationName": "SHOP_Buy_Button_Press",
+    "States_or_FrameOrder": "00-02",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Button states shown",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Gacha_Shop",
+    "Asset": "Shop",
+    "AnimationName": "SHOP_Purchase_Success",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Success feedback needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Gacha_Shop",
+    "Asset": "Shop",
+    "AnimationName": "SHOP_Insufficient_Currency",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Error feedback needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Gacha_Shop",
+    "Asset": "Shop",
+    "AnimationName": "SHOP_Skin_Equip",
+    "States_or_FrameOrder": "00-05",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Equipped skin highlight needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Confirm",
+    "AnimationName": "POP_Confirm_Enter",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Popup art visible; entrance frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Confirm",
+    "AnimationName": "POP_Confirm_Idle",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Static popup reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Confirm",
+    "AnimationName": "POP_Confirm_Confirm",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Button state visible; confirmation transition needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Confirm",
+    "AnimationName": "POP_Confirm_Dismiss",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Dismiss transition needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Reward",
+    "AnimationName": "POP_Reward_Enter",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Popup art visible; entrance frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Reward",
+    "AnimationName": "POP_Reward_Idle",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Static popup reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Reward",
+    "AnimationName": "POP_Reward_Confirm",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Button state visible; confirmation transition needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Reward",
+    "AnimationName": "POP_Reward_Dismiss",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Dismiss transition needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Get_New_Skin",
+    "AnimationName": "POP_Get_New_Skin_Enter",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Popup art visible; entrance frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Get_New_Skin",
+    "AnimationName": "POP_Get_New_Skin_Idle",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Static popup reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Get_New_Skin",
+    "AnimationName": "POP_Get_New_Skin_Confirm",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Button state visible; confirmation transition needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Get_New_Skin",
+    "AnimationName": "POP_Get_New_Skin_Dismiss",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Dismiss transition needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Revive",
+    "AnimationName": "POP_Revive_Enter",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Popup art visible; entrance frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Revive",
+    "AnimationName": "POP_Revive_Idle",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Static popup reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Revive",
+    "AnimationName": "POP_Revive_Confirm",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Button state visible; confirmation transition needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Revive",
+    "AnimationName": "POP_Revive_Dismiss",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Dismiss transition needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Level_Up",
+    "AnimationName": "POP_Level_Up_Enter",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Popup art visible; entrance frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Level_Up",
+    "AnimationName": "POP_Level_Up_Idle",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Static popup reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Level_Up",
+    "AnimationName": "POP_Level_Up_Confirm",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Button state visible; confirmation transition needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Level_Up",
+    "AnimationName": "POP_Level_Up_Dismiss",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Dismiss transition needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Achievement",
+    "AnimationName": "POP_Achievement_Enter",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Popup art visible; entrance frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Achievement",
+    "AnimationName": "POP_Achievement_Idle",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Static popup reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Achievement",
+    "AnimationName": "POP_Achievement_Confirm",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Button state visible; confirmation transition needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Achievement",
+    "AnimationName": "POP_Achievement_Dismiss",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Dismiss transition needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Notification",
+    "AnimationName": "POP_Notification_Enter",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Popup art visible; entrance frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Notification",
+    "AnimationName": "POP_Notification_Idle",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Static popup reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Notification",
+    "AnimationName": "POP_Notification_Confirm",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Button state visible; confirmation transition needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Notification",
+    "AnimationName": "POP_Notification_Dismiss",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Dismiss transition needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Tip",
+    "AnimationName": "POP_Tip_Enter",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Popup art visible; entrance frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Tip",
+    "AnimationName": "POP_Tip_Idle",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Static popup reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Tip",
+    "AnimationName": "POP_Tip_Confirm",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Button state visible; confirmation transition needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Tip",
+    "AnimationName": "POP_Tip_Dismiss",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Dismiss transition needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Quest",
+    "AnimationName": "POP_Quest_Enter",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Popup art visible; entrance frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Quest",
+    "AnimationName": "POP_Quest_Idle",
+    "States_or_FrameOrder": "00",
+    "FPS": 1,
+    "Loop": "true",
+    "ReferenceStatus": "Static popup reference",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Quest",
+    "AnimationName": "POP_Quest_Confirm",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Button state visible; confirmation transition needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Popups",
+    "Asset": "Quest",
+    "AnimationName": "POP_Quest_Dismiss",
+    "States_or_FrameOrder": "00-03",
+    "FPS": 12,
+    "Loop": "false",
+    "ReferenceStatus": "Dismiss transition needs authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "HUB_Main_Menu",
+    "AnimationName": "SCR_HUB_Main_Menu_Enter",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "HUB_Main_Menu",
+    "AnimationName": "SCR_HUB_Main_Menu_Idle",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "HUB_Main_Menu",
+    "AnimationName": "SCR_HUB_Main_Menu_Play_Button_Press",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "HUB_Main_Menu",
+    "AnimationName": "SCR_HUB_Main_Menu_Open_Shop",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "HUB_Main_Menu",
+    "AnimationName": "SCR_HUB_Main_Menu_Open_Gacha",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "HUB_Main_Menu",
+    "AnimationName": "SCR_HUB_Main_Menu_Open_Skin",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "HUB_Main_Menu",
+    "AnimationName": "SCR_HUB_Main_Menu_Open_Settings",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Mode_Select",
+    "AnimationName": "SCR_Mode_Select_Enter",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Mode_Select",
+    "AnimationName": "SCR_Mode_Select_Solo_Select",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Mode_Select",
+    "AnimationName": "SCR_Mode_Select_Coop_Select",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Mode_Select",
+    "AnimationName": "SCR_Mode_Select_Back",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Pause_Menu",
+    "AnimationName": "SCR_Pause_Menu_Enter",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Pause_Menu",
+    "AnimationName": "SCR_Pause_Menu_Resume",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Pause_Menu",
+    "AnimationName": "SCR_Pause_Menu_Restart",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Pause_Menu",
+    "AnimationName": "SCR_Pause_Menu_Main_Menu",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Game_Over",
+    "AnimationName": "SCR_Game_Over_Enter",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Game_Over",
+    "AnimationName": "SCR_Game_Over_Score_Count",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Game_Over",
+    "AnimationName": "SCR_Game_Over_Retry",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Game_Over",
+    "AnimationName": "SCR_Game_Over_Back_To_Menu",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Settings",
+    "AnimationName": "SCR_Settings_Slider_Drag",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Settings",
+    "AnimationName": "SCR_Settings_Toggle_On",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Settings",
+    "AnimationName": "SCR_Settings_Toggle_Off",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Settings",
+    "AnimationName": "SCR_Settings_Apply",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Settings",
+    "AnimationName": "SCR_Settings_Reset",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Leaderboard",
+    "AnimationName": "SCR_Leaderboard_Tab_Friends",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Leaderboard",
+    "AnimationName": "SCR_Leaderboard_Tab_Global",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Leaderboard",
+    "AnimationName": "SCR_Leaderboard_Page_Next",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Leaderboard",
+    "AnimationName": "SCR_Leaderboard_Page_Previous",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Leaderboard",
+    "AnimationName": "SCR_Leaderboard_Rank_Reward",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Achievement",
+    "AnimationName": "SCR_Achievement_Unlock",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  },
+  {
+    "Group": "Menus_UI",
+    "Asset": "Achievement",
+    "AnimationName": "SCR_Achievement_Claim_Reward",
+    "States_or_FrameOrder": "00-04",
+    "FPS": 10,
+    "Loop": "false",
+    "ReferenceStatus": "Screen/control is visible; transition frames need authoring",
+    "ImplementationNotes": ""
+  }
+]

@@ -1,0 +1,41 @@
+# ASSET MAP – các gói art và cách đưa vào Unity
+
+## Ba gói art
+| Gói | Vai trò | Đưa vào |
+|---|---|---|
+| `Unity_Ready_Sprites.zip` (53 MB, ~1.870 file) | **Gói chính, v3**: 8 skin Poinpy, 8 quái, 3 boss, quả, tile, props, portal, VFX, HUD, joystick, menu, popup, gacha/shop, strips + manifest | `Assets/Art/Poinpy/` |
+| `Poinpy_Unity_Assets_fixed.zip` | Bản cũ hơn của skin. **Chỉ lấy** `Asset_Pack_v1/` (Rarity_Cards, Rope_Coop, Effects, Items, More_Effects) | `Assets/Art/Poinpy/Extra_v1/` |
+| `Poinpy_Tutorial_Asset_Pack.zip` | Panel tutorial, tutorial hub, hand tap/drag, effect fruit/hazard/stage clear, `TutorialProgress.cs` mẫu | `Assets/Art/Poinpy/Tutorial/` (bỏ `Unity/TutorialProgress.cs`, sẽ viết lại trong `_Project`) |
+
+**Không đưa vào Assets** (Unity sẽ import vô ích): `_QA_Previews/`, `_Metadata/`, `_Scripts/`, `_Legacy_Make2D1_Bunny/`, các `Preview_*.gif`. Đặt chúng ở `ArtSource~/` ở gốc repo (thư mục có `~` bị Unity bỏ qua) để vẫn tra cứu được. Riêng `Animation_Strips/Strips_Manifest.csv` và `_Metadata/Animation_Clip_Manifest.csv` copy vào `Assets/Art/Poinpy/_Manifests/` để Editor script đọc.
+
+Nên bật **Git LFS** cho `*.png *.gif *.wav *.ogg *.mp3` trước khi commit art.
+
+## Import settings (Editor script `PoinpyAssetPostprocessor` tự áp theo thư mục)
+Chung: Sprite (2D and UI), Filter Point, Compression None, Mipmaps Off, Wrap Clamp.
+
+| Thư mục | PPU | Pivot | Sprite Mode |
+|---|---|---|---|
+| `Player_Animations/Skins` (frame lẻ PLR_*) | 76 | Bottom Center | Single |
+| `Animation_Strips/**` | theo cột `ppu` trong Strips_Manifest.csv | theo cột `pivot` | Multiple, slice theo `cell_w × cell_h` |
+| `Enemies/`, `Bosses/`, `Portals/`, `Tiles_Environment/Props` | 38 | Bottom Center | Single |
+| `Items_Fruits/`, `VFX/`, `Tiles_Environment/Tiles_Original` | 38 | Center | Single |
+| `Tiles_Environment/Tiles_32x32` | 32 | Center | Single (dùng cho Tilemap) |
+| `Player_Animations/Coop_Rope` | 92 | Center | Single |
+| UI: `UI_Buttons, HUD, Joystick, Gacha_Shop, Popups, Menus, Panels, Icons`, Tutorial UI | 100 | Center | Single (Canvas) |
+| Tutorial strips | theo `Tutorial_Animation_Manifest.csv` | Center | Multiple |
+
+## Animation
+- Player (mỗi skin, cùng 1 ô vuông 144px để đổi clip không lệch): Idle 8fps loop · Run · Crouch (= ngắm/kéo) · Jump · Fly · Land · Slide · Dizzy · Win · JumpFull · Fall · Shoot · ShootFX · Hook (ô 288px, dùng cho Co-op) · Hurt · Die.
+- Quái (Slime, Mushroom, Flower, Cactus, Snail, Bat, Bird, Ghost): Idle 4 · Move 4 · Attack 6 · Hurt 5 · Die 5.
+- Boss (King_Slime, Bat_King, Lava_Golem): Idle 6 · Move 4 · Telegraph 4 · Attack 6 · Hurt 5 · Die 6. Thứ tự: Telegraph → Attack → Idle.
+- Gacha Reveal: 10 frame lật thẻ mỗi skin.
+- Cách làm: 1 **Animator Controller gốc** cho Player (state: Idle, Aim, Launch, Fly, Fall, Land, Hurt, Die, Win, Hook) + **AnimatorOverrideController** cho từng skin, do Editor script `Poinpy/Art/Generate Animations` sinh từ manifest. Tương tự cho quái và boss.
+
+## Mapping cần nhìn mắt (chưa có tên rõ)
+`Items_Fruits/ITM_R{hàng}_C{cột}` (lưới 7×4), `HUD/Kit/HUD_Element_##`, `Popups/POPUP_Atlas_##`, `Portals/PORTAL_*`, `VFX/InGame_Effects/VFX_InGame_##`, `Tiles_32x32/ENV_*`. Editor script tạo trang **contact sheet** (`Poinpy/Art/Build Contact Sheets`) để người dùng xem và điền bảng `Assets/Art/Poinpy/_Manifests/sprite_roles.csv` (tên file → vai trò, ví dụ `ITM_R1_C1 → Apple`).
+
+## Lưu ý art
+- Panda/Dino/Devil/Angel được dựng bằng đổi màu từ Classic_Cat – thay bằng art vẽ riêng khi có.
+- Frame bổ sung của quái/boss dựng bằng biến hình từ sprite gốc.
+- Một số menu có chữ vẽ sẵn ("Make2D1", tên trên bảng xếp hạng) → đè TextMeshPro, đừng dùng chữ trong ảnh.

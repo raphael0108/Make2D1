@@ -1,0 +1,7 @@
+﻿clip,frames,fps,loop,source,notes
+PLR_Idle_Supplement,00-07,8,True,AI-generated supplementary poses,Idle / blink / breathing
+PLR_Aim_Fire_Supplement,00-07,10,False,AI-generated supplementary poses,"Aim, draw, release, hit spark"
+PLR_Jump_Fly_Supplement,00-07,10,False,AI-generated supplementary poses,"Run-up, jump, airborne poses"
+PLR_Hurt_Fall_Supplement,00-07,10,False,AI-generated supplementary poses,"Hurt, dizzy, fall / down"
+PLR_Land_Rescue_Victory_Supplement,00-07,10,False,AI-generated supplementary poses,"Landing, recovery, rescue/victory poses"
+PLR_Special_Buff_Supplement,00-07,10,False,AI-generated supplementary poses,"Celebrate, defeat, coin/fruit/shield/dash"
