@@ -6,14 +6,15 @@ Tick `[x]` khi xong. Ghi chú ngắn vào `docs/CHANGELOG.md`.
 ---
 ## Phase 0 – Dọn nền & đường ống asset
 **Xong khi:** project compile 0 lỗi, toàn bộ art Poinpy đã import đúng PPU/pivot, có Animator cho Player 8 skin + 1 quái chạy được trong scene test.
-- [ ] Tạo branch `v2-rebuild`; thêm `.gitattributes` Git LFS; thêm `Logs/` vào `.gitignore`.
+- [x] Tạo branch `v2-rebuild`; thêm `.gitattributes` Git LFS; thêm `Logs/` vào `.gitignore`.
 - [x] Audit `Assets/Scripts/` → `docs/LEGACY_AUDIT.md`: mỗi script ghi **Giữ logic / Viết lại / Bỏ** + lý do (đối chiếu GDD_v2).
-- [ ] Tạo cấu trúc `Assets/_Project/` theo CLAUDE.md, asmdef `Poinpy.Runtime`, `Poinpy.Editor`, `Poinpy.Tests.EditMode`.
-- [ ] `PoinpyAssetPostprocessor` (áp import settings theo ASSET_MAP + Strips_Manifest).
-- [ ] Editor `Poinpy/Art/Slice Strips` và `Poinpy/Art/Generate Animations` (clip + controller gốc + override mỗi skin/quái/boss).
-- [ ] Editor `Poinpy/Art/Build Contact Sheets` + file `sprite_roles.csv` mẫu.
-- [ ] `GameBalance` ScriptableObject chứa mọi hằng số trong GDD_v2.
-- [ ] Scene `Boot`, `Hub`, `Game` trống + `SceneLoader`; Build Settings đúng thứ tự.
+- [x] Tạo cấu trúc `Assets/_Project/` theo CLAUDE.md, asmdef `Poinpy.Runtime`, `Poinpy.Editor`, `Poinpy.Tests.EditMode`.
+- [x] `PoinpyAssetPostprocessor` (áp import settings theo ASSET_MAP + Strips_Manifest).
+- [x] Editor `Poinpy/Art/Slice Strips` và `Poinpy/Art/Generate Animations` (clip + controller gốc + override mỗi skin/quái/boss).
+- [x] Editor `Poinpy/Art/Build Contact Sheets` + file `sprite_roles.csv` mẫu.
+- [x] `GameBalance` ScriptableObject chứa mọi hằng số trong GDD_v2.
+- [x] Scene `Boot`, `Hub`, `Game` trống + `SceneLoader`; Build Settings đúng thứ tự.
+- [ ] **Người dùng xác nhận trong Unity** (chạy menu theo thứ tự trong CHANGELOG 2026-12-02, xem scene AnimTest) → mới tính Phase 0 "Xong khi".
 
 ## Phase 1 – Vòng chơi Solo cốt lõi (P0)
 **Xong khi:** từ Hub bấm Play → chơi 1 ải Khu Vườn bằng hình thật → rơi vực → bảng hồi sinh (5s, quảng cáo giả, 2s bất tử ở checkpoint) hoặc Game Over → về Hub.

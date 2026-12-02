@@ -24,12 +24,20 @@ Chung: Sprite (2D and UI), Filter Point, Compression None, Mipmaps Off, Wrap Cla
 | `Player_Animations/Coop_Rope` | 92 | Center | Single |
 | UI: `UI_Buttons, HUD, Joystick, Gacha_Shop, Popups, Menus, Panels, Icons`, Tutorial UI | 100 | Center | Single (Canvas) |
 | Tutorial strips | theo `Tutorial_Animation_Manifest.csv` | Center | Multiple |
+| `Player_Animations/{Cards,Portraits,Large_Poses}`, `Extra_v1/Portraits` *(mặc định Phase 0)* | 100 | Center | Single (UI) |
+| `Extra_v1/**` còn lại *(mặc định Phase 0)* | 38 | Center | Single |
+
+Bảng trên được chép thành dữ liệu ở `Assets/_Project/Scripts/Editor/Art/ArtImportRules.csv` (rule thư mục dài nhất thắng). **Sửa CSV đó** khi đổi PPU/pivot rồi chạy `Poinpy/Art/Reapply Import Settings`. Tất cả texture: Max Size 4096 (dải Gacha Reveal rộng 2080px), Mesh Type Full Rect.
+- FPS/loop của clip lấy từ manifest (manifest thắng ASSET_MAP khi lệch, ví dụ Player Idle = 6 fps theo manifest).
+- Dải có `fps = -` (trạng thái nút) chỉ được cắt frame, không tạo clip.
+- `_Manifests/Animation_Clip_Manifest.csv` dùng tên skin cũ (`Common_White`…) → không dùng để sinh clip.
 
 ## Animation
 - Player (mỗi skin, cùng 1 ô vuông 144px để đổi clip không lệch): Idle 8fps loop · Run · Crouch (= ngắm/kéo) · Jump · Fly · Land · Slide · Dizzy · Win · JumpFull · Fall · Shoot · ShootFX · Hook (ô 288px, dùng cho Co-op) · Hurt · Die.
 - Quái (Slime, Mushroom, Flower, Cactus, Snail, Bat, Bird, Ghost): Idle 4 · Move 4 · Attack 6 · Hurt 5 · Die 5.
 - Boss (King_Slime, Bat_King, Lava_Golem): Idle 6 · Move 4 · Telegraph 4 · Attack 6 · Hurt 5 · Die 6. Thứ tự: Telegraph → Attack → Idle.
 - Gacha Reveal: 10 frame lật thẻ mỗi skin.
+- Clip sinh ra ở `Assets/_Project/Animations/<Player|Enemies|Bosses|HUD|Gacha_Shop|Tutorial>/...`; controller ở `Animations/Controllers/` (`Player_Base`, `Enemy_Base`, `Boss_Base`) và `Controllers/Overrides/<Group>_<Tên>.overrideController`. Map state Player: Aim = Crouch, Launch = Jump (→ Fly), Land → Idle. Clip UI (HUD, Gacha, Tutorial) điều khiển `Image`, còn lại `SpriteRenderer`.
 - Cách làm: 1 **Animator Controller gốc** cho Player (state: Idle, Aim, Launch, Fly, Fall, Land, Hurt, Die, Win, Hook) + **AnimatorOverrideController** cho từng skin, do Editor script `Poinpy/Art/Generate Animations` sinh từ manifest. Tương tự cho quái và boss.
 
 ## Mapping cần nhìn mắt (chưa có tên rõ)

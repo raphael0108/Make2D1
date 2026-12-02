@@ -4,3 +4,8 @@
 - Thêm `docs/LEGACY_AUDIT.md`: đánh giá 33 script legacy (11 giữ logic / 17 viết lại / 5 bỏ), danh sách prefab/scene/asset cũ cần bỏ, 17 câu hỏi mở về GDD_v2.
 - Chốt quyết định thiết kế vào `GDD_v2.md` §10 (#9–#30: chết 1 phát, khiên, combo/hồi phóng, điểm, Speed Rush 90s, boss, công thức coin, hồi sinh, gacha hoàn tiền, lưu trữ, random biome, Huy hiệu, buff) và thêm §11 đặc tả trường `GameBalance`.
 
+
+## 2026-12-02 – Phase 0 (pipeline + khung project)
+- Thêm `Assets/_Project/` + asmdef `Poinpy.Runtime` / `Poinpy.Editor` / `Poinpy.Tests.EditMode`; `GameBalance` SO đủ trường GDD_v2 §11 + §10; `SceneLoader`, `Bootstrap`, `GameEvents`; menu `Poinpy/Setup/{Create GameBalance Asset, Build Scenes}` (Boot → Hub → Game).
+- Pipeline art: `PoinpyAssetPostprocessor` đọc `ArtImportRules.csv` + Strips/Tutorial manifest; menu `Poinpy/Art/{Reapply Import Settings, Slice Strips, Generate Animations, Build Contact Sheets}`, `Poinpy/Debug/Spawn Test Scene`; `_Manifests/sprite_roles.csv` mẫu (95 file, cột role để trống). 62 EditMode test pass.
+- Thứ tự chạy menu: Reapply Import Settings → Generate Animations → Setup/Build Scenes → Debug/Spawn Test Scene → Build Contact Sheets.
