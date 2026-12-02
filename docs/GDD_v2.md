@@ -90,6 +90,8 @@ P1: skin 4 độ hiếm, Gacha, Shop, Tủ đồ, Co-op, thêm quái/biome, VFX,
 P2: Bảng xếp hạng, Thành tựu, hạt ở sảnh, vật trang trí.
 
 ## 10. Quyết định mở (mặc định đang dùng)
+> Mục 9–30 do người dùng chốt ngày 2026-12-02 (trả lời `docs/LEGACY_AUDIT.md` §5). Khi các mục này lệch với §1–§9 ở trên thì **§10 thắng**. Mọi con số ở đây đều phải có trường tương ứng trong `GameBalance` (xem §11).
+
 | # | Vấn đề | Game.pdf | Kế hoạch Update | Mặc định đang dùng |
 |---|---|---|---|---|
 | 1 | Pity | 30 lượt | 50 lượt | **50** |
@@ -100,3 +102,66 @@ P2: Bảng xếp hạng, Thành tựu, hạt ở sảnh, vật trang trí.
 | 6 | Bảng xếp hạng lưu ở đâu | – | – | Cục bộ trước; online (Photon/Firebase/UGS) để sau |
 | 7 | Huy hiệu dùng để làm gì | – | "nguyên liệu chế tạo skin" | Chỉ lưu số lượng; chưa có màn chế tạo |
 | 8 | Giá Shop theo độ hiếm | 2.000–10.000 | – | 2.000 / 4.000 / 7.000 / 10.000 |
+
+### Đã chốt 2026-12-02
+| # | Chủ đề | Quyết định |
+|---|---|---|
+| 9 | Máu | **Không có máu.** Chạm bẫy, quái (sai hướng), đạn boss hoặc rơi vực = chết ngay → bảng hồi sinh. Bỏ hệ 3 tim. |
+| 10 | Khiên (Legendary) | Chặn 1 đòn chết mỗi ải (bẫy/quái/đạn). Hồi lại khi sang ải mới. Không chặn rơi vực *(giả định của Claude – vực không có "đòn" để chặn)*. |
+| 11 | Buff "+1 mạng dự phòng" | Lần chết kế tiếp tự hồi sinh tại checkpoint gần nhất, không cần quảng cáo, có 2s bất tử. Dùng xong là hết (trong run). Không tính vào giới hạn hồi sinh bằng quảng cáo. |
+| 12 | Ground Slam | **Bỏ** (có thể thêm lại sau). |
+| 13 | Hồi lần phóng | Ăn quả hoặc diệt quái → hồi 1 lần phóng trên không, không vượt tối đa. Chạm đất/platform → hồi đầy **và** reset combo. |
+| 14 | Đếm combo | Mỗi lần phóng +1 combo, kể cả lần phóng đầu từ mặt đất. Chỉ chạm đất mới reset. |
+| 15 | Diệt quái | Đáp/phóng trúng quái **từ phía trên** → quái chết, người chơi nảy lên. Chạm cạnh hoặc từ dưới → người chơi chết. |
+| 16 | Điểm | Quả **10**, quái **25** (trước combo). Hệ số combo áp dụng **tại thời điểm** ăn quả/diệt quái. Fruit Coin nhặt được là coin trực tiếp, **không** cộng điểm. |
+| 17 | Điểm độ cao | 1 điểm / 1 unit, tính theo độ cao **cao nhất** đã đạt trong ải (rơi xuống leo lại không tính lại). Không nhân combo. |
+| 18 | Speed Rush | Giới hạn **90 giây**. Hết giờ → bảng hồi sinh: xem quảng cáo = **+15 giây** (hồi sinh tại chỗ – *giả định của Claude*), tính là lần hồi sinh quảng cáo của ải đó; không xem → Game Over. Không thưởng thời gian còn lại. |
+| 19 | Fruit Challenge cũ | **Bỏ hẳn.** Quả rải dọc đường đi. Giữ enum `FruitType`. |
+| 20 | Boss (ải 4) | Thắng ải = tới Portal ở 150 units. Boss là nguồn nguy hiểm. Đáp lên **điểm yếu 3 lần** → boss biến mất, **+500 điểm** (tính như điểm diệt quái → có nhân combo – *giả định của Claude*). |
+| 21 | Coin cuối run | `coin = floor((coinNhặt + điểm/100) × (1 + buffCoinSkin + buffCoinRoguelike) × (2 nếu thắng cả 4 ải, ngược lại 1))`. `điểm/100` không làm tròn riêng. |
+| 22 | Coin khi thua | `coin = floor((coinNhặt + điểm/100) × (1 + buffCoinSkin))` – không ×2, không buff coin roguelike. |
+| 23 | Hồi sinh bằng quảng cáo | Tối đa **1 lần mỗi ải**. Hồi sinh ở checkpoint gần nhất; chưa chạm checkpoint → điểm bắt đầu ải. Sau hồi sinh: combo reset, điểm giữ nguyên, 2s bất tử. |
+| 24 | Checkpoint | Đặt khoảng mỗi **50 units** độ cao. |
+| 25 | Gacha – Legendary trùng | Chấp nhận cho bản đầu: Legendary trùng → hoàn tiền như skin trùng khác. |
+| 26 | Gacha – hoàn tiền | Hoàn **50% giá thực trả mỗi lượt**: lượt lẻ 250, mỗi lượt trong gói x10 **225**. Pity chỉ reset khi ra Legendary (kể cả Legendary trùng). |
+| 27 | Lưu trữ | `SaveSystem` JSON cho mọi dữ liệu. `FTUE_Completed` ghi **cả** vào JSON lẫn PlayerPrefs. |
+| 28 | Random biome run sau | Chọn trong các biome đã mở; **không trùng** biome của run liền trước nếu đã mở ≥ 2 biome. Không bắt buộc quay lại biome vừa thua. |
+| 29 | Huy hiệu | Mỗi lần thắng trọn run +1 Huy hiệu, kể cả biome đã thắng trước đó. |
+| 30 | Buff roguelike | Tăng lực phóng **+10%**/lần chọn; trường hút trái cây bán kính **2 units**; mở rộng phạm vi dây (Co-op) **+20%** *(tạm, chỉnh ở Phase 5)*; được cộng dồn khi chọn trùng. Buff "+% lực phóng" (skin Epic và roguelike) nhân vào hệ số lực, áp dụng ở mọi độ kéo. Mật độ spawn và mọi số liệu buff nằm trong `GameBalance` để chỉnh sau. |
+
+## 11. Đặc tả `GameBalance` (ScriptableObject)
+Một asset duy nhất `Assets/_Project/Data/GameBalance.asset`. Code không được hard-code các số dưới đây. "Khởi đầu" = giá trị ban đầu, chỉnh tự do.
+
+| Nhóm | Trường | Giá trị | Nguồn |
+|---|---|---|---|
+| Phóng | `maxAirLaunches` | 2 | §2 |
+| | `launchForce`, `maxDragDistance`, `aimSlowMoScale` | 12 / 3 / 0.2 (khởi đầu, lấy từ code cũ) | LEGACY |
+| | `launchRefillOnFruit`, `launchRefillOnKill` | 1 / 1 | #13 |
+| | `stompNormalThreshold` | 0.5 (pháp tuyến va chạm y > 0.5 = từ trên) | #15, LEGACY |
+| | `stompBounceVelocity` | 6 (khởi đầu) | LEGACY |
+| Combo | `comboStartLaunches` / `comboStartMultiplier` | 5 / 1.5 | §4 |
+| | `comboMaxLaunches` / `comboMaxMultiplier` | 10 / 2.0 | §4 |
+| Điểm | `fruitPoints`, `enemyKillPoints`, `bossKillPoints` | 10 / 25 / 500 | #16, #20 |
+| | `heightPointsPerUnit` | 1 | §4, #17 |
+| Ải | `stageHeights` (SpeedRush/Survival/Hybrid/Boss) | 150 / 250 / 300 / 150 | §3 |
+| | `speedRushTimeLimit`, `speedRushReviveBonusSeconds` | 90 / 15 | #18 |
+| | `checkpointSpacing` | 50 | #24 |
+| | `bossWeakPointHits` | 3 | #20 |
+| Spawn (mỗi loại ải) | `fruitRate` / `enemyRate` / `hazardRate` (%) | SpeedRush 100/0/0 · Survival 10/50/40 · Hybrid 50/25/25 · Boss 40/30/30 (khởi đầu, từ LevelConfig cũ) | #30, LEGACY |
+| | `spawnIntervalY` | 5 (khởi đầu) | LEGACY |
+| Hồi sinh | `reviveCountdownSeconds` | 5 | §7 |
+| | `reviveInvulnerableSeconds` | 2 | §7 |
+| | `adRevivesPerStage` | 1 | #23 |
+| Kinh tế | `pointsPerFruitCoin` | 100 | §5 |
+| | `fullRunCoinMultiplier`, `badgesPerFullRun` | 2 / 1 | §5, #29 |
+| Gacha | `singlePullCost`, `tenPullCost` | 500 / 4.500 | §6 |
+| | `rates` Common/Rare/Epic/Legendary | 70 / 20 / 9 / 1 (%) | §6, #2 |
+| | `pityPulls` | 50 | §6, #1 |
+| | `duplicateRefundRatio` | 0.5 (trên giá thực trả mỗi lượt) | #26 |
+| Shop | `shopPrices` Common/Rare/Epic/Legendary | 2.000 / 4.000 / 7.000 / 10.000 | #8 |
+| Buff skin | Rare | +5% coin | §6 |
+| | Epic | +5% lực phóng, +5% coin | §6 |
+| | Legendary | +1 lần phóng trên không, +10% coin, +1 khiên/ải | §6, #10 |
+| Buff roguelike | `launchForceBonus`, `fruitMagnetRadius`, `ropeRangeBonus`, `extraLifeCount` | +10% / 2 / +20% / 1 | #11, #30 |
+| | `buffChoicesPerStage` | 3 | §7 |
+| Co-op | `teamRescueBonusPerSave`, `teamMultiplierCap` | 0.1 / 1.5 | #3 |

@@ -7,7 +7,7 @@ Tick `[x]` khi xong. Ghi chú ngắn vào `docs/CHANGELOG.md`.
 ## Phase 0 – Dọn nền & đường ống asset
 **Xong khi:** project compile 0 lỗi, toàn bộ art Poinpy đã import đúng PPU/pivot, có Animator cho Player 8 skin + 1 quái chạy được trong scene test.
 - [ ] Tạo branch `v2-rebuild`; thêm `.gitattributes` Git LFS; thêm `Logs/` vào `.gitignore`.
-- [ ] Audit `Assets/Scripts/` → `docs/LEGACY_AUDIT.md`: mỗi script ghi **Giữ logic / Viết lại / Bỏ** + lý do (đối chiếu GDD_v2).
+- [x] Audit `Assets/Scripts/` → `docs/LEGACY_AUDIT.md`: mỗi script ghi **Giữ logic / Viết lại / Bỏ** + lý do (đối chiếu GDD_v2).
 - [ ] Tạo cấu trúc `Assets/_Project/` theo CLAUDE.md, asmdef `Poinpy.Runtime`, `Poinpy.Editor`, `Poinpy.Tests.EditMode`.
 - [ ] `PoinpyAssetPostprocessor` (áp import settings theo ASSET_MAP + Strips_Manifest).
 - [ ] Editor `Poinpy/Art/Slice Strips` và `Poinpy/Art/Generate Animations` (clip + controller gốc + override mỗi skin/quái/boss).

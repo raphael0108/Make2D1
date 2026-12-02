@@ -1,2 +1,6 @@
 # CHANGELOG
 
+## 2026-12-02 – Phase 0
+- Thêm `docs/LEGACY_AUDIT.md`: đánh giá 33 script legacy (11 giữ logic / 17 viết lại / 5 bỏ), danh sách prefab/scene/asset cũ cần bỏ, 17 câu hỏi mở về GDD_v2.
+- Chốt quyết định thiết kế vào `GDD_v2.md` §10 (#9–#30: chết 1 phát, khiên, combo/hồi phóng, điểm, Speed Rush 90s, boss, công thức coin, hồi sinh, gacha hoàn tiền, lưu trữ, random biome, Huy hiệu, buff) và thêm §11 đặc tả trường `GameBalance`.
+
