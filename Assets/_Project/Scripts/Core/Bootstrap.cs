@@ -27,6 +27,8 @@ namespace Poinpy.Core
 
             Instance = this;
             DontDestroyOnLoad(gameObject);
+
+            SaveSystem.Create(gameObject, balance != null ? balance.defaultSkinId : SaveData.DefaultSkinId);
         }
 
         private void Start()
