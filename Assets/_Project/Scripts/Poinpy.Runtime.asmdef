@@ -1,7 +1,10 @@
 {
     "name": "Poinpy.Runtime",
     "rootNamespace": "Poinpy",
-    "references": [],
+    "references": [
+        "Cinemachine",
+        "UnityEngine.UI"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

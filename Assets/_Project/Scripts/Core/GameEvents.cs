@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace Poinpy.Core
 {
@@ -8,7 +9,40 @@ namespace Poinpy.Core
         public static event Action<SceneId> SceneLoadStarted;
         public static event Action<SceneId> SceneLoaded;
 
+        // Gameplay – player
+        /// <summary>Tham số: phóng từ mặt đất?</summary>
+        public static event Action<bool> PlayerLaunched;
+        public static event Action PlayerLanded;
+        public static event Action<DeathCause> PlayerDied;
+        public static event Action PlayerRespawned;
+
+        // Gameplay – thu thập / chiến đấu (vị trí thế giới dùng cho thông báo nổi)
+        public static event Action<FruitType, Vector3> FruitCollected;
+        public static event Action<Vector3> CoinCollected;
+        public static event Action<Vector3> EnemyKilled;
+        public static event Action<Vector3> CheckpointActivated;
+
+        // Ải – HUD nghe các event này
+        public static event Action<int> ScoreChanged;
+        /// <summary>Số lần phóng combo, hệ số hiện tại.</summary>
+        public static event Action<int, float> ComboChanged;
+        public static event Action<int> StageCoinsChanged;
+
         internal static void RaiseSceneLoadStarted(SceneId id) => SceneLoadStarted?.Invoke(id);
         internal static void RaiseSceneLoaded(SceneId id) => SceneLoaded?.Invoke(id);
+
+        internal static void RaisePlayerLaunched(bool fromGround) => PlayerLaunched?.Invoke(fromGround);
+        internal static void RaisePlayerLanded() => PlayerLanded?.Invoke();
+        internal static void RaisePlayerDied(DeathCause cause) => PlayerDied?.Invoke(cause);
+        internal static void RaisePlayerRespawned() => PlayerRespawned?.Invoke();
+
+        internal static void RaiseFruitCollected(FruitType type, Vector3 position) => FruitCollected?.Invoke(type, position);
+        internal static void RaiseCoinCollected(Vector3 position) => CoinCollected?.Invoke(position);
+        internal static void RaiseEnemyKilled(Vector3 position) => EnemyKilled?.Invoke(position);
+        internal static void RaiseCheckpointActivated(Vector3 respawnPoint) => CheckpointActivated?.Invoke(respawnPoint);
+
+        internal static void RaiseScoreChanged(int score) => ScoreChanged?.Invoke(score);
+        internal static void RaiseComboChanged(int count, float multiplier) => ComboChanged?.Invoke(count, multiplier);
+        internal static void RaiseStageCoinsChanged(int coins) => StageCoinsChanged?.Invoke(coins);
     }
 }

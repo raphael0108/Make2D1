@@ -30,6 +30,28 @@ namespace Poinpy.Core
         public float stompNormalThreshold = 0.5f;
         [Tooltip("Vận tốc nảy lên sau khi diệt quái (khởi đầu từ code cũ).")]
         public float stompBounceVelocity = 6f;
+        [Tooltip("Phóng từ mặt đất có trừ 1 lần phóng không? false = đất miễn phí + maxAirLaunches lần trên không (§2). Code cũ = true.")]
+        public bool groundLaunchConsumesCharge = false;
+        [Tooltip("Kéo ngắn hơn khoảng này (units) khi thả = huỷ, không phóng (khởi đầu – Claude đặt).")]
+        public float minDragDistance = 0.3f;
+
+        [Header("Vật lý Player (khởi đầu từ prefab Player_P1 cũ)")]
+        public float playerGravityScale = 1f;
+        public float playerMass = 1f;
+        public float playerColliderRadius = 0.5f;
+
+        [Header("Đường ngắm (khởi đầu từ code cũ)")]
+        public int trajectoryPoints = 15;
+        [Tooltip("Bước thời gian giữa 2 điểm đường ngắm, giây mô phỏng.")]
+        public float trajectoryTimeStep = 0.05f;
+
+        [Header("Quái / Camera (khởi đầu – Claude đặt)")]
+        [Tooltip("Tốc độ đi tuần của Slime, units/s.")]
+        public float slimeMoveSpeed = 1f;
+        [Tooltip("Orthographic size camera dọc (nửa chiều cao màn hình, units).")]
+        public float cameraOrthoSize = 9f;
+        [Tooltip("Tạm (thay bằng RevivePanel ở phiên sau): chết → tự hồi sinh sau N giây.")]
+        public float devAutoRespawnDelay = 1f;
 
         [Header("Combo (§4, #14)")]
         [Tooltip("Hệ số khi combo dưới comboStartLaunches (0–4 lần: ×1.0).")]

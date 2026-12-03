@@ -1,0 +1,126 @@
+# PHASE 1 – Tiến độ (phiên 1/3)
+
+> Bàn giao giữa các phiên Claude Code. Phiên 1 (2026-12-02 → 12-03) **dừng giữa chừng**: code đã viết **CHƯA compile thử lần nào**, chưa có test, chưa có Editor builder. Commit `wip(phase1): player core (chưa compile)`.
+> Phiên sau: đọc file này + CLAUDE.md, rồi làm tiếp mục "Việc còn lại" theo đúng thứ tự.
+
+## 1. Phạm vi phiên 1 (người dùng giao)
+1. Xem contact sheet, điền cột `role` trong `sprite_roles.csv` cho quả (≥4), Fruit Coin, tile/platform Khu Vườn, vực/bẫy, checkpoint, portal; đánh dấu dòng không chắc.
+2. PlayerLauncher (kéo-thả, đường ngắm, slow-mo, 2 lần phóng trên không, hồi khi chạm đất, ăn quả/diệt quái hồi 1 lần), ComboTracker, ScoreCalculator, quả, Fruit Coin, Slime (đáp từ trên = diệt), KillZone, Checkpoint, tilemap Khu Vườn + nền parallax, camera đi lên theo người chơi.
+3. Tái dùng logic theo `docs/LEGACY_AUDIT.md` nhưng viết mới vào `_Project`, không phụ thuộc script legacy.
+4. Test EditMode cho combo + công thức điểm GDD §4 + §10.
+5. Menu `Poinpy/Build/Game Scene` dựng màn thử Khu Vườn cao ~60 units.
+6. Kết thúc: compile 0 lỗi, test pass, thứ tự menu cần bấm, checklist test tay cảm giác phóng (lực, slow-mo, đường ngắm) kèm tên thông số GameBalance.
+
+HUD, Revive panel, Game Over, Hub, SaveSystem, xoá legacy = phiên 2–3 (không làm ở phiên 1).
+
+## 2. Kế hoạch đã duyệt ("ok" của người dùng, không sửa gì)
+
+### A. sprite_roles.csv — ĐÃ XONG
+Dòng không chắc có `notes` bắt đầu bằng `UNSURE:` → người dùng cần xem lại.
+| Role | File | Chắc? |
+|---|---|---|
+| Fruit_Strawberry / Grape / Orange / Watermelon | ITM_R1_C1 / C2 / C3 / C4 | Watermelon UNSURE (vệt xanh đậm góc trái trên) |
+| FruitCoin_Static | ITM_R2_C1 | chắc; coin **xoay** dùng strip `Animation_Strips/HUD/Coin/HUD_Coin_Spin_Strip_5f_48px.png` (PPU 100 → scale ~1.8 để ≈0.86 unit) |
+| Tile_Garden_GroundTop | ENV_Platforms_Tile_01 | chắc |
+| Tile_Garden_GroundFill | ENV_Platforms_Tile_03 | chắc |
+| Tile_Garden_PlatformTop (one-way) | ENV_Platforms_Tile_07 | chắc |
+| Tile_Garden_Wall | ENV_Environment_Tile_09 | UNSURE |
+| Tile_Garden_Alt1..4 | ENV_Environment_Tile_03, ENV_Platforms_Tile_02/06/08 | UNSURE |
+| Checkpoint_Inactive / Checkpoint_Active | PORTAL_State_07 / PORTAL_State_05 | UNSURE |
+| Portal_Garden_Idle / Active | PORTAL_Atlas_01 / PORTAL_State_03 (vàng) | UNSURE |
+| Portal_Ice_Idle / Active | PORTAL_Atlas_02 / PORTAL_State_01 | chắc |
+| Portal_Lava_Idle / Active | PORTAL_Atlas_03 / PORTAL_State_02 (tím) | UNSURE |
+| Portal_Boss | PORTAL_State_04 | UNSURE |
+| BG_Garden_Far1..4 | ENV_Environment_Prop_01, _02, ENV_Platforms_Prop_06, _07 | UNSURE (không có ảnh nền thật) |
+| BG_Garden_Near1..4 | ENV_Environment_Prop_11, _12, _16, ENV_Platforms_Prop_09 | UNSURE |
+- **Không có sprite bẫy/gai Khu Vườn** → vực dùng KillZone vô hình.
+- Đã thêm các dòng `Tiles_Environment/Props` vào CSV và thêm `"Tiles_Environment/Props"` vào `ContactSheetBuilder.Folders` (để chạy lại menu Build Contact Sheets không xoá các dòng Props).
+
+### B. Code runtime (`Assets/_Project/Scripts`, namespace `Poinpy.Core` / `Poinpy.Gameplay` / `Poinpy.Run`)
+- Core: `GameEvents` (thêm event gameplay), `TimeScaleService` (slow-mo), `GameBalance` (trường mới), `GameContext`, `DeathCause`, `FruitType`.
+- Logic thuần + test: `ComboRules`/`ComboTracker`, `ScoreRules`/`ScoreCalculator`, `LaunchCharges`.
+- MonoBehaviour: `PlayerLauncher`, `PlayerGroundSensor`, `AimTrajectoryView`, `PlayerAnimator`, `PlayerLife`, `PlayerStomp`, `FruitPickup`, `CoinPickup`, `SpriteFlipbook`, `PatrolEnemy` (prefab Slime), `KillZone`, `Checkpoint`, `RespawnService`, `StageSession`, `ParallaxLayer`, `GameCameraRig`, `DevAutoRespawn`, `DevStageOverlay`.
+
+### C. Editor script
+- `Poinpy/Setup/Configure Layers` (TagManager qua SerializedObject; layer Player, Enemy, Pickup, Hazard, OneWayPlatform; Ground đã có ở index 6) + ma trận va chạm.
+- `SpriteRoles` helper đọc `sprite_roles.csv` theo role.
+- `Poinpy/Build/Gameplay Prefabs` (Player Classic_Cat, Fruit_×4, FruitCoin, Slime, Checkpoint + Tile asset ở `Data/Tiles/Garden/`).
+- `Poinpy/Build/Game Scene` (ghi đè `Game.unity`, hỏi xác nhận).
+
+### D. Trường mới GameBalance — ĐÃ THÊM
+`groundLaunchConsumesCharge=false`, `minDragDistance=0.3`*, `playerGravityScale=1`, `playerMass=1`, `playerColliderRadius=0.5`, `trajectoryPoints=15`, `trajectoryTimeStep=0.05`, `slimeMoveSpeed=1`*, `cameraOrthoSize=9`*, `devAutoRespawnDelay=1`* (* = Claude tự đặt, không có trong GDD; số không dấu * lấy từ legacy). Asset `GameBalance.asset` cũ sẽ nhận giá trị mặc định của field mới khi Unity load.
+
+### E. Test EditMode (chưa viết)
+`ComboTrackerTests`, `ScoreCalculatorTests`, `LaunchChargesTests` (chi tiết ở mục 4).
+
+## 3. File đã viết / sửa (phiên 1)
+| File | Trạng thái |
+|---|---|
+| `Assets/Art/Poinpy/_Manifests/sprite_roles.csv` | xong |
+| `Assets/_Project/Scripts/Editor/Art/ContactSheetBuilder.cs` | thêm folder Props |
+| `Assets/_Project/Scripts/Poinpy.Runtime.asmdef` | thêm reference `Cinemachine`, `UnityEngine.UI` (đã bỏ BOM) |
+| `Assets/_Project/Scripts/Editor/Poinpy.Editor.asmdef` | thêm reference `Cinemachine` |
+| `Core/GameBalance.cs` | thêm field mục D |
+| `Core/GameEvents.cs` | thêm PlayerLaunched(bool fromGround), PlayerLanded, PlayerDied(DeathCause), PlayerRespawned, FruitCollected(FruitType, Vector3), CoinCollected, EnemyKilled, CheckpointActivated(Vector3 respawnPoint), ScoreChanged(int), ComboChanged(int, float), StageCoinsChanged(int) + các hàm `internal Raise*` |
+| `Core/DeathCause.cs` | Fall, Enemy, Hazard, BossProjectile, TimeUp |
+| `Core/FruitType.cs` | Strawberry, Grape, Orange, Watermelon (đặt ở Core vì GameEvents dùng) |
+| `Core/TimeScaleService.cs` | static; SetSlowMo / ClearSlowMo / SetPaused; fixedDeltaTime scale theo slow-mo |
+| `Core/GameContext.cs` | `[DefaultExecutionOrder(-1000)]`, `GameContext.Balance` = Bootstrap.Balance ?? bản gán trong scene |
+| `Gameplay/Combo/ComboRules.cs`, `ComboTracker.cs` | xong (chưa compile) |
+| `Gameplay/Scoring/ScoreRules.cs`, `ScoreCalculator.cs` | xong (chưa compile) |
+| `Gameplay/Player/LaunchCharges.cs` | xong (chưa compile) |
+| `Gameplay/Player/PlayerGroundSensor.cs` | xong (chưa compile) |
+| `Gameplay/Player/PlayerLife.cs` | xong (chưa compile) |
+| `Gameplay/Player/PlayerLauncher.cs` | xong (chưa compile) |
+| `Gameplay/Player/AimTrajectoryView.cs` | xong (chưa compile) |
+
+API đã có (để file sau dùng đúng):
+- `PlayerLauncher`: `Charges`, `IsAiming`, `ForceMultiplier`, `InputEnabled`, `CanLaunch`, `RefillCharges(int)`, `CancelAim()`, `AimDirection`, event `Launched(bool)`, `AimStarted`. Serialized: `aimView`, `bodyCollider`. Tự đọc `GameContext.Balance` ở `Start`, đặt `rb.gravityScale/mass`. Landed → `Charges.RefillAll()` + `GameEvents.RaisePlayerLanded()`.
+- `PlayerGroundSensor`: `IsGrounded`, `GroundMask`, `SuppressAfterLaunch()`, `ResetState()`, event `Landed`. Serialized: `groundMask` (phải gồm Ground + OneWayPlatform), `bodyCollider`, `graceAfterLaunch=0.1`.
+- `PlayerLife`: `IsDead`, `IsInvulnerable`, `LastCause`, `Die(DeathCause)` (bất tử không chặn `Fall`), `RespawnAt(Vector3, float invulSeconds)`, `SetInvulnerable(float)`, event `Died`, `Respawned`. Serialized: `spriteRenderer` (nhấp nháy).
+- `AimTrajectoryView.Show(origin, velocity, gravity, touchWorld, dragWorld, maxDrag, valid, pointCount, timeStep)` / `Hide()`. Serialized: `trajectory`, `rangeCircle`, `dragLine` (LineRenderer).
+
+## 4. Việc còn lại (đúng thứ tự)
+1. **Runtime còn thiếu** (namespace `Poinpy.Gameplay` trừ khi ghi khác):
+   1. `Player/PlayerAnimator` – `Animator.Play` state của `Player_Base`: Idle, Aim, Launch(→Fly tự động), Fly, Fall, Land(→Idle tự động), Die. Chạm đất từ trên không → Land rồi để controller tự sang Idle (không Play Idle đè). vy>0.1 → Fly, ngược lại Fall. `flipX` theo vx / hướng ngắm.
+   2. `Player/PlayerStomp` – `OnCollisionEnter2D` với `PatrolEnemy`: có contact `normal.y > stompNormalThreshold` → `enemy.Kill()`, `rb.velocity.y = stompBounceVelocity`, `RefillCharges(launchRefillOnKill)`, `GameEvents.RaiseEnemyKilled`; ngược lại `life.Die(DeathCause.Enemy)`. Bỏ qua nếu dead.
+   3. `Fruit/FruitPickup` (trigger; `GetComponentInParent<PlayerLauncher>()` → `RefillCharges(launchRefillOnFruit)`, `RaiseFruitCollected`, nhấp nhô nhẹ, huỷ), `Fruit/CoinPickup` (`RaiseCoinCollected`), `Fruit/SpriteFlipbook` (sprites[], fps 10 theo Strips_Manifest).
+   4. `Enemy/PatrolEnemy` – Rigidbody2D Dynamic freezeRotation, mass ~5; đi tuần `slimeMoveSpeed`, raycast xuống trước mép + ra trước gặp tường → quay đầu; `Kill()`: tắt collider, `simulated=false`, Play Hurt → Die (độ dài lấy từ `animationClips` chứa `_Hurt`/`_Die`) → Destroy. Mask đất serialized.
+   5. `Hazard/KillZone` – trigger → `PlayerLife.Die(DeathCause.Fall)`.
+   6. `Checkpoint/Checkpoint` – trigger, sprite inactive/active, kích hoạt 1 lần, `RaiseCheckpointActivated(respawnPoint)`. `Checkpoint/RespawnService` – startPoint; điểm = checkpoint kích hoạt gần nhất (mới nhất), chưa có → startPoint (#23).
+   7. `Run/StageSession` (namespace `Poinpy.Run`) – tạo ComboTracker/ScoreCalculator từ GameBalance; nghe PlayerLaunched→RegisterLaunch, PlayerLanded/PlayerRespawned→Reset, FruitCollected→AddFruit(combo.Multiplier), EnemyKilled→AddEnemyKill, CoinCollected→coins++ (AddFruitCoin), Update→UpdateHeight(player.y − startY); raise ScoreChanged/ComboChanged/StageCoinsChanged. Hủy đăng ký ở OnDisable.
+   8. `Camera/ParallaxLayer` – `pos = start + (cam − camStart) × factor` (far 0.8, near 0.4). `Camera/GameCameraRig` – đặt `m_Lens.OrthographicSize = cameraOrthoSize`, nghe PlayerRespawned → `vcam.OnTargetObjectWarped`.
+   9. `Debug/DevAutoRespawn` (tạm, thay bằng RevivePanel phiên 2): PlayerDied → chờ `devAutoRespawnDelay` (realtime) → `RespawnAt(RespawnService point, reviveInvulnerableSeconds)`. `Debug/DevStageOverlay` (OnGUI, `#if UNITY_EDITOR || DEVELOPMENT_BUILD`): điểm, combo ×, coin, số lần phóng còn.
+2. **Test EditMode** (`Assets/Tests/EditMode/`):
+   - `ComboTrackerTests`: mốc 0,4→1.0; 5→1.5; 7→1.7; 10→2.0; 15→2.0; lần phóng đầu tính (#14); Reset.
+   - `ScoreCalculatorTests`: quả 10, quái 25 × combo tại thời điểm; tăng combo sau không đổi điểm đã cộng; 25×1.5=37.5 giữ số thực, DisplayScore floor; 10×1.9 = 19 (không 18); Fruit Coin = 0; độ cao max không tính lại, floor; boss 500 × combo khi `bossKillAppliesCombo`; tổng §4.
+   - `LaunchChargesTests`: Refill không vượt Max (#13), RefillAll, TryConsume hết, SetMax.
+   - Test kiểm tra default GameBalance khớp GDD (có sẵn `GameBalanceTests.cs` – bổ sung nếu cần).
+3. **Editor**: `Setup/LayerSetup` (Configure Layers + `Physics2D.IgnoreLayerCollision`: Pickup chỉ va Player, Enemy–Enemy bỏ), `Art/SpriteRoles`, `Build/GameplayPrefabBuilder`, `Build/GameSceneBuilder`.
+   - Player prefab: root layer Player, Rigidbody2D (interpolate, continuous, freezeRotation), CircleCollider2D radius từ balance offset (0, r) → transform ở chân; child `Visual` (SpriteRenderer frame 0 của `Animation_Strips/Player/Classic_Cat/PLR_Classic_Cat_Idle_Strip_4f_144px.png` + Animator override `Player_Classic_Cat`); child `Aim` với 3 LineRenderer (material Sprites-Default, sortingOrder cao).
+   - Slime: `Animation_Strips/Enemies/Slime/ENM_Slime_Idle_Strip_4f_64px.png`, override `Enemy_Slime`, CapsuleCollider2D ngang ~(1.0, 0.7) offset (0, 0.35).
+   - Fruit scale ~0.7; Checkpoint scale ~0.6 (sprite cao 129px@38).
+   - Tile asset `colliderType = Grid`.
+   - Scene: camera nền trời (0.62, 0.85, 0.98) + CinemachineBrain; vcam FramingTransposer (ScreenY ~0.62, dead zone nhỏ) + Confiner2D (PolygonCollider2D x[-6,6], y[-6,66]); Grid: tilemap Ground (layer Ground, TilemapCollider2D + Composite + Rigidbody2D Static) và Platforms (layer OneWayPlatform, Composite usedByEffector + PlatformEffector2D one-way); lòng màn x −5..4 (10 ô), tường ô x=−6 và x=5; sàn hàng y=−1 (top), −2,−3 (fill), vực ô x=0..1 + KillZone (y≈−6, rộng 14); platform hàng ô y=3,7,11,…,43, 55 xoay vòng các đoạn x [(-5,-2),(1,4),(-2,1),(-5,-3),(2,4),(-1,2)], bỏ hàng cách checkpoint ≤2; hàng checkpoint ô y=49 rộng x −4..3 (mặt trên = 50 = `checkpointSpacing`); hàng đỉnh ô y=59 rộng + Portal_Garden_Idle trang trí (chưa có logic). ~20 quả xoay vòng loại, ~6 coin, 3 Slime trên platform dài ≥4. Player tại (−3, 0). GameContext (gán balance), StageSession, RespawnService, DevAutoRespawn, DevStageOverlay, DevSceneSwitcher. Parallax far (factor 0.8, sortingOrder −100, scale 2, tint nhạt, y −10..22) và near (0.4, −50, y −10..46).
+4. **Kiểm tra**: người dùng đóng Unity → chạy batchmode trong CLAUDE.md → sửa đến 0 `error CS`, test pass. (Chưa chạy lần nào.)
+5. **Docs**: ROADMAP – tick `[x]` mục ComboTracker/ScoreCalculator; các mục Player / Quả-Slime-Checkpoint / Tilemap ghi "code xong – chờ test tay". CHANGELOG 1–3 dòng. Xoá hoặc cập nhật file này.
+6. **Commit** nhỏ theo module, không push.
+7. **Báo người dùng**: thứ tự menu (Configure Layers → Generate Animations nếu cần → Build Gameplay Prefabs → Build Game Scene → Play Game.unity) + checklist test tay kèm tên trường GameBalance (`launchForce`, `maxDragDistance`, `minDragDistance`, `aimSlowMoScale`, `playerGravityScale`, `trajectoryPoints`, `trajectoryTimeStep`, `maxAirLaunches`, `groundLaunchConsumesCharge`, `stompBounceVelocity`, `stompNormalThreshold`, `slimeMoveSpeed`, `cameraOrthoSize`).
+
+## 5. Quyết định / giả định trong phiên 1
+1. **Phóng từ mặt đất không trừ lượt** (`groundLaunchConsumesCharge=false`) → đất + 2 lần trên không, hiểu theo chữ GDD §2. Legacy thì trừ (= đất + 1). Người dùng không phản đối khi duyệt plan.
+2. **Lực phóng giữ số legacy** `launchForce 12 × maxDrag 3` = 36 u/s (đỉnh khoảng 66 unit, quá mạnh). Đây là thông số đầu tiên cần chỉnh: `launchForce` khoảng 5–6 hoặc `playerGravityScale` khoảng 2–3.
+3. **Tổng điểm là số thực** (double); mỗi lần cộng làm tròn 2 chữ số để bỏ sai số float; HUD hiện `DisplayScore` = floor. Lý do: công thức coin #21 dùng `điểm/100` không làm tròn riêng.
+4. **Điểm độ cao** = floor(độ cao max so với điểm bắt đầu ải × `heightPointsPerUnit`).
+5. **Độ kéo đo theo pixel màn hình**, quy ra unit bằng `Screen.height / (2 × orthoSize)`, nên camera trôi khi slow-mo không làm lệch hướng ngắm.
+6. **Kéo dưới `minDragDistance` (0.3) khi thả = huỷ**, không phóng và không trừ lượt.
+7. **Bắt đầu ngắm chỉ khi `CanLaunch`** (đang đứng đất với phóng đất miễn phí, hoặc còn lượt). Chạm lên UI (EventSystem) thì bỏ qua. Hỗ trợ cả touch (theo fingerId) lẫn chuột.
+8. **Bỏ qua mặt đất 0.1s sau khi phóng** để lần phóng ngang không bị reset combo/lượt ngay.
+9. **Bất tử không chặn rơi vực** (giống giả định khiên #10). Bất tử nhấp nháy alpha 0.35 mỗi 0.1s.
+10. **Diệt quái** chỉ dùng pháp tuyến contact (`normal.y > 0.5`, như legacy). Đáp lên quái không tính là chạm đất, nên combo không reset.
+11. **Không có sprite bẫy/nền** → vực dùng KillZone vô hình; parallax ghép từ props.
+12. Đặt `FruitType`/`DeathCause` trong `Poinpy.Core`, vì `GameEvents` (Core) dùng. Code gameplay chung namespace `Poinpy.Gameplay` (không tách theo thư mục) để tránh trùng tên namespace/class (vd. `Checkpoint`).
+13. Thêm reference `Cinemachine` vào Runtime asmdef, để `GameCameraRig` gọi `OnTargetObjectWarped` khi hồi sinh.
+14. Checkpoint chỉ đặt theo `checkpointSpacing` (50), nên màn thử 60 unit có đúng 1 checkpoint ở y=50. Hồi sinh trước đó dùng điểm đầu ải.
+15. `DevAutoRespawn` là tạm, thay cho bảng hồi sinh tới khi phiên 2 làm RevivePanel.
+16. Công thức coin #21/#22 để `RunRewards` ở Phase 2, không làm ở Phase 1.

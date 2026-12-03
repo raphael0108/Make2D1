@@ -22,6 +22,7 @@ namespace Poinpy.Editor.Art
             "Portals",
             "VFX/InGame_Effects",
             "Tiles_Environment/Tiles_32x32",
+            "Tiles_Environment/Props",
         };
 
         private const int Columns = 8;
