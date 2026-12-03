@@ -37,12 +37,14 @@ Assets/Tests/EditMode/
 ## Kiểm tra sau mỗi thay đổi (bắt buộc)
 Đóng Unity Editor trước khi chạy batchmode (project đang mở sẽ bị khoá). Nếu project đang bị Unity Editor mở (lock), DỪNG và yêu cầu người dùng đóng Unity; không tạo bản sao project.
 ```bash
-# compile + chạy EditMode tests (Windows, sửa đường dẫn Unity nếu khác)
-"C:/Program Files/Unity/Hub/Editor/2022.3.62f3/Editor/Unity.exe" -batchmode -nographics -projectPath . \
-  -runTests -testPlatform EditMode -testResults Logs/editmode.xml -logFile Logs/unity.log
+# compile + EditMode + PlayMode (Windows, sửa đường dẫn Unity nếu khác). Chạy CẢ HAI, tuần tự (cùng project, không chạy song song).
+U="C:/Program Files/Unity/Hub/Editor/2022.3.62f3/Editor/Unity.exe"
+"$U" -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults Logs/editmode.xml -logFile Logs/unity_edit.log
+"$U" -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults Logs/playmode.xml -logFile Logs/unity_play.log
 ```
-- Đọc `Logs/unity.log` tìm `error CS` → sửa đến khi 0 lỗi.
-- Logic thuần (gacha, pity, combo, điểm, quy đổi coin, save) phải có **EditMode test**.
+- PlayMode **không** dùng `-nographics` (cần render/UI). Test ở `Assets/Tests/PlayMode/` (asmdef `Poinpy.Tests.PlayMode`): smoke Boot→Hub→Game + ép chuyển ải tới RunComplete, fail nếu có Error/Exception. Test sao lưu/khôi phục `save.json`.
+- Đọc `Logs/unity_edit.log` / `Logs/unity_play.log` và `Logs/*.xml` tìm `error CS` → sửa đến khi 0 lỗi.
+- Mọi thứ phụ thuộc thứ tự Awake/Start giữa component: khởi tạo trong `Awake` (API gọi từ ngoài phải dùng được ngay sau Awake). Logic thuần (gacha, pity, combo, điểm, quy đổi coin, save) phải có **EditMode test**.
 - Phần không test tự động được (cảm giác điều khiển, UI) → ghi checklist "cần test tay" ở cuối câu trả lời.
 
 ## Quy ước code

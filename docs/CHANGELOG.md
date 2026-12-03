@@ -55,3 +55,7 @@
 ## 2026-12-04 – Phase 2, phiên 2b (xong code, chờ test tay)
 - `RunDirector` + `StageBuilder` thay màn thử 60u: `GameSceneBuilder` chỉ dựng hệ thống (camera, player, KillZone, StageBuilder, RunDirector, UI) và tự sinh thử 4 loại ải Khu Vườn để kiểm tra (validator, collider, item không chồng đất, mọi field đã gán). Sửa lỗi builder: `NewScene` huỷ ScriptableObject đã nạp → nạp lại sau khi tạo scene.
 - UI Game: `RunCompletePanel`, `HeightProgressBar` (mốc checkpoint), nhãn "Khu Vườn – Ải n/4" (`hud.stage_label`), `ScreenFader`; key `runcomplete.*` trong `strings.csv`; font có dấu "–" (test `Charset_HasEnDashUsedByStageLabel`). 342 test pass.
+
+## 2026-12-04 – Sửa lỗi 2b (NRE khi vào Game) + PlayMode tests
+- Gốc lỗi: `PlayerLauncher` tạo `Charges`/đăng ký event trong `Start`, còn `RunDirector.Start` gọi `ResetForStage()` trước đó (thứ tự Start không đảm bảo) → NRE. Chuyển khởi tạo sang `Awake`; rà `PlayerLife`/`RespawnService`/`StageSession`/`GameCameraRig`: đã khởi tạo ở Awake, không cùng lỗi.
+- Thêm `Poinpy.Tests.PlayMode` (smoke Boot→Hub→Game 3s + ép Portal 4 lần tới RunComplete, fail nếu có Error/Exception; sao lưu/khôi phục `save.json`). Đã xác nhận test fail khi hoàn nguyên fix. CLAUDE.md ghi lệnh chạy EditMode + PlayMode. 342 EditMode + 2 PlayMode pass.

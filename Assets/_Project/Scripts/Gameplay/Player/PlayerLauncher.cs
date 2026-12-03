@@ -47,6 +47,10 @@ namespace Poinpy.Gameplay
         public event Action<bool> Launched;
         public event Action AimStarted;
 
+        /// <summary>
+        /// Mọi thứ <see cref="RunDirector"/> có thể gọi sớm (<see cref="ResetForStage"/> trong Start của nó) phải sẵn sàng
+        /// ngay sau Awake – thứ tự Start giữa các component không được đảm bảo.
+        /// </summary>
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
@@ -54,15 +58,10 @@ namespace Poinpy.Gameplay
             life = GetComponent<PlayerLife>();
             dive = GetComponent<PlayerDive>();
             if (bodyCollider == null) bodyCollider = GetComponent<Collider2D>();
-        }
 
-        private void Start()
-        {
             balance = GameContext.Balance;
-            cam = Camera.main;
             Charges = new LaunchCharges(balance != null ? balance.maxLaunches : 2);
             Charges.Changed += OnChargesChanged;
-            OnChargesChanged();
             if (balance != null)
             {
                 rb.gravityScale = balance.playerGravityScale;
@@ -71,13 +70,25 @@ namespace Poinpy.Gameplay
 
             ground.Landed += OnLanded;
             life.Respawned += OnRespawned;
-            life.Died += _ => CancelAim();
+            life.Died += OnDied;
         }
+
+        private void Start()
+        {
+            cam = Camera.main;
+            OnChargesChanged(); // HUD đã đăng ký event ở Awake/OnEnable của nó
+        }
+
+        private void OnDied(DeathCause _) => CancelAim();
 
         private void OnDestroy()
         {
             if (ground != null) ground.Landed -= OnLanded;
-            if (life != null) life.Respawned -= OnRespawned;
+            if (life != null)
+            {
+                life.Respawned -= OnRespawned;
+                life.Died -= OnDied;
+            }
         }
 
         private void OnDisable() => CancelAim();
