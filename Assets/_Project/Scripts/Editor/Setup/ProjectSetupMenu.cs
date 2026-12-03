@@ -1,6 +1,5 @@
 using System.Linq;
 using Poinpy.Core;
-using Poinpy.Core.Debugging;
 using Poinpy.Editor.Art;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -66,7 +65,6 @@ namespace Poinpy.Editor.Setup
             {
                 var scene = NewScene();
                 CreateCamera(color);
-                new GameObject("DevSceneSwitcher").AddComponent<DevSceneSwitcher>();
                 EditorSceneManager.SaveScene(scene, SceneLoader.GetScenePath(id));
             }
 

@@ -30,7 +30,7 @@
 
 ## 2026-12-03 – Phase 1 (phiên 2, phần 1/3)
 - `SaveSystem` JSON (`Core/Save/`): version + migrate, ghi tmp → `File.Replace` + `.bak`, FTUE ghi cả PlayerPrefs, import PlayerPrefs game cũ; `Bootstrap` tạo service. Bảng chuỗi vi/en (`strings.csv`, `Localization`, `LocalizedText`); menu `Poinpy/Build/UI Font` (cần chép font vào `Assets/_Project/Fonts/`); menu `Poinpy/Play From Boot` (Editor). 178 EditMode test pass.
-- Kế hoạch đã duyệt cho cụm 3 (HUD/Pause/Hồi sinh/Game Over), 4 (Hub), 6 (xoá legacy) ghi ở `PHASE1_PROGRESS.md` mục 0b.
+- Kế hoạch đã duyệt cho cụm 3 (HUD/Pause/Hồi sinh/Game Over), 4 (Hub), 6 (xoá legacy) ghi ở `docs/archive/PHASE1_PROGRESS.md` mục 0b.
 
 ## 2026-12-03 – Phase 1 (phiên 2, phần 2/3: cụm 3)
 - HUD, Pause (Esc/Back), bảng hồi sinh (đếm ngược 5s thật, 1 lần xem quảng cáo/ải, nền alpha 0.6), Game Over, `FakeRewardedAd`, chữ nổi; `GameFlowController` + `RunRewards` (chốt coin #22 đúng 1 lần mọi lối thoát) + `ReviveRules`. Menu `Poinpy/Build/Game UI` (GameSceneBuilder cũng tự gọi). Xoá `DevAutoRespawn` và `devAutoRespawnDelay`. 188 test pass.
@@ -40,3 +40,8 @@
 
 ## 2026-12-03 – Phase 1 (sửa sau test tay cụm 3/4)
 - Camera Solo: X cố định giữa màn chơi, chỉ theo Y; `orthographicSize = ((levelWidth + cameraWidthMargin)/2)/aspect` (`CameraFraming`, `GameBalance.levelWidth` = 12, `cameraWidthMargin` = 0.4), tự cập nhật khi đổi kích thước màn hình. Popup Hub/Pause/Hồi sinh/Game Over dùng thẻ đục + VerticalLayoutGroup, nút cùng bề rộng, chữ nút tự co; `GameFlowController` chỉ hiện một panel mỗi trạng thái (kiểm tra ở Editor/dev build). 195 test pass.
+
+## 2026-12-03 – Phase 1 hoàn thành (cụm 6: xoá legacy)
+- Sửa UI nhỏ: chữ nút "Hồi sinh" dịch phải sau icon, nút Play ở Hub bỏ icon, nút Pause HUD bị khoá khi mở Pause/Hồi sinh/Game Over.
+- Xoá legacy (kèm `.meta`) sau khi quét GUID: `Assets/Scripts/`, `Scenes/SampleScene`, `Terrain/`, `Biome/`, `Level/`, `Art/{Prefabs,Animators,Sprites}`, `Sprites/`, `TilePalette/`, `Physic2d/` (bản dùng nằm ở `Data/Physics/`); 248 GUID, 0 tham chiếu ngoài. Xoá `DevSceneSwitcher`, `DevStageOverlay`. Build Settings chỉ còn Boot/Hub/Game. Chạy lại builder Game/Hub: 0 missing script, 195 test pass.
+- `PHASE1_PROGRESS.md` chuyển vào `docs/archive/`.

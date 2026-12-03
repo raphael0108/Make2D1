@@ -130,7 +130,8 @@ namespace Poinpy.Editor.Build
         }
 
         /// <summary>Nút bo góc tô màu + chữ localize; <paramref name="icon"/> (tuỳ chọn) đặt bên trái chữ.</summary>
-        public static Button Button(Transform parent, string name, string key, Color color, Vector2 size, Sprite icon = null)
+        public static Button Button(Transform parent, string name, string key, Color color, Vector2 size, Sprite icon = null,
+            bool labelRightOfIcon = false)
         {
             var image = Panel(parent, name, color, true);
             image.rectTransform.sizeDelta = size;
@@ -155,6 +156,8 @@ namespace Poinpy.Editor.Build
                 // Rect chữ vẫn full bề rộng, căn Center; lề đối xứng chừa chỗ cho icon nên tâm chữ trùng tâm nút (thẳng hàng với nút không icon).
                 var inset = size.y * 0.9f;
                 label.margin = new Vector4(inset, 0f, inset, 0f);
+                if (labelRightOfIcon) // chữ dài: bắt đầu sau icon + 16px, lề phải nhỏ (không còn căn tâm nút)
+                    label.margin = new Vector4(size.y * 0.15f + size.y * 0.7f + 16f, 0f, 24f, 0f);
             }
             return button;
         }

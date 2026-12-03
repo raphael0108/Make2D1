@@ -27,15 +27,16 @@ MonoBehaviour:
   groundLaunchConsumesCharge: 1
   minDragDistance: 0.3
   tapMaxDuration: 0.2
-  diveSpeed: 15
-  playerGravityScale: 1
+  diveSpeed: 20
+  playerGravityScale: 2
   playerMass: 1
   trajectoryPoints: 15
   trajectoryTimeStep: 0.05
   itemClearance: 1
   slimeMoveSpeed: 1
   cameraOrthoSize: 9
-  devAutoRespawnDelay: 1
+  levelWidth: 12
+  cameraWidthMargin: 0.4
   comboBaseMultiplier: 1
   comboStartLaunches: 5
   comboStartMultiplier: 1.5
@@ -77,6 +78,7 @@ MonoBehaviour:
   reviveCountdownSeconds: 5
   reviveInvulnerableSeconds: 2
   adRevivesPerStage: 1
+  reviveOverlayAlpha: 0.6
   reviveOverlayAlphaMin: 0.5
   reviveOverlayAlphaMax: 0.7
   shieldBlocksFall: 0

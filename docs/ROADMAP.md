@@ -18,16 +18,17 @@ Tick `[x]` khi xong. Ghi chú ngắn vào `docs/CHANGELOG.md`.
 
 ## Phase 1 – Vòng chơi Solo cốt lõi (P0)
 **Xong khi:** từ Hub bấm Play → chơi 1 ải Khu Vườn bằng hình thật → rơi vực → bảng hồi sinh (5s, quảng cáo giả, 2s bất tử ở checkpoint) hoặc Game Over → về Hub.
-- [ ] `PlayerLauncher`: chạm-kéo-thả, đường ngắm, slow-mo, 2 lần phóng trên không, hồi khi chạm đất; animation Idle/Aim/Launch/Fly/Fall/Land. *(code xong, compile 0 lỗi, chờ test tay cảm giác phóng)*
+- [x] `PlayerLauncher`: chạm-kéo-thả, đường ngắm, slow-mo, 2 lần phóng trên không, hồi khi chạm đất; animation Idle/Aim/Launch/Fly/Fall/Land. *(đã test tay OK)*
 - [x] `ComboTracker` + `ScoreCalculator` đúng công thức GDD §4 (có EditMode test).
-- [ ] Quả (≥4 loại), Fruit Coin xoay, 1 loại quái (Slime) có hurt/die, vực + KillZone, Checkpoint 2 trạng thái. *(code + builder xong, chờ test tay)*
-- [ ] Tilemap Khu Vườn (Tiles_32x32), nền parallax, camera Cinemachine theo người chơi đi lên. *(menu Build Game Scene xong, chờ test tay)*
-- [x] HUD (điểm, coin, combo, pause), thông báo nổi "+Coin", "Combo". (cần test tay)
-- [x] `IRewardedAdService` + `FakeRewardedAd` (AdMob thật ở Phase 7); Revive panel đúng GDD §7; Game Over. (cần test tay)
-- [x] Hub tối thiểu: Top bar coin, nút Play, popup chọn chế độ (2P disabled "Sắp ra mắt"). (cần test tay)
+- [x] Quả (≥4 loại), Fruit Coin xoay, 1 loại quái (Slime) có hurt/die, vực + KillZone, Checkpoint 2 trạng thái. *(đã test tay OK)*
+- [x] Tilemap Khu Vườn (Tiles_32x32), nền parallax, camera Cinemachine theo người chơi đi lên. *(đã test tay OK; camera X cố định, vừa khít 2 tường)*
+- [x] HUD (điểm, coin, combo, pause), thông báo nổi "+Coin", "Combo".
+- [x] `IRewardedAdService` + `FakeRewardedAd` (AdMob thật ở Phase 7); Revive panel đúng GDD §7; Game Over.
+- [x] Hub tối thiểu: Top bar coin, nút Play, popup chọn chế độ (2P disabled "Sắp ra mắt").
 - [x] `SaveSystem` JSON (coin, skin sở hữu, skin đang mặc, biome mở, pity, FTUE, settings) + test.
-- [x] Font TMP + bảng chuỗi vi/en *(code xong; chờ chép font Be Vietnam Pro vào `Assets/_Project/Fonts/` rồi bấm menu `Poinpy/Build/UI Font`)*; Play From Boot trong Editor.
-- [ ] Xoá `Assets/Scripts/` legacy và prefab/scene cũ không dùng (sau khi đã port logic cần giữ).
+- [x] Font TMP + bảng chuỗi vi/en *(Be Vietnam Pro Bold, TMP Dynamic)*; Play From Boot trong Editor.
+- [x] Xoá `Assets/Scripts/` legacy và prefab/scene cũ không dùng (đã quét GUID, 0 tham chiếu còn lại; xem CHANGELOG).
+- **Phase 1 hoàn thành 2026-12-03** (người dùng test tay luồng Hub → Game → hồi sinh/Game Over → Hub).
 
 ## Phase 2 – Run 4 ải, Biome, Boss, Buff
 **Xong khi:** chơi trọn 1 run 4 ải Khu Vườn qua Portal, đánh boss, chọn buff giữa ải, nhận thưởng đúng (×2 + Huy hiệu khi thắng / giữ 100% khi thua); run sau random biome đã mở.

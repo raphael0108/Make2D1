@@ -108,6 +108,7 @@ namespace Poinpy.Run
             SetActive(pausePanel.gameObject, State == GameFlowState.Paused);
             SetActive(revivePanel.gameObject, State == GameFlowState.Reviving);
             SetActive(gameOverPanel.gameObject, State == GameFlowState.GameOver);
+            hud.SetInteractable(State == GameFlowState.Playing); // Pause/Hồi sinh/Game Over: nút Pause HUD không bấm được
         }
 
         private static void SetActive(GameObject go, bool active)
@@ -142,7 +143,6 @@ namespace Poinpy.Run
             reviveElapsed = 0f;
             TimeScaleService.ClearSlowMo();
             TimeScaleService.SetPaused(true);
-            hud.SetInteractable(false);
 
             var maxAdRevives = balance != null ? balance.adRevivesPerStage : 1;
             var alpha = balance != null
@@ -180,7 +180,6 @@ namespace Poinpy.Run
             adRevivesUsed++;
             State = GameFlowState.Playing;
             ApplyPanels();
-            hud.SetInteractable(true);
             TimeScaleService.SetPaused(false);
             life.RespawnAt(respawn.Point, balance != null ? balance.reviveInvulnerableSeconds : 2f);
         }

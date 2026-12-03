@@ -146,7 +146,7 @@ namespace Poinpy.Editor.Build
 
             // Nút Play lớn.
             var playSize = new Vector2(760f, 230f);
-            var play = UiFactory.Button(root, "PlayButton", "hub.play", UiFactory.Orange, playSize, UiFactory.Role(roles, "UI_Icon_Play"));
+            var play = UiFactory.Button(root, "PlayButton", "hub.play", UiFactory.Orange, playSize);
             UiFactory.Place((RectTransform)play.transform, new Vector2(0.5f, 0f), new Vector2(0f, 230f), playSize);
 
             // Popup chọn chế độ: lớp nền tối toàn màn hình (chặn bấm xuyên) + thẻ đục xếp cột bằng VerticalLayoutGroup.

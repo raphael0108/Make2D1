@@ -1,5 +1,4 @@
 using Poinpy.Core;
-using Poinpy.Core.Debugging;
 using Poinpy.Editor.Art;
 using Poinpy.Gameplay;
 using Poinpy.Run;
@@ -53,14 +52,8 @@ namespace Poinpy.Editor.Build
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             foreach (var root in scene.GetRootGameObjects())
             {
-                if (root.name == UiRootName || root.name == FlowRootName || root.GetComponent<DevSceneSwitcher>() != null)
-                    Object.DestroyImmediate(root); // DevSceneSwitcher (nút debug góc trái) đè lên HUD; Pause có Về sảnh
-                else
-                {
-                    // DevAutoRespawn đã xoá: bỏ component mồ côi; DevStageOverlay (chữ debug) được HUD thay thế.
-                    GameObjectUtility.RemoveMonoBehavioursWithMissingScript(root);
-                    foreach (var overlay in root.GetComponentsInChildren<DevStageOverlay>(true)) Object.DestroyImmediate(overlay);
-                }
+                if (root.name == UiRootName || root.name == FlowRootName) Object.DestroyImmediate(root);
+                else GameObjectUtility.RemoveMonoBehavioursWithMissingScript(root);
             }
 
             var life = Object.FindObjectOfType<PlayerLife>();
@@ -80,6 +73,9 @@ namespace Poinpy.Editor.Build
             var revive = BuildRevive(uiRoot, roles);
             var gameOver = BuildGameOver(uiRoot, roles);
             var adPanel = BuildAdOverlay(uiRoot);
+
+            // Panel phải nằm SAU HUD trong thứ tự sibling để lớp nền tối phủ (và chặn bấm) cả nút Pause.
+            hud.transform.SetAsFirstSibling();
 
             // FakeRewardedAd chạy coroutine nên không được nằm trên panel (panel tắt khi không xem video).
             var flowGo = new GameObject(FlowRootName);
@@ -205,7 +201,7 @@ namespace Poinpy.Editor.Build
 
             // Cả 3 nút cùng bề rộng; chữ tự co nếu dài.
             var revive = UiFactory.Button(card.transform, "ReviveButton", "revive.watch", UiFactory.Orange, ReviveButtonSize,
-                UiFactory.Role(roles, "UI_Icon_Video"));
+                UiFactory.Role(roles, "UI_Icon_Video"), labelRightOfIcon: true);
             var restart = UiFactory.Button(card.transform, "RestartButton", "revive.restart", UiFactory.Purple, ReviveButtonSize);
             var home = UiFactory.Button(card.transform, "HomeButton", "revive.home", UiFactory.Blue, ReviveButtonSize,
                 UiFactory.Role(roles, "UI_Icon_Home"));
