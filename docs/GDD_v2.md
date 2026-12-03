@@ -59,7 +59,7 @@
 | Common | 70% | không |
 | Rare | 20% | +5% coin |
 | Epic | 9% | +5% lực phóng, +5% coin |
-| Legendary | 1% | +1 lần phóng trên không, +10% coin, +1 khiên bảo vệ mỗi ải |
+| Legendary | 1% | +1 lần phóng (`extraLaunches`), +10% coin, +1 khiên bảo vệ mỗi ải |
 
 - Gán độ hiếm mặc định cho 8 skin: Common = Classic_Cat (skin mặc định, sở hữu sẵn), Panda_Poinpy, Dino_Poinpy · Rare = Sakura_Cat, Angel_Poinpy · Epic = Galaxy_Cat, Devil_Poinpy · Legendary = Golden_King.
 - Gacha: **500 coin / 1 lượt**, **4.500 coin / 10 lượt**. Pity: **chắc chắn Legendary ở lượt thứ 50** kể từ Legendary gần nhất. Trùng skin → hoàn **50%** giá lượt đó (250 coin).
@@ -131,13 +131,13 @@ P2: Bảng xếp hạng, Thành tựu, hạt ở sảnh, vật trang trí.
 | 31 | Lực phóng | Bỏ `launchForce` của code cũ. Độ cao đỉnh khi phóng thẳng đứng: `maxLaunchHeight` = **7 units** (kéo hết tầm `maxDragDistance`), `minLaunchHeight` = **1.5 units** (kéo tối thiểu `minDragDistance`), nội suy tuyến tính theo độ kéo. Vận tốc `v = sqrt(2·g·h)` với `g = |Physics2D.gravity.y| × playerGravityScale` (gravityScale thực tế). Phóng trên không dùng cùng công thức. Phóng chéo cùng tốc độ `v` nên đỉnh thấp hơn 7; buff +% lực nhân vào `v`. |
 | 32 | Phóng từ mặt đất | ~~Không trừ lượt~~ **Bị #39 thay thế.** |
 | 33 | Tường hai bên | Mỗi màn có tường dọc liền ở mép trái và phải suốt chiều cao màn, layer riêng `Wall`, sprite theo role `Tile_Garden_Wall`. Chạm tường → nảy ra: `vx_mới = −vx_cũ × wallBounceFactor` (**0.6**), giữ nguyên vận tốc dọc. Chạm tường **không** hồi lượt, **không** reset combo. Tường dùng PhysicsMaterial2D friction 0 (không dính/trượt). |
-| 34 | Luật hồi lượt phóng (thay #13) | Hồi **đầy** lượt + reset combo **chỉ** khi đáp xuống mặt trên đất/platform: vận tốc dọc ≤ 0 lúc chạm **và** pháp tuyến tiếp xúc `normal.y ≥ landingNormalThreshold` (0.5). Bay xuyên platform một chiều từ dưới lên, chạm cạnh/đáy platform: không tính. Dẫm đầu quái: +`launchRefillOnKill` (1) lượt, không vượt tối đa, **không** reset combo. Ăn quả: **không** hồi lượt (chỉ cộng điểm; bỏ `launchRefillOnFruit`). Phóng từ đất vẫn không trừ lượt (#32). |
+| 34 | Luật hồi lượt phóng (thay #13) | Hồi **đầy** lượt + reset combo **chỉ** khi đáp xuống mặt trên đất/platform: vận tốc dọc ≤ 0 lúc chạm **và** pháp tuyến tiếp xúc `normal.y ≥ landingNormalThreshold` (0.5). Bay xuyên platform một chiều từ dưới lên, chạm cạnh/đáy platform: không tính. Dẫm đầu quái: +`launchRefillOnKill` (1) lượt, không vượt tối đa, **không** reset combo. Ăn quả: **không** hồi lượt (chỉ cộng điểm; bỏ `launchRefillOnFruit`). Phóng từ đất: xem #39 (trừ lượt). |
 | 35 | Ground một chiều | Đất và platform gộp **một** tilemap `Ground` (layer Ground), **toàn bộ** là platform một chiều (PlatformEffector2D useOneWay, surfaceArc 170, CompositeCollider2D Used By Effector): bắn xuyên từ dưới lên ở mọi chỗ. Không còn tilemap/layer `Platforms`/`OneWayPlatform` riêng. Tường (#33) vẫn tách riêng, là vật cứng. Hệ quả: tấm đá chắn ở hàng nảy tường cũng xuyên được từ dưới. |
 | 36 | Điều kiện "đáp" (bổ sung #34) | Chỉ tính đáp (hồi đầy + reset combo) khi đủ cả ba: đang rơi `vy ≤ landingMaxVerticalSpeed` (0.05, bù sai số solver); pháp tuyến tiếp xúc `normal.y ≥ landingNormalThreshold` (0.5); **đáy collider player ≥ mặt tiếp xúc − `landingSurfaceTolerance`** (0.05). Bay xuyên từ dưới lên, hoặc đổi chiều rơi khi còn ở giữa thân platform: **không** hồi lượt, **không** reset combo. |
 | 37 | Đặt item | Quả, Fruit Coin chỉ đặt vào ô trống cách ô Ground (và Wall) ≥ `itemClearance` (**1**) ô theo cả ngang lẫn dọc; nếu ô mong muốn không đạt thì dời sang ô gần nhất đạt. Quả/coin là trigger, không Rigidbody động. Quái đứng trên mặt platform: ô thân phải trống. Builder tự kiểm tra và log lỗi đỏ nếu có item chồng lên Ground/Wall. |
 | 38 | Collider player | CapsuleCollider2D tính từ vùng pixel đặc (alpha ≥ 128) của frame Idle 0 của Classic_Cat (pivot Bottom Center): đáy collider = đáy pixel đặc (chân), tâm = giữa thân. Dùng chung cho prefab mọi skin. Bỏ `playerColliderRadius` khỏi GameBalance. *(Hiện tại: size 1.04×1.18, đáy cách pivot 0.408 unit = 31 px trống dưới chân trong ô frame.)* |
 | 39 | Lượt phóng (thay #32) | Phóng từ mặt đất **trừ 1 lượt** (`groundLaunchConsumesCharge` = true). Tổng lượt = `maxLaunches` = **2**, gồm cả cú phóng từ đất (đổi tên từ `maxAirLaunches`); skin Legendary +1 (`extraLaunches`, đổi tên từ `extraAirLaunches`) → 3. Đáp đất hồi đầy về tổng này. Áp buff skin vào trận vẫn ở Phase 3. |
-| 40 | Dậm xuống (thay #12) | Kích hoạt: PC = phím **S**, **↓** hoặc **chuột phải**; điện thoại (và chuột trái) = chạm rồi thả nhanh: giữ ≤ `tapMaxDuration` (**0.2 s**, thời gian thật) **và** kéo < `minDragDistance`. Kéo ≥ `minDragDistance` luôn là phóng (không xung đột). Đường ngắm/slow-mo chỉ hiện khi kéo đủ xa hoặc giữ quá `tapMaxDuration`, nên chạm nhanh không làm nháy đường ngắm; đã hiện đường ngắm rồi kéo về tâm và thả = huỷ, không dậm. Chỉ dùng trên không (trên đất bỏ qua), **không tốn lượt**. Hiệu ứng: vận tốc = (0, −`diveSpeed`) (**25**, từ `slamForce` code cũ), giữ mỗi bước vật lý tới khi chạm đất/quái; huỷ ngắm + slow-mo nếu đang ngắm. Trúng đầu quái = stomp (diệt, +`launchRefillOnKill`, nảy `stompBounceVelocity`). Đáp đất sau dậm = đáp thường (qua `LandingRules`: hồi đầy + reset combo). Platform một chiều chặn từ trên nên dậm không xuyên. Đang dậm vẫn kéo-thả phóng được nếu còn lượt (phóng huỷ dậm). Animator: state `Dive` dùng clip Fall. |
+| 40 | Dậm xuống (thay #12) | Kích hoạt: PC = phím **S**, **↓** hoặc **chuột phải**; điện thoại (và chuột trái) = chạm rồi thả nhanh: giữ ≤ `tapMaxDuration` (**0.2 s**, thời gian thật) **và** kéo < `minDragDistance`. Kéo ≥ `minDragDistance` luôn là phóng (không xung đột). Đường ngắm/slow-mo chỉ hiện khi kéo đủ xa hoặc giữ quá `tapMaxDuration`, nên chạm nhanh không làm nháy đường ngắm; đã hiện đường ngắm rồi kéo về tâm và thả = huỷ, không dậm. Chỉ dùng trên không (trên đất bỏ qua), **không tốn lượt**. Hiệu ứng: vận tốc = (0, −`diveSpeed`) (mặc định code **25** từ `slamForce` code cũ; **asset `GameBalance.asset` đã chỉnh tay còn 15** sau khi test tay – giá trị đang dùng), giữ mỗi bước vật lý tới khi chạm đất/quái; huỷ ngắm + slow-mo nếu đang ngắm. Trúng đầu quái = stomp (diệt, +`launchRefillOnKill`, nảy `stompBounceVelocity`). Đáp đất sau dậm = đáp thường (qua `LandingRules`: hồi đầy + reset combo). Platform một chiều chặn từ trên nên dậm không xuyên. Đang dậm vẫn kéo-thả phóng được nếu còn lượt (phóng huỷ dậm). Animator: state `Dive` dùng clip Fall. |
 
 ## 11. Đặc tả `GameBalance` (ScriptableObject)
 Một asset duy nhất `Assets/_Project/Data/GameBalance.asset`. Code không được hard-code các số dưới đây. "Khởi đầu" = giá trị ban đầu, chỉnh tự do.
@@ -147,7 +147,7 @@ Một asset duy nhất `Assets/_Project/Data/GameBalance.asset`. Code không đ�
 | Phóng | `maxLaunches` | 2 (gồm phóng từ đất) | §2, #39 |
 | | `maxLaunchHeight`, `minLaunchHeight`, `maxDragDistance`, `aimSlowMoScale` | 7 / 1.5 / 3 / 0.2 (`maxDragDistance`, `aimSlowMoScale` khởi đầu từ code cũ) | #31 |
 | | `groundLaunchConsumesCharge` | true | #39 |
-| Dậm xuống | `tapMaxDuration`, `diveSpeed` | 0.2 / 25 | #40 |
+| Dậm xuống | `tapMaxDuration`, `diveSpeed` | 0.2 / 15 (asset; mặc định code 25) | #40 |
 | | `launchRefillOnKill`, `landingNormalThreshold`, `wallBounceFactor` | 1 / 0.5 / 0.6 | #33, #34 |
 | | `landingMaxVerticalSpeed`, `landingSurfaceTolerance` | 0.05 / 0.05 | #36 |
 | Đặt item | `itemClearance` | 1 | #37 |
@@ -175,7 +175,7 @@ Một asset duy nhất `Assets/_Project/Data/GameBalance.asset`. Code không đ�
 | Shop | `shopPrices` Common/Rare/Epic/Legendary | 2.000 / 4.000 / 7.000 / 10.000 | #8 |
 | Buff skin | Rare | +5% coin | §6 |
 | | Epic | +5% lực phóng, +5% coin | §6 |
-| | Legendary | +1 lần phóng trên không, +10% coin, +1 khiên/ải | §6, #10 |
+| | Legendary | +1 lần phóng (`extraLaunches`), +10% coin, +1 khiên/ải | §6, #10 |
 | Buff roguelike | `launchForceBonus`, `fruitMagnetRadius`, `ropeRangeBonus`, `extraLifeCount` | +10% / 2 / +20% / 1 | #11, #30 |
 | | `buffChoicesPerStage` | 3 | §7 |
 | Co-op | `teamRescueBonusPerSave`, `teamMultiplierCap` | 0.1 / 1.5 | #3 |

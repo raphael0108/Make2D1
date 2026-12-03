@@ -1,4 +1,4 @@
-# PHASE 1 – Tiến độ (phiên 1/3)
+# PHASE 1 – Tiến độ (phiên 2/3)
 
 ## 0. Nhật ký phiên tiếp theo (cập nhật mỗi commit)
 - [x] Compile code wip: 0 `error CS`, 73/73 test pass (batchmode, trước khi thêm runtime còn thiếu).
@@ -30,6 +30,10 @@
   - Animator: state `Dive` (clip Fall) thêm vào `AnimationGenerator`; override bỏ trùng clip. Đã chạy lại Generate Animations + 2 builder (Enemy/Boss controller sinh lại chỉ đổi ID nội bộ → đã trả về bản cũ, không commit).
   - Test mới: `LaunchRulesTests`, `DiveTests`. 145/145 pass, compile 0 lỗi; builder Game Scene: kiểm tra tự động tất cả OK.
   - Áp buff skin (Legendary +1) vào trận vẫn để Phase 3 (`Charges.SetMax(MaxLaunchesFor(...))`).
+- [x] **Đồng bộ lần cuối (phiên 2, 2026-12-03)** – các thay đổi sau lần cập nhật trước, **đã test tay OK** trong Unity:
+  - Ground/Platforms gộp thành một tilemap `Ground` một chiều (#35); luật đáp khi rơi chặt (#36: vy ≤ 0.05, normal.y ≥ 0.5, đáy collider ≥ mặt − 0.05); item không kẹt trong Ground (#37, `itemClearance` = 1); collider player Capsule theo chân (#38); phóng từ đất trừ lượt, `maxLaunches` = 2 (#39); dậm xuống S/↓/chuột phải/chạm nhanh (#40).
+  - Tinh chỉnh sau test tay: `GameBalance.asset` đặt `diveSpeed` = 15 (mặc định code/GDD gốc 25; `GameBalanceTests` kiểm mặc định code nên vẫn 25). Asset cũng được Unity sắp lại thứ tự field và thêm các field mới (`playerGravityScale`, `trajectoryPoints`...).
+  - GDD_v2 §10/§11 đã đối chiếu: #35–#40 đủ; sửa câu #34 còn ghi "phóng đất không trừ lượt", ghi `diveSpeed` asset = 15, đổi chữ "phóng trên không" → `extraLaunches`.
 - [x] ~~**Phóng đất không trừ lượt** (§10 #32)~~ – bị #39 thay thế.
 
 
