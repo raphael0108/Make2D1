@@ -152,7 +152,9 @@ namespace Poinpy.Editor.Build
                 iconImage.preserveAspect = true;
                 iconImage.raycastTarget = false;
                 Place(iconRt, new Vector2(0f, 0.5f), new Vector2(size.y * 0.15f, 0f), Vector2.one * size.y * 0.7f);
-                label.margin = new Vector4(size.y * 0.9f, 0f, 24f, 0f);
+                // Rect chữ vẫn full bề rộng, căn Center; lề đối xứng chừa chỗ cho icon nên tâm chữ trùng tâm nút (thẳng hàng với nút không icon).
+                var inset = size.y * 0.9f;
+                label.margin = new Vector4(inset, 0f, inset, 0f);
             }
             return button;
         }
