@@ -11,6 +11,8 @@ namespace Poinpy.Gameplay
         private Vector3 startPosition;
         private Vector3 camStart;
 
+        public void SetFactor(float value) => factor = value;
+
         private void Start()
         {
             if (Camera.main == null) return;
