@@ -1,0 +1,269 @@
+# PHASE 2 – Kế hoạch: Run 4 ải, sinh màn theo chunk, Biome, Boss, Buff
+
+> Lập ngày 2026-12-03, **chưa viết code**. Nguồn: GDD_v2 §3, §4, §5, §7, §10 (#9–#40), §11; ROADMAP Phase 2; code hiện có ở `Assets/_Project/` (commit `692d125`).
+> Mục **9. Câu hỏi cần chốt** có giá trị mặc định – nếu người dùng không sửa, các phiên dưới dùng mặc định đó và ghi vào GDD §10 (#41 trở đi) ở phiên 1.
+
+**Xong khi (ROADMAP):** chơi trọn 1 run 4 ải Khu Vườn qua Portal, đánh boss, chọn buff giữa ải, nhận thưởng đúng (×2 + Huy hiệu khi thắng / công thức #22 khi thua); run sau random biome đã mở.
+
+---
+## 1. Hiện trạng (điểm xuất phát)
+
+| Có sẵn | Dùng lại thế nào |
+|---|---|
+| `GameBalance` có `stages[]` (`StageBalance`: độ cao + % quả/quái/bẫy), `speedRushTimeLimit`, `speedRushReviveBonusSeconds`, `checkpointSpacing`, `bossWeakPointHits`, `bossKillPoints`, buff roguelike, `noRepeatBiomeMinUnlocked` | Giữ, bổ sung trường (mục 5.1) |
+| `StageType` enum (SpeedRush/Survival/Hybrid/Boss), `DeathCause` có `Hazard`, `BossProjectile`, `TimeUp` | Giữ |
+| `StageSession` (combo + điểm 1 ải, độ cao tính từ `startY`) | Thêm `BeginStage(startY)` để reset theo ải; cộng dồn sang `RunState` |
+| `GameFlowController` (Pause/Revive/GameOver, `adRevivesUsed`, chốt coin #22 qua `RunRewards`) | Tách phần "run" sang `RunDirector`; Flow nhận reset mỗi ải, mạng dự phòng, hết giờ |
+| `RunRewards.WinCoins` (đã viết, chưa dùng), `LossCoins` | Thêm `TrySettleWin` + Huy hiệu |
+| `RespawnService` (checkpoint gần nhất / start) | Thêm `ResetForStage(startPoint)` |
+| `CellClearance` (thuần, có test) | `SpawnResolver` dùng chung |
+| `GameSceneBuilder`: dựng **cứng** màn 60u bằng code editor (Ground một chiều, Walls, bake collider, tự kiểm tra) | Bỏ phần dựng màn tĩnh → scene chỉ chứa hệ thống + `StageBuilder` dựng màn lúc chạy. Các hàm kiểm tra chuyển thành `StageLayoutValidator` thuần |
+| `PlayerLauncher.ForceMultiplier`, `LaunchCharges.SetMax` | Điểm móc để áp buff |
+| `SaveData.unlockedBiomeCount`, `lastBiomeIndex`, `badges` | Đủ cho Phase 2, không cần đổi version save |
+| Art: 3 boss đủ 6 clip (Idle/Move/Telegraph/Attack/Hurt/Die) + override controller; 8 quái; portal 3 màu + `Portal_Boss`; tile băng/dung nham một phần; prop "bụi gai / băng nhọn / lửa / khối dung nham" (role **chưa** gán) | Gán role trong `sprite_roles.csv` ở phiên 3 (xem câu hỏi Q8) |
+
+---
+## 2. Kiến trúc tổng
+
+```
+Hub ──Play──► RunLauncher.Begin(biome, seed)  (chọn biome theo #28, lưu lastBiomeIndex)
+                     │ (static handoff, không singleton mới)
+Game scene ──► RunDirector ── RunState (thuần: biome, seed, stageIndex, điểm/coin cộng dồn, buff, mạng dự phòng)
+                 │
+                 ├─ StageGenerator (thuần) : StageConfig + BiomeConfig + ChunkDefinition[] + seed ─► StageLayout
+                 ├─ StageBuilder (MB)      : StageLayout ─► tilemap Ground/Walls + prefab (quả, coin, quái, bẫy, checkpoint, Portal, Boss)
+                 ├─ StageSession (có sẵn)  : điểm/combo ải hiện tại
+                 ├─ GameFlowController     : Pause / Revive / GameOver (+ hết giờ, mạng dự phòng, reset mỗi ải)
+                 ├─ SpeedRushClock         : đồng hồ 90s (chỉ ải SpeedRush)
+                 └─ ScreenFader + BuffChoicePanel + RunCompletePanel
+```
+
+**Vòng một run:**
+1. `RunDirector.Start` → `StartStage(0)`: fade đen → `StageBuilder.Clear()` → sinh `StageLayout` với seed con `Hash(runSeed, stageIndex)` → dựng → đặt player ở start, hồi đầy lượt, reset combo, reset `adRevivesUsed`, reset checkpoint, cập nhật camera bounds/KillZone/parallax → fade sáng → `GameEvents.StageStarted`.
+2. Player chạm `Portal` → `GameEvents.PortalReached` → khoá input, cộng điểm/coin ải vào `RunState`.
+   - Ải 1–3: hiện `BuffChoicePanel` (game đóng băng qua `TimeScaleService`) → chọn 1/3 → `StartStage(i+1)` (fade).
+   - Ải 4: `RunRewards.TrySettleWin` → lưu coin, +Huy hiệu, mở biome kế (nếu thắng biome mới nhất) → `RunCompletePanel` → Hub.
+3. Chết: như Phase 1 (#23) nhưng ưu tiên **mạng dự phòng** (#11: tự hồi ở checkpoint, 2s bất tử, không mở bảng). Hết mạng → bảng hồi sinh (quảng cáo 1 lần/ải). Game Over / Về sảnh / Chơi lại → `RunRewards.TrySettleLoss` trên **tổng run** (#22).
+
+**Room-to-room:** một scene `Game` duy nhất, mỗi ải dựng lại dưới object `StageRoot` (huỷ con cũ). Không load scene giữa ải → giữ `RunState`, player, UI; fade che việc dựng lại (≤ 1 frame dựng + bake collider).
+
+**Seed:** `SeededRandom` tự viết (PCG32/xorshift, không dùng `UnityEngine.Random` hay `System.Random`) để cùng seed cho cùng màn trên mọi nền tảng – cần cho Co-op Photon (Phase 6 đồng bộ seed). Seed run mặc định = ngẫu nhiên; có ô `debugSeed` trên `RunDirector` + menu Preview để tái lập.
+
+---
+## 3. Sinh màn theo chunk
+
+### 3.1 Dữ liệu chunk – chỉnh tay được
+- **Người dùng vẽ tay** chunk bằng prefab `Assets/_Project/Prefabs/Chunks/<Id>.prefab`: một Grid + tilemap `Ground` (dùng tile Garden làm tile "logic") + các object đánh dấu `ChunkMarker` (component: loại `Item | Enemy | StaticHazard | MovingHazard | Coin`, tham số như điểm B của chướng ngại di động).
+- Menu **`Poinpy/Chunks/Bake Chunks`** đọc mọi prefab chunk → ghi vào `ChunkDefinition` SO (`Assets/_Project/Data/Chunks/<Id>.asset`): danh sách ô Ground (x,y, loại top/fill/platform), marker, chiều cao, và **tự tính** `bottomGap`/`topGap` (khoảng trống từ mép chunk tới mặt platform đầu/cuối), `requiresWallBounce` (tự phát hiện hoặc tick tay).
+- Runtime chỉ đọc `ChunkDefinition` (dữ liệu thuần) → sinh màn nhanh, test được bằng EditMode không cần scene.
+- Bề rộng chunk cố định = lòng màn 10 ô (x −5..4); tường x = −6 và 5 do builder vẽ suốt chiều cao, **không** nằm trong chunk.
+- Thẻ trên `ChunkDefinition`: `role` (`Start | Normal | Checkpoint | Top`), `stageMask` (ải nào được dùng), `difficulty` 1–3, `weight`, `requiresWallBounce`, `biomeMask` (để trống = mọi biome).
+- Menu **`Poinpy/Build/Starter Chunks`** sinh sẵn bộ khởi đầu (~16 prefab + SO) bằng code, theo các mẫu hàng ở builder Phase 1 (hàng so le, hàng nảy tường có tấm chắn giữa, hàng checkpoint rộng, hàng đỉnh có Portal). Người dùng sửa tay rồi bấm Bake lại.
+
+### 3.2 Ghép chunk (`ChunkSequencer`, thuần)
+- Input: chiều cao tới Portal (`GameBalance.GetStage(type).heightToPortal`), pool chunk lọc theo `stageMask`/`biomeMask`, `SeededRandom`.
+- Thứ tự: `Start` (sàn + điểm xuất phát, có vực nhỏ như Phase 1) → `Normal`… → `Checkpoint` mỗi khi vượt mốc `checkpointSpacing` (50u: ải 150u có checkpoint ở ~50, ~100) → `Top` (hàng đỉnh + Portal ở đúng độ cao ≥ `heightToPortal`).
+- Ràng buộc: `prev.topGap + next.bottomGap ≤ maxPlatformGap` (khởi đầu 5u < `maxLaunchHeight` 7) → luôn leo được bằng 1 cú phóng; ít nhất 1 chunk `requiresWallBounce` mỗi `wallBounceEveryHeight` (khởi đầu 60u); không lặp cùng chunk 2 lần liền; độ khó tăng dần theo độ cao (trọng số `difficulty`).
+- Output: `StageLayout` = tập ô Ground (toạ độ tuyệt đối), danh sách marker đã dời Y, vị trí checkpoint, Portal, start, tổng chiều cao.
+
+### 3.3 Đặt nội dung (`SpawnResolver`, thuần)
+- Mỗi marker được gán loại thật theo tỷ lệ của ải (`fruitRate/enemyRate/hazardRate` trong `StageBalance`, có sẵn) bằng seed; marker cứng (`Coin`, `MovingHazard` cố định) giữ nguyên.
+- Bẫy chia **tĩnh / di động** theo `movingHazardShare` mới (Survival nhiều di động hơn). Hybrid: quả ≈ bẫy+quái (50/25/25 sẵn có).
+- Quả/coin: `CellClearance.TryFindNearest` (#37), không chồng Ground/Wall. Quái đứng: ô thân trống. Bẫy tĩnh: chỉ đặt trên mặt platform, không đặt trên ô đáp duy nhất của hàng (luôn còn ≥ `safeLandingCells` ô trống để đáp).
+- Quái và bẫy lấy prefab từ `BiomeConfig` (quái theo biome).
+
+### 3.4 Kiểm tra (`StageLayoutValidator`, thuần)
+Dùng ở 3 chỗ: EditMode test (mọi biome × 4 loại ải × 50 seed), menu Preview, và Editor/dev build lúc chạy (log lỗi đỏ). Luật: item không chồng Ground/Wall và đủ clearance; khoảng cách dọc giữa 2 mặt đáp liên tiếp ≤ `maxPlatformGap`; có Portal ở ≥ heightToPortal; số checkpoint = floor(heightToPortal / checkpointSpacing) (±1); có ≥1 đoạn nảy tường; mỗi hàng có bẫy còn ô đáp an toàn.
+
+---
+## 4. Các hệ thống theo yêu cầu
+
+### 4.1 Ải
+| Ải | Cao | Đặc trưng | Hệ thống |
+|---|---|---|---|
+| 1 Speed Rush | 150u | Quả dày, không quái/bẫy; giới hạn 90s; hết giờ → bảng hồi sinh, quảng cáo = +15s hồi tại chỗ (#18) | `StageTimer` (thuần) + `SpeedRushClock`; đồng hồ dừng khi Pause/Revive/Buff/fade |
+| 2 Survival | 250u | Bẫy tĩnh + chướng ngại di động, ít quả | `Hazard`, `MovingHazard` (đi lại A↔B, tốc độ từ GameBalance) |
+| 3 Hybrid | 300u | 50% quả / 50% nguy hiểm | Chỉ khác tỷ lệ |
+| 4 Boss | 150u | Như Hybrid (tỷ lệ Boss 40/30/30) + boss góc trên; thắng = tới Portal; 3 lần dẫm điểm yếu = boss biến mất, +500 (nhân combo, #20) | `BossController` |
+
+### 4.2 Portal, checkpoint, hồi sinh
+- `Portal` (Gameplay/Portal): trigger, sprite Idle/Active theo biome (`Portal_Garden_Idle/Active`…), ải Boss dùng `Portal_Boss`. Chạm → `PortalReached` một lần.
+- Checkpoint prefab có sẵn, đặt theo chunk `Checkpoint` (~50u).
+- Hồi sinh quảng cáo 1 lần/ải (`adRevivesPerStage`) – reset khi sang ải. Mạng dự phòng (buff) dùng trước, không tính vào giới hạn quảng cáo (#11).
+- KillZone: xem câu hỏi **Q1** (màn cao 300u, rơi từ trên xuống hiện chỉ đáp lại platform bên dưới).
+
+### 4.3 Boss (`Gameplay/Boss/`)
+- `BossDefinition` SO: id, prefab/override controller, danh sách skill (`BossSkillDefinition` SO: kiểu `Projectile | ColumnStrike | Dash | Shockwave`, prefab đạn/vùng cảnh báo). **Số liệu** (thời gian Telegraph, cooldown, tốc độ đạn, số đạn, thời gian lộ điểm yếu) nằm trong `GameBalance.bosses[]` theo id (quy tắc 5) – xem **Q6**.
+- `BossBrain` (thuần, test được): vòng `Idle → Telegraph (anim Telegraph + vùng/đường cảnh báo) → Attack → Recover (lộ điểm yếu) → Idle`, chọn skill tuần tự/ngẫu nhiên bằng seed; `Hurt` khi trúng; `Die` sau `bossWeakPointHits`.
+- `BossController` MB: neo vào góc trên khung camera (đổi trái/phải sau mỗi chu kỳ), chạy animator Boss_Base, sinh skill. Đạn/vùng tấn công = `DeathCause.BossProjectile`.
+- `BossWeakPoint`: collider đầu boss; `PlayerStomp` mở rộng nhận diện (đáp từ trên như #15) → `BossHit`, player nảy + `launchRefillOnKill`; boss bất tử ngắn sau mỗi lần trúng. Chạm thân boss: xem **Q5**.
+- Hạ boss: anim Die → huỷ, dừng mọi skill, `+bossKillPoints` qua `StageSession` (nhân combo theo `bossKillAppliesCombo`). Portal không đổi.
+- Skill đề xuất mặc định (**Q6**): King_Slime – *Mưa slime* (cảnh báo 3 cột → giọt rơi) + *Bắn 3 đạn toả*; Bat_King – *Lao chéo* (đường cảnh báo → lao qua màn) + *Sóng âm ngang 1 hàng*; Lava_Golem – *Mưa đá dung nham* theo cột + *Phun lửa ngang*. Cả ba dùng chung `BossController`, chỉ khác data.
+
+### 4.4 Buff roguelike (`Run/Buffs/`)
+- `RoguelikeBuff` SO: id, tên/mô tả (key localization), icon, `BuffEffect` (`LaunchPower | FruitMagnet | ExtraLife | ExtraLaunch | RopeRange | CoinBonus`), `modes` (Solo/Coop), `stackable`. **Độ lớn** lấy từ GameBalance theo `BuffEffect`.
+- Pool Solo mặc định: `LaunchPower` (+10% v, #30 – xem **Q2**), `FruitMagnet` (2u), `ExtraLife` (+1), `ExtraLaunch` (+1 lượt – **mới, Q3**). `RopeRange` chỉ Co-op.
+- `BuffPool.Draw(3, seed, owned)` (thuần): 3 buff khác nhau, theo trọng số; buff không cộng dồn đã có thì loại.
+- `RunBuffs` (thuần): tổng hợp → `forceMultiplier`, `magnetRadius`, `extraLives`, `extraLaunches`, `coinBonus`. `RunBuffApplier` áp vào player đầu mỗi ải (`PlayerLauncher.ForceMultiplier`, `Charges.SetMax`, bật `FruitMagnet`).
+- `BuffChoicePanel`: 3 thẻ, chạm chọn, không có nút bỏ qua; hiện sau ải 1–3.
+
+### 4.5 Phần thưởng (`RunRewards`)
+- Thắng: `floor((coinNhặt + điểm/100) × (1 + buffCoinSkin + buffCoinRoguelike) × 2)` (#21) + `badgesPerFullRun` (#29). Thua: #22 (đã có). Coin/điểm là **tổng cả run** (cộng dồn các ải đã qua + ải đang chơi).
+- Chốt đúng một lần mọi lối thoát (giữ cơ chế `Settled`). Buff coin skin: đọc như Phase 1 (`EquippedSkinCoinBonus`).
+- Sau khi thắng: `BiomeProgress.OnRunWon(biomeIndex)` → nếu `biomeIndex == unlockedBiomeCount − 1` và còn biome → `unlockedBiomeCount++`.
+
+### 4.6 Biome
+- `BiomeConfig` SO: id, key tên, `TileTheme` (tile GroundTop/Fill/PlatformTop/Wall + `tint` Color), màu trời, sprite parallax xa/gần + tint, Portal Idle/Active, danh sách quái prefab, bẫy tĩnh / di động prefab, `BossDefinition`.
+- `BiomeCatalog` SO: thứ tự Khu Vườn → Băng Tuyết → Dung Nham.
+- **Đổi màu trước:** Băng Tuyết/Dung Nham ban đầu dùng tile + nền Garden với `Tilemap.color`/`SpriteRenderer.color` tint; khi có tile riêng (ice/lava đã có một phần) chỉ cần gán vào `TileTheme`, không đổi code.
+- Quái theo biome (mặc định – **Q7**): Khu Vườn = Slime, Snail; Băng Tuyết = Bat, Ghost; Dung Nham = Mushroom (tint đỏ), Cactus. Cần thêm `FlyingEnemy` (bay ngang lượn sin) cho Bat/Ghost.
+- `BiomeSelector` (thuần, #28): run đầu = Khu Vườn; sau đó random trong biome đã mở, loại biome run trước nếu đã mở ≥ `noRepeatBiomeMinUnlocked`. Chọn lúc bấm Play ở Hub, ghi `lastBiomeIndex` ngay khi bắt đầu run.
+
+### 4.7 HUD
+- Thêm: nhãn "Khu Vườn · Ải 1/4 – Speed Rush" (localization), thanh tiến độ độ cao (độ cao cao nhất / `heightToPortal`, mốc checkpoint trên thanh), đồng hồ mm:ss chỉ ở Speed Rush (đỏ + nhấp nháy khi ≤ 10s). Điểm HUD = **tổng run** (**Q10**).
+- Event mới trong `GameEvents`: `StageStarted(StageInfo)`, `PortalReached`, `StageCleared(int)`, `RunEnded(bool won)`, `HeightProgressChanged(float, float)`, `StageTimerChanged(float)`, `BossHit(int remaining)`, `BossDefeated(Vector3)`.
+
+---
+## 5. Dữ liệu ScriptableObject
+
+### 5.1 Trường mới trong `GameBalance` (giá trị "khởi đầu – Claude đặt", cần duyệt)
+| Nhóm | Trường | Khởi đầu |
+|---|---|---|
+| Sinh màn | `chunkWidthCells` | 10 (= levelWidth 12 − 2 tường) |
+| | `maxPlatformGap` (u) | 5 |
+| | `wallBounceEveryHeight` (u) | 60 |
+| | `safeLandingCells` | 3 |
+| | `StageBalance.movingHazardShare` (phần bẫy là di động) | SpeedRush 0 · Survival 0.5 · Hybrid 0.3 · Boss 0.3 |
+| Bẫy | `movingHazardSpeed` (u/s) | 1.5 |
+| Chuyển ải | `stageFadeSeconds` | 0.35 |
+| Rơi | `fallDeathDistance` (u, nếu chọn Q1 = có) | 12 |
+| Quái bay | `flyerSpeed`, `flyerWaveAmplitude` | 1.2 / 0.5 |
+| Boss (mảng `bosses[]` theo id) | `telegraphSeconds`, `attackCooldownSeconds`, `vulnerableSeconds`, `hitInvulnerableSeconds`, `projectileSpeed`, `projectileCount`, `columnCount` | 1.0 / 2.5 / 2.0 / 1.0 / 5 / 3 / 3 |
+| Buff | `roguelikeExtraLaunches` | 1 (Q3) |
+| | `roguelikeCoinBonus` | 0 (không có trong pool – Q4) |
+| HUD | `speedRushWarningSeconds` | 10 |
+
+### 5.2 Asset SO mới (menu `Poinpy/Build/Run Data` tạo/cập nhật)
+```
+Assets/_Project/Data/
+  Stages/   Stage_SpeedRush, Stage_Survival, Stage_Hybrid, Stage_Boss   (StageConfig: type, key tên, stageMask chunk, hasTimer, hasBoss)
+  Biomes/   BiomeCatalog, Biome_Garden, Biome_Ice, Biome_Lava            (BiomeConfig)
+  Bosses/   Boss_KingSlime, Boss_BatKing, Boss_LavaGolem + Skill_*      (BossDefinition, BossSkillDefinition)
+  Buffs/    Buff_LaunchPower, Buff_FruitMagnet, Buff_ExtraLife, Buff_ExtraLaunch, Buff_RopeRange (RoguelikeBuff)
+  Chunks/   Chunk_*.asset                                               (ChunkDefinition – bake từ Prefabs/Chunks)
+```
+`StageConfig` **không** chứa số (độ cao, tỷ lệ, thời gian đọc từ `GameBalance.GetStage(type)`) để không trùng nguồn.
+
+---
+## 6. Danh sách file
+
+**Core** (`Poinpy.Core`)
+- `Core/SeededRandom.cs` – mới
+- `Core/GameBalance.cs`, `Core/StageBalance.cs` – sửa (mục 5.1)
+- `Core/GameEvents.cs` – sửa (event mục 4.7)
+- `Core/BossBalance.cs` – mới (struct số liệu boss)
+
+**Run** (`Poinpy.Run`)
+- `Run/RunState.cs`, `Run/RunLauncher.cs`, `Run/RunDirector.cs`, `Run/StageConfig.cs`, `Run/BiomeConfig.cs`, `Run/BiomeCatalog.cs`, `Run/TileTheme.cs`, `Run/BiomeSelector.cs`, `Run/BiomeProgress.cs`, `Run/StageTimer.cs`, `Run/SpeedRushClock.cs` – mới
+- `Run/RunRewards.cs`, `Run/GameFlowController.cs`, `Run/StageSession.cs`, `Run/ReviveRules.cs` – sửa
+- `Run/Generation/ChunkDefinition.cs`, `ChunkCell.cs`, `ChunkMarkerData.cs`, `ChunkSequencer.cs`, `StageLayout.cs`, `SpawnResolver.cs`, `StageLayoutValidator.cs`, `StageGenerator.cs`, `StageBuilder.cs` – mới
+- `Run/Buffs/RoguelikeBuff.cs`, `BuffEffect.cs`, `BuffPool.cs`, `RunBuffs.cs`, `RunBuffApplier.cs` – mới
+
+**Gameplay** (`Poinpy.Gameplay`)
+- `Gameplay/Portal/Portal.cs` – mới
+- `Gameplay/Hazard/Hazard.cs`, `MovingHazard.cs`, `FallDeathLine.cs` (nếu Q1 = có) – mới; `KillZone.cs` – giữ
+- `Gameplay/Enemy/FlyingEnemy.cs` – mới
+- `Gameplay/Fruit/FruitMagnet.cs` – mới
+- `Gameplay/Checkpoint/ChunkMarker.cs` *(đặt ở Run/Generation nếu gọn hơn)*; `RespawnService.cs` – sửa (`ResetForStage`)
+- `Gameplay/Player/PlayerStomp.cs` – sửa (nhận `BossWeakPoint`); `PlayerLauncher.cs` – sửa nhỏ (đặt lại max lượt khi đổi ải)
+- `Gameplay/Boss/BossDefinition.cs`, `BossSkillDefinition.cs`, `BossBrain.cs`, `BossHealth.cs`, `BossController.cs`, `BossWeakPoint.cs`, `BossProjectile.cs`, `BossColumnStrike.cs`, `BossDash.cs`, `BossShockwave.cs` – mới
+- `Gameplay/Camera/GameCameraRig.cs` – sửa (cập nhật bounds theo chiều cao ải, warp khi đổi ải)
+
+**UI** (`Poinpy.UI`)
+- `UI/Game/ScreenFader.cs`, `BuffChoicePanel.cs`, `BuffCard.cs`, `RunCompletePanel.cs`, `HeightProgressBar.cs` – mới
+- `UI/Game/HudView.cs`, `GameOverPanel.cs` – sửa; `UI/Hub/HubController.cs` – sửa (Play → `RunLauncher`)
+- `Assets/_Project/Data/Resources/Localization/strings.csv` – thêm key (tên biome, ải, buff, timer, victory)
+
+**Editor** (`Poinpy.Editor`)
+- `Editor/Build/StarterChunkBuilder.cs` (`Poinpy/Build/Starter Chunks`), `Editor/Build/ChunkBaker.cs` (`Poinpy/Chunks/Bake Chunks`), `Editor/Build/RunDataBuilder.cs` (`Poinpy/Build/Run Data`), `Editor/Debug/StagePreview.cs` (`Poinpy/Debug/Preview Stage…` – chọn biome/ải/seed, dựng vào scene tạm để xem) – mới
+- `Editor/Build/GameSceneBuilder.cs` – viết lại phần level (giữ camera/UI/kiểm tra), `GameplayPrefabBuilder.cs` – thêm Portal, Hazard×biome, MovingHazard, quái mới, Boss×3, đạn/vùng cảnh báo; `GameUiBuilder.cs` – thêm Fader, BuffChoice, RunComplete, HUD mới
+
+**Tests** (`Assets/Tests/EditMode/`)
+- `SeededRandomTests`, `ChunkSequencerTests`, `SpawnResolverTests`, `StageLayoutValidatorTests` (quét asset chunk thật × biome × ải × 50 seed), `RunStateTests`, `BiomeSelectorTests`, `BiomeProgressTests`, `RunRewardsWinTests`, `BuffPoolTests`, `RunBuffsTests`, `StageTimerTests`, `BossBrainTests`, `BossHealthTests`
+
+---
+## 7. Chia phiên
+
+Mỗi phiên: compile 0 lỗi + toàn bộ EditMode test pass (batchmode theo CLAUDE.md), tick ROADMAP, 1–3 dòng CHANGELOG, commit nhỏ.
+
+### Phiên 1 – Dữ liệu & logic thuần (không đổi scene)
+- Ghi các quyết định mục 9 vào GDD §10 (#41+) và §11.
+- `SeededRandom`, trường mới `GameBalance`/`StageBalance`, `StageConfig`, `BiomeConfig`, `BiomeCatalog`, `TileTheme`, `ChunkDefinition` (+ cell/marker), `RoguelikeBuff`, `BuffEffect`.
+- Thuần: `RunState`, `BiomeSelector`, `BiomeProgress`, `RunRewards.TrySettleWin` + Huy hiệu, `BuffPool`, `RunBuffs`, `StageTimer`, `ChunkSequencer`, `SpawnResolver`, `StageLayout`, `StageLayoutValidator`.
+- Menu `Poinpy/Build/Run Data` (Stage×4, Biome×3 – Ice/Lava chỉ tint, Catalog, Buff×5).
+- Test cho mọi lớp thuần ở trên (dùng chunk giả tạo trong test).
+
+**Xong khi:** test mới pass (gồm: cùng seed → cùng layout; ràng buộc gap/checkpoint/nảy tường; #28; #21/#22 + Huy hiệu; 3 buff khác nhau; timer +15s); menu Run Data tạo đủ asset.
+**Test tay:** chạy `Poinpy/Build/Run Data` → mở từng asset trong Inspector, field hợp lý, Console 0 lỗi; game cũ vẫn chơi như Phase 1.
+
+### Phiên 2 – Sinh màn chạy thật + Portal + chuyển ải + vòng run
+- `StarterChunkBuilder` (~16 chunk), `ChunkBaker`, `StagePreview`.
+- `StageGenerator` + `StageBuilder` (vẽ Ground/Walls một chiều như #35, bake collider, tường suốt chiều cao, camera bounds, parallax theo biome), `Portal`, checkpoint ~50u.
+- `RunDirector`, `RunLauncher`, `ScreenFader`; `GameFlowController` reset mỗi ải; `StageSession.BeginStage`; `RespawnService.ResetForStage`.
+- Ải 4 tạm chạy như Hybrid (chưa boss), chưa có buff (ải kế tiếp vào thẳng). Kết thúc ải 4 → `RunCompletePanel` (×2 + Huy hiệu) → Hub. Hub Play → `RunLauncher` (Khu Vườn).
+- HUD: nhãn biome/ải + thanh tiến độ độ cao.
+- `GameSceneBuilder` viết lại; tự kiểm tra bằng `StageLayoutValidator`.
+
+**Xong khi:** từ Hub chơi liền 4 ải Khu Vườn sinh bằng chunk, qua Portal có fade, thắng nhận coin ×2 + 1 Huy hiệu (đúng số trong save); test validator quét chunk thật pass.
+**Test tay:** (1) Preview Stage seed 123 hai lần → giống hệt; (2) leo được hết mỗi ải chỉ bằng phóng, có đoạn phải nảy tường; (3) quả/coin không kẹt trong đất; (4) Portal → fade → ải mới, player ở sàn, lượt đầy, combo 0; (5) checkpoint ~50u, chết sau checkpoint hồi đúng chỗ, quảng cáo hồi sinh dùng lại được ở ải sau; (6) thanh tiến độ & nhãn ải đúng; (7) Game Over ở ải 3 → coin theo #22 trên tổng điểm 3 ải; (8) thắng → coin Hub tăng đúng, Huy hiệu +1; (9) sửa tay 1 prefab chunk → Bake → thấy thay đổi trong ải.
+
+### Phiên 3 – Bẫy, chướng ngại di động, Speed Rush, quái theo biome
+- Gán role sprite bẫy trong `sprite_roles.csv` (Q8), prefab `Hazard` tĩnh + `MovingHazard` cho 3 biome; chunk có marker bẫy di động; `movingHazardShare`.
+- `SpeedRushClock` + HUD đồng hồ; hết giờ → bảng hồi sinh dòng "Hết giờ!", quảng cáo = +15s tại chỗ, tính là lượt quảng cáo của ải (#18).
+- `FlyingEnemy`, prefab quái theo biome (Q7); `BiomeConfig` gán quái/bẫy.
+- `FallDeathLine` nếu Q1 = có.
+
+**Xong khi:** Survival/Hybrid có bẫy tĩnh + di động, chạm = chết (`Hazard`); Speed Rush có đồng hồ 90s và luồng hết giờ đúng #18; test validator vẫn pass với bẫy (luôn còn chỗ đáp).
+**Test tay:** (1) bẫy tĩnh: chạm cạnh/trên đều chết, bảng hồi sinh ghi lý do bẫy; (2) chướng ngại di động chạy mượt, đúng tốc độ, không đẩy player xuyên tường; (3) bất tử 2s sau hồi sinh đi xuyên bẫy được; (4) Speed Rush: đồng hồ dừng khi Pause/hồi sinh/fade, ≤10s đổi màu, hết giờ → bảng → quảng cáo +15s ở chỗ cũ; lần hết giờ thứ 2 → Game Over; (5) Speed Rush không có quái/bẫy; (6) quái bay lượn đúng, dẫm từ trên diệt được.
+
+### Phiên 4 – Boss
+- `BossBrain`, `BossHealth`, `BossController`, `BossWeakPoint`, 4 kiểu skill; `BossDefinition` ×3 + skill data; số liệu `GameBalance.bosses[]`.
+- Prefab boss ×3 (override controller có sẵn), đạn/vùng cảnh báo; ải 4 dùng chunk tag Boss + `Portal_Boss`.
+- `PlayerStomp` nhận điểm yếu; +500 điểm nhân combo; HUD hiện 3 chấm điểm yếu.
+
+**Xong khi:** ải 4 Khu Vườn có King_Slime tung skill Telegraph → Attack liên tục; dẫm 3 lần → boss chết, +500×combo; tới Portal = thắng dù boss còn sống; Bat_King, Lava_Golem chạy được bằng cùng controller (thử qua Preview / debug biome).
+**Test tay:** (1) Telegraph luôn hiện trước Attack đủ lâu để né; (2) trúng đạn/vùng = chết lý do boss; (3) dẫm điểm yếu lúc lộ: boss Hurt, player nảy, +1 lượt; dẫm lúc không lộ/từ cạnh → theo Q5; (4) 3 lần → Die, skill dừng, điểm +500 nhân combo hiện chữ nổi; (5) boss không che Portal/không kẹt ngoài khung khi xoay màn hình; (6) hồi sinh ở ải boss: boss giữ số lần đã trúng (Q5).
+
+### Phiên 5 – Buff roguelike + Biome Băng Tuyết/Dung Nham + random biome
+- `BuffChoicePanel` sau ải 1–3, `RunBuffApplier`, `FruitMagnet`, mạng dự phòng trong `GameFlowController` (#11).
+- Biome Ice/Lava: tint tile + nền, Portal màu riêng, quái/bẫy/boss riêng; mở khoá tuần tự; `BiomeSelector` khi bấm Play; nhãn biome ở Hub (Q9).
+- Menu debug `Poinpy/Debug/Unlock All Biomes` / `Reset Biome Progress`.
+
+**Xong khi:** đạt toàn bộ "Xong khi" của ROADMAP Phase 2 → tick ROADMAP.
+**Test tay:** (1) sau ải 1–3 hiện 3 buff khác nhau, game đứng yên; chọn xong mới fade sang ải; (2) +lực phóng: đỉnh phóng thẳng cao hơn rõ, cộng dồn khi chọn lại; (3) hút quả trong 2u, không hút coin (Q4); (4) mạng dự phòng: chết → tự hồi ở checkpoint, 2s bất tử, không mở bảng, lần sau mới mở bảng; (5) +lượt: HUD lượt 3/3; (6) buff mất khi về Hub / run mới; (7) thắng Khu Vườn → Băng Tuyết mở; run sau không trùng biome liền trước; Băng Tuyết có màu, quái, boss Bat_King riêng; (8) thắng Băng Tuyết → mở Dung Nham; thắng lại biome cũ không mở thêm nhưng vẫn +Huy hiệu.
+
+---
+## 8. Rủi ro
+- **Bake collider lúc chạy:** dựng tilemap 300u (≈ 3.000 ô) + `CompositeCollider2D.GenerateGeometry()` có thể giật > 1 frame trên máy yếu → che bằng fade; nếu chậm, chia composite theo chunk (mỗi chunk 1 tilemap con) – đo ở phiên 2.
+- **Chunk vẽ tay sai luật** (gap quá cao, item kẹt): Bake + validator log đỏ ngay, test quét mọi chunk.
+- **Boss ở góc trên khung camera** khi camera chỉ theo Y: điểm yếu phải với tới được bằng 1–2 cú phóng (khung nhìn dọc ≈ 22u) – chỉnh `vulnerableSeconds`/vị trí neo sau test tay.
+- **Thiếu art bẫy/đạn boss:** tạm dùng prop + VFX có sẵn tint màu; ghi việc thay art vào Phase 7.
+
+---
+## 9. Câu hỏi cần chốt (mặc định dùng nếu không trả lời)
+
+| # | Câu hỏi | Mặc định đề xuất |
+|---|---|---|
+| Q1 | Ải cao 150–300u, mọi mặt đất một chiều → rơi từ trên chỉ đáp lại tầng dưới, "rơi vực" gần như chỉ xảy ra ở sàn xuất phát. Có thêm **vạch chết đuổi theo** không? | **Có:** rơi thấp hơn `fallDeathDistance` (12u ≈ hơn nửa màn hình) dưới checkpoint/độ cao sàn an toàn gần nhất = chết (`Fall`). Nếu không → giữ như Phase 1 |
+| Q2 | Buff "tăng maxLaunchHeight" (yêu cầu phiên này) vs GDD #30 "+10% lực phóng" (nhân vào v → đỉnh +21%) | Giữ **#30** (+10% v, dùng `ForceMultiplier` có sẵn). Nếu muốn cộng thẳng độ cao: +1u `maxLaunchHeight`/lần |
+| Q3 | Buff "+lượt phóng" (mới, chưa có trong GDD): +1 `maxLaunches`/lần, cộng dồn tối đa? | +1 / lần, tối đa +2 trong run |
+| Q4 | #21 có `buffCoinRoguelike` nhưng pool không có buff coin. Thêm buff "+% coin" vào pool? Trường hút có hút Fruit Coin không? | Không thêm (= 0). Trường hút hút **cả quả và Fruit Coin** |
+| Q5 | Boss: chạm thân boss (không phải điểm yếu) = chết? Điểm yếu luôn dẫm được hay chỉ trong pha Recover sau Attack? Hồi sinh có reset số lần trúng? | Chạm thân = chết (như #15); điểm yếu chỉ lộ trong Recover (`vulnerableSeconds` 2s); không reset số lần trúng |
+| Q6 | Bộ skill 3 boss (mục 4.3) và việc đặt số liệu boss trong `GameBalance.bosses[]` (thay vì trong SO boss) | Đồng ý như mục 4.3; số trong GameBalance |
+| Q7 | Quái theo biome cho Phase 2 (8 quái đủ ở Phase 7) | Vườn: Slime, Snail · Băng: Bat, Ghost · Dung Nham: Mushroom, Cactus |
+| Q8 | Art bẫy: dùng `ENV_Environment_Prop_13` (bụi gai – Vườn), `_09` (băng nhọn – Băng), `_22..24` lửa / `ENV_Platforms_Prop_01` (Dung Nham)? Chướng ngại di động dùng gì? | Dùng các prop đó; chướng ngại di động = cùng sprite bẫy của biome gắn trên khối platform trôi |
+| Q9 | Biome của run sau: chọn lúc bấm Play hay chọn trước và hiện ở Hub? Sau khi vừa mở biome mới có ép run kế là biome mới? | Chọn lúc bấm Play, hiện tên biome trên màn fade đầu ải 1; không ép (đúng #28) |
+| Q10 | HUD hiện điểm ải hay tổng run? Combo/lượt có giữ qua Portal? | Điểm **tổng run**; combo reset, lượt hồi đầy khi sang ải |
+| Q11 | Nút "Chơi lại" (Pause/Game Over) giữa run: chơi lại cả run cùng biome (seed mới) hay chỉ ải hiện tại? | Chốt coin thua (#22) rồi chơi lại **cả run, cùng biome, seed mới** |
+| Q12 | Seed: mỗi run ngẫu nhiên, hay có chế độ seed cố định theo ngày? | Ngẫu nhiên; seed cố định chỉ dùng debug |
+| Q13 | Các số "khởi đầu – Claude đặt" ở mục 5.1 | Dùng tạm, chỉnh sau test tay |
