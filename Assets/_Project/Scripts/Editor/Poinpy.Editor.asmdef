@@ -5,7 +5,8 @@
         "Poinpy.Runtime",
         "Cinemachine",
         "Unity.2D.Sprite.Editor",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [
         "Editor"

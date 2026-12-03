@@ -1,0 +1,38 @@
+key,vi,en
+# HUD
+hud.score,Điểm,Score
+hud.coins,Coin,Coins
+hud.launches,Lượt phóng,Launches
+hud.pause,Tạm dừng,Pause
+hud.combo,Combo x{0},Combo x{0}
+float.coin,+Coin,+Coin
+float.points,+{0},+{0}
+# Tạm dừng
+pause.title,Tạm dừng,Paused
+pause.resume,Tiếp tục,Resume
+pause.restart,Chơi lại,Restart
+pause.home,Về sảnh,Home
+# Bảng hồi sinh (GDD §7)
+revive.fall,Bạn đã rơi xuống vực!,You fell into the abyss!
+revive.enemy,Bạn đã bị quái vật hạ!,A monster got you!
+revive.hazard,Bạn chạm phải bẫy!,You hit a trap!
+revive.boss,Bạn trúng đạn của boss!,You were hit by the boss!
+revive.timeup,Hết giờ!,Time's up!
+revive.watch,Hồi sinh (Xem video),Revive (Watch video)
+revive.restart,Chơi lại từ đầu,Restart from the beginning
+revive.home,Về sảnh,Home
+ad.watching,Đang xem video...,Watching video...
+# Game Over
+gameover.title,Game Over,Game Over
+gameover.score,Tổng điểm,Total score
+gameover.coins,Coin nhận được,Coins earned
+gameover.restart,Chơi lại,Play again
+gameover.home,Về sảnh,Home
+# Sảnh
+hub.play,Chơi,Play
+hub.settings,Cài đặt,Settings
+mode.title,Chọn chế độ,Select mode
+mode.solo,1 Người chơi,1 Player
+mode.coop,2 Người chơi,2 Players
+mode.coming_soon,Sắp ra mắt,Coming soon
+common.close,Đóng,Close

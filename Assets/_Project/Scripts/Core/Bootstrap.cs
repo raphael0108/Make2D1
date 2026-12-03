@@ -28,7 +28,8 @@ namespace Poinpy.Core
             Instance = this;
             DontDestroyOnLoad(gameObject);
 
-            SaveSystem.Create(gameObject, balance != null ? balance.defaultSkinId : SaveData.DefaultSkinId);
+            var save = SaveSystem.Create(gameObject, balance != null ? balance.defaultSkinId : SaveData.DefaultSkinId);
+            Localization.SetLanguage(save.Data.settings.language);
         }
 
         private void Start()
