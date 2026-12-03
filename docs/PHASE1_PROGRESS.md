@@ -3,6 +3,7 @@
 ## 0. Nhật ký phiên tiếp theo (cập nhật mỗi commit)
 - [x] Compile code wip: 0 `error CS`, 73/73 test pass (batchmode, trước khi thêm runtime còn thiếu).
 - [x] **Lực phóng** (GDD §10 #31): bỏ `launchForce`; thêm `maxLaunchHeight`=7, `minLaunchHeight`=1.5; `LaunchMath` (v = sqrt(2·g·h), g = |Physics2D.gravity.y|×gravityScale) + `LaunchMathTests`; `PlayerLauncher` đặt `rb.velocity` thẳng.
+- [x] **Việc còn lại #1 (runtime)**: PlayerAnimator, PlayerStomp, FruitPickup/CoinPickup/SpriteFlipbook, PatrolEnemy, KillZone, Checkpoint/RespawnService, StageSession, ParallaxLayer/GameCameraRig, DevAutoRespawn/DevStageOverlay. Compile 0 `error CS`.
 - [x] **Phóng đất không trừ lượt** (§10 #32): giữ, là bool `groundLaunchConsumesCharge`.
 
 

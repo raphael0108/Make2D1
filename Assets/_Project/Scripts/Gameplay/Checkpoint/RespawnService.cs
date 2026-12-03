@@ -1,0 +1,21 @@
+using Poinpy.Core;
+using UnityEngine;
+
+namespace Poinpy.Gameplay
+{
+    /// <summary>Điểm hồi sinh = checkpoint kích hoạt gần nhất; chưa có → điểm bắt đầu ải (#23).</summary>
+    public class RespawnService : MonoBehaviour
+    {
+        [SerializeField] private Transform startPoint;
+
+        private Vector3? checkpoint;
+
+        public Vector3 Point => checkpoint ?? (startPoint != null ? startPoint.position : Vector3.zero);
+
+        private void OnEnable() => GameEvents.CheckpointActivated += OnCheckpoint;
+
+        private void OnDisable() => GameEvents.CheckpointActivated -= OnCheckpoint;
+
+        private void OnCheckpoint(Vector3 point) => checkpoint = point;
+    }
+}
