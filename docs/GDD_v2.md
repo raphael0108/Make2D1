@@ -132,6 +132,10 @@ P2: Bảng xếp hạng, Thành tựu, hạt ở sảnh, vật trang trí.
 | 32 | Phóng từ mặt đất | **Không trừ lượt** (đất miễn phí + `maxAirLaunches` lần trên không, đúng chữ §2). Là tùy chọn bool `groundLaunchConsumesCharge` (mặc định false; true = như code cũ). |
 | 33 | Tường hai bên | Mỗi màn có tường dọc liền ở mép trái và phải suốt chiều cao màn, layer riêng `Wall`, sprite theo role `Tile_Garden_Wall`. Chạm tường → nảy ra: `vx_mới = −vx_cũ × wallBounceFactor` (**0.6**), giữ nguyên vận tốc dọc. Chạm tường **không** hồi lượt, **không** reset combo. Tường dùng PhysicsMaterial2D friction 0 (không dính/trượt). |
 | 34 | Luật hồi lượt phóng (thay #13) | Hồi **đầy** lượt + reset combo **chỉ** khi đáp xuống mặt trên đất/platform: vận tốc dọc ≤ 0 lúc chạm **và** pháp tuyến tiếp xúc `normal.y ≥ landingNormalThreshold` (0.5). Bay xuyên platform một chiều từ dưới lên, chạm cạnh/đáy platform: không tính. Dẫm đầu quái: +`launchRefillOnKill` (1) lượt, không vượt tối đa, **không** reset combo. Ăn quả: **không** hồi lượt (chỉ cộng điểm; bỏ `launchRefillOnFruit`). Phóng từ đất vẫn không trừ lượt (#32). |
+| 35 | Ground một chiều | Đất và platform gộp **một** tilemap `Ground` (layer Ground), **toàn bộ** là platform một chiều (PlatformEffector2D useOneWay, surfaceArc 170, CompositeCollider2D Used By Effector): bắn xuyên từ dưới lên ở mọi chỗ. Không còn tilemap/layer `Platforms`/`OneWayPlatform` riêng. Tường (#33) vẫn tách riêng, là vật cứng. Hệ quả: tấm đá chắn ở hàng nảy tường cũng xuyên được từ dưới. |
+| 36 | Điều kiện "đáp" (bổ sung #34) | Chỉ tính đáp (hồi đầy + reset combo) khi đủ cả ba: đang rơi `vy ≤ landingMaxVerticalSpeed` (0.05, bù sai số solver); pháp tuyến tiếp xúc `normal.y ≥ landingNormalThreshold` (0.5); **đáy collider player ≥ mặt tiếp xúc − `landingSurfaceTolerance`** (0.05). Bay xuyên từ dưới lên, hoặc đổi chiều rơi khi còn ở giữa thân platform: **không** hồi lượt, **không** reset combo. |
+| 37 | Đặt item | Quả, Fruit Coin chỉ đặt vào ô trống cách ô Ground (và Wall) ≥ `itemClearance` (**1**) ô theo cả ngang lẫn dọc; nếu ô mong muốn không đạt thì dời sang ô gần nhất đạt. Quả/coin là trigger, không Rigidbody động. Quái đứng trên mặt platform: ô thân phải trống. Builder tự kiểm tra và log lỗi đỏ nếu có item chồng lên Ground/Wall. |
+| 38 | Collider player | CapsuleCollider2D tính từ vùng pixel đặc (alpha ≥ 128) của frame Idle 0 của Classic_Cat (pivot Bottom Center): đáy collider = đáy pixel đặc (chân), tâm = giữa thân. Dùng chung cho prefab mọi skin. Bỏ `playerColliderRadius` khỏi GameBalance. *(Hiện tại: size 1.04×1.18, đáy cách pivot 0.408 unit = 31 px trống dưới chân trong ô frame.)* |
 
 ## 11. Đặc tả `GameBalance` (ScriptableObject)
 Một asset duy nhất `Assets/_Project/Data/GameBalance.asset`. Code không được hard-code các số dưới đây. "Khởi đầu" = giá trị ban đầu, chỉnh tự do.
@@ -142,6 +146,8 @@ Một asset duy nhất `Assets/_Project/Data/GameBalance.asset`. Code không đ�
 | | `maxLaunchHeight`, `minLaunchHeight`, `maxDragDistance`, `aimSlowMoScale` | 7 / 1.5 / 3 / 0.2 (`maxDragDistance`, `aimSlowMoScale` khởi đầu từ code cũ) | #31 |
 | | `groundLaunchConsumesCharge` | false | #32 |
 | | `launchRefillOnKill`, `landingNormalThreshold`, `wallBounceFactor` | 1 / 0.5 / 0.6 | #33, #34 |
+| | `landingMaxVerticalSpeed`, `landingSurfaceTolerance` | 0.05 / 0.05 | #36 |
+| Đặt item | `itemClearance` | 1 | #37 |
 | | `stompNormalThreshold` | 0.5 (pháp tuyến va chạm y > 0.5 = từ trên) | #15, LEGACY |
 | | `stompBounceVelocity` | 6 (khởi đầu) | LEGACY |
 | Combo | `comboStartLaunches` / `comboStartMultiplier` | 5 / 1.5 | §4 |

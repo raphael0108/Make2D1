@@ -15,6 +15,15 @@
   - Test mới: `LaunchRefillRulesTests`, `WallBounceTests`; 113/113 pass, compile 0 `error CS`, đã chạy cả hai builder trên project thật (batchmode, không lỗi).
   - CLAUDE.md: thêm quy tắc không tạo bản sao project khi Unity đang khoá.
 - [x] **Sửa lỗi rơi xuyên đất** (người dùng báo: Composite Ground Shape Count = 0). Nguyên nhân gốc: `TilemapCollider2D` chỉ xử lý thay đổi ô ở lượt update sau (`hasTilemapChanges`), còn `GameSceneBuilder` lưu scene ngay trong cùng lời gọi → `CompositeCollider2D` được serialize với `m_Paths: []` và Unity giữ nguyên rỗng khi mở scene. Tile asset KHÔNG có lỗi (`colliderType` = Grid, cờ Grid có trong từng ô); Grid không dùng physics shape của sprite nên import settings không liên quan. Sửa: `BakeColliders` (`ProcessTilemapChanges()` + `GenerateGeometry()`) cho Ground/Platforms/Walls trước khi lưu; `ValidateTilemapColliders` log lỗi đỏ nếu `shapeCount = 0`. Kết quả builder: Ground 36 ô/4 shape, Platforms 63/16, Walls 138/2. 113/113 test pass.
+- [x] **Đổi thiết kế lần 3 (GDD §10 #35–#38)**:
+  - Lỗi Shape Count = 0: đã sửa ở commit trước (bake `ProcessTilemapChanges` + `GenerateGeometry` trước khi lưu scene). Tile `colliderType` = Grid đúng từ đầu, không phụ thuộc physics shape sprite.
+  - Gộp Platforms vào tilemap `Ground` (layer Ground) một chiều toàn bộ; `Walls` cứng riêng. Bỏ hằng/layer `OneWayPlatform` khỏi code (layer cũ vẫn còn tên trong TagManager, không dùng). Mask player = Ground; mask Slime = Ground + Wall.
+  - `LandingRules.IsLanding(vy, normalY, colliderBottomY, surfaceY, ...)` + `PlayerGroundSensor` dùng đáy collider (`bounds.min.y`). Sensor vẫn theo contact (không dùng overlap box dưới chân) vì overlap sẽ bắt cả platform đang bay xuyên.
+  - `CellClearance` (runtime, dùng lại cho spawner Phase 2) + builder đặt quả/coin theo `itemClearance`; quái chỉ đặt khi ô thân trống.
+  - `OpaqueBounds` (Editor): collider Capsule từ pixel đặc Idle Classic_Cat → size (1.04, 1.18), offset (0.06, 1.00), đáy 0.408. Prefab cho cả 8 skin (`Player_<SkinId>.prefab`).
+  - Kiểm tra tự động trong builder Game Scene (log đỏ nếu sai): shapeCount Ground/Walls > 0, Ground có effector one-way, không còn object `Platforms`, 32 item/quái/checkpoint không chồng Ground/Walls, collider player không trigger + đáy khớp chân. Lần chạy cuối: tất cả OK.
+  - Test mới: `LandingRulesTests`, `CellClearanceTests`, `OpaqueBoundsTests`. 129/129 pass, compile 0 lỗi.
+  - Cần lưu ý khi test tay: tâm collider lệch +0.06 unit theo x, còn `flipX` chỉ lật hình, nên khi quay trái thân lệch ~0.12 unit so với collider.
 - [x] **Phóng đất không trừ lượt** (§10 #32): giữ, là bool `groundLaunchConsumesCharge`.
 
 
@@ -66,7 +75,7 @@ Dòng không chắc có `notes` bắt đầu bằng `UNSURE:` → người dùng
 - `Poinpy/Build/Game Scene` (ghi đè `Game.unity`, hỏi xác nhận).
 
 ### D. Trường mới GameBalance — ĐÃ THÊM
-`groundLaunchConsumesCharge=false`, `minDragDistance=0.3`*, `playerGravityScale=1`, `playerMass=1`, `playerColliderRadius=0.5`, `trajectoryPoints=15`, `trajectoryTimeStep=0.05`, `slimeMoveSpeed=1`*, `cameraOrthoSize=9`*, `devAutoRespawnDelay=1`* (* = Claude tự đặt, không có trong GDD; số không dấu * lấy từ legacy). Asset `GameBalance.asset` cũ sẽ nhận giá trị mặc định của field mới khi Unity load.
+`groundLaunchConsumesCharge=false`, `minDragDistance=0.3`*, `playerGravityScale=1`, `playerMass=1`, ~~`playerColliderRadius`~~ (bỏ, #38), `trajectoryPoints=15`, `trajectoryTimeStep=0.05`, `slimeMoveSpeed=1`*, `cameraOrthoSize=9`*, `devAutoRespawnDelay=1`* (* = Claude tự đặt, không có trong GDD; số không dấu * lấy từ legacy). Asset `GameBalance.asset` cũ sẽ nhận giá trị mặc định của field mới khi Unity load.
 
 ### E. Test EditMode (chưa viết)
 `ComboTrackerTests`, `ScoreCalculatorTests`, `LaunchChargesTests` (chi tiết ở mục 4).

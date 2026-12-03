@@ -20,6 +20,9 @@ MonoBehaviour:
   launchRefillOnKill: 1
   landingNormalThreshold: 0.5
   wallBounceFactor: 0.6
+  landingMaxVerticalSpeed: 0.05
+  landingSurfaceTolerance: 0.05
+  itemClearance: 1
   stompNormalThreshold: 0.5
   stompBounceVelocity: 6
   comboBaseMultiplier: 1

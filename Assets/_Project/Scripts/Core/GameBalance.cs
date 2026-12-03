@@ -28,6 +28,10 @@ namespace Poinpy.Core
         public int launchRefillOnKill = 1;
         [Tooltip("Đáp đất/platform chỉ tính khi pháp tuyến tiếp xúc normal.y ≥ ngưỡng này và vận tốc dọc ≤ 0 (#34).")]
         public float landingNormalThreshold = 0.5f;
+        [Tooltip("Đáp chỉ tính khi player đang rơi: vận tốc dọc ≤ giá trị này (u/s; dương nhỏ để bù sai số solver khi đứng yên) (#36).")]
+        public float landingMaxVerticalSpeed = 0.05f;
+        [Tooltip("Đáy collider player phải ≥ mặt tiếp xúc − sai số này (units); chặn tính là đáp khi đang ở giữa thân platform lúc bay xuyên (#36).")]
+        public float landingSurfaceTolerance = 0.05f;
         [Tooltip("Nảy tường: vận tốc ngang mới = −vận tốc ngang cũ × hệ số này; vận tốc dọc giữ nguyên (#33).")]
         public float wallBounceFactor = 0.6f;
         [Tooltip("Pháp tuyến va chạm y > ngưỡng = đáp từ trên → quái chết (#15).")]
@@ -42,12 +46,15 @@ namespace Poinpy.Core
         [Header("Vật lý Player (khởi đầu từ prefab Player_P1 cũ)")]
         public float playerGravityScale = 1f;
         public float playerMass = 1f;
-        public float playerColliderRadius = 0.5f;
 
         [Header("Đường ngắm (khởi đầu từ code cũ)")]
         public int trajectoryPoints = 15;
         [Tooltip("Bước thời gian giữa 2 điểm đường ngắm, giây mô phỏng.")]
         public float trajectoryTimeStep = 0.05f;
+
+        [Header("Đặt item (#37)")]
+        [Tooltip("Quả / Fruit Coin phải cách ô Ground (và Wall) ít nhất N ô theo cả chiều ngang lẫn dọc.")]
+        public int itemClearance = 1;
 
         [Header("Quái / Camera (khởi đầu – Claude đặt)")]
         [Tooltip("Tốc độ đi tuần của Slime, units/s.")]

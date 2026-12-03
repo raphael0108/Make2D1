@@ -21,6 +21,8 @@ namespace Poinpy.Gameplay
         private ContactFilter2D filter;
         private float ignoreUntil;
         private float normalThreshold = 0.5f;
+        private float maxVerticalSpeed = 0.05f;
+        private float surfaceTolerance = 0.05f;
 
         public bool IsGrounded { get; private set; }
         public LayerMask GroundMask => groundMask;
@@ -39,7 +41,10 @@ namespace Poinpy.Gameplay
         private void Start()
         {
             var balance = Poinpy.Core.GameContext.Balance;
-            if (balance != null) normalThreshold = balance.landingNormalThreshold;
+            if (balance == null) return;
+            normalThreshold = balance.landingNormalThreshold;
+            maxVerticalSpeed = balance.landingMaxVerticalSpeed;
+            surfaceTolerance = balance.landingSurfaceTolerance;
         }
 
         public void SuppressAfterLaunch()
@@ -65,11 +70,14 @@ namespace Poinpy.Gameplay
         private bool CheckContacts()
         {
             var count = rb.GetContacts(filter, contacts);
-            var feetY = bodyCollider != null ? bodyCollider.bounds.center.y : rb.position.y;
+            // Chân = đáy collider (prefab đặt đáy collider trùng đáy pixel đặc của sprite, GDD §10 #38).
+            var feetY = bodyCollider != null ? bodyCollider.bounds.min.y : rb.position.y;
+            var vy = rb.velocity.y;
             for (var i = 0; i < count; i++)
             {
                 var c = contacts[i];
-                if (c.point.y < feetY && LandingRules.IsLanding(rb.velocity.y, c.normal.y, normalThreshold)) return true;
+                if (LandingRules.IsLanding(vy, c.normal.y, feetY, c.point.y, normalThreshold, maxVerticalSpeed, surfaceTolerance))
+                    return true;
             }
             return false;
         }

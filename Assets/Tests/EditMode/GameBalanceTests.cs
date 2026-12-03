@@ -26,6 +26,10 @@ namespace Poinpy.Tests
             Assert.AreEqual(0.2f, balance.aimSlowMoScale);
             Assert.AreEqual(0.5f, balance.landingNormalThreshold);
             Assert.AreEqual(0.6f, balance.wallBounceFactor);
+            Assert.AreEqual(0.05f, balance.landingMaxVerticalSpeed);
+            Assert.AreEqual(0.05f, balance.landingSurfaceTolerance);
+            Assert.AreEqual(1, balance.itemClearance);
+            Assert.IsNull(typeof(GameBalance).GetField("playerColliderRadius"), "collider player tính từ sprite (#38)");
             Assert.IsNull(typeof(GameBalance).GetField("launchRefillOnFruit"), "ăn quả không hồi lượt (#34)");
             Assert.AreEqual(1, balance.launchRefillOnKill);
             Assert.AreEqual(0.5f, balance.stompNormalThreshold);

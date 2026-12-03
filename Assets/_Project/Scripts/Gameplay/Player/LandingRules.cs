@@ -1,16 +1,18 @@
 namespace Poinpy.Gameplay
 {
     /// <summary>
-    /// "Đáp xuống mặt trên của đất/platform" (GDD §10 #34): vận tốc dọc ≤ 0 (cộng sai số solver nhỏ) và
-    /// pháp tuyến tiếp xúc hướng lên (normal.y ≥ ngưỡng). Bay xuyên platform một chiều từ dưới lên,
-    /// chạm cạnh hoặc đáy platform đều không thoả.
+    /// "Đáp xuống mặt trên của Ground" (GDD §10 #34, #36). Phải đủ cả ba:
+    /// 1) đang rơi: vận tốc dọc ≤ <c>maxVerticalSpeed</c> (dương nhỏ để bù sai số solver khi đứng yên);
+    /// 2) pháp tuyến tiếp xúc hướng lên: normal.y ≥ <c>normalThreshold</c> (loại cạnh/đáy platform);
+    /// 3) đáy collider player nằm trên mặt tiếp xúc (≥ surfaceY − tolerance), loại trường hợp đang ở giữa
+    ///    thân platform một chiều lúc bay xuyên rồi đổi chiều.
     /// </summary>
     public static class LandingRules
     {
-        /// <summary>Sai số cho phép của vận tốc dọc khi đứng yên (solver có thể để lại ~0.0x).</summary>
-        public const float VelocityTolerance = 0.05f;
-
-        public static bool IsLanding(float velocityY, float contactNormalY, float normalThreshold) =>
-            velocityY <= VelocityTolerance && contactNormalY >= normalThreshold;
+        public static bool IsLanding(float velocityY, float contactNormalY, float colliderBottomY, float surfaceY,
+            float normalThreshold, float maxVerticalSpeed, float surfaceTolerance) =>
+            velocityY <= maxVerticalSpeed
+            && contactNormalY >= normalThreshold
+            && colliderBottomY >= surfaceY - surfaceTolerance;
     }
 }

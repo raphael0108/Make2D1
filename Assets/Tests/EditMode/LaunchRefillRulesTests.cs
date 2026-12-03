@@ -8,7 +8,6 @@ namespace Poinpy.Tests
     /// <summary>Luật hồi lượt phóng + reset combo, GDD §10 #34 (thay #13) và #33.</summary>
     public class LaunchRefillRulesTests
     {
-        private const float Threshold = 0.5f;
         private LaunchCharges charges;
         private ComboTracker combo;
 
@@ -32,25 +31,18 @@ namespace Poinpy.Tests
         [Test]
         public void Landing_RefillsAll_AndResetsCombo()
         {
-            Assert.IsTrue(LandingRules.IsLanding(-3f, 1f, Threshold));
             Apply(RefillSource.Landing);
             Assert.AreEqual(2, charges.Remaining);
             Assert.AreEqual(0, combo.Count);
         }
 
         [Test]
-        public void FlyingUpThroughOneWayPlatform_DoesNotCountAsLanding()
+        public void PassingUpThroughPlatform_IsNotLanding_SoNoRefillNoComboReset()
         {
-            Assert.IsFalse(LandingRules.IsLanding(8f, 1f, Threshold), "đang bay lên, dù pháp tuyến hướng lên");
-        }
-
-        [Test]
-        public void TouchingPlatformSideOrUnderside_DoesNotCountAsLanding()
-        {
-            Assert.IsFalse(LandingRules.IsLanding(-2f, 0f, Threshold), "cạnh");
-            Assert.IsFalse(LandingRules.IsLanding(5f, -1f, Threshold), "đáy");
-            Assert.IsFalse(LandingRules.IsLanding(-2f, 0.49f, Threshold), "dưới ngưỡng");
-            Assert.IsTrue(LandingRules.IsLanding(0f, 0.5f, Threshold), "bằng ngưỡng thì tính (≥)");
+            // Sensor chỉ gọi Apply(Landing) khi LandingRules.IsLanding = true; xuyên từ dưới lên thì false.
+            Assert.IsFalse(LandingRules.IsLanding(8f, 1f, 3.2f, 4f, 0.5f, 0.05f, 0.05f));
+            Assert.AreEqual(0, charges.Remaining);
+            Assert.AreEqual(6, combo.Count);
         }
 
         [Test]

@@ -12,9 +12,8 @@ namespace Poinpy.Editor.Setup
         public const string Enemy = "Enemy";
         public const string Pickup = "Pickup";
         public const string Hazard = "Hazard";
-        public const string OneWayPlatform = "OneWayPlatform";
 
-        private static readonly string[] NewLayers = { Wall, Player, Enemy, Pickup, Hazard, OneWayPlatform };
+        private static readonly string[] NewLayers = { Wall, Player, Enemy, Pickup, Hazard };
         private const int FirstUserLayer = 8;
         private const int LayerCount = 32;
 

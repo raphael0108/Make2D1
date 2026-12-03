@@ -11,7 +11,8 @@ using UnityEngine.Tilemaps;
 namespace Poinpy.Editor.Build
 {
     /// <summary>
-    /// Menu <c>Poinpy/Build/Gameplay Prefabs</c>: tạo prefab Player (Classic_Cat), 4 quả, Fruit Coin, Slime, Checkpoint
+    /// Menu <c>Poinpy/Build/Gameplay Prefabs</c>: tạo prefab Player cho mọi skin (collider chung tính từ sprite Idle
+    /// của Classic_Cat, GDD §10 #38), 4 quả, Fruit Coin, Slime, Checkpoint
     /// và các Tile asset Khu Vườn. Chạy lại = cập nhật đè prefab/tile cũ.
     /// </summary>
     public static class GameplayPrefabBuilder
@@ -19,7 +20,8 @@ namespace Poinpy.Editor.Build
         public const string PrefabDir = "Assets/_Project/Prefabs/Gameplay";
         public const string TileDir = "Assets/_Project/Data/Tiles/Garden";
         public const string WallMaterial = "Assets/_Project/Data/Physics/Wall.physicsMaterial2D";
-        public const string PlayerPrefab = PrefabDir + "/Player_ClassicCat.prefab";
+        public const string BaseSkin = "Classic_Cat";
+        public static readonly string PlayerPrefab = PlayerPrefabPath(BaseSkin);
         public const string FruitCoinPrefab = PrefabDir + "/FruitCoin.prefab";
         public const string SlimePrefab = PrefabDir + "/Slime.prefab";
         public const string CheckpointPrefab = PrefabDir + "/Checkpoint.prefab";
@@ -35,6 +37,24 @@ namespace Poinpy.Editor.Build
         private const float SlimeMass = 5f;
 
         public static string FruitPrefab(FruitType type) => $"{PrefabDir}/Fruit_{type}.prefab";
+
+        /// <summary>"Classic_Cat" → Player_ClassicCat.prefab.</summary>
+        public static string PlayerPrefabPath(string skinId) => $"{PrefabDir}/Player_{skinId.Replace("_", "")}.prefab";
+
+        /// <summary>Frame 0 dải Idle của skin (Animation_Strips/Player/&lt;skin&gt;/PLR_&lt;skin&gt;_Idle_Strip_*.png).</summary>
+        public static Sprite IdleSprite(string skinId)
+        {
+            var dir = $"{ArtPaths.StripsRoot}/Player/{skinId}";
+            var files = Directory.Exists(dir) ? Directory.GetFiles(dir, $"PLR_{skinId}_Idle_Strip_*.png") : Array.Empty<string>();
+            if (files.Length == 0) throw new InvalidOperationException($"Không thấy dải Idle của skin {skinId} trong {dir}.");
+            return SpriteRoles.RequireStrip($"Player/{skinId}/{Path.GetFileName(files[0])}")[0];
+        }
+
+        /// <summary>
+        /// Hình collider player (units, gốc = chân/pivot): vùng pixel đặc của frame Idle 0 skin gốc.
+        /// Đáy = đáy pixel đặc, tâm = giữa thân.
+        /// </summary>
+        public static Rect PlayerBodyRect() => OpaqueBounds.ComputeLocalRect(IdleSprite(BaseSkin));
 
         [MenuItem("Poinpy/Build/Gameplay Prefabs", priority = 20)]
         private static void Menu()
@@ -61,7 +81,18 @@ namespace Poinpy.Editor.Build
 
             BuildWallMaterial();
             BuildTiles(roles);
-            BuildPlayer(balance);
+            var body = PlayerBodyRect();
+            Debug.Log($"[GameplayPrefabBuilder] Collider player từ pixel đặc Idle {BaseSkin}: size {body.size}, đáy y={body.yMin:0.###}, tâm {body.center}.");
+            foreach (var skin in balance.skinRarities)
+            {
+                if (skin == null || string.IsNullOrEmpty(skin.skinId)) continue;
+                if (!File.Exists(AnimationGenerator.Player.OverridePath(skin.skinId)))
+                {
+                    Debug.LogWarning($"[GameplayPrefabBuilder] Bỏ qua skin {skin.skinId}: chưa có override controller.");
+                    continue;
+                }
+                BuildPlayer(balance, skin.skinId, body);
+            }
             foreach (FruitType type in Enum.GetValues(typeof(FruitType))) BuildFruit(type, roles);
             BuildCoin();
             BuildSlime();
@@ -124,7 +155,7 @@ namespace Poinpy.Editor.Build
 
         // ---------- Player ----------
 
-        private static void BuildPlayer(GameBalance balance)
+        private static void BuildPlayer(GameBalance balance, string skinId, Rect body)
         {
             var root = new GameObject("Player") { layer = LayerSetup.LayerOf(LayerSetup.Player) };
             try
@@ -137,23 +168,25 @@ namespace Poinpy.Editor.Build
                 rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
                 rb.freezeRotation = true;
 
-                // Transform ở chân; collider tròn nâng lên một bán kính.
-                var collider = root.AddComponent<CircleCollider2D>();
-                collider.radius = balance.playerColliderRadius;
-                collider.offset = new Vector2(0f, balance.playerColliderRadius);
+                // Transform ở pivot (Bottom Center). Capsule = vùng pixel đặc: đáy trùng chân, tâm giữa thân.
+                var collider = root.AddComponent<CapsuleCollider2D>();
+                collider.isTrigger = false;
+                collider.direction = body.height >= body.width ? CapsuleDirection2D.Vertical : CapsuleDirection2D.Horizontal;
+                collider.size = body.size;
+                collider.offset = body.center;
 
                 var visual = new GameObject("Visual");
                 visual.transform.SetParent(root.transform, false);
                 var sr = visual.AddComponent<SpriteRenderer>();
-                sr.sprite = SpriteRoles.RequireStrip("Player/Classic_Cat/PLR_Classic_Cat_Idle_Strip_4f_144px.png")[0];
+                sr.sprite = IdleSprite(skinId);
                 sr.sortingOrder = 10;
                 var animator = visual.AddComponent<Animator>();
                 animator.runtimeAnimatorController =
-                    AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(AnimationGenerator.Player.OverridePath("Classic_Cat"));
+                    AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(AnimationGenerator.Player.OverridePath(skinId));
 
                 var aim = BuildAimView(root.transform);
 
-                var mask = LayerSetup.MaskOf(LayerSetup.Ground, LayerSetup.OneWayPlatform);
+                var mask = LayerSetup.MaskOf(LayerSetup.Ground);
                 var sensor = root.AddComponent<PlayerGroundSensor>();
                 EditorSerialized.SetMask(sensor, "groundMask", mask);
                 EditorSerialized.Set(sensor, "bodyCollider", collider);
@@ -174,7 +207,7 @@ namespace Poinpy.Editor.Build
                 var wallBounce = root.AddComponent<PlayerWallBounce>();
                 EditorSerialized.SetMask(wallBounce, "wallMask", LayerSetup.MaskOf(LayerSetup.Wall));
 
-                PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefab);
+                PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath(skinId));
             }
             finally
             {
@@ -288,7 +321,7 @@ namespace Poinpy.Editor.Build
                     AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(AnimationGenerator.Enemy.OverridePath("Slime"));
 
                 var enemy = root.AddComponent<PatrolEnemy>();
-                EditorSerialized.SetMask(enemy, "groundMask", LayerSetup.MaskOf(LayerSetup.Ground, LayerSetup.OneWayPlatform, LayerSetup.Wall));
+                EditorSerialized.SetMask(enemy, "groundMask", LayerSetup.MaskOf(LayerSetup.Ground, LayerSetup.Wall));
                 EditorSerialized.Set(enemy, "bodyCollider", collider);
                 EditorSerialized.Set(enemy, "animator", animator);
                 EditorSerialized.Set(enemy, "spriteRenderer", sr);
