@@ -58,7 +58,7 @@
 |---|---|---|
 | Common | 70% | không |
 | Rare | 20% | +5% coin |
-| Epic | 9% | +5% lực phóng, +5% coin |
+| Epic | 9% | +5% `maxLaunchHeight` (độ cao phóng tối đa), +5% coin *(#42, thay "+5% lực phóng")* |
 | Legendary | 1% | +1 lần phóng (`extraLaunches`), +10% coin, +1 khiên bảo vệ mỗi ải |
 
 - Gán độ hiếm mặc định cho 8 skin: Common = Classic_Cat (skin mặc định, sở hữu sẵn), Panda_Poinpy, Dino_Poinpy · Rare = Sakura_Cat, Angel_Poinpy · Epic = Galaxy_Cat, Devil_Poinpy · Legendary = Golden_King.
@@ -69,7 +69,7 @@
 - Khung độ hiếm 4 bậc dùng thống nhất ở Tủ đồ, Shop, Gacha.
 
 ## 7. Bổ trợ & vòng kết thúc
-- **Buff roguelike**: hết mỗi ải (trừ ải 4), chọn 1 trong 3 buff ngẫu nhiên. Pool khởi đầu: mở rộng phạm vi dây (Co-op) / tăng lực phóng (Solo), trường hút trái cây, +1 mạng dự phòng. Buff chỉ kéo dài trong run.
+- **Buff roguelike**: hết mỗi ải (trừ ải 4), chọn 1 trong 3 buff ngẫu nhiên. Pool Solo: +1 unit `maxLaunchHeight`, trường hút quả/coin, +1 mạng dự phòng, +1 lượt phóng, +20% coin cuối run (#42–#44); Co-op thêm mở rộng phạm vi dây. Buff chỉ kéo dài trong run.
 - **Hồi sinh**: khi rơi vực/chết → bảng hồi sinh, nền đen mờ 50–70%, dòng "Bạn đã rơi xuống vực!", đếm ngược **5 giây**, 3 nút: Hồi sinh (Xem video – icon quảng cáo), Chơi lại từ đầu, Về sảnh. Xem quảng cáo (AdMob Rewarded) → hồi sinh ở checkpoint gần nhất + **2 giây bất tử**. Hết giờ → Game Over.
 - **Game Over**: tổng điểm, coin nhận được, nút Chơi lại, Về sảnh.
 
@@ -127,7 +127,7 @@ P2: Bảng xếp hạng, Thành tựu, hạt ở sảnh, vật trang trí.
 | 27 | Lưu trữ | `SaveSystem` JSON cho mọi dữ liệu. `FTUE_Completed` ghi **cả** vào JSON lẫn PlayerPrefs. |
 | 28 | Random biome run sau | Chọn trong các biome đã mở; **không trùng** biome của run liền trước nếu đã mở ≥ 2 biome. Không bắt buộc quay lại biome vừa thua. |
 | 29 | Huy hiệu | Mỗi lần thắng trọn run +1 Huy hiệu, kể cả biome đã thắng trước đó. |
-| 30 | Buff roguelike | Tăng lực phóng **+10%**/lần chọn; trường hút trái cây bán kính **2 units**; mở rộng phạm vi dây (Co-op) **+20%** *(tạm, chỉnh ở Phase 5)*; được cộng dồn khi chọn trùng. Buff "+% lực phóng" (skin Epic và roguelike) nhân vào hệ số lực, áp dụng ở mọi độ kéo. Mật độ spawn và mọi số liệu buff nằm trong `GameBalance` để chỉnh sau. |
+| 30 | Buff roguelike | ~~Tăng lực phóng +10%/lần~~ **→ #42**; trường hút trái cây ~~bán kính 2 units~~ **→ #44 (2.5)**; mở rộng phạm vi dây (Co-op) **+20%** *(tạm, chỉnh ở Phase 5)*; được cộng dồn khi chọn trùng. ~~Buff "+% lực phóng" nhân vào hệ số lực~~ **→ #42**. Mật độ spawn và mọi số liệu buff nằm trong `GameBalance` để chỉnh sau. |
 | 31 | Lực phóng | Bỏ `launchForce` của code cũ. Độ cao đỉnh khi phóng thẳng đứng: `maxLaunchHeight` = **7 units** (kéo hết tầm `maxDragDistance`), `minLaunchHeight` = **1.5 units** (kéo tối thiểu `minDragDistance`), nội suy tuyến tính theo độ kéo. Vận tốc `v = sqrt(2·g·h)` với `g = |Physics2D.gravity.y| × playerGravityScale` (gravityScale thực tế). Phóng trên không dùng cùng công thức. Phóng chéo cùng tốc độ `v` nên đỉnh thấp hơn 7; buff +% lực nhân vào `v`. |
 | 32 | Phóng từ mặt đất | ~~Không trừ lượt~~ **Bị #39 thay thế.** |
 | 33 | Tường hai bên | Mỗi màn có tường dọc liền ở mép trái và phải suốt chiều cao màn, layer riêng `Wall`, sprite theo role `Tile_Garden_Wall`. Chạm tường → nảy ra: `vx_mới = −vx_cũ × wallBounceFactor` (**0.6**), giữ nguyên vận tốc dọc. Chạm tường **không** hồi lượt, **không** reset combo. Tường dùng PhysicsMaterial2D friction 0 (không dính/trượt). |
@@ -138,6 +138,14 @@ P2: Bảng xếp hạng, Thành tựu, hạt ở sảnh, vật trang trí.
 | 38 | Collider player | CapsuleCollider2D tính từ vùng pixel đặc (alpha ≥ 128) của frame Idle 0 của Classic_Cat (pivot Bottom Center): đáy collider = đáy pixel đặc (chân), tâm = giữa thân. Dùng chung cho prefab mọi skin. Bỏ `playerColliderRadius` khỏi GameBalance. *(Hiện tại: size 1.04×1.18, đáy cách pivot 0.408 unit = 31 px trống dưới chân trong ô frame.)* |
 | 39 | Lượt phóng (thay #32) | Phóng từ mặt đất **trừ 1 lượt** (`groundLaunchConsumesCharge` = true). Tổng lượt = `maxLaunches` = **2**, gồm cả cú phóng từ đất (đổi tên từ `maxAirLaunches`); skin Legendary +1 (`extraLaunches`, đổi tên từ `extraAirLaunches`) → 3. Đáp đất hồi đầy về tổng này. Áp buff skin vào trận vẫn ở Phase 3. |
 | 40 | Dậm xuống (thay #12) | Kích hoạt: PC = phím **S**, **↓** hoặc **chuột phải**; điện thoại (và chuột trái) = chạm rồi thả nhanh: giữ ≤ `tapMaxDuration` (**0.2 s**, thời gian thật) **và** kéo < `minDragDistance`. Kéo ≥ `minDragDistance` luôn là phóng (không xung đột). Đường ngắm/slow-mo chỉ hiện khi kéo đủ xa hoặc giữ quá `tapMaxDuration`, nên chạm nhanh không làm nháy đường ngắm; đã hiện đường ngắm rồi kéo về tâm và thả = huỷ, không dậm. Chỉ dùng trên không (trên đất bỏ qua), **không tốn lượt**. Hiệu ứng: vận tốc = (0, −`diveSpeed`) (mặc định code **25** từ `slamForce` code cũ; **asset `GameBalance.asset` đã chỉnh tay còn 15** sau khi test tay – giá trị đang dùng), giữ mỗi bước vật lý tới khi chạm đất/quái; huỷ ngắm + slow-mo nếu đang ngắm. Trúng đầu quái = stomp (diệt, +`launchRefillOnKill`, nảy `stompBounceVelocity`). Đáp đất sau dậm = đáp thường (qua `LandingRules`: hồi đầy + reset combo). Platform một chiều chặn từ trên nên dậm không xuyên. Đang dậm vẫn kéo-thả phóng được nếu còn lượt (phóng huỷ dậm). Animator: state `Dive` dùng clip Fall. |
+| 41 | Rơi vực & KillZone (Q1) | **Không** có vạch chết đuổi theo. Camera Solo **chỉ đi lên** (không đi xuống). Player rơi khỏi mép dưới khung camera cộng lề `fallMargin` = rơi vực (`DeathCause.Fall`). KillZone bám theo đáy camera (cao nhất từng đạt). Hệ quả: rơi xuống tầng dưới còn nằm trong khung thì vẫn sống. |
+| 42 | Buff độ cao phóng (Q2, thay #30 phần lực) | Buff phóng tính theo **độ cao đỉnh**, không nhân vào vận tốc: roguelike **+1 unit** `maxLaunchHeight` mỗi lần chọn (cộng dồn); skin Epic **+5% `maxLaunchHeight`** (sửa §6 và #30). Cách kết hợp: `maxLaunchHeightHiệuDụng = (maxLaunchHeight + 1 × số lần chọn) × (1 + buffSkin)`; `minLaunchHeight` không đổi; nội suy theo độ kéo như #31. Trường `SkinRarityBuff.launchForceBonus` đổi tên `launchHeightBonus`. |
+| 43 | Buff +lượt phóng (Q3) | Roguelike +1 `maxLaunches` mỗi lần chọn, cộng dồn **tối đa +2 trong một run** (`roguelikeExtraLaunchesCap`). Cộng với `extraLaunches` skin Legendary. |
+| 44 | Buff coin & hút (Q4) | Pool có buff **+20% coin cuối run**, cộng dồn → đây là `buffCoinRoguelike` trong #21 (không áp khi thua, #22). Trường hút hút **cả quả và Fruit Coin**, bán kính **2.5 units** (thay 2 của #30); chọn trùng không tăng bán kính. |
+| 45 | Boss – nguy hiểm & điểm yếu (Q5, bổ sung #20) | Chạm **thân** boss, đạn, sóng, thiên thạch, cột lửa = chết. Điểm yếu chỉ dẫm được trong **~2 giây hồi sức** sau mỗi đòn (`vulnerableSeconds`; boss **phát sáng** báo hiệu). Dẫm ngoài lúc đó = chạm thân = chết. 3 lần dẫm (`bossWeakPointHits`) = hạ boss, +500 điểm (nhân combo). Hồi sinh **không** reset số lần đã trúng. Mỗi lần trúng: player nảy + `launchRefillOnKill`, boss bất tử ngắn. |
+| 46 | Skill boss (Q6) | Mỗi boss **2 skill**, có **cảnh báo ~1 giây** (`telegraphSeconds`) trước khi gây sát thương (anim Telegraph + vùng/đường báo trước): **King_Slime** = nhảy dậm tạo sóng + đẻ slime con; **Bat_King** = lao xuống + bắn đạn mưa; **Lava_Golem** = mưa thiên thạch + cột lửa. Số liệu (thời gian, tốc độ, số lượng) nằm trong `GameBalance.bosses[]` theo id. |
+| 47 | Art bẫy (Q8) | Dùng prop có sẵn, **UNSURE – người dùng xem lại**: Khu Vườn `ENV_Environment_Prop_13` (bụi gai), Băng Tuyết `ENV_Environment_Prop_09` (băng nhọn), Dung Nham `ENV_Environment_Prop_22..24` (lửa) / `ENV_Platforms_Prop_01` (khối dung nham). Chướng ngại di động = sprite bẫy của biome gắn trên khối trôi. Gán role trong `sprite_roles.csv` ở Phiên 3. |
+| 48 | Mặc định Phase 2 còn lại (Q7, Q9–Q13) | Quái: Vườn = Slime, Snail · Băng = Bat, Ghost · Dung Nham = Mushroom, Cactus. Biome run sau chọn **lúc bấm Play**, hiện tên biome ở màn fade đầu ải 1, không ép biome mới mở. HUD điểm = **tổng run**; sang ải: combo reset, lượt hồi đầy. "Chơi lại" giữa run = chốt coin thua (#22) rồi chơi lại **cả run, cùng biome, seed mới**. Seed run ngẫu nhiên (seed cố định chỉ để debug). Các số "khởi đầu – Claude đặt" của Phase 2 dùng tạm, chỉnh sau test tay. |
 
 ## 11. Đặc tả `GameBalance` (ScriptableObject)
 Một asset duy nhất `Assets/_Project/Data/GameBalance.asset`. Code không được hard-code các số dưới đây. "Khởi đầu" = giá trị ban đầu, chỉnh tự do.
@@ -174,8 +182,9 @@ Một asset duy nhất `Assets/_Project/Data/GameBalance.asset`. Code không đ�
 | | `duplicateRefundRatio` | 0.5 (trên giá thực trả mỗi lượt) | #26 |
 | Shop | `shopPrices` Common/Rare/Epic/Legendary | 2.000 / 4.000 / 7.000 / 10.000 | #8 |
 | Buff skin | Rare | +5% coin | §6 |
-| | Epic | +5% lực phóng, +5% coin | §6 |
+| | Epic | +5% `maxLaunchHeight`, +5% coin | §6, #42 |
 | | Legendary | +1 lần phóng (`extraLaunches`), +10% coin, +1 khiên/ải | §6, #10 |
-| Buff roguelike | `launchForceBonus`, `fruitMagnetRadius`, `ropeRangeBonus`, `extraLifeCount` | +10% / 2 / +20% / 1 | #11, #30 |
+| Buff roguelike | `roguelikeLaunchHeightBonus`, `roguelikeFruitMagnetRadius`, `roguelikeRopeRangeBonus`, `roguelikeExtraLifeCount` | +1u / 2.5 / +20% / 1 | #11, #30, #42, #44 |
+| | `roguelikeExtraLaunches` / `roguelikeExtraLaunchesCap`, `roguelikeCoinBonus` | 1 / 2, +20% | #43, #44 |
 | | `buffChoicesPerStage` | 3 | §7 |
 | Co-op | `teamRescueBonusPerSave`, `teamMultiplierCap` | 0.1 / 1.5 | #3 |
