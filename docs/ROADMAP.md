@@ -33,7 +33,7 @@ Tick `[x]` khi xong. Ghi chú ngắn vào `docs/CHANGELOG.md`.
 ## Phase 2 – Run 4 ải, Biome, Boss, Buff
 **Xong khi:** chơi trọn 1 run 4 ải Khu Vườn qua Portal, đánh boss, chọn buff giữa ải, nhận thưởng đúng (×2 + Huy hiệu khi thắng / giữ 100% khi thua); run sau random biome đã mở.
 - [x] `StageConfig` (loại, độ cao 150/250/300/150, độ dày bẫy/quả, giới hạn thời gian Speed Rush) & `BiomeConfig` (tileset, nền, quái, boss).
-- [ ] Sinh màn theo đoạn (chunk) theo chiều cao; Portal cuối ải; chuyển ải room-to-room có fade.
+- [x] Sinh màn theo đoạn (chunk) theo chiều cao; Portal cuối ải; chuyển ải room-to-room có fade (Phiên 2a/2b; chờ test tay 2b).
 - [ ] Bẫy tĩnh + chướng ngại di động (Survival); Hybrid trộn 50/50.
 - [ ] Boss: King_Slime với Telegraph → Attack; Bat_King, Lava_Golem dùng chung `BossController` + data skill.
 - [ ] `RoguelikeBuff` ScriptableObject + màn chọn 1/3 sau ải 1–3.

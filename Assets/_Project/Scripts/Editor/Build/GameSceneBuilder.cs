@@ -63,6 +63,10 @@ namespace Poinpy.Editor.Build
 
             AnimationGenerator.EnsureFolder(SceneLoader.ScenesFolder);
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            // NewScene(Single) dọn asset không còn tham chiếu (ScriptableObject đã nạp bị huỷ) → nạp lại sau khi tạo scene.
+            balance = AssetDatabase.LoadAssetAtPath<GameBalance>(GameBalance.AssetPath);
+            catalog = AssetDatabase.LoadAssetAtPath<BiomeCatalog>(BiomeCatalog.AssetPath);
+            pool = AssetDatabase.LoadAssetAtPath<ChunkPool>(ChunkPool.AssetPath);
 
             var contextGo = new GameObject("GameContext");
             EditorSerialized.Set(contextGo.AddComponent<GameContext>(), "balance", balance);
@@ -251,11 +255,14 @@ namespace Poinpy.Editor.Build
             return new Rect(center - worldSize * 0.5f, worldSize);
         }
 
+        /// <summary>Ô đặc đầu tiên mà <paramref name="rect"/> (toạ độ thế giới) chạm; đổi sang toạ độ ô qua tilemap vì StageRoot bị dịch.</summary>
         private static Vector3Int? FirstSolidCellIn(Tilemap map, Rect rect)
         {
             const float eps = 0.001f;
-            for (var x = Mathf.FloorToInt(rect.xMin + eps); x <= Mathf.FloorToInt(rect.xMax - eps); x++)
-            for (var y = Mathf.FloorToInt(rect.yMin + eps); y <= Mathf.FloorToInt(rect.yMax - eps); y++)
+            var min = map.WorldToCell(new Vector3(rect.xMin + eps, rect.yMin + eps, 0f));
+            var max = map.WorldToCell(new Vector3(rect.xMax - eps, rect.yMax - eps, 0f));
+            for (var x = min.x; x <= max.x; x++)
+            for (var y = min.y; y <= max.y; y++)
             {
                 var cell = new Vector3Int(x, y, 0);
                 if (map.HasTile(cell)) return cell;

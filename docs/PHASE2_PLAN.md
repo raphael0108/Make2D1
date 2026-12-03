@@ -252,7 +252,7 @@ Mỗi phiên: compile 0 lỗi + toàn bộ EditMode test pass (batchmode theo CL
 **Xong khi:** từ Hub chơi liền 4 ải Khu Vườn sinh bằng chunk, qua Portal có fade, thắng nhận coin ×2 + 1 Huy hiệu (đúng số trong save).
 **Test tay:** (1) Portal → fade → ải mới, player ở sàn, lượt đầy, combo 0; (2) chết sau checkpoint hồi đúng chỗ, quảng cáo hồi sinh dùng lại được ở ải sau; (3) thanh tiến độ & nhãn ải đúng; (4) Game Over ở ải 3 → coin theo #22 trên tổng điểm 3 ải; (5) thắng → coin Hub tăng đúng, Huy hiệu +1.
 
-#### Tiến độ phiên 2b (2026-12-04) – DỞ (lần 2), dừng vì ngữ cảnh chat ~80k; 341 test pass, compile 0 lỗi
+#### Tiến độ phiên 2b (2026-12-04) – XONG code (lần 3: mục 4–6 đã làm, xem cuối mục), chờ test tay. Lịch sử lần 2:, dừng vì ngữ cảnh chat ~80k; 341 test pass, compile 0 lỗi
 **Nhận xét test tay 2a:** ổn (Preview 4 ải, cùng seed cùng chữ ký, item không kẹt, game cũ chơi được).
 **Đã xong (cụm A, đã push):** `GameEvents.StageStarted/PortalReached`; `SaveSystem.RecordRunWon/SetLastBiome`; `PlayerLife.ResetForStage`, `RespawnService.ResetForStage`, `PlayerLauncher.ResetForStage`, `StageSession.BeginStage`, `GameCameraRig.Warp`; `RunLauncher` (+`RunLauncherTests`); `Portal` (MB trigger); `ScreenFader` (MB, fade thời gian thật).
 **Đã xong lần 2 (đã push, mỗi mục 1 commit):**
@@ -263,6 +263,8 @@ Mỗi phiên: compile 0 lỗi + toàn bộ EditMode test pass (batchmode theo CL
 4. UI (`GameUiBuilder`): dựng `RunCompletePanel` (tiêu đề, điểm, coin, Huy hiệu, Chơi lại/Về sảnh) + gán vào `GameFlowController.runCompletePanel`; `HeightProgressBar` (nghe `StageHeightsConfigured`/`HeightProgressChanged`, mốc checkpoint); nhãn "Khu Vườn – Ải n/4" trong `HudView` (nghe `StageStarted`, cần `BiomeCatalog` để lấy `nameKey`; thêm key kiểu `hud.stage_label,{0} – Ải {1}/{2},{0} – Stage {1}/{2}`); `ScreenFader` (Image đen + CanvasGroup, phủ toàn màn, trên cùng). Key mới: `runcomplete.title/score/coins/badges/restart/home` → chạy `UiFontCharsetTests` (kiểm dấu "–").
 5. `GameSceneBuilder`: bỏ màn thử 60u (BuildLevel/KillZone/Checkpoint/Portal/Pickups/Parallax/PlatformRow cũ), thêm `StageBuilder` (`LoadStagePrefabs()` + Wall material) + `RunDirector` (gán đủ field mục 2, camera bounds/KillZone/StartPoint) + `GameFlowController.director`; giữ camera/UI/kiểm tra (`ValidatePlayerCollider`, `ValidateLevelWidth`; kiểm tra tilemap thay bằng dựng thử 1 ải bằng `StageLayoutValidator`). Chạy lại menu Game Scene (batchmode `-executeMethod` nếu cần).
 6. Tick ROADMAP (các mục "Sinh màn theo chunk…", "Portal…"), CHANGELOG, commit + push.
+
+**Lần 3 (mục 4–6 xong, đã push):** UI (`GameUiBuilder`: RunCompletePanel, HeightProgressBar, nhãn ải, ScreenFader; `HudView.stageLabelText/catalog`), `GameSceneBuilder` viết lại (RunDirector + StageBuilder, kiểm tra sinh thử 4 ải), đã chạy batchmode Gameplay Prefabs → Game UI → Game Scene → Hub Scene: không lỗi, không field missing; 342 test pass. Việc còn lại của 2b: **test tay** (checklist ở cuối câu trả lời phiên).
 
 ### Phiên 3a – Bẫy tĩnh + chướng ngại di động
 - Gán role sprite bẫy trong `sprite_roles.csv` (Q8), prefab `Hazard` + `MovingHazard` cho 3 biome; chunk có marker bẫy di động; `movingHazardShare`/`hazardSplits`; bất tử 2s sau hồi sinh.

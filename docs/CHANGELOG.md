@@ -51,3 +51,7 @@
 
 ## 2026-12-04 – Phase 2 phiên 2a (chunk + dựng ải + Preview)
 - 17 chunk khởi đầu (prefab chỉnh tay → Bake → `ChunkDefinition` + `ChunkPool`), `StageBuilder` dựng ải từ layout (Ground one-way, Walls, đối tượng, parallax theo biome), cửa sổ `Preview Stage…`, chữ ký layout theo seed. Chưa đụng scene Game/flow. 330 test pass.
+
+## 2026-12-04 – Phase 2, phiên 2b (xong code, chờ test tay)
+- `RunDirector` + `StageBuilder` thay màn thử 60u: `GameSceneBuilder` chỉ dựng hệ thống (camera, player, KillZone, StageBuilder, RunDirector, UI) và tự sinh thử 4 loại ải Khu Vườn để kiểm tra (validator, collider, item không chồng đất, mọi field đã gán). Sửa lỗi builder: `NewScene` huỷ ScriptableObject đã nạp → nạp lại sau khi tạo scene.
+- UI Game: `RunCompletePanel`, `HeightProgressBar` (mốc checkpoint), nhãn "Khu Vườn – Ải n/4" (`hud.stage_label`), `ScreenFader`; key `runcomplete.*` trong `strings.csv`; font có dấu "–" (test `Charset_HasEnDashUsedByStageLabel`). 342 test pass.
