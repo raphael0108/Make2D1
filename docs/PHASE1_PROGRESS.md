@@ -48,6 +48,8 @@
   - Game đóng băng bằng `TimeScaleService.SetPaused` ở Pause/Hồi sinh/Game Over; đếm ngược hồi sinh dùng thời gian thật và tạm dừng khi quảng cáo chạy.
   - Khi Play thẳng scene Game (không qua Boot) không có `SaveSystem` → coin không được lưu; dùng `Poinpy/Play From Boot`.
 
+- [x] **Cụm 4 xong (2026-12-03)**: `UI/Hub/{HubController,HubSkinPreview}`, `Editor/Build/HubSceneBuilder` (menu `Poinpy/Build/Hub Scene`). Đã chạy builder bằng batchmode: 0 lỗi, 0 missing script, 0 reference null trong `Hub.unity`/`Game.unity`; 188/188 test pass. **Chưa test tay.** `DevSceneSwitcher` gỡ khỏi scene Game/Hub (script còn). Nút Cài đặt chưa làm gì. Chưa làm cụm 6 – chờ người dùng test tay luồng Hub → Game → chết → hồi sinh/Game Over → Hub.
+
 ## 0b. Việc còn lại phiên 2 (kế hoạch ĐÃ DUYỆT – làm ở phiên sau)
 
 ### Quyết định của người dùng

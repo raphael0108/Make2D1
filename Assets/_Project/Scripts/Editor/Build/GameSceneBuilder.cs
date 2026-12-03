@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using Cinemachine;
 using Poinpy.Core;
-using Poinpy.Core.Debugging;
 using Poinpy.Editor.Art;
 using Poinpy.Editor.Setup;
 using Poinpy.Gameplay;
@@ -552,7 +551,6 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(rig, "vcam", vcam);
             EditorSerialized.Set(rig, "target", player.transform);
 
-            new GameObject("DevSceneSwitcher").AddComponent<DevSceneSwitcher>();
         }
     }
 }

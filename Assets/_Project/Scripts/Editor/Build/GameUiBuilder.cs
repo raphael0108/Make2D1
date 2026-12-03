@@ -1,4 +1,5 @@
 using Poinpy.Core;
+using Poinpy.Core.Debugging;
 using Poinpy.Editor.Art;
 using Poinpy.Gameplay;
 using Poinpy.Run;
@@ -51,7 +52,8 @@ namespace Poinpy.Editor.Build
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             foreach (var root in scene.GetRootGameObjects())
             {
-                if (root.name == UiRootName || root.name == FlowRootName) Object.DestroyImmediate(root);
+                if (root.name == UiRootName || root.name == FlowRootName || root.GetComponent<DevSceneSwitcher>() != null)
+                    Object.DestroyImmediate(root); // DevSceneSwitcher (nút debug góc trái) đè lên HUD; Pause có Về sảnh
                 else
                 {
                     // DevAutoRespawn đã xoá: bỏ component mồ côi; DevStageOverlay (chữ debug) được HUD thay thế.
