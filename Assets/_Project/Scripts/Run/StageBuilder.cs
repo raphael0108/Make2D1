@@ -153,8 +153,13 @@ namespace Poinpy.Run
                         continue;
                     case SpawnKind.Portal:
                         result.PortalPosition = world;
-                        if (prefabs.portal != null) Place(prefabs.portal, spawnsRoot, local, "Portal");
-                        else PlacePortalPlaceholder(biome, spawnsRoot, local);
+                        if (prefabs.portal == null)
+                        {
+                            PlacePortalPlaceholder(biome, spawnsRoot, local);
+                            break;
+                        }
+                        var portal = Place(prefabs.portal, spawnsRoot, local, "Portal").GetComponent<Portal>();
+                        if (portal != null) portal.Configure(biome.portalIdle, biome.portalActive);
                         break;
                     case SpawnKind.Checkpoint:
                         result.Checkpoints.Add(world);
@@ -187,12 +192,13 @@ namespace Poinpy.Run
             return options[index];
         }
 
-        private void Place(GameObject prefab, Transform parent, Vector3 localPosition, string label)
+        private GameObject Place(GameObject prefab, Transform parent, Vector3 localPosition, string label)
         {
-            if (prefab == null) return;
+            if (prefab == null) return null;
             var go = Instantiate(prefab, parent);
             go.name = label;
             go.transform.localPosition = localPosition;
+            return go;
         }
 
         private static void PlacePortalPlaceholder(BiomeConfig biome, Transform parent, Vector3 localPosition)

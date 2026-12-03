@@ -11,7 +11,7 @@ namespace Poinpy.Run
         public GameObject[] fruits;
         public GameObject fruitCoin;
         public GameObject checkpoint;
-        [Tooltip("Để trống (Phiên 2b thêm prefab Portal): StageBuilder dựng placeholder từ BiomeConfig.portalIdle.")]
+        [Tooltip("Prefab Portal (sprite đổi theo BiomeConfig.portalIdle/Active). Để trống: StageBuilder dựng hình placeholder không có trigger.")]
         public GameObject portal;
 
         public GameObject FruitOf(Core.FruitType type)

@@ -42,8 +42,13 @@ namespace Poinpy.Editor.DebugTools
 
             using (new EditorGUILayout.HorizontalScope())
             {
-                if (GUILayout.Button("Dựng ải")) Build(catalog, pool);
-                if (GUILayout.Button("Seed ngẫu nhiên")) { seed = Random.Range(0, int.MaxValue); Build(catalog, pool); }
+                // Mở/lưu scene trong OnGUI làm hỏng layout IMGUI → dời sang delayCall.
+                if (GUILayout.Button("Dựng ải")) EditorApplication.delayCall += () => Build(catalog, pool);
+                if (GUILayout.Button("Seed ngẫu nhiên"))
+                {
+                    seed = Random.Range(0, int.MaxValue);
+                    EditorApplication.delayCall += () => Build(catalog, pool);
+                }
                 if (GUILayout.Button("Đóng preview")) ClosePreview();
             }
 
@@ -53,20 +58,22 @@ namespace Poinpy.Editor.DebugTools
 
         private void Build(BiomeCatalog catalog, ChunkPool pool)
         {
+            ClosePreview();
+            if (!EnsureNoUntitledScene()) return;
+
             var balance = AssetDatabase.LoadAssetAtPath<GameBalance>(GameBalance.AssetPath);
             var biome = catalog.biomes[biomeIndex];
             var rules = GenerationRules.FromBalance(balance, stageType);
             var layout = StageGenerator.Generate(pool.chunks, stageType, biomeIndex, rules, seed);
             var errors = StageLayoutValidator.Validate(layout, rules);
 
-            ClosePreview();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             scene.name = PreviewSceneName;
             SceneManager.SetActiveScene(scene);
 
             var go = new GameObject("StageBuilder");
             var builder = go.AddComponent<StageBuilder>();
-            builder.Configure(PreviewPrefabs(), AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(GameplayPrefabBuilder.WallMaterial));
+            builder.Configure(GameplayPrefabBuilder.LoadStagePrefabs(), AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(GameplayPrefabBuilder.WallMaterial));
             var result = builder.Build(layout, biome);
 
             lastOk = errors.Count == 0;
@@ -81,18 +88,46 @@ namespace Poinpy.Editor.DebugTools
             SceneView.lastActiveSceneView?.Frame(new Bounds(new Vector3(0f, result.WorldMaxY * 0.5f, 0f), new Vector3(14f, result.WorldMaxY, 1f)), true);
         }
 
-        private static StagePrefabs PreviewPrefabs() => new StagePrefabs
+        /// <summary>
+        /// Unity không cho tạo scene cộng thêm khi đang có scene Untitled (chưa lưu) – trước đây ném InvalidOperationException.
+        /// Hỏi người dùng: mở scene Game (lưu thay đổi nếu muốn) hoặc lưu scene Untitled, hay huỷ.
+        /// </summary>
+        /// <returns>true nếu không còn scene Untitled và có thể dựng preview.</returns>
+        private static bool EnsureNoUntitledScene()
         {
-            fruits = new[]
-            {
-                Load("Fruit_Strawberry"), Load("Fruit_Grape"), Load("Fruit_Orange"), Load("Fruit_Watermelon"),
-            },
-            fruitCoin = AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.FruitCoinPrefab),
-            checkpoint = AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.CheckpointPrefab),
-        };
+            if (!HasUntitledScene()) return true;
 
-        private static GameObject Load(string name) =>
-            AssetDatabase.LoadAssetAtPath<GameObject>($"{GameplayPrefabBuilder.PrefabDir}/{name}.prefab");
+            var gamePath = SceneLoader.GetScenePath(SceneId.Game);
+            var hasGame = System.IO.File.Exists(gamePath);
+            var choice = EditorUtility.DisplayDialogComplex("Stage Preview",
+                "Scene đang mở chưa được lưu (Untitled) nên không thể dựng preview cạnh nó.",
+                hasGame ? "Mở scene Game" : "Lưu scene…", "Huỷ", hasGame ? "Lưu scene…" : "");
+            switch (choice)
+            {
+                case 0 when hasGame:
+                    if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return false;
+                    EditorSceneManager.OpenScene(gamePath, OpenSceneMode.Single);
+                    break;
+                case 0:
+                case 2:
+                    for (var i = 0; i < SceneManager.sceneCount; i++)
+                    {
+                        var scene = SceneManager.GetSceneAt(i);
+                        if (string.IsNullOrEmpty(scene.path) && !EditorSceneManager.SaveScene(scene)) return false;
+                    }
+                    break;
+                default:
+                    return false;
+            }
+            return !HasUntitledScene();
+        }
+
+        private static bool HasUntitledScene()
+        {
+            for (var i = 0; i < SceneManager.sceneCount; i++)
+                if (string.IsNullOrEmpty(SceneManager.GetSceneAt(i).path)) return true;
+            return false;
+        }
 
         private static void ClosePreview()
         {

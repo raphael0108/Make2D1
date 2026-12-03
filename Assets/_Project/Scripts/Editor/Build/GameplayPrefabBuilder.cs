@@ -25,6 +25,7 @@ namespace Poinpy.Editor.Build
         public const string FruitCoinPrefab = PrefabDir + "/FruitCoin.prefab";
         public const string SlimePrefab = PrefabDir + "/Slime.prefab";
         public const string CheckpointPrefab = PrefabDir + "/Checkpoint.prefab";
+        public const string PortalPrefab = PrefabDir + "/Portal.prefab";
 
         public const string TileGroundTop = TileDir + "/Tile_Garden_GroundTop.asset";
         public const string TileGroundFill = TileDir + "/Tile_Garden_GroundFill.asset";
@@ -34,6 +35,8 @@ namespace Poinpy.Editor.Build
         private const float FruitScale = 0.7f;
         private const float CoinScale = 1.8f;
         private const float CheckpointScale = 0.6f;
+        private const float PortalScale = 0.8f;
+        private const float PortalTriggerShrink = 0.7f;
         private const float SlimeMass = 5f;
 
         public static string FruitPrefab(FruitType type) => $"{PrefabDir}/Fruit_{type}.prefab";
@@ -56,6 +59,16 @@ namespace Poinpy.Editor.Build
         /// </summary>
         public static Rect PlayerBodyRect() => OpaqueBounds.ComputeLocalRect(IdleSprite(BaseSkin));
 
+        /// <summary>Bộ prefab dùng chung cho <see cref="Run.StageBuilder"/> (scene Game và Preview Stage).</summary>
+        public static Run.StagePrefabs LoadStagePrefabs() => new Run.StagePrefabs
+        {
+            fruits = Array.ConvertAll((FruitType[])Enum.GetValues(typeof(FruitType)),
+                t => AssetDatabase.LoadAssetAtPath<GameObject>(FruitPrefab(t))),
+            fruitCoin = AssetDatabase.LoadAssetAtPath<GameObject>(FruitCoinPrefab),
+            checkpoint = AssetDatabase.LoadAssetAtPath<GameObject>(CheckpointPrefab),
+            portal = AssetDatabase.LoadAssetAtPath<GameObject>(PortalPrefab),
+        };
+
         [MenuItem("Poinpy/Build/Gameplay Prefabs", priority = 20)]
         private static void Menu()
         {
@@ -65,7 +78,7 @@ namespace Poinpy.Editor.Build
 
         public static bool AllExist() =>
             File.Exists(WallMaterial) && File.Exists(PlayerPrefab) && File.Exists(FruitCoinPrefab) && File.Exists(SlimePrefab)
-            && File.Exists(CheckpointPrefab) && File.Exists(TileGroundTop) && File.Exists(TileWall)
+            && File.Exists(CheckpointPrefab) && File.Exists(PortalPrefab) && File.Exists(TileGroundTop) && File.Exists(TileWall)
             && Array.TrueForAll((FruitType[])Enum.GetValues(typeof(FruitType)), t => File.Exists(FruitPrefab(t)));
 
         public static void BuildAll()
@@ -97,6 +110,7 @@ namespace Poinpy.Editor.Build
             BuildCoin();
             BuildSlime();
             BuildCheckpoint(roles);
+            BuildPortal(roles);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -362,6 +376,47 @@ namespace Poinpy.Editor.Build
                 EditorSerialized.Set(cp, "activeSprite", active);
 
                 PrefabUtility.SaveAsPrefabAsset(root, CheckpointPrefab);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        // ---------- Portal ----------
+
+        /// <summary>
+        /// Portal cuối ải: gốc = mặt platform (marker Surface), hình đặt sao cho đáy sprite chạm mặt.
+        /// Sprite mặc định Khu Vườn; <see cref="Run.StageBuilder"/> đổi theo biome qua <see cref="Portal.Configure"/>.
+        /// </summary>
+        private static void BuildPortal(System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
+        {
+            var idle = SpriteRoles.RequireAt(roles, "Portal_Garden_Idle");
+            var active = SpriteRoles.RequireAt(roles, "Portal_Garden_Active");
+            var root = new GameObject("Portal") { layer = LayerSetup.LayerOf(LayerSetup.Pickup) };
+            try
+            {
+                var bounds = idle.bounds;
+                var visual = new GameObject("Visual");
+                visual.transform.SetParent(root.transform, false);
+                visual.transform.localScale = Vector3.one * PortalScale;
+                visual.transform.localPosition = new Vector3(-bounds.center.x * PortalScale, -bounds.min.y * PortalScale, 0f);
+                var sr = visual.AddComponent<SpriteRenderer>();
+                sr.sprite = idle;
+                sr.sortingOrder = 4;
+
+                var size = (Vector2)bounds.size * PortalScale;
+                var box = root.AddComponent<BoxCollider2D>();
+                box.isTrigger = true;
+                box.size = size * PortalTriggerShrink;
+                box.offset = new Vector2(0f, size.y * 0.5f);
+
+                var portal = root.AddComponent<Portal>();
+                EditorSerialized.Set(portal, "spriteRenderer", sr);
+                EditorSerialized.Set(portal, "idleSprite", idle);
+                EditorSerialized.Set(portal, "activeSprite", active);
+
+                PrefabUtility.SaveAsPrefabAsset(root, PortalPrefab);
             }
             finally
             {
