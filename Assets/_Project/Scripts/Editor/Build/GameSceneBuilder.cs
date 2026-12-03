@@ -15,7 +15,7 @@ namespace Poinpy.Editor.Build
 {
     /// <summary>
     /// Menu <c>Poinpy/Build/Game Scene</c>: dựng màn thử Khu Vườn cao ~60 units trong <c>Game.unity</c>
-    /// (ghi đè scene Game cũ). Bố cục số liệu theo docs/PHASE1_PROGRESS.md §4.3.
+    /// (ghi đè scene Game cũ). Tường hai bên (layer Wall) + 2 hàng platform cách xa cần nảy tường (GDD §10 #33). Bố cục số liệu theo docs/PHASE1_PROGRESS.md §4.3.
     /// </summary>
     public static class GameSceneBuilder
     {
@@ -28,7 +28,7 @@ namespace Poinpy.Editor.Build
         private const int WallLeftX = -6;
         private const int WallRightX = 5;
         private const int WallBottomY = -3;
-        private const int WallTopY = 63;
+        private const int WallTopY = 65; // tới sát BoundsTop (66): tường liền suốt chiều cao màn
         private const int CheckpointRowY = 49;
         private const int TopRowY = 59;
         private const float BoundsBottom = -6f;
@@ -37,6 +37,14 @@ namespace Poinpy.Editor.Build
         private static readonly Vector3 PlayerStart = new Vector3(-3f, 0f, 0f);
 
         // Đoạn platform [xMin, xMax] (tính theo ô), xoay vòng theo hàng.
+        // Hàng "cách xa": hai platform nhỏ ở hai mép + tấm đá chặn giữa → đường nảy tường là lối tự nhiên.
+        private static readonly int[] BounceRowsY = { 19, 35 };
+        private static readonly int[] BounceLeft = { -5, -4 };
+        private static readonly int[] BounceRight = { 3, 4 };
+        private const int BounceSlabXMin = -3;
+        private const int BounceSlabXMax = 2;
+        private const int BounceSlabOffsetY = 3;
+
         private static readonly int[][] Segments =
         {
             new[] { -5, -2 }, new[] { 1, 4 }, new[] { -2, 1 }, new[] { -5, -3 }, new[] { 2, 4 }, new[] { -1, 2 },
@@ -107,6 +115,10 @@ namespace Poinpy.Editor.Build
 
             var groundMap = CreateTilemap(gridGo.transform, "Ground", LayerSetup.Ground, false);
             var platformMap = CreateTilemap(gridGo.transform, "Platforms", LayerSetup.OneWayPlatform, true);
+            var wallMap = CreateTilemap(gridGo.transform, "Walls", LayerSetup.Wall, false);
+            var wallMaterial = GameplayPrefabBuilder.BuildWallMaterial();
+            wallMap.GetComponent<TilemapCollider2D>().sharedMaterial = wallMaterial;
+            wallMap.GetComponent<CompositeCollider2D>().sharedMaterial = wallMaterial;
 
             var top = Load(GameplayPrefabBuilder.TileGroundTop);
             var fill = Load(GameplayPrefabBuilder.TileGroundFill);
@@ -124,8 +136,8 @@ namespace Poinpy.Editor.Build
 
             for (var y = WallBottomY; y <= WallTopY; y++)
             {
-                groundMap.SetTile(new Vector3Int(WallLeftX, y, 0), wall);
-                groundMap.SetTile(new Vector3Int(WallRightX, y, 0), wall);
+                wallMap.SetTile(new Vector3Int(WallLeftX, y, 0), wall);
+                wallMap.SetTile(new Vector3Int(WallRightX, y, 0), wall);
             }
 
             rows = new List<PlatformRow>();
@@ -133,6 +145,18 @@ namespace Poinpy.Editor.Build
             for (var y = 3; y <= 55; y += 4)
             {
                 if (Mathf.Abs(y - CheckpointRowY) <= 2) continue;
+                if (System.Array.IndexOf(BounceRowsY, y) >= 0)
+                {
+                    foreach (var side in new[] { BounceLeft, BounceRight })
+                    {
+                        rows.Add(new PlatformRow { Y = y, XMin = side[0], XMax = side[1] });
+                        for (var x = side[0]; x <= side[1]; x++) platformMap.SetTile(new Vector3Int(x, y, 0), platform);
+                    }
+                    for (var x = BounceSlabXMin; x <= BounceSlabXMax; x++)
+                        groundMap.SetTile(new Vector3Int(x, y + BounceSlabOffsetY, 0), fill);
+                    continue;
+                }
+
                 var seg = Segments[segIndex++ % Segments.Length];
                 rows.Add(new PlatformRow { Y = y, XMin = seg[0], XMax = seg[1] });
                 for (var x = seg[0]; x <= seg[1]; x++) platformMap.SetTile(new Vector3Int(x, y, 0), platform);
@@ -141,6 +165,7 @@ namespace Poinpy.Editor.Build
             for (var x = -4; x <= 3; x++) platformMap.SetTile(new Vector3Int(x, CheckpointRowY, 0), platform);
             for (var x = -5; x <= 4; x++) platformMap.SetTile(new Vector3Int(x, TopRowY, 0), platform);
 
+            wallMap.CompressBounds();
             groundMap.CompressBounds();
             platformMap.CompressBounds();
         }

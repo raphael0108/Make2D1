@@ -110,7 +110,7 @@ P2: Bảng xếp hạng, Thành tựu, hạt ở sảnh, vật trang trí.
 | 10 | Khiên (Legendary) | Chặn 1 đòn chết mỗi ải (bẫy/quái/đạn). Hồi lại khi sang ải mới. Không chặn rơi vực *(giả định của Claude – vực không có "đòn" để chặn)*. |
 | 11 | Buff "+1 mạng dự phòng" | Lần chết kế tiếp tự hồi sinh tại checkpoint gần nhất, không cần quảng cáo, có 2s bất tử. Dùng xong là hết (trong run). Không tính vào giới hạn hồi sinh bằng quảng cáo. |
 | 12 | Ground Slam | **Bỏ** (có thể thêm lại sau). |
-| 13 | Hồi lần phóng | Ăn quả hoặc diệt quái → hồi 1 lần phóng trên không, không vượt tối đa. Chạm đất/platform → hồi đầy **và** reset combo. |
+| 13 | Hồi lần phóng | ~~Ăn quả hoặc diệt quái hồi 1 lần~~ **Bị #34 thay thế.** |
 | 14 | Đếm combo | Mỗi lần phóng +1 combo, kể cả lần phóng đầu từ mặt đất. Chỉ chạm đất mới reset. |
 | 15 | Diệt quái | Đáp/phóng trúng quái **từ phía trên** → quái chết, người chơi nảy lên. Chạm cạnh hoặc từ dưới → người chơi chết. |
 | 16 | Điểm | Quả **10**, quái **25** (trước combo). Hệ số combo áp dụng **tại thời điểm** ăn quả/diệt quái. Fruit Coin nhặt được là coin trực tiếp, **không** cộng điểm. |
@@ -130,6 +130,8 @@ P2: Bảng xếp hạng, Thành tựu, hạt ở sảnh, vật trang trí.
 | 30 | Buff roguelike | Tăng lực phóng **+10%**/lần chọn; trường hút trái cây bán kính **2 units**; mở rộng phạm vi dây (Co-op) **+20%** *(tạm, chỉnh ở Phase 5)*; được cộng dồn khi chọn trùng. Buff "+% lực phóng" (skin Epic và roguelike) nhân vào hệ số lực, áp dụng ở mọi độ kéo. Mật độ spawn và mọi số liệu buff nằm trong `GameBalance` để chỉnh sau. |
 | 31 | Lực phóng | Bỏ `launchForce` của code cũ. Độ cao đỉnh khi phóng thẳng đứng: `maxLaunchHeight` = **7 units** (kéo hết tầm `maxDragDistance`), `minLaunchHeight` = **1.5 units** (kéo tối thiểu `minDragDistance`), nội suy tuyến tính theo độ kéo. Vận tốc `v = sqrt(2·g·h)` với `g = |Physics2D.gravity.y| × playerGravityScale` (gravityScale thực tế). Phóng trên không dùng cùng công thức. Phóng chéo cùng tốc độ `v` nên đỉnh thấp hơn 7; buff +% lực nhân vào `v`. |
 | 32 | Phóng từ mặt đất | **Không trừ lượt** (đất miễn phí + `maxAirLaunches` lần trên không, đúng chữ §2). Là tùy chọn bool `groundLaunchConsumesCharge` (mặc định false; true = như code cũ). |
+| 33 | Tường hai bên | Mỗi màn có tường dọc liền ở mép trái và phải suốt chiều cao màn, layer riêng `Wall`, sprite theo role `Tile_Garden_Wall`. Chạm tường → nảy ra: `vx_mới = −vx_cũ × wallBounceFactor` (**0.6**), giữ nguyên vận tốc dọc. Chạm tường **không** hồi lượt, **không** reset combo. Tường dùng PhysicsMaterial2D friction 0 (không dính/trượt). |
+| 34 | Luật hồi lượt phóng (thay #13) | Hồi **đầy** lượt + reset combo **chỉ** khi đáp xuống mặt trên đất/platform: vận tốc dọc ≤ 0 lúc chạm **và** pháp tuyến tiếp xúc `normal.y ≥ landingNormalThreshold` (0.5). Bay xuyên platform một chiều từ dưới lên, chạm cạnh/đáy platform: không tính. Dẫm đầu quái: +`launchRefillOnKill` (1) lượt, không vượt tối đa, **không** reset combo. Ăn quả: **không** hồi lượt (chỉ cộng điểm; bỏ `launchRefillOnFruit`). Phóng từ đất vẫn không trừ lượt (#32). |
 
 ## 11. Đặc tả `GameBalance` (ScriptableObject)
 Một asset duy nhất `Assets/_Project/Data/GameBalance.asset`. Code không được hard-code các số dưới đây. "Khởi đầu" = giá trị ban đầu, chỉnh tự do.
@@ -139,7 +141,7 @@ Một asset duy nhất `Assets/_Project/Data/GameBalance.asset`. Code không đ�
 | Phóng | `maxAirLaunches` | 2 | §2 |
 | | `maxLaunchHeight`, `minLaunchHeight`, `maxDragDistance`, `aimSlowMoScale` | 7 / 1.5 / 3 / 0.2 (`maxDragDistance`, `aimSlowMoScale` khởi đầu từ code cũ) | #31 |
 | | `groundLaunchConsumesCharge` | false | #32 |
-| | `launchRefillOnFruit`, `launchRefillOnKill` | 1 / 1 | #13 |
+| | `launchRefillOnKill`, `landingNormalThreshold`, `wallBounceFactor` | 1 / 0.5 / 0.6 | #33, #34 |
 | | `stompNormalThreshold` | 0.5 (pháp tuyến va chạm y > 0.5 = từ trên) | #15, LEGACY |
 | | `stompBounceVelocity` | 6 (khởi đầu) | LEGACY |
 | Combo | `comboStartLaunches` / `comboStartMultiplier` | 5 / 1.5 | §4 |

@@ -41,7 +41,7 @@ namespace Poinpy.Gameplay
                 var v = rb.velocity;
                 v.y = balance != null ? balance.stompBounceVelocity : 6f;
                 rb.velocity = v;
-                launcher.RefillCharges(balance != null ? balance.launchRefillOnKill : 1);
+                launcher.ApplyRefill(RefillSource.Stomp);
                 GameEvents.RaiseEnemyKilled(enemyPos);
             }
             else

@@ -35,7 +35,7 @@ Assets/Tests/EditMode/
 ```
 
 ## Kiểm tra sau mỗi thay đổi (bắt buộc)
-Đóng Unity Editor trước khi chạy batchmode (project đang mở sẽ bị khoá).
+Đóng Unity Editor trước khi chạy batchmode (project đang mở sẽ bị khoá). Nếu project đang bị Unity Editor mở (lock), DỪNG và yêu cầu người dùng đóng Unity; không tạo bản sao project.
 ```bash
 # compile + chạy EditMode tests (Windows, sửa đường dẫn Unity nếu khác)
 "C:/Program Files/Unity/Hub/Editor/2022.3.62f3/Editor/Unity.exe" -batchmode -nographics -projectPath . \

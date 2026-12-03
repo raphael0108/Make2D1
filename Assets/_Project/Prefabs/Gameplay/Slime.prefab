@@ -111,7 +111,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   groundMask:
     serializedVersion: 2
-    m_Bits: 4160
+    m_Bits: 4288
   bodyCollider: {fileID: 3454532126504827414}
   animator: {fileID: 9144477466529128370}
   spriteRenderer: {fileID: 3707694049180475774}

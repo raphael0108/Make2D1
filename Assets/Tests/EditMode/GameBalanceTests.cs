@@ -24,7 +24,9 @@ namespace Poinpy.Tests
             Assert.IsFalse(balance.groundLaunchConsumesCharge);
             Assert.AreEqual(3f, balance.maxDragDistance);
             Assert.AreEqual(0.2f, balance.aimSlowMoScale);
-            Assert.AreEqual(1, balance.launchRefillOnFruit);
+            Assert.AreEqual(0.5f, balance.landingNormalThreshold);
+            Assert.AreEqual(0.6f, balance.wallBounceFactor);
+            Assert.IsNull(typeof(GameBalance).GetField("launchRefillOnFruit"), "ăn quả không hồi lượt (#34)");
             Assert.AreEqual(1, balance.launchRefillOnKill);
             Assert.AreEqual(0.5f, balance.stompNormalThreshold);
             Assert.AreEqual(6f, balance.stompBounceVelocity);

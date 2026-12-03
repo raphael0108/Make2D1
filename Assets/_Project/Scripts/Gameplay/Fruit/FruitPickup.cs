@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>Quả (trigger): hồi lần phóng (#13), cộng điểm qua <see cref="GameEvents.FruitCollected"/>, nhấp nhô nhẹ.</summary>
+    /// <summary>Quả (trigger): chỉ cộng điểm, KHÔNG hồi lượt phóng (#34), qua <see cref="GameEvents.FruitCollected"/>, nhấp nhô nhẹ.</summary>
     public class FruitPickup : MonoBehaviour
     {
         [SerializeField] private FruitType type;
@@ -28,14 +28,10 @@ namespace Poinpy.Gameplay
         private void OnTriggerEnter2D(Collider2D other)
         {
             if (collected) return;
-            var launcher = other.GetComponentInParent<PlayerLauncher>();
-            if (launcher == null) return;
-            var life = launcher.GetComponent<PlayerLife>();
-            if (life != null && life.IsDead) return;
+            var life = other.GetComponentInParent<PlayerLife>();
+            if (life == null || life.IsDead) return;
 
             collected = true;
-            var balance = GameContext.Balance;
-            launcher.RefillCharges(balance != null ? balance.launchRefillOnFruit : 1);
             GameEvents.RaiseFruitCollected(type, transform.position);
             Destroy(gameObject);
         }

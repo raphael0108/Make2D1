@@ -17,3 +17,6 @@
 ## 2026-12-03 – Phase 1 (phiên 1: lõi gameplay Solo)
 - Runtime: PlayerLauncher/GroundSensor/Life/Animator/Stomp, ComboTracker, ScoreCalculator, LaunchCharges, quả + Fruit Coin, Slime, KillZone, Checkpoint, StageSession, camera Cinemachine + parallax, dev overlay/auto-respawn tạm. Lực phóng theo độ cao đỉnh (`maxLaunchHeight` 7 / `minLaunchHeight` 1.5, v = sqrt(2gh)) và phóng đất không trừ lượt → GDD §10 #31, #32. Sửa folder 7 dòng `PORTAL_State_*` trong `sprite_roles.csv` (`Portals/States`).
 - Editor: menu `Poinpy/Setup/Configure Layers`, `Poinpy/Build/Gameplay Prefabs`, `Poinpy/Build/Game Scene` (màn thử Khu Vườn ~60 units). 101 EditMode test pass, compile 0 lỗi.
+
+## 2026-12-03 – Phase 1 (đổi thiết kế: tường + luật hồi lượt)
+- GDD §10 #33 (tường hai bên layer Wall, nảy `wallBounceFactor` 0.6, friction 0) và #34 (chỉ đáp mặt trên đất/platform mới hồi đầy + reset combo; stomp +1 không reset; ăn quả không hồi). Thêm `landingNormalThreshold`, `wallBounceFactor`; bỏ `launchRefillOnFruit`. Game Scene thêm tường + 2 hàng platform cách xa. 113 test pass.

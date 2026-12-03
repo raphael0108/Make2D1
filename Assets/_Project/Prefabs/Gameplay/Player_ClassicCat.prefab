@@ -582,6 +582,7 @@ GameObject:
   - component: {fileID: 6407810507636807333}
   - component: {fileID: 8295878579087192188}
   - component: {fileID: 1077216545987110392}
+  - component: {fileID: 7518445104266962139}
   m_Layer: 8
   m_Name: Player_ClassicCat
   m_TagString: Untagged
@@ -739,3 +740,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9541eeca394cffa4e9cde8aa58324e81, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &7518445104266962139
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8631376948933275713}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b8214cbb9ef3454cbabad9d25e8e62f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  wallMask:
+    serializedVersion: 2
+    m_Bits: 128

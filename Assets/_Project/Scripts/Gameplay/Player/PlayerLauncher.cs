@@ -74,12 +74,17 @@ namespace Poinpy.Gameplay
         public bool CanLaunch => ground.IsGrounded && !(balance != null && balance.groundLaunchConsumesCharge)
                                  || Charges.HasCharge;
 
-        public void RefillCharges(int amount) => Charges.Refill(amount);
+        /// <summary>Áp luật hồi lượt (#34). Landing đi qua <see cref="OnLanded"/>, nên chỉ Stomp cần gọi từ ngoài.</summary>
+        public void ApplyRefill(RefillSource source)
+        {
+            LaunchRefillRules.Apply(source, Charges, balance != null ? balance.launchRefillOnKill : 1);
+        }
 
         private void OnLanded()
         {
-            Charges.RefillAll();
-            GameEvents.RaisePlayerLanded();
+            // Landing hồi đầy + reset combo (StageSession nghe PlayerLanded).
+            if (LaunchRefillRules.Apply(RefillSource.Landing, Charges, 0))
+                GameEvents.RaisePlayerLanded();
         }
 
         private void OnRespawned()

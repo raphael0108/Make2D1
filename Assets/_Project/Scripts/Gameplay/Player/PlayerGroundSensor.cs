@@ -4,16 +4,13 @@ using UnityEngine;
 namespace Poinpy.Gameplay
 {
     /// <summary>
-    /// Kiểm tra đứng trên đất/platform bằng <see cref="Rigidbody2D.GetContacts(ContactFilter2D, ContactPoint2D[])"/>
+    /// Đáp xuống mặt trên đất/platform theo <see cref="LandingRules"/>; kiểm tra bằng <see cref="Rigidbody2D.GetContacts(ContactFilter2D, ContactPoint2D[])"/>
     /// + pháp tuyến (port từ PlayerController cũ). Bỏ qua một khoảng ngắn sau khi phóng để lần phóng ngang
     /// không bị tính là "vẫn chạm đất".
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class PlayerGroundSensor : MonoBehaviour
     {
-        private const float MinUpNormal = 0.5f;
-        private const float MaxRisingSpeed = 0.05f;
-
         [SerializeField] private LayerMask groundMask;
         [SerializeField] private Collider2D bodyCollider;
         [Tooltip("Giây bỏ qua mặt đất sau khi phóng.")]
@@ -23,6 +20,7 @@ namespace Poinpy.Gameplay
         private Rigidbody2D rb;
         private ContactFilter2D filter;
         private float ignoreUntil;
+        private float normalThreshold = 0.5f;
 
         public bool IsGrounded { get; private set; }
         public LayerMask GroundMask => groundMask;
@@ -36,6 +34,12 @@ namespace Poinpy.Gameplay
             if (bodyCollider == null) bodyCollider = GetComponent<Collider2D>();
             filter = new ContactFilter2D { useTriggers = false };
             filter.SetLayerMask(groundMask);
+        }
+
+        private void Start()
+        {
+            var balance = Poinpy.Core.GameContext.Balance;
+            if (balance != null) normalThreshold = balance.landingNormalThreshold;
         }
 
         public void SuppressAfterLaunch()
@@ -60,14 +64,12 @@ namespace Poinpy.Gameplay
 
         private bool CheckContacts()
         {
-            if (rb.velocity.y > MaxRisingSpeed) return false;
-
             var count = rb.GetContacts(filter, contacts);
             var feetY = bodyCollider != null ? bodyCollider.bounds.center.y : rb.position.y;
             for (var i = 0; i < count; i++)
             {
                 var c = contacts[i];
-                if (c.normal.y > MinUpNormal && c.point.y < feetY) return true;
+                if (c.point.y < feetY && LandingRules.IsLanding(rb.velocity.y, c.normal.y, normalThreshold)) return true;
             }
             return false;
         }

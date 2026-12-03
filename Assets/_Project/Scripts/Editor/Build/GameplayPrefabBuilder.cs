@@ -18,6 +18,7 @@ namespace Poinpy.Editor.Build
     {
         public const string PrefabDir = "Assets/_Project/Prefabs/Gameplay";
         public const string TileDir = "Assets/_Project/Data/Tiles/Garden";
+        public const string WallMaterial = "Assets/_Project/Data/Physics/Wall.physicsMaterial2D";
         public const string PlayerPrefab = PrefabDir + "/Player_ClassicCat.prefab";
         public const string FruitCoinPrefab = PrefabDir + "/FruitCoin.prefab";
         public const string SlimePrefab = PrefabDir + "/Slime.prefab";
@@ -43,7 +44,7 @@ namespace Poinpy.Editor.Build
         }
 
         public static bool AllExist() =>
-            File.Exists(PlayerPrefab) && File.Exists(FruitCoinPrefab) && File.Exists(SlimePrefab)
+            File.Exists(WallMaterial) && File.Exists(PlayerPrefab) && File.Exists(FruitCoinPrefab) && File.Exists(SlimePrefab)
             && File.Exists(CheckpointPrefab) && File.Exists(TileGroundTop) && File.Exists(TileWall)
             && Array.TrueForAll((FruitType[])Enum.GetValues(typeof(FruitType)), t => File.Exists(FruitPrefab(t)));
 
@@ -58,6 +59,7 @@ namespace Poinpy.Editor.Build
             AnimationGenerator.EnsureFolder(TileDir);
             EnsureAnimationControllers();
 
+            BuildWallMaterial();
             BuildTiles(roles);
             BuildPlayer(balance);
             foreach (FruitType type in Enum.GetValues(typeof(FruitType))) BuildFruit(type, roles);
@@ -76,6 +78,27 @@ namespace Poinpy.Editor.Build
                 && File.Exists(AnimationGenerator.Enemy.OverridePath("Slime"))) return;
             Debug.Log("[GameplayPrefabBuilder] Chưa có override controller – chạy Generate Animations.");
             AnimationGenerator.GenerateAll();
+        }
+
+        // ---------- Tường ----------
+
+        /// <summary>Friction 0, bounciness 0: không dính/trượt; việc nảy do <see cref="PlayerWallBounce"/>.</summary>
+        public static PhysicsMaterial2D BuildWallMaterial()
+        {
+            AnimationGenerator.EnsureFolder(Path.GetDirectoryName(WallMaterial));
+            var mat = AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(WallMaterial);
+            if (mat == null)
+            {
+                mat = new PhysicsMaterial2D("Wall") { friction = 0f, bounciness = 0f };
+                AssetDatabase.CreateAsset(mat, WallMaterial);
+            }
+            else
+            {
+                mat.friction = 0f;
+                mat.bounciness = 0f;
+                EditorUtility.SetDirty(mat);
+            }
+            return mat;
         }
 
         // ---------- Tile ----------
@@ -147,6 +170,9 @@ namespace Poinpy.Editor.Build
                 EditorSerialized.Set(anim, "spriteRenderer", sr);
 
                 root.AddComponent<PlayerStomp>();
+
+                var wallBounce = root.AddComponent<PlayerWallBounce>();
+                EditorSerialized.SetMask(wallBounce, "wallMask", LayerSetup.MaskOf(LayerSetup.Wall));
 
                 PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefab);
             }
@@ -262,7 +288,7 @@ namespace Poinpy.Editor.Build
                     AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(AnimationGenerator.Enemy.OverridePath("Slime"));
 
                 var enemy = root.AddComponent<PatrolEnemy>();
-                EditorSerialized.SetMask(enemy, "groundMask", LayerSetup.MaskOf(LayerSetup.Ground, LayerSetup.OneWayPlatform));
+                EditorSerialized.SetMask(enemy, "groundMask", LayerSetup.MaskOf(LayerSetup.Ground, LayerSetup.OneWayPlatform, LayerSetup.Wall));
                 EditorSerialized.Set(enemy, "bodyCollider", collider);
                 EditorSerialized.Set(enemy, "animator", animator);
                 EditorSerialized.Set(enemy, "spriteRenderer", sr);

@@ -24,10 +24,12 @@ namespace Poinpy.Core
         public float maxDragDistance = 3f;
         [Tooltip("Time.timeScale khi đang ngắm (khởi đầu từ code cũ).")]
         public float aimSlowMoScale = 0.2f;
-        [Tooltip("Ăn quả hồi bao nhiêu lần phóng, không vượt tối đa (#13).")]
-        public int launchRefillOnFruit = 1;
-        [Tooltip("Diệt quái hồi bao nhiêu lần phóng, không vượt tối đa (#13).")]
+        [Tooltip("Dẫm đầu quái hồi bao nhiêu lần phóng, không vượt tối đa; không reset combo (#34). Ăn quả KHÔNG hồi lượt.")]
         public int launchRefillOnKill = 1;
+        [Tooltip("Đáp đất/platform chỉ tính khi pháp tuyến tiếp xúc normal.y ≥ ngưỡng này và vận tốc dọc ≤ 0 (#34).")]
+        public float landingNormalThreshold = 0.5f;
+        [Tooltip("Nảy tường: vận tốc ngang mới = −vận tốc ngang cũ × hệ số này; vận tốc dọc giữ nguyên (#33).")]
+        public float wallBounceFactor = 0.6f;
         [Tooltip("Pháp tuyến va chạm y > ngưỡng = đáp từ trên → quái chết (#15).")]
         public float stompNormalThreshold = 0.5f;
         [Tooltip("Vận tốc nảy lên sau khi diệt quái (khởi đầu từ code cũ).")]

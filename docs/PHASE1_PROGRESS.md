@@ -8,6 +8,12 @@
 - [x] **Việc còn lại #3 (editor)**: LayerSetup, SpriteRoles, EditorSerialized, GameplayPrefabBuilder, GameSceneBuilder. Đã chạy thử cả hai builder bằng batchmode (`-executeMethod`): không lỗi, sinh prefab/tile/Game.unity. Sửa `sprite_roles.csv`: 7 dòng `PORTAL_State_*` folder `Portals` → `Portals/States`.
 - [x] **Việc còn lại #4–#6**: compile 0 `error CS`, 101/101 test pass; ROADMAP + CHANGELOG cập nhật.
 - [ ] **Chưa làm / cần người dùng**: test tay trong Unity (xem checklist trong báo cáo cuối phiên); phiên 2: HUD, Revive, Game Over, Hub, SaveSystem, xoá legacy.
+- [x] **Đổi thiết kế lần 2 (GDD §10 #33, #34; #13 bị thay thế)**:
+  - Tường hai bên: tilemap `Walls` layer `Wall`, sprite `Tile_Garden_Wall`, cao tới y=65; `PhysicsMaterial2D` friction 0 (`Data/Physics/Wall.physicsMaterial2D`). `PlayerWallBounce` + `WallBounce.TryReflect`: vx = −vx_cũ × `wallBounceFactor` (0.6), giữ vy; không hồi lượt, không reset combo.
+  - Luật hồi lượt tập trung ở `LaunchRefillRules` (Landing = hồi đầy + reset combo; Stomp = +`launchRefillOnKill` không vượt max, không reset; Fruit/Wall = không gì). `LandingRules.IsLanding`: vy ≤ 0 (+sai số 0.05) và `normal.y >= landingNormalThreshold`; `PlayerGroundSensor` dùng nó. Bỏ `launchRefillOnFruit`; `FruitPickup` chỉ cộng điểm.
+  - Game Scene: tường Wall + 2 hàng "cách xa" (y=19, 35): hai platform 2 ô ở hai mép (x −5..−4 và 3..4) + tấm đá Ground x −3..2 ở y+3 chắn giữa. LƯU Ý: không chứng minh được "bắt buộc" nảy tường (phóng 3 lần, tầm ngang ~14 > bề rộng màn 10) – đây là lối tự nhiên/ngắn, cần test tay.
+  - Test mới: `LaunchRefillRulesTests`, `WallBounceTests`; 113/113 pass, compile 0 `error CS`, đã chạy cả hai builder trên project thật (batchmode, không lỗi).
+  - CLAUDE.md: thêm quy tắc không tạo bản sao project khi Unity đang khoá.
 - [x] **Phóng đất không trừ lượt** (§10 #32): giữ, là bool `groundLaunchConsumesCharge`.
 
 
@@ -86,7 +92,7 @@ Dòng không chắc có `notes` bắt đầu bằng `UNSURE:` → người dùng
 | `Gameplay/Player/AimTrajectoryView.cs` | xong (chưa compile) |
 
 API đã có (để file sau dùng đúng):
-- `PlayerLauncher`: `Charges`, `IsAiming`, `ForceMultiplier`, `InputEnabled`, `CanLaunch`, `RefillCharges(int)`, `CancelAim()`, `AimDirection`, event `Launched(bool)`, `AimStarted`. Serialized: `aimView`, `bodyCollider`. Tự đọc `GameContext.Balance` ở `Start`, đặt `rb.gravityScale/mass`. Landed → `Charges.RefillAll()` + `GameEvents.RaisePlayerLanded()`.
+- `PlayerLauncher`: `Charges`, `IsAiming`, `ForceMultiplier`, `InputEnabled`, `CanLaunch`, `ApplyRefill(RefillSource)`, `CancelAim()`, `AimDirection`, event `Launched(bool)`, `AimStarted`. Serialized: `aimView`, `bodyCollider`. Tự đọc `GameContext.Balance` ở `Start`, đặt `rb.gravityScale/mass`. Landed → `Charges.RefillAll()` + `GameEvents.RaisePlayerLanded()`.
 - `PlayerGroundSensor`: `IsGrounded`, `GroundMask`, `SuppressAfterLaunch()`, `ResetState()`, event `Landed`. Serialized: `groundMask` (phải gồm Ground + OneWayPlatform), `bodyCollider`, `graceAfterLaunch=0.1`.
 - `PlayerLife`: `IsDead`, `IsInvulnerable`, `LastCause`, `Die(DeathCause)` (bất tử không chặn `Fall`), `RespawnAt(Vector3, float invulSeconds)`, `SetInvulnerable(float)`, event `Died`, `Respawned`. Serialized: `spriteRenderer` (nhấp nháy).
 - `AimTrajectoryView.Show(origin, velocity, gravity, touchWorld, dragWorld, maxDrag, valid, pointCount, timeStep)` / `Hide()`. Serialized: `trajectory`, `rangeCircle`, `dragLine` (LineRenderer).

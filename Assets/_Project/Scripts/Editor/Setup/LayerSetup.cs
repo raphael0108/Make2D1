@@ -7,13 +7,14 @@ namespace Poinpy.Editor.Setup
     public static class LayerSetup
     {
         public const string Ground = "Ground";
+        public const string Wall = "Wall";
         public const string Player = "Player";
         public const string Enemy = "Enemy";
         public const string Pickup = "Pickup";
         public const string Hazard = "Hazard";
         public const string OneWayPlatform = "OneWayPlatform";
 
-        private static readonly string[] NewLayers = { Player, Enemy, Pickup, Hazard, OneWayPlatform };
+        private static readonly string[] NewLayers = { Wall, Player, Enemy, Pickup, Hazard, OneWayPlatform };
         private const int FirstUserLayer = 8;
         private const int LayerCount = 32;
 
