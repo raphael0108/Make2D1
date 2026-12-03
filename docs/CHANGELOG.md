@@ -13,3 +13,7 @@
 ## 2026-12-02 – Phase 0 (xác nhận)
 - Người dùng xác nhận trong Unity: animation chạy đúng, không lệch pivot, Console 0 lỗi → Phase 0 xong. Commit `.meta` art + clip/controller/override, scene Boot/Hub/Game/AnimTest, `GameBalance.asset`.
 - Thêm việc Phase 7: làm sạch viền pixel lẻ frame boss Bat_King, Lava_Golem.
+
+## 2026-12-03 – Phase 1 (phiên 1: lõi gameplay Solo)
+- Runtime: PlayerLauncher/GroundSensor/Life/Animator/Stomp, ComboTracker, ScoreCalculator, LaunchCharges, quả + Fruit Coin, Slime, KillZone, Checkpoint, StageSession, camera Cinemachine + parallax, dev overlay/auto-respawn tạm. Lực phóng theo độ cao đỉnh (`maxLaunchHeight` 7 / `minLaunchHeight` 1.5, v = sqrt(2gh)) và phóng đất không trừ lượt → GDD §10 #31, #32. Sửa folder 7 dòng `PORTAL_State_*` trong `sprite_roles.csv` (`Portals/States`).
+- Editor: menu `Poinpy/Setup/Configure Layers`, `Poinpy/Build/Gameplay Prefabs`, `Poinpy/Build/Game Scene` (màn thử Khu Vườn ~60 units). 101 EditMode test pass, compile 0 lỗi.

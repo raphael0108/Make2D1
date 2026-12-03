@@ -48,13 +48,13 @@ Portals,PORTAL_Atlas_04,,co hong tren be xanh (checkpoint Bang Tuyet?)
 Portals,PORTAL_Atlas_05,,bien go
 Portals,PORTAL_Atlas_06,,cot go
 Portals,PORTAL_Atlas_07,,cot go 2
-Portals,PORTAL_State_01,Portal_Ice_Active,cong xanh phat sang
-Portals,PORTAL_State_02,Portal_Lava_Active,UNSURE: cong tim phat sang
-Portals,PORTAL_State_03,Portal_Garden_Active,UNSURE: cong vang phat sang
-Portals,PORTAL_State_04,Portal_Boss,UNSURE: cong tron xoay + pha le
-Portals,PORTAL_State_05,Checkpoint_Active,UNSURE: co do lon - trang thai da kich hoat?
-Portals,PORTAL_State_06,,bien tho (diem bat dau / tutorial?)
-Portals,PORTAL_State_07,Checkpoint_Inactive,UNSURE: co do nho - trang thai chua kich hoat?
+Portals/States,PORTAL_State_01,Portal_Ice_Active,cong xanh phat sang
+Portals/States,PORTAL_State_02,Portal_Lava_Active,UNSURE: cong tim phat sang
+Portals/States,PORTAL_State_03,Portal_Garden_Active,UNSURE: cong vang phat sang
+Portals/States,PORTAL_State_04,Portal_Boss,UNSURE: cong tron xoay + pha le
+Portals/States,PORTAL_State_05,Checkpoint_Active,UNSURE: co do lon - trang thai da kich hoat?
+Portals/States,PORTAL_State_06,,bien tho (diem bat dau / tutorial?)
+Portals/States,PORTAL_State_07,Checkpoint_Inactive,UNSURE: co do nho - trang thai chua kich hoat?
 Tiles_Environment/Tiles_32x32,ENV_Environment_Tile_01,,crystal rock (Bang Tuyet)
 Tiles_Environment/Tiles_32x32,ENV_Environment_Tile_02,,ice
 Tiles_Environment/Tiles_32x32,ENV_Environment_Tile_03,Tile_Garden_Alt1,UNSURE: co + dat - bien the mat dat

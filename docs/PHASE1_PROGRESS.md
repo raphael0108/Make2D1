@@ -5,11 +5,14 @@
 - [x] **Lực phóng** (GDD §10 #31): bỏ `launchForce`; thêm `maxLaunchHeight`=7, `minLaunchHeight`=1.5; `LaunchMath` (v = sqrt(2·g·h), g = |Physics2D.gravity.y|×gravityScale) + `LaunchMathTests`; `PlayerLauncher` đặt `rb.velocity` thẳng.
 - [x] **Việc còn lại #1 (runtime)**: PlayerAnimator, PlayerStomp, FruitPickup/CoinPickup/SpriteFlipbook, PatrolEnemy, KillZone, Checkpoint/RespawnService, StageSession, ParallaxLayer/GameCameraRig, DevAutoRespawn/DevStageOverlay. Compile 0 `error CS`.
 - [x] **Việc còn lại #2 (test)**: ComboTrackerTests, ScoreCalculatorTests, LaunchChargesTests. 101/101 pass.
+- [x] **Việc còn lại #3 (editor)**: LayerSetup, SpriteRoles, EditorSerialized, GameplayPrefabBuilder, GameSceneBuilder. Đã chạy thử cả hai builder bằng batchmode (`-executeMethod`): không lỗi, sinh prefab/tile/Game.unity. Sửa `sprite_roles.csv`: 7 dòng `PORTAL_State_*` folder `Portals` → `Portals/States`.
+- [x] **Việc còn lại #4–#6**: compile 0 `error CS`, 101/101 test pass; ROADMAP + CHANGELOG cập nhật.
+- [ ] **Chưa làm / cần người dùng**: test tay trong Unity (xem checklist trong báo cáo cuối phiên); phiên 2: HUD, Revive, Game Over, Hub, SaveSystem, xoá legacy.
 - [x] **Phóng đất không trừ lượt** (§10 #32): giữ, là bool `groundLaunchConsumesCharge`.
 
 
 > Bàn giao giữa các phiên Claude Code. Phiên 1 (2026-12-02 → 12-03) **dừng giữa chừng**: code đã viết **CHƯA compile thử lần nào**, chưa có test, chưa có Editor builder. Commit `wip(phase1): player core (chưa compile)`.
-> Phiên sau: đọc file này + CLAUDE.md, rồi làm tiếp mục "Việc còn lại" theo đúng thứ tự.
+> Phiên 1 đã hoàn tất phần code (xem mục 0). Phiên sau: đọc file này + CLAUDE.md, rồi làm tiếp mục "Việc còn lại" theo đúng thứ tự.
 
 ## 1. Phạm vi phiên 1 (người dùng giao)
 1. Xem contact sheet, điền cột `role` trong `sprite_roles.csv` cho quả (≥4), Fruit Coin, tile/platform Khu Vườn, vực/bẫy, checkpoint, portal; đánh dấu dòng không chắc.

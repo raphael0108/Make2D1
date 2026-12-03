@@ -1,0 +1,311 @@
+using System;
+using System.IO;
+using Poinpy.Core;
+using Poinpy.Editor.Art;
+using Poinpy.Editor.Setup;
+using Poinpy.Gameplay;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+namespace Poinpy.Editor.Build
+{
+    /// <summary>
+    /// Menu <c>Poinpy/Build/Gameplay Prefabs</c>: tạo prefab Player (Classic_Cat), 4 quả, Fruit Coin, Slime, Checkpoint
+    /// và các Tile asset Khu Vườn. Chạy lại = cập nhật đè prefab/tile cũ.
+    /// </summary>
+    public static class GameplayPrefabBuilder
+    {
+        public const string PrefabDir = "Assets/_Project/Prefabs/Gameplay";
+        public const string TileDir = "Assets/_Project/Data/Tiles/Garden";
+        public const string PlayerPrefab = PrefabDir + "/Player_ClassicCat.prefab";
+        public const string FruitCoinPrefab = PrefabDir + "/FruitCoin.prefab";
+        public const string SlimePrefab = PrefabDir + "/Slime.prefab";
+        public const string CheckpointPrefab = PrefabDir + "/Checkpoint.prefab";
+
+        public const string TileGroundTop = TileDir + "/Tile_Garden_GroundTop.asset";
+        public const string TileGroundFill = TileDir + "/Tile_Garden_GroundFill.asset";
+        public const string TilePlatformTop = TileDir + "/Tile_Garden_PlatformTop.asset";
+        public const string TileWall = TileDir + "/Tile_Garden_Wall.asset";
+
+        private const float FruitScale = 0.7f;
+        private const float CoinScale = 1.8f;
+        private const float CheckpointScale = 0.6f;
+        private const float SlimeMass = 5f;
+
+        public static string FruitPrefab(FruitType type) => $"{PrefabDir}/Fruit_{type}.prefab";
+
+        [MenuItem("Poinpy/Build/Gameplay Prefabs", priority = 20)]
+        private static void Menu()
+        {
+            BuildAll();
+            EditorUtility.DisplayDialog("Poinpy", $"Đã tạo prefab trong {PrefabDir}\nvà tile trong {TileDir}.", "OK");
+        }
+
+        public static bool AllExist() =>
+            File.Exists(PlayerPrefab) && File.Exists(FruitCoinPrefab) && File.Exists(SlimePrefab)
+            && File.Exists(CheckpointPrefab) && File.Exists(TileGroundTop) && File.Exists(TileWall)
+            && Array.TrueForAll((FruitType[])Enum.GetValues(typeof(FruitType)), t => File.Exists(FruitPrefab(t)));
+
+        public static void BuildAll()
+        {
+            LayerSetup.Configure();
+            var balance = AssetDatabase.LoadAssetAtPath<GameBalance>(GameBalance.AssetPath)
+                          ?? ProjectSetupMenu.CreateOrGetGameBalance();
+            var roles = SpriteRoles.LoadPaths();
+
+            AnimationGenerator.EnsureFolder(PrefabDir);
+            AnimationGenerator.EnsureFolder(TileDir);
+            EnsureAnimationControllers();
+
+            BuildTiles(roles);
+            BuildPlayer(balance);
+            foreach (FruitType type in Enum.GetValues(typeof(FruitType))) BuildFruit(type, roles);
+            BuildCoin();
+            BuildSlime();
+            BuildCheckpoint(roles);
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log($"[Poinpy] Đã build gameplay prefab + tile ({PrefabDir}, {TileDir}).");
+        }
+
+        private static void EnsureAnimationControllers()
+        {
+            if (File.Exists(AnimationGenerator.Player.OverridePath("Classic_Cat"))
+                && File.Exists(AnimationGenerator.Enemy.OverridePath("Slime"))) return;
+            Debug.Log("[GameplayPrefabBuilder] Chưa có override controller – chạy Generate Animations.");
+            AnimationGenerator.GenerateAll();
+        }
+
+        // ---------- Tile ----------
+
+        private static void BuildTiles(System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
+        {
+            SaveTile(TileGroundTop, SpriteRoles.RequireAt(roles, "Tile_Garden_GroundTop"));
+            SaveTile(TileGroundFill, SpriteRoles.RequireAt(roles, "Tile_Garden_GroundFill"));
+            SaveTile(TilePlatformTop, SpriteRoles.RequireAt(roles, "Tile_Garden_PlatformTop"));
+            SaveTile(TileWall, SpriteRoles.RequireAt(roles, "Tile_Garden_Wall"));
+        }
+
+        private static void SaveTile(string path, Sprite sprite)
+        {
+            var tile = AssetDatabase.LoadAssetAtPath<Tile>(path);
+            var isNew = tile == null;
+            if (isNew) tile = ScriptableObject.CreateInstance<Tile>();
+            tile.sprite = sprite;
+            tile.colliderType = Tile.ColliderType.Grid;
+            if (isNew) AssetDatabase.CreateAsset(tile, path);
+            else EditorUtility.SetDirty(tile);
+        }
+
+        // ---------- Player ----------
+
+        private static void BuildPlayer(GameBalance balance)
+        {
+            var root = new GameObject("Player") { layer = LayerSetup.LayerOf(LayerSetup.Player) };
+            try
+            {
+                var rb = root.AddComponent<Rigidbody2D>();
+                rb.bodyType = RigidbodyType2D.Dynamic;
+                rb.gravityScale = balance.playerGravityScale;
+                rb.mass = balance.playerMass;
+                rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+                rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+                rb.freezeRotation = true;
+
+                // Transform ở chân; collider tròn nâng lên một bán kính.
+                var collider = root.AddComponent<CircleCollider2D>();
+                collider.radius = balance.playerColliderRadius;
+                collider.offset = new Vector2(0f, balance.playerColliderRadius);
+
+                var visual = new GameObject("Visual");
+                visual.transform.SetParent(root.transform, false);
+                var sr = visual.AddComponent<SpriteRenderer>();
+                sr.sprite = SpriteRoles.RequireStrip("Player/Classic_Cat/PLR_Classic_Cat_Idle_Strip_4f_144px.png")[0];
+                sr.sortingOrder = 10;
+                var animator = visual.AddComponent<Animator>();
+                animator.runtimeAnimatorController =
+                    AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(AnimationGenerator.Player.OverridePath("Classic_Cat"));
+
+                var aim = BuildAimView(root.transform);
+
+                var mask = LayerSetup.MaskOf(LayerSetup.Ground, LayerSetup.OneWayPlatform);
+                var sensor = root.AddComponent<PlayerGroundSensor>();
+                EditorSerialized.SetMask(sensor, "groundMask", mask);
+                EditorSerialized.Set(sensor, "bodyCollider", collider);
+
+                var life = root.AddComponent<PlayerLife>();
+                EditorSerialized.Set(life, "spriteRenderer", sr);
+
+                var launcher = root.AddComponent<PlayerLauncher>();
+                EditorSerialized.Set(launcher, "aimView", aim);
+                EditorSerialized.Set(launcher, "bodyCollider", collider);
+
+                var anim = root.AddComponent<PlayerAnimator>();
+                EditorSerialized.Set(anim, "animator", animator);
+                EditorSerialized.Set(anim, "spriteRenderer", sr);
+
+                root.AddComponent<PlayerStomp>();
+
+                PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefab);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static AimTrajectoryView BuildAimView(Transform parent)
+        {
+            var go = new GameObject("Aim");
+            go.transform.SetParent(parent, false);
+            var view = go.AddComponent<AimTrajectoryView>();
+            EditorSerialized.Set(view, "trajectory", CreateLine(go.transform, "Trajectory", 0.12f));
+            EditorSerialized.Set(view, "rangeCircle", CreateLine(go.transform, "RangeCircle", 0.05f));
+            EditorSerialized.Set(view, "dragLine", CreateLine(go.transform, "DragLine", 0.08f));
+            return view;
+        }
+
+        private static LineRenderer CreateLine(Transform parent, string name, float width)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var line = go.AddComponent<LineRenderer>();
+            line.useWorldSpace = true;
+            line.widthMultiplier = width;
+            line.numCapVertices = 4;
+            line.sortingOrder = 100;
+            line.sharedMaterial = AssetDatabase.GetBuiltinExtraResource<Material>("Sprites-Default.mat");
+            line.enabled = false;
+            return line;
+        }
+
+        // ---------- Quả / coin ----------
+
+        private static void BuildFruit(FruitType type, System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
+        {
+            var sprite = SpriteRoles.RequireAt(roles, $"Fruit_{type}");
+            var root = new GameObject($"Fruit_{type}") { layer = LayerSetup.LayerOf(LayerSetup.Pickup) };
+            try
+            {
+                root.transform.localScale = Vector3.one * FruitScale;
+                var sr = root.AddComponent<SpriteRenderer>();
+                sr.sprite = sprite;
+                sr.sortingOrder = 5;
+                AddTriggerCircle(root, sprite);
+                var pickup = root.AddComponent<FruitPickup>();
+                EditorSerialized.SetEnum(pickup, "type", (int)type);
+                PrefabUtility.SaveAsPrefabAsset(root, FruitPrefab(type));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void BuildCoin()
+        {
+            var frames = SpriteRoles.RequireStrip("HUD/Coin/HUD_Coin_Spin_Strip_5f_48px.png");
+            var root = new GameObject("FruitCoin") { layer = LayerSetup.LayerOf(LayerSetup.Pickup) };
+            try
+            {
+                root.transform.localScale = Vector3.one * CoinScale;
+                var sr = root.AddComponent<SpriteRenderer>();
+                sr.sprite = frames[0];
+                sr.sortingOrder = 5;
+                AddTriggerCircle(root, frames[0]);
+                var flip = root.AddComponent<SpriteFlipbook>();
+                EditorSerialized.SetSprites(flip, "sprites", frames);
+                root.AddComponent<CoinPickup>();
+                PrefabUtility.SaveAsPrefabAsset(root, FruitCoinPrefab);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void AddTriggerCircle(GameObject go, Sprite sprite)
+        {
+            var c = go.AddComponent<CircleCollider2D>();
+            c.isTrigger = true;
+            c.radius = Mathf.Max(sprite.bounds.size.x, sprite.bounds.size.y) * 0.5f * 0.9f;
+            c.offset = sprite.bounds.center;
+        }
+
+        // ---------- Slime ----------
+
+        private static void BuildSlime()
+        {
+            var root = new GameObject("Slime") { layer = LayerSetup.LayerOf(LayerSetup.Enemy) };
+            try
+            {
+                var rb = root.AddComponent<Rigidbody2D>();
+                rb.bodyType = RigidbodyType2D.Dynamic;
+                rb.mass = SlimeMass;
+                rb.freezeRotation = true;
+                rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+
+                var collider = root.AddComponent<CapsuleCollider2D>();
+                collider.direction = CapsuleDirection2D.Horizontal;
+                collider.size = new Vector2(1.0f, 0.7f);
+                collider.offset = new Vector2(0f, 0.35f);
+
+                var visual = new GameObject("Visual");
+                visual.transform.SetParent(root.transform, false);
+                var sr = visual.AddComponent<SpriteRenderer>();
+                sr.sprite = SpriteRoles.RequireStrip("Enemies/Slime/ENM_Slime_Idle_Strip_4f_64px.png")[0];
+                sr.sortingOrder = 8;
+                var animator = visual.AddComponent<Animator>();
+                animator.runtimeAnimatorController =
+                    AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(AnimationGenerator.Enemy.OverridePath("Slime"));
+
+                var enemy = root.AddComponent<PatrolEnemy>();
+                EditorSerialized.SetMask(enemy, "groundMask", LayerSetup.MaskOf(LayerSetup.Ground, LayerSetup.OneWayPlatform));
+                EditorSerialized.Set(enemy, "bodyCollider", collider);
+                EditorSerialized.Set(enemy, "animator", animator);
+                EditorSerialized.Set(enemy, "spriteRenderer", sr);
+
+                PrefabUtility.SaveAsPrefabAsset(root, SlimePrefab);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        // ---------- Checkpoint ----------
+
+        private static void BuildCheckpoint(System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
+        {
+            var inactive = SpriteRoles.RequireAt(roles, "Checkpoint_Inactive");
+            var active = SpriteRoles.RequireAt(roles, "Checkpoint_Active");
+            var root = new GameObject("Checkpoint") { layer = LayerSetup.LayerOf(LayerSetup.Pickup) };
+            try
+            {
+                root.transform.localScale = Vector3.one * CheckpointScale;
+                var sr = root.AddComponent<SpriteRenderer>();
+                sr.sprite = inactive;
+                sr.sortingOrder = 4;
+
+                var box = root.AddComponent<BoxCollider2D>();
+                box.isTrigger = true;
+                var size = active.bounds.size;
+                box.size = new Vector2(size.x * 1.5f, size.y);
+                box.offset = new Vector2(0f, size.y * 0.5f);
+
+                var cp = root.AddComponent<Checkpoint>();
+                EditorSerialized.Set(cp, "spriteRenderer", sr);
+                EditorSerialized.Set(cp, "inactiveSprite", inactive);
+                EditorSerialized.Set(cp, "activeSprite", active);
+
+                PrefabUtility.SaveAsPrefabAsset(root, CheckpointPrefab);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+    }
+}

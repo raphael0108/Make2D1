@@ -18,11 +18,11 @@ TagManager:
   - UI
   - Ground
   - Wall
-  - 
-  - 
-  - 
-  - 
-  - 
+  - Player
+  - Enemy
+  - Pickup
+  - Hazard
+  - OneWayPlatform
   - 
   - 
   - 

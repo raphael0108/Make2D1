@@ -1,0 +1,50 @@
+using UnityEditor;
+using UnityEngine;
+
+namespace Poinpy.Editor.Build
+{
+    /// <summary>Gán field [SerializeField] private của component từ Editor script.</summary>
+    internal static class EditorSerialized
+    {
+        public static void Set(Object target, string field, Object value)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(field) ?? throw new System.ArgumentException($"{target.GetType().Name} không có field '{field}'");
+            prop.objectReferenceValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        public static void SetEnum(Object target, string field, int index)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(field) ?? throw new System.ArgumentException($"{target.GetType().Name} không có field '{field}'");
+            prop.enumValueIndex = index;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        public static void SetFloat(Object target, string field, float value)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(field) ?? throw new System.ArgumentException($"{target.GetType().Name} không có field '{field}'");
+            prop.floatValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        public static void SetMask(Object target, string field, LayerMask mask)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(field) ?? throw new System.ArgumentException($"{target.GetType().Name} không có field '{field}'");
+            prop.intValue = mask.value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        public static void SetSprites(Object target, string field, Sprite[] sprites)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(field) ?? throw new System.ArgumentException($"{target.GetType().Name} không có field '{field}'");
+            prop.arraySize = sprites.Length;
+            for (var i = 0; i < sprites.Length; i++) prop.GetArrayElementAtIndex(i).objectReferenceValue = sprites[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+}
