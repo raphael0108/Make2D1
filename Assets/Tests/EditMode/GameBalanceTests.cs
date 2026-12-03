@@ -125,13 +125,13 @@ namespace Poinpy.Tests
 
         [TestCase(Rarity.Common, 0f, 0f, 0, 0)]
         [TestCase(Rarity.Rare, 0.05f, 0f, 0, 0)]
-        [TestCase(Rarity.Epic, 0.05f, 0.05f, 0, 0)]
+        [TestCase(Rarity.Epic, 0.05f, 0.05f, 0, 0)] // Epic: +5% maxLaunchHeight (#42)
         [TestCase(Rarity.Legendary, 0.10f, 0f, 1, 1)]
-        public void SkinBuffs_MatchGdd(Rarity rarity, float coin, float force, int launches, int shields)
+        public void SkinBuffs_MatchGdd(Rarity rarity, float coin, float heightBonus, int launches, int shields)
         {
             var buff = balance.GetSkinBuff(rarity);
             Assert.AreEqual(coin, buff.coinBonus, 0.0001f);
-            Assert.AreEqual(force, buff.launchForceBonus, 0.0001f);
+            Assert.AreEqual(heightBonus, buff.launchHeightBonus, 0.0001f);
             Assert.AreEqual(launches, buff.extraLaunches);
             Assert.AreEqual(shields, buff.shieldsPerStage);
         }
@@ -160,8 +160,12 @@ namespace Poinpy.Tests
         [Test]
         public void RoguelikeAndCoop_MatchGdd()
         {
-            Assert.AreEqual(0.10f, balance.roguelikeLaunchForceBonus, 0.0001f);
-            Assert.AreEqual(2f, balance.roguelikeFruitMagnetRadius);
+            Assert.AreEqual(1f, balance.roguelikeLaunchHeightBonus, "+1 unit maxLaunchHeight (#42)");
+            Assert.IsNull(typeof(GameBalance).GetField("roguelikeLaunchForceBonus"), "buff phóng tính theo độ cao (#42)");
+            Assert.AreEqual(2.5f, balance.roguelikeFruitMagnetRadius, "#44");
+            Assert.AreEqual(1, balance.roguelikeExtraLaunches);
+            Assert.AreEqual(2, balance.roguelikeExtraLaunchesCap, "#43");
+            Assert.AreEqual(0.20f, balance.roguelikeCoinBonus, 0.0001f);
             Assert.AreEqual(0.20f, balance.roguelikeRopeRangeBonus, 0.0001f);
             Assert.AreEqual(1, balance.roguelikeExtraLifeCount);
             Assert.AreEqual(3, balance.buffChoicesPerStage);
@@ -170,6 +174,38 @@ namespace Poinpy.Tests
             Assert.AreEqual(0.1f, balance.teamRescueBonusPerSave, 0.0001f);
             Assert.AreEqual(1.5f, balance.teamMultiplierCap);
             Assert.IsTrue(balance.coopLoseOnlyWhenBothFall);
+        }
+
+        [Test]
+        public void Phase2Generation_Defaults()
+        {
+            Assert.AreEqual(10, balance.chunkWidthCells);
+            Assert.AreEqual(balance.levelWidth, balance.chunkWidthCells + 2, "lòng màn + 2 tường = levelWidth");
+            Assert.Less(balance.maxPlatformGap, balance.maxLaunchHeight, "luôn leo được bằng 1 cú phóng");
+            Assert.AreEqual(60f, balance.wallBounceEveryHeight);
+            Assert.AreEqual(3, balance.safeLandingCells);
+            Assert.AreEqual(0f, balance.GetMovingHazardShare(StageType.SpeedRush));
+            Assert.AreEqual(0.5f, balance.GetMovingHazardShare(StageType.Survival));
+            Assert.AreEqual(0.3f, balance.GetMovingHazardShare(StageType.Hybrid), 0.0001f);
+            Assert.AreEqual(0.3f, balance.GetMovingHazardShare(StageType.Boss), 0.0001f);
+            Assert.Greater(balance.cameraFallMargin, 0f, "#41: lề nhỏ dưới đáy camera");
+        }
+
+        [TestCase("King_Slime")]
+        [TestCase("Bat_King")]
+        [TestCase("Lava_Golem")]
+        public void Bosses_HaveBalance_MatchGdd(string bossId)
+        {
+            var boss = balance.GetBoss(bossId);
+            Assert.AreEqual(1f, boss.telegraphSeconds, "cảnh báo ~1s (#46)");
+            Assert.AreEqual(2f, boss.vulnerableSeconds, "hồi sức ~2s (#45)");
+            Assert.AreEqual(3, balance.bossWeakPointHits);
+        }
+
+        [Test]
+        public void GetBoss_Unknown_Throws()
+        {
+            Assert.Throws<System.ArgumentException>(() => balance.GetBoss("Nope"));
         }
     }
 }

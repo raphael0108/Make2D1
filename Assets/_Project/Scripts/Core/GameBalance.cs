@@ -164,17 +164,65 @@ namespace Poinpy.Core
             new SkinRarityEntry("Golden_King", Rarity.Legendary),
         };
 
-        [Header("Buff roguelike (§7, #11, #30)")]
-        [Tooltip("+% lực phóng mỗi lần chọn, cộng dồn.")]
-        public float roguelikeLaunchForceBonus = 0.10f;
-        [Tooltip("Bán kính trường hút trái cây, units.")]
-        public float roguelikeFruitMagnetRadius = 2f;
+        [Header("Buff roguelike (§7, #11, #30, #42–#44)")]
+        [Tooltip("+units maxLaunchHeight mỗi lần chọn, cộng dồn (#42). Độ cao hiệu dụng = (maxLaunchHeight + bonus) × (1 + buff skin).")]
+        public float roguelikeLaunchHeightBonus = 1f;
+        [Tooltip("Bán kính trường hút quả + Fruit Coin, units; chọn trùng không tăng (#44).")]
+        public float roguelikeFruitMagnetRadius = 2.5f;
+        [Tooltip("+lượt phóng mỗi lần chọn (#43).")]
+        public int roguelikeExtraLaunches = 1;
+        [Tooltip("Tổng lượt phóng cộng thêm tối đa từ buff trong một run (#43).")]
+        public int roguelikeExtraLaunchesCap = 2;
+        [Tooltip("+% coin cuối run mỗi lần chọn, cộng dồn; chỉ áp khi thắng (#21, #44).")]
+        public float roguelikeCoinBonus = 0.20f;
         [Tooltip("+% phạm vi dây Co-op (tạm, chỉnh ở Phase 5).")]
         public float roguelikeRopeRangeBonus = 0.20f;
         [Tooltip("Số mạng dự phòng mỗi lần chọn buff (#11).")]
         public int roguelikeExtraLifeCount = 1;
         public int buffChoicesPerStage = 3;
         public bool roguelikeBuffsStack = true;
+
+        [Header("Sinh màn theo chunk (Phase 2, khởi đầu – Claude đặt)")]
+        [Tooltip("Bề rộng lòng màn (ô) giữa hai tường. Phải = levelWidth − 2.")]
+        public int chunkWidthCells = 10;
+        [Tooltip("Khoảng cách dọc tối đa (units) giữa hai mặt đáp liên tiếp; phải < maxLaunchHeight để luôn leo được bằng 1 cú phóng.")]
+        public float maxPlatformGap = 5f;
+        [Tooltip("Cứ mỗi N units độ cao phải có ít nhất 1 chunk cần nảy tường.")]
+        public float wallBounceEveryHeight = 60f;
+        [Tooltip("Mỗi đoạn platform luôn còn ≥ N ô trống để đáp (không bị bẫy/quái chiếm hết).")]
+        public int safeLandingCells = 3;
+        [Tooltip("Phần bẫy là chướng ngại di động (0–1) theo loại ải (không đặt trong StageBalance để asset cũ không mất giá trị).")]
+        public StageHazardSplit[] hazardSplits =
+        {
+            new StageHazardSplit(StageType.SpeedRush, 0f),
+            new StageHazardSplit(StageType.Survival, 0.5f),
+            new StageHazardSplit(StageType.Hybrid, 0.3f),
+            new StageHazardSplit(StageType.Boss, 0.3f),
+        };
+        [Tooltip("Tốc độ chướng ngại di động, units/s.")]
+        public float movingHazardSpeed = 1.5f;
+        [Tooltip("Quãng di chuyển mặc định (ô, mỗi phía) của chướng ngại di động sinh từ slot.")]
+        public int movingHazardTravelCells = 2;
+        [Tooltip("Thời gian fade đen/sáng khi chuyển ải (giây).")]
+        public float stageFadeSeconds = 0.35f;
+
+        [Header("Rơi vực theo camera (#41, khởi đầu – Claude đặt)")]
+        [Tooltip("Lề dưới đáy khung camera (units): rơi quá mép dưới + lề = rơi vực. Camera chỉ đi lên.")]
+        public float cameraFallMargin = 1.5f;
+
+        [Header("Quái bay / HUD Speed Rush (khởi đầu – Claude đặt)")]
+        public float flyerSpeed = 1.2f;
+        public float flyerWaveAmplitude = 0.5f;
+        [Tooltip("Đồng hồ Speed Rush đổi màu cảnh báo khi còn ≤ N giây.")]
+        public float speedRushWarningSeconds = 10f;
+
+        [Header("Boss (#45, #46) – theo bossId")]
+        public BossBalance[] bosses =
+        {
+            new BossBalance("King_Slime"),
+            new BossBalance("Bat_King"),
+            new BossBalance("Lava_Golem"),
+        };
 
         [Header("Run / Biome (§3, #28)")]
         [Tooltip("Không chọn lại biome của run liền trước khi đã mở ≥ N biome.")]
@@ -185,6 +233,30 @@ namespace Poinpy.Core
         public float teamMultiplierCap = 1.5f;
         [Tooltip("Chỉ thua khi cả hai cùng rơi (mặc định ROADMAP Phase 5).")]
         public bool coopLoseOnlyWhenBothFall = true;
+
+        public float GetMovingHazardShare(StageType type)
+        {
+            if (hazardSplits != null)
+            {
+                foreach (var split in hazardSplits)
+                {
+                    if (split != null && split.type == type) return Mathf.Clamp01(split.movingShare);
+                }
+            }
+            return 0f;
+        }
+
+        public BossBalance GetBoss(string bossId)
+        {
+            if (bosses != null)
+            {
+                foreach (var boss in bosses)
+                {
+                    if (boss != null && boss.bossId == bossId) return boss;
+                }
+            }
+            throw new ArgumentException($"GameBalance thiếu số liệu boss {bossId}", nameof(bossId));
+        }
 
         public StageBalance GetStage(StageType type)
         {
@@ -225,6 +297,11 @@ namespace Poinpy.Core
         {
             if (gachaRates != null && Mathf.Abs(gachaRates.Sum - 100f) > 0.001f)
                 Debug.LogWarning($"[GameBalance] Tổng tỷ lệ gacha = {gachaRates.Sum}, phải = 100.", this);
+
+            if (Mathf.Abs(chunkWidthCells + 2 - levelWidth) > 0.001f)
+                Debug.LogWarning($"[GameBalance] chunkWidthCells ({chunkWidthCells}) + 2 tường phải = levelWidth ({levelWidth}).", this);
+            if (maxPlatformGap >= maxLaunchHeight)
+                Debug.LogWarning($"[GameBalance] maxPlatformGap ({maxPlatformGap}) phải < maxLaunchHeight ({maxLaunchHeight}) để luôn leo được.", this);
 
             if (stages == null) return;
             foreach (var stage in stages)

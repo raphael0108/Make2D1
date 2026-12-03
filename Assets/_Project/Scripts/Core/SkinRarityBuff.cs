@@ -9,16 +9,18 @@ namespace Poinpy.Core
     {
         public Rarity rarity;
         public float coinBonus;
-        public float launchForceBonus;
+        /// <summary>+% <c>maxLaunchHeight</c> (Epic +5%) – GDD §10 #42, thay "+% lực phóng".</summary>
+        [FormerlySerializedAs("launchForceBonus")]
+        public float launchHeightBonus;
         [FormerlySerializedAs("extraAirLaunches")]
         public int extraLaunches;
         public int shieldsPerStage;
 
-        public SkinRarityBuff(Rarity rarity, float coinBonus, float launchForceBonus, int extraLaunches, int shieldsPerStage)
+        public SkinRarityBuff(Rarity rarity, float coinBonus, float launchHeightBonus, int extraLaunches, int shieldsPerStage)
         {
             this.rarity = rarity;
             this.coinBonus = coinBonus;
-            this.launchForceBonus = launchForceBonus;
+            this.launchHeightBonus = launchHeightBonus;
             this.extraLaunches = extraLaunches;
             this.shieldsPerStage = shieldsPerStage;
         }
