@@ -239,6 +239,11 @@ Mỗi phiên: compile 0 lỗi + toàn bộ EditMode test pass (batchmode theo CL
 **Xong khi:** menu Starter Chunks + Bake tạo đủ ~16 chunk asset; test quét chunk thật pass; Preview Stage dựng được 4 ải × Khu Vườn, cùng seed → giống hệt.
 **Test tay:** (1) Preview seed 123 hai lần → giống hệt; (2) leo được hết mỗi ải chỉ bằng phóng, có đoạn nảy tường; (3) quả/coin không kẹt trong đất; (4) checkpoint ~50u; (5) sửa tay 1 prefab chunk → Bake → thấy thay đổi trong Preview; (6) Console 0 lỗi, game cũ vẫn chơi.
 
+#### Tiến độ phiên 2a (2026-12-04) – XONG code, chờ test tay
+**Đã làm:** `ChunkAuthoring`/`ChunkMarkerAuthoring` (prefab chunk chỉnh tay, có Gizmo), `ChunkPool`, `StarterChunkLibrary` (17 chunk: 2 Start, 8 Normal, 3 nảy tường, 2 Checkpoint, 2 Top – không phải 16 như dự kiến), `StarterChunkBuilder` (menu `Poinpy/Build/Starter Chunks`, KHÔNG ghi đè prefab đã có), `ChunkBaker` (menu `Poinpy/Chunks/Bake Chunks`, chunk sai luật → log đỏ + bỏ qua), `StageBuilder` + `StagePrefabs` + `StageBuildResult` (Ground một chiều + Walls + đối tượng + parallax theo biome, dịch ải để start ở y=0, bake collider ngay), `StageSignature` (hash layout), `StagePreviewWindow` (menu `Poinpy/Debug/Preview Stage…`). Test mới: `StarterChunkTests` (hợp lệ, quét validator 4 ải × 3 biome × 50 seed trên cả thư viện lẫn asset đã bake, round-trip prefab), `StageBuilderTests`. 330 test pass, compile 0 lỗi.
+**Chưa làm / để 2b:** Portal prefab thật (đang là placeholder sprite), KillZone/camera bounds theo chiều cao, hồ sơ bẫy/quái riêng biome (Phiên 3), chunk có MovingHazard (Phiên 3a).
+**Lưu ý:** hình 3 chunk `W_*` (nảy tường) chỉ là mẫu khởi đầu, cần chơi thử để chỉnh tay; validator mới chỉ kiểm khoảng cách dọc giữa các mặt đáp, không kiểm "bắt buộc nảy tường" thật.
+
 ### Phiên 2b – Portal, chuyển ải, vòng run
 - `Portal`, `RunDirector`, `RunLauncher`, `ScreenFader`; `GameFlowController` reset mỗi ải; `StageSession.BeginStage`; `RespawnService.ResetForStage`; `PlayerLauncher` đặt lại lượt khi đổi ải.
 - Ải 4 tạm chạy như Hybrid (chưa boss), chưa có buff. Kết thúc ải 4 → `RunCompletePanel` (×2 + Huy hiệu) → Hub. Hub Play → `RunLauncher` (Khu Vườn).

@@ -48,3 +48,6 @@
 
 ## 2026-12-04 – Phase 2 phiên 1 (dữ liệu & logic thuần)
 - Sinh màn theo chunk (ChunkSequencer/SpawnResolver/StageLayoutValidator/StageGenerator), RunState, BiomeSelector/Progress, StageTimer, RoguelikeBuff/BuffPool/RunBuffs, RunRewards thắng + Huy hiệu, SO Stage/Biome/Boss/Buff qua menu `Poinpy/Build/Run Data`. Compile 0 lỗi, 318 test pass.
+
+## 2026-12-04 – Phase 2 phiên 2a (chunk + dựng ải + Preview)
+- 17 chunk khởi đầu (prefab chỉnh tay → Bake → `ChunkDefinition` + `ChunkPool`), `StageBuilder` dựng ải từ layout (Ground one-way, Walls, đối tượng, parallax theo biome), cửa sổ `Preview Stage…`, chữ ký layout theo seed. Chưa đụng scene Game/flow. 330 test pass.
