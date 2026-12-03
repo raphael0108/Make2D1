@@ -91,7 +91,7 @@ namespace Poinpy.Editor.Build
             var cam = ProjectSetupMenu.CreateCamera(SkyColor, balance.cameraOrthoSize);
             cam.gameObject.AddComponent<CinemachineBrain>();
 
-            BuildLevel(out var rows);
+            var tilemaps = BuildLevel(out var rows);
             var player = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.PlayerPrefab));
             player.transform.position = PlayerStart;
 
@@ -103,12 +103,59 @@ namespace Poinpy.Editor.Build
             BuildParallax(roles);
             BuildSystems(player, vcam);
 
+            var collidersOk = ValidateTilemapColliders(tilemaps);
             EditorSceneManager.SaveScene(scene, SceneLoader.GetScenePath(SceneId.Game));
+            if (!collidersOk)
+                Debug.LogError("[GameSceneBuilder] Scene đã lưu nhưng có tilemap KHÔNG có shape va chạm – player sẽ rơi xuyên. Xem lỗi phía trên.");
+        }
+
+        /// <summary>
+        /// TilemapCollider2D chỉ xử lý thay đổi ô ở lượt update kế tiếp; builder lưu scene ngay trong cùng lời gọi
+        /// (nhất là batchmode) nên phải ép sinh shape + composite trước khi lưu, nếu không CompositeCollider2D
+        /// được serialize với 0 path và giữ nguyên rỗng khi mở scene.
+        /// </summary>
+        private static void BakeColliders(Tilemap map)
+        {
+            var tileCollider = map.GetComponent<TilemapCollider2D>();
+            tileCollider.ProcessTilemapChanges();
+            map.GetComponent<CompositeCollider2D>().GenerateGeometry();
+        }
+
+        private static int CountTiles(Tilemap map)
+        {
+            var count = 0;
+            foreach (var pos in map.cellBounds.allPositionsWithin)
+                if (map.HasTile(pos)) count++;
+            return count;
+        }
+
+        /// <returns>false nếu có tilemap có ô nhưng CompositeCollider2D.shapeCount = 0 (đã log lỗi đỏ).</returns>
+        private static bool ValidateTilemapColliders(IEnumerable<Tilemap> tilemaps)
+        {
+            var ok = true;
+            foreach (var map in tilemaps)
+            {
+                var tileCollider = map.GetComponent<TilemapCollider2D>();
+                var composite = map.GetComponent<CompositeCollider2D>();
+                var tiles = CountTiles(map);
+                if (composite == null || composite.shapeCount <= 0)
+                {
+                    ok = false;
+                    Debug.LogError($"[GameSceneBuilder] Tilemap '{map.name}': {tiles} ô nhưng CompositeCollider2D.shapeCount = " +
+                                   $"{(composite != null ? composite.shapeCount : -1)} (TilemapCollider2D.shapeCount = {tileCollider.shapeCount}). " +
+                                   "Kiểm tra Tile.colliderType (phải Grid/Sprite) và physics shape của sprite.", map);
+                }
+                else
+                {
+                    Debug.Log($"[GameSceneBuilder] Tilemap '{map.name}': {tiles} ô, composite {composite.pathCount} path / {composite.shapeCount} shape, bounds {composite.bounds.size}.");
+                }
+            }
+            return ok;
         }
 
         // ---------- Level ----------
 
-        private static void BuildLevel(out List<PlatformRow> rows)
+        private static Tilemap[] BuildLevel(out List<PlatformRow> rows)
         {
             var gridGo = new GameObject("Grid");
             gridGo.AddComponent<Grid>().cellSize = Vector3.one;
@@ -165,9 +212,13 @@ namespace Poinpy.Editor.Build
             for (var x = -4; x <= 3; x++) platformMap.SetTile(new Vector3Int(x, CheckpointRowY, 0), platform);
             for (var x = -5; x <= 4; x++) platformMap.SetTile(new Vector3Int(x, TopRowY, 0), platform);
 
-            wallMap.CompressBounds();
-            groundMap.CompressBounds();
-            platformMap.CompressBounds();
+            var maps = new[] { groundMap, platformMap, wallMap };
+            foreach (var map in maps)
+            {
+                map.CompressBounds();
+                BakeColliders(map);
+            }
+            return maps;
         }
 
         private static TileBase Load(string path) => AssetDatabase.LoadAssetAtPath<TileBase>(path);

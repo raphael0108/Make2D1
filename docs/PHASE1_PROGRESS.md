@@ -14,6 +14,7 @@
   - Game Scene: tường Wall + 2 hàng "cách xa" (y=19, 35): hai platform 2 ô ở hai mép (x −5..−4 và 3..4) + tấm đá Ground x −3..2 ở y+3 chắn giữa. LƯU Ý: không chứng minh được "bắt buộc" nảy tường (phóng 3 lần, tầm ngang ~14 > bề rộng màn 10) – đây là lối tự nhiên/ngắn, cần test tay.
   - Test mới: `LaunchRefillRulesTests`, `WallBounceTests`; 113/113 pass, compile 0 `error CS`, đã chạy cả hai builder trên project thật (batchmode, không lỗi).
   - CLAUDE.md: thêm quy tắc không tạo bản sao project khi Unity đang khoá.
+- [x] **Sửa lỗi rơi xuyên đất** (người dùng báo: Composite Ground Shape Count = 0). Nguyên nhân gốc: `TilemapCollider2D` chỉ xử lý thay đổi ô ở lượt update sau (`hasTilemapChanges`), còn `GameSceneBuilder` lưu scene ngay trong cùng lời gọi → `CompositeCollider2D` được serialize với `m_Paths: []` và Unity giữ nguyên rỗng khi mở scene. Tile asset KHÔNG có lỗi (`colliderType` = Grid, cờ Grid có trong từng ô); Grid không dùng physics shape của sprite nên import settings không liên quan. Sửa: `BakeColliders` (`ProcessTilemapChanges()` + `GenerateGeometry()`) cho Ground/Platforms/Walls trước khi lưu; `ValidateTilemapColliders` log lỗi đỏ nếu `shapeCount = 0`. Kết quả builder: Ground 36 ô/4 shape, Platforms 63/16, Walls 138/2. 113/113 test pass.
 - [x] **Phóng đất không trừ lượt** (§10 #32): giữ, là bool `groundLaunchConsumesCharge`.
 
 

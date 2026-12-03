@@ -20,3 +20,4 @@
 
 ## 2026-12-03 – Phase 1 (đổi thiết kế: tường + luật hồi lượt)
 - GDD §10 #33 (tường hai bên layer Wall, nảy `wallBounceFactor` 0.6, friction 0) và #34 (chỉ đáp mặt trên đất/platform mới hồi đầy + reset combo; stomp +1 không reset; ăn quả không hồi). Thêm `landingNormalThreshold`, `wallBounceFactor`; bỏ `launchRefillOnFruit`. Game Scene thêm tường + 2 hàng platform cách xa. 113 test pass.
+- Fix: player rơi xuyên đất – builder lưu scene trước khi TilemapCollider2D sinh shape nên CompositeCollider2D rỗng. Thêm bake collider + kiểm tra `shapeCount > 0` (log lỗi đỏ) trong `Poinpy/Build/Game Scene`.
