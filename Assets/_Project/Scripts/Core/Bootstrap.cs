@@ -34,9 +34,34 @@ namespace Poinpy.Core
 
         private void Start()
         {
-            if (Instance == this)
-                SceneLoader.Load(firstScene);
+            if (Instance != this) return;
+#if UNITY_EDITOR
+            if (TryLoadEditorReturnScene()) return;
+#endif
+            SceneLoader.Load(firstScene);
         }
+
+#if UNITY_EDITOR
+        /// <summary>Khoá SessionState do menu Poinpy/Play From Boot ghi: scene đang mở lúc bấm Play.</summary>
+        public const string EditorReturnSceneKey = "Poinpy.PlayFromBoot.ReturnScene";
+
+        /// <summary>Editor-only: bấm Play ở scene nào thì sau khi qua Boot quay lại đúng scene đó (thay vì Hub).</summary>
+        private static bool TryLoadEditorReturnScene()
+        {
+            var path = UnityEditor.SessionState.GetString(EditorReturnSceneKey, string.Empty);
+            UnityEditor.SessionState.EraseString(EditorReturnSceneKey);
+            if (string.IsNullOrEmpty(path)) return false;
+
+            if (SceneLoader.TryGetSceneId(path, out var id))
+                return id != SceneId.Boot && SceneLoader.Load(id);
+
+            // Scene thử nghiệm không nằm trong Build Settings (vd. AnimTest).
+            if (!System.IO.File.Exists(path)) return false;
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
+                path, new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+            return true;
+        }
+#endif
 
         private void OnDestroy()
         {

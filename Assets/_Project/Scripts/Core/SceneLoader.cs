@@ -17,6 +17,23 @@ namespace Poinpy.Core
 
         public static string GetScenePath(SceneId id) => $"{ScenesFolder}/{GetSceneName(id)}.unity";
 
+        /// <summary>Đường dẫn scene (Assets/…/Boot.unity) → <see cref="SceneId"/>; false nếu không phải scene của game.</summary>
+        public static bool TryGetSceneId(string scenePath, out SceneId id)
+        {
+            id = SceneId.Boot;
+            if (string.IsNullOrEmpty(scenePath)) return false;
+            var normalized = scenePath.Replace('\\', '/');
+            foreach (var candidate in BuildOrder)
+            {
+                if (string.Equals(normalized, GetScenePath(candidate), System.StringComparison.OrdinalIgnoreCase))
+                {
+                    id = candidate;
+                    return true;
+                }
+            }
+            return false;
+        }
+
         public static bool Load(SceneId id)
         {
             if (IsLoading)
