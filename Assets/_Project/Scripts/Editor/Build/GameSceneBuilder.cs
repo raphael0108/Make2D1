@@ -31,6 +31,7 @@ namespace Poinpy.Editor.Build
         private const int WallTopY = 65; // tới sát BoundsTop (66): tường liền suốt chiều cao màn
         private const int CheckpointRowY = 49;
         private const int TopRowY = 59;
+        private const float CameraBoundsHalfWidth = 40f; // rộng dư: camera cố định X, confiner chỉ kẹp trục Y
         private const float BoundsBottom = -6f;
         private const float BoundsTop = 66f;
         private const float KillZoneY = -6f;
@@ -88,7 +89,7 @@ namespace Poinpy.Editor.Build
             var contextGo = new GameObject("GameContext");
             EditorSerialized.Set(contextGo.AddComponent<GameContext>(), "balance", balance);
 
-            var cam = ProjectSetupMenu.CreateCamera(SkyColor, balance.cameraOrthoSize);
+            var cam = ProjectSetupMenu.CreateCamera(SkyColor, CameraFraming.OrthoSize(balance.levelWidth, balance.cameraWidthMargin, 1080f / 1920f));
             cam.gameObject.AddComponent<CinemachineBrain>();
 
             var tilemaps = BuildLevel(out var rows, out var groundMap, out var wallMap);
@@ -109,6 +110,7 @@ namespace Poinpy.Editor.Build
             ok &= ValidateNoPlatformsObject();
             ok &= ValidateItemsClearOfGround(groundMap, wallMap);
             ok &= ValidatePlayerCollider(player);
+            ok &= ValidateLevelWidth(balance);
             EditorSceneManager.SaveScene(scene, SceneLoader.GetScenePath(SceneId.Game));
             if (ok) Debug.Log("[GameSceneBuilder] Kiểm tra tự động: tất cả OK.");
             else Debug.LogError("[GameSceneBuilder] Scene đã lưu nhưng KIỂM TRA TỰ ĐỘNG THẤT BẠI – xem lỗi đỏ phía trên.");
@@ -133,6 +135,14 @@ namespace Poinpy.Editor.Build
             if (effector != null && effector.useOneWay && composite != null && composite.usedByEffector
                 && ground.gameObject.layer == LayerSetup.LayerOf(LayerSetup.Ground)) return true;
             Debug.LogError("[GameSceneBuilder] Tilemap 'Ground' phải ở layer Ground, có PlatformEffector2D (useOneWay) và CompositeCollider2D.usedByEffector.", ground);
+            return false;
+        }
+
+        private static bool ValidateLevelWidth(GameBalance balance)
+        {
+            var width = WallRightX + 1 - WallLeftX;
+            if (Mathf.Approximately(balance.levelWidth, width)) return true;
+            Debug.LogError($"[GameSceneBuilder] GameBalance.levelWidth = {balance.levelWidth} nhưng màn chơi (2 tường) rộng {width} – sửa GameBalance.asset.");
             return false;
         }
 
@@ -373,7 +383,7 @@ namespace Poinpy.Editor.Build
             var vcam = go.AddComponent<CinemachineVirtualCamera>();
             vcam.Follow = target;
             vcam.m_Lens.Orthographic = true;
-            vcam.m_Lens.OrthographicSize = balance.cameraOrthoSize;
+            vcam.m_Lens.OrthographicSize = CameraFraming.OrthoSize(balance.levelWidth, balance.cameraWidthMargin, 1080f / 1920f);
 
             var framing = vcam.AddCinemachineComponent<CinemachineFramingTransposer>();
             framing.m_ScreenX = 0.5f;
@@ -388,8 +398,8 @@ namespace Poinpy.Editor.Build
             poly.isTrigger = true;
             poly.points = new[]
             {
-                new Vector2(WallLeftX, BoundsBottom), new Vector2(WallRightX + 1, BoundsBottom),
-                new Vector2(WallRightX + 1, BoundsTop), new Vector2(WallLeftX, BoundsTop),
+                new Vector2(-CameraBoundsHalfWidth, BoundsBottom), new Vector2(CameraBoundsHalfWidth, BoundsBottom),
+                new Vector2(CameraBoundsHalfWidth, BoundsTop), new Vector2(-CameraBoundsHalfWidth, BoundsTop),
             };
             var confiner = go.AddComponent<CinemachineConfiner2D>();
             confiner.m_BoundingShape2D = poly;
@@ -550,6 +560,7 @@ namespace Poinpy.Editor.Build
             var rig = systems.AddComponent<GameCameraRig>();
             EditorSerialized.Set(rig, "vcam", vcam);
             EditorSerialized.Set(rig, "target", player.transform);
+            EditorSerialized.SetFloat(rig, "levelCenterX", (WallLeftX + WallRightX + 1) * 0.5f);
 
         }
     }

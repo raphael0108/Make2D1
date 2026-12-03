@@ -23,6 +23,7 @@ namespace Poinpy.Editor.Build
 
         private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
         private static readonly Vector2 ButtonSize = new Vector2(640f, 150f);
+        private static readonly Vector2 ReviveButtonSize = new Vector2(820f, 150f);
 
         [MenuItem("Poinpy/Build/Game UI", priority = 22)]
         private static void Menu()
@@ -171,15 +172,17 @@ namespace Poinpy.Editor.Build
             var card = UiFactory.Panel(overlay.transform, "Card", UiFactory.Card, true);
             UiFactory.Place(card.rectTransform, Center, Vector2.zero, new Vector2(820f, 880f));
             var title = UiFactory.Text(card.transform, "Title", "pause.title", 84, Color.white);
-            UiFactory.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(700f, 110f));
-
-            var resume = StackedButton(card.transform, "ResumeButton", "pause.resume", UiFactory.Orange, 0, UiFactory.Role(roles, "UI_Icon_Play"));
-            var restart = StackedButton(card.transform, "RestartButton", "pause.restart", UiFactory.Purple, 1, null);
-            var home = StackedButton(card.transform, "HomeButton", "pause.home", UiFactory.Blue, 2, UiFactory.Role(roles, "UI_Icon_Home"));
+            title.rectTransform.sizeDelta = new Vector2(700f, 110f);
+            var resume = UiFactory.Button(card.transform, "ResumeButton", "pause.resume", UiFactory.Orange, ButtonSize, UiFactory.Role(roles, "UI_Icon_Play"));
+            var restart = UiFactory.Button(card.transform, "RestartButton", "pause.restart", UiFactory.Purple, ButtonSize);
+            var home = UiFactory.Button(card.transform, "HomeButton", "pause.home", UiFactory.Blue, ButtonSize, UiFactory.Role(roles, "UI_Icon_Home"));
+            UiFactory.Stack(card.rectTransform, 40f, 60f, 70f, title.rectTransform,
+                (RectTransform)resume.transform, (RectTransform)restart.transform, (RectTransform)home.transform);
 
             EditorSerialized.Set(panel, "resumeButton", resume);
             EditorSerialized.Set(panel, "restartButton", restart);
             EditorSerialized.Set(panel, "homeButton", home);
+            overlay.gameObject.SetActive(false);
             return panel;
         }
 
@@ -191,20 +194,23 @@ namespace Poinpy.Editor.Build
             UiFactory.Stretch(overlay.rectTransform);
             var panel = overlay.gameObject.AddComponent<RevivePanel>();
 
-            var message = UiFactory.Text(overlay.transform, "Message", null, 68, Color.white);
+            // Nền đen mờ toàn màn hình theo GDD §7; nội dung nằm trên thẻ đục để cảnh phía sau không làm rối chữ.
+            var card = UiFactory.Panel(overlay.transform, "Card", UiFactory.Card, true);
+            UiFactory.Place(card.rectTransform, Center, Vector2.zero, new Vector2(920f, 900f));
+            var message = UiFactory.Text(card.transform, "Message", null, 64, Color.white);
             message.enableWordWrapping = true;
-            UiFactory.Place(message.rectTransform, Center, new Vector2(0f, 560f), new Vector2(900f, 200f));
-            var countdown = UiFactory.Text(overlay.transform, "Countdown", null, 260, new Color(1f, 0.85f, 0.3f));
-            UiFactory.Place(countdown.rectTransform, Center, new Vector2(0f, 260f), new Vector2(500f, 320f));
+            message.rectTransform.sizeDelta = new Vector2(820f, 160f);
+            var countdown = UiFactory.Text(card.transform, "Countdown", null, 220, new Color(1f, 0.85f, 0.3f));
+            countdown.rectTransform.sizeDelta = new Vector2(500f, 260f);
 
-            var revive = UiFactory.Button(overlay.transform, "ReviveButton", "revive.watch", UiFactory.Orange,
-                new Vector2(800f, 160f), UiFactory.Role(roles, "UI_Icon_Video"));
-            UiFactory.Place((RectTransform)revive.transform, Center, new Vector2(0f, -80f), new Vector2(800f, 160f));
-            var restart = UiFactory.Button(overlay.transform, "RestartButton", "revive.restart", UiFactory.Purple, ButtonSize);
-            UiFactory.Place((RectTransform)restart.transform, Center, new Vector2(0f, -280f), ButtonSize);
-            var home = UiFactory.Button(overlay.transform, "HomeButton", "revive.home", UiFactory.Blue, ButtonSize,
+            // Cả 3 nút cùng bề rộng; chữ tự co nếu dài.
+            var revive = UiFactory.Button(card.transform, "ReviveButton", "revive.watch", UiFactory.Orange, ReviveButtonSize,
+                UiFactory.Role(roles, "UI_Icon_Video"));
+            var restart = UiFactory.Button(card.transform, "RestartButton", "revive.restart", UiFactory.Purple, ReviveButtonSize);
+            var home = UiFactory.Button(card.transform, "HomeButton", "revive.home", UiFactory.Blue, ReviveButtonSize,
                 UiFactory.Role(roles, "UI_Icon_Home"));
-            UiFactory.Place((RectTransform)home.transform, Center, new Vector2(0f, -460f), ButtonSize);
+            UiFactory.Stack(card.rectTransform, 30f, 50f, 60f, message.rectTransform, countdown.rectTransform,
+                (RectTransform)revive.transform, (RectTransform)restart.transform, (RectTransform)home.transform);
 
             EditorSerialized.Set(panel, "overlay", overlay);
             EditorSerialized.Set(panel, "messageText", message);
@@ -212,6 +218,7 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(panel, "reviveButton", revive);
             EditorSerialized.Set(panel, "restartButton", restart);
             EditorSerialized.Set(panel, "homeButton", home);
+            overlay.gameObject.SetActive(false);
             return panel;
         }
 
@@ -226,23 +233,23 @@ namespace Poinpy.Editor.Build
             var card = UiFactory.Panel(overlay.transform, "Card", UiFactory.Card, true);
             UiFactory.Place(card.rectTransform, Center, Vector2.zero, new Vector2(860f, 1000f));
             var title = UiFactory.Text(card.transform, "Title", "gameover.title", 100, new Color(1f, 0.45f, 0.5f));
-            UiFactory.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -80f), new Vector2(760f, 130f));
+            title.rectTransform.sizeDelta = new Vector2(760f, 130f);
             var score = UiFactory.Text(card.transform, "ScoreText", null, 60, Color.white);
-            UiFactory.Place(score.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -280f), new Vector2(800f, 90f));
+            score.rectTransform.sizeDelta = new Vector2(800f, 90f);
             var coins = UiFactory.Text(card.transform, "CoinsText", null, 60, new Color(1f, 0.85f, 0.3f));
-            UiFactory.Place(coins.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -390f), new Vector2(800f, 90f));
-
+            coins.rectTransform.sizeDelta = new Vector2(800f, 90f);
             var restart = UiFactory.Button(card.transform, "RestartButton", "gameover.restart", UiFactory.Orange, ButtonSize,
                 UiFactory.Role(roles, "UI_Icon_Play"));
-            UiFactory.Place((RectTransform)restart.transform, new Vector2(0.5f, 0f), new Vector2(0f, 330f), ButtonSize);
             var home = UiFactory.Button(card.transform, "HomeButton", "gameover.home", UiFactory.Blue, ButtonSize,
                 UiFactory.Role(roles, "UI_Icon_Home"));
-            UiFactory.Place((RectTransform)home.transform, new Vector2(0.5f, 0f), new Vector2(0f, 140f), ButtonSize);
+            UiFactory.Stack(card.rectTransform, 36f, 60f, 70f, title.rectTransform, score.rectTransform, coins.rectTransform,
+                (RectTransform)restart.transform, (RectTransform)home.transform);
 
             EditorSerialized.Set(panel, "scoreText", score);
             EditorSerialized.Set(panel, "coinsText", coins);
             EditorSerialized.Set(panel, "restartButton", restart);
             EditorSerialized.Set(panel, "homeButton", home);
+            overlay.gameObject.SetActive(false);
             return panel;
         }
 
@@ -257,14 +264,6 @@ namespace Poinpy.Editor.Build
 
             overlay.gameObject.SetActive(false);
             return overlay.gameObject;
-        }
-
-        /// <summary>Nút xếp dọc trong thẻ Pause (hàng 0 = trên cùng).</summary>
-        private static Button StackedButton(Transform card, string name, string key, Color color, int row, Sprite icon)
-        {
-            var button = UiFactory.Button(card, name, key, color, ButtonSize, icon);
-            UiFactory.Place((RectTransform)button.transform, new Vector2(0.5f, 1f), new Vector2(0f, -280f - row * 190f), ButtonSize);
-            return button;
         }
     }
 }

@@ -37,3 +37,6 @@
 
 ## 2026-12-03 – Phase 1 (phiên 2, phần 3/3: cụm 4)
 - Hub tối thiểu (`Poinpy/Build/Hub Scene`): Fruit Coin từ `SaveSystem`, Poinpy đang mặc chạy Idle (`HubSkinPreview`, 8 override), nút Play → popup chọn chế độ (1 người → Game, 2 người khoá "Sắp ra mắt"), nút Cài đặt chưa có nội dung. Gỡ `DevSceneSwitcher` khỏi Game/Hub. 188 test pass.
+
+## 2026-12-03 – Phase 1 (sửa sau test tay cụm 3/4)
+- Camera Solo: X cố định giữa màn chơi, chỉ theo Y; `orthographicSize = ((levelWidth + cameraWidthMargin)/2)/aspect` (`CameraFraming`, `GameBalance.levelWidth` = 12, `cameraWidthMargin` = 0.4), tự cập nhật khi đổi kích thước màn hình. Popup Hub/Pause/Hồi sinh/Game Over dùng thẻ đục + VerticalLayoutGroup, nút cùng bề rộng, chữ nút tự co; `GameFlowController` chỉ hiện một panel mỗi trạng thái (kiểm tra ở Editor/dev build). 195 test pass.

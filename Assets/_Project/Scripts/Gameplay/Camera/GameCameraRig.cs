@@ -4,20 +4,33 @@ using UnityEngine;
 
 namespace Poinpy.Gameplay
 {
-    /// <summary>Đặt cỡ camera theo GameBalance; khi hồi sinh báo Cinemachine biết target vừa dịch chuyển (không lướt qua).</summary>
+    /// <summary>
+    /// Camera Solo: X cố định ở giữa màn chơi, chỉ theo player theo trục Y (vcam bám một target phụ có x cố định);
+    /// cỡ ortho tính từ bề rộng màn chơi + aspect (<see cref="CameraFraming"/>), cập nhật khi đổi kích thước màn hình.
+    /// Khi hồi sinh báo Cinemachine biết target vừa dịch chuyển (không lướt qua).
+    /// </summary>
+    [DefaultExecutionOrder(100)] // trước CinemachineBrain (200) để target phụ đã cập nhật trong frame
     public class GameCameraRig : MonoBehaviour
     {
         [SerializeField] private CinemachineVirtualCamera vcam;
         [SerializeField] private Transform target;
+        [Tooltip("X giữa màn chơi (giữa hai tường).")]
+        [SerializeField] private float levelCenterX;
 
-        private Vector3 lastTargetPosition;
+        private Transform followProxy;
+        private Vector3 lastProxyPosition;
+        private Vector2Int lastScreen;
 
-        private void Start()
+        private void Awake()
         {
-            var balance = GameContext.Balance;
-            if (vcam != null && balance != null) vcam.m_Lens.OrthographicSize = balance.cameraOrthoSize;
-            if (target != null) lastTargetPosition = target.position;
+            followProxy = new GameObject("CameraFollowY").transform;
+            followProxy.SetParent(transform, false);
+            SyncProxy();
+            lastProxyPosition = followProxy.position;
+            if (vcam != null) vcam.Follow = followProxy;
         }
+
+        private void Start() => ApplySize();
 
         private void OnEnable() => GameEvents.PlayerRespawned += OnRespawned;
 
@@ -25,14 +38,32 @@ namespace Poinpy.Gameplay
 
         private void LateUpdate()
         {
-            if (target != null) lastTargetPosition = target.position;
+            if (Screen.width != lastScreen.x || Screen.height != lastScreen.y) ApplySize();
+            lastProxyPosition = followProxy.position;
+            SyncProxy();
+        }
+
+        private void SyncProxy()
+        {
+            if (target == null) return;
+            followProxy.position = new Vector3(levelCenterX, target.position.y, target.position.z);
+        }
+
+        private void ApplySize()
+        {
+            lastScreen = new Vector2Int(Screen.width, Screen.height);
+            var balance = GameContext.Balance;
+            if (vcam == null || balance == null || Screen.height <= 0) return;
+            vcam.m_Lens.OrthographicSize = CameraFraming.OrthoSize(
+                balance.levelWidth, balance.cameraWidthMargin, (float)Screen.width / Screen.height);
         }
 
         private void OnRespawned()
         {
             if (vcam == null || target == null) return;
-            vcam.OnTargetObjectWarped(target, target.position - lastTargetPosition);
-            lastTargetPosition = target.position;
+            SyncProxy();
+            vcam.OnTargetObjectWarped(followProxy, followProxy.position - lastProxyPosition);
+            lastProxyPosition = followProxy.position;
         }
     }
 }

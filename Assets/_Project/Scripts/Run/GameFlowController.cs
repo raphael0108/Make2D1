@@ -45,9 +45,7 @@ namespace Poinpy.Run
         private void Start()
         {
             balance = GameContext.Balance;
-            pausePanel.Hide();
-            revivePanel.Hide();
-            gameOverPanel.Hide();
+            ApplyPanels();
         }
 
         private void OnEnable()
@@ -95,6 +93,28 @@ namespace Poinpy.Run
             if (State == GameFlowState.Reviving) TickReviveCountdown();
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private void LateUpdate()
+        {
+            var visible = (pausePanel.gameObject.activeSelf ? 1 : 0) + (revivePanel.gameObject.activeSelf ? 1 : 0)
+                          + (gameOverPanel.gameObject.activeSelf ? 1 : 0);
+            if (visible > 1) Debug.LogError($"[GameFlow] {visible} panel đang hiện cùng lúc (trạng thái {State}) – chỉ được một.", this);
+        }
+#endif
+
+        /// <summary>Mỗi trạng thái chỉ hiện đúng một panel (Playing = không panel). Gọi sau mỗi lần đổi <see cref="State"/>.</summary>
+        private void ApplyPanels()
+        {
+            SetActive(pausePanel.gameObject, State == GameFlowState.Paused);
+            SetActive(revivePanel.gameObject, State == GameFlowState.Reviving);
+            SetActive(gameOverPanel.gameObject, State == GameFlowState.GameOver);
+        }
+
+        private static void SetActive(GameObject go, bool active)
+        {
+            if (go.activeSelf != active) go.SetActive(active);
+        }
+
         // ---------- Pause ----------
 
         private void Pause()
@@ -102,14 +122,14 @@ namespace Poinpy.Run
             if (State != GameFlowState.Playing) return;
             State = GameFlowState.Paused;
             TimeScaleService.SetPaused(true);
-            pausePanel.Show();
+            ApplyPanels();
         }
 
         private void Resume()
         {
             if (State != GameFlowState.Paused) return;
             State = GameFlowState.Playing;
-            pausePanel.Hide();
+            ApplyPanels();
             TimeScaleService.SetPaused(false);
         }
 
@@ -128,6 +148,7 @@ namespace Poinpy.Run
             var alpha = balance != null
                 ? ReviveRules.OverlayAlpha(balance.reviveOverlayAlpha, balance.reviveOverlayAlphaMin, balance.reviveOverlayAlphaMax)
                 : 0.6f;
+            ApplyPanels();
             revivePanel.Show(cause, adService != null && ReviveRules.CanOfferAdRevive(adRevivesUsed, maxAdRevives), alpha);
             revivePanel.SetCountdown(ReviveCountdownSeconds);
         }
@@ -158,7 +179,7 @@ namespace Poinpy.Run
             if (State != GameFlowState.Reviving) return;
             adRevivesUsed++;
             State = GameFlowState.Playing;
-            revivePanel.Hide();
+            ApplyPanels();
             hud.SetInteractable(true);
             TimeScaleService.SetPaused(false);
             life.RespawnAt(respawn.Point, balance != null ? balance.reviveInvulnerableSeconds : 2f);
@@ -171,7 +192,7 @@ namespace Poinpy.Run
             if (State == GameFlowState.GameOver) return;
             State = GameFlowState.GameOver;
             var coins = SettleCoins();
-            revivePanel.Hide();
+            ApplyPanels();
             gameOverPanel.Show(session.Score.DisplayScore, coins);
         }
 

@@ -15,7 +15,7 @@ namespace Poinpy.Editor.Build
         public static readonly Vector2 ReferenceResolution = new Vector2(1080f, 1920f);
         public const string RoundedSpritePath = "Assets/_Project/Art/UI/Rounded.png";
 
-        public static readonly Color Card = new Color(0.20f, 0.13f, 0.38f, 0.97f);
+        public static readonly Color Card = new Color(0.20f, 0.13f, 0.38f, 1f);
         public static readonly Color Orange = new Color(1f, 0.58f, 0.12f);
         public static readonly Color Blue = new Color(0.22f, 0.58f, 0.98f);
         public static readonly Color Purple = new Color(0.55f, 0.34f, 0.95f);
@@ -139,6 +139,11 @@ namespace Poinpy.Editor.Build
 
             var label = Text(image.transform, "Label", key, Mathf.RoundToInt(size.y * 0.38f), Color.white);
             Stretch(label.rectTransform);
+            label.enableAutoSizing = true; // chữ dài (vd. "Hồi sinh (Xem video)") tự co, không tràn nút
+            label.fontSizeMax = label.fontSize;
+            label.fontSizeMin = Mathf.RoundToInt(size.y * 0.2f);
+            label.enableWordWrapping = false;
+            label.margin = new Vector4(24f, 0f, 24f, 0f);
             if (icon != null)
             {
                 var iconRt = Rect(image.transform, "Icon");
@@ -147,9 +152,30 @@ namespace Poinpy.Editor.Build
                 iconImage.preserveAspect = true;
                 iconImage.raycastTarget = false;
                 Place(iconRt, new Vector2(0f, 0.5f), new Vector2(size.y * 0.15f, 0f), Vector2.one * size.y * 0.7f);
-                label.rectTransform.offsetMin = new Vector2(size.y, 0f);
+                label.margin = new Vector4(size.y * 0.9f, 0f, 24f, 0f);
             }
             return button;
+        }
+
+        /// <summary>
+        /// Xếp <paramref name="children"/> (đã là con của <paramref name="card"/>, theo thứ tự) thành cột đều nhau
+        /// bằng VerticalLayoutGroup và đặt chiều cao thẻ vừa nội dung. Mỗi con giữ kích thước riêng.
+        /// </summary>
+        public static void Stack(RectTransform card, float spacing, float paddingTop, float paddingBottom, params RectTransform[] children)
+        {
+            var group = card.gameObject.AddComponent<VerticalLayoutGroup>();
+            group.childAlignment = TextAnchor.UpperCenter;
+            group.childControlWidth = false;
+            group.childControlHeight = false;
+            group.childForceExpandWidth = false;
+            group.childForceExpandHeight = false;
+            group.spacing = spacing;
+            group.padding = new RectOffset(0, 0, Mathf.RoundToInt(paddingTop), Mathf.RoundToInt(paddingBottom));
+
+            var height = paddingTop + paddingBottom + spacing * Mathf.Max(0, children.Length - 1);
+            foreach (var child in children) height += child.sizeDelta.y;
+            card.sizeDelta = new Vector2(card.sizeDelta.x, height);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(card);
         }
 
         public static Sprite Role(System.Collections.Generic.IReadOnlyDictionary<string, string> roles, string role) =>

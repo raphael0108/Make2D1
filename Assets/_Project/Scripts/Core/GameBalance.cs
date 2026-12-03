@@ -67,8 +67,12 @@ namespace Poinpy.Core
         [Header("Quái / Camera (khởi đầu – Claude đặt)")]
         [Tooltip("Tốc độ đi tuần của Slime, units/s.")]
         public float slimeMoveSpeed = 1f;
-        [Tooltip("Orthographic size camera dọc (nửa chiều cao màn hình, units).")]
+        [Tooltip("Orthographic size camera Hub (nửa chiều cao màn hình, units). Camera ải Solo tính tự động từ levelWidth.")]
         public float cameraOrthoSize = 9f;
+        [Tooltip("Bề rộng màn chơi Solo tính cả 2 tường (units). Phải khớp builder Game Scene (tường x −6..6 = 12).")]
+        public float levelWidth = 12f;
+        [Tooltip("Lề thêm tổng cộng vào bề rộng nhìn thấy (units). Camera ải Solo: orthographicSize = ((levelWidth + cameraWidthMargin) / 2) / aspect, aspect = width / height màn hình; X cố định giữa màn chơi, chỉ theo player theo Y.")]
+        public float cameraWidthMargin = 0.4f;
 
         [Header("Combo (§4, #14)")]
         [Tooltip("Hệ số khi combo dưới comboStartLaunches (0–4 lần: ×1.0).")]

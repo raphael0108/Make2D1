@@ -140,28 +140,26 @@ namespace Poinpy.Editor.Build
             var play = UiFactory.Button(root, "PlayButton", "hub.play", UiFactory.Orange, playSize, UiFactory.Role(roles, "UI_Icon_Play"));
             UiFactory.Place((RectTransform)play.transform, new Vector2(0.5f, 0f), new Vector2(0f, 230f), playSize);
 
-            // Popup chọn chế độ.
-            var overlay = UiFactory.Panel(root, "ModePopup", new Color(0f, 0f, 0f, 0.6f), false);
+            // Popup chọn chế độ: lớp nền tối toàn màn hình (chặn bấm xuyên) + thẻ đục xếp cột bằng VerticalLayoutGroup.
+            var overlay = UiFactory.Panel(root, "ModePopup", new Color(0f, 0f, 0f, 0.65f), false);
             UiFactory.Stretch(overlay.rectTransform);
             var card = UiFactory.Panel(overlay.transform, "Card", UiFactory.Card, true);
             UiFactory.Place(card.rectTransform, Center, Vector2.zero, new Vector2(840f, 900f));
+
+            var buttonSize = new Vector2(660f, 180f);
             var title = UiFactory.Text(card.transform, "Title", "mode.title", 80, Color.white);
-            UiFactory.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(740f, 110f));
-
-            var buttonSize = new Vector2(660f, 190f);
+            title.rectTransform.sizeDelta = new Vector2(740f, 110f);
             var solo = UiFactory.Button(card.transform, "SoloButton", "mode.solo", UiFactory.Orange, buttonSize);
-            UiFactory.Place((RectTransform)solo.transform, new Vector2(0.5f, 1f), new Vector2(0f, -300f), buttonSize);
-
             var coop = UiFactory.Button(card.transform, "CoopButton", "mode.coop", UiFactory.Purple, buttonSize);
-            UiFactory.Place((RectTransform)coop.transform, new Vector2(0.5f, 1f), new Vector2(0f, -530f), buttonSize);
-            var coopLabel = (RectTransform)coop.transform.Find("Label");
-            coopLabel.offsetMin = new Vector2(0f, 60f);
-            var soon = UiFactory.Text(coop.transform, "ComingSoon", "mode.coming_soon", 40, new Color(1f, 1f, 1f, 0.85f));
-            UiFactory.Place(soon.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 50f), new Vector2(600f, 60f));
-
+            var soon = UiFactory.Text(card.transform, "ComingSoon", "mode.coming_soon", 40, new Color(1f, 1f, 1f, 0.75f));
+            soon.rectTransform.sizeDelta = new Vector2(600f, 56f);
             var closeSize = new Vector2(500f, 130f);
             var close = UiFactory.Button(card.transform, "CloseButton", "common.close", UiFactory.Blue, closeSize);
-            UiFactory.Place((RectTransform)close.transform, new Vector2(0.5f, 0f), new Vector2(0f, 70f), closeSize);
+
+            // "Sắp ra mắt" là dòng phụ nhỏ ngay dưới nút 2 người chơi, nằm trong cột nên không thể chồng chữ.
+            UiFactory.Stack(card.rectTransform, 36f, 60f, 60f,
+                title.rectTransform, (RectTransform)solo.transform, (RectTransform)coop.transform, soon.rectTransform,
+                (RectTransform)close.transform);
 
             EditorSerialized.Set(hub, "coinsText", coins);
             EditorSerialized.Set(hub, "playButton", play);
@@ -170,6 +168,7 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(hub, "soloButton", solo);
             EditorSerialized.Set(hub, "coopButton", coop);
             EditorSerialized.Set(hub, "closeButton", close);
+            overlay.gameObject.SetActive(false);
         }
     }
 }

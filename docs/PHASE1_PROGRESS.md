@@ -50,6 +50,8 @@
 
 - [x] **Cụm 4 xong (2026-12-03)**: `UI/Hub/{HubController,HubSkinPreview}`, `Editor/Build/HubSceneBuilder` (menu `Poinpy/Build/Hub Scene`). Đã chạy builder bằng batchmode: 0 lỗi, 0 missing script, 0 reference null trong `Hub.unity`/`Game.unity`; 188/188 test pass. **Chưa test tay.** `DevSceneSwitcher` gỡ khỏi scene Game/Hub (script còn). Nút Cài đặt chưa làm gì. Chưa làm cụm 6 – chờ người dùng test tay luồng Hub → Game → chết → hồi sinh/Game Over → Hub.
 
+- [x] **Sửa sau test tay (2026-12-03)**: camera cố định X (target phụ `CameraFollowY`, confiner chỉ kẹp Y), cỡ ortho theo công thức ở `GameBalance.cameraWidthMargin`; builder Game Scene log lỗi đỏ nếu `levelWidth` ≠ bề rộng 2 tường. Popup: thẻ alpha 1, lớp tối toàn màn hình chặn bấm, `UiFactory.Stack`; "Sắp ra mắt" là dòng riêng dưới nút 2 người chơi. Bảng hồi sinh vẫn giữ nền đen mờ 0.6 theo GDD §7 nhưng nội dung nằm trên thẻ đục. Panel Pause/Hồi sinh/Game Over tắt sẵn trong scene. 195/195 test pass.
+
 ## 0b. Việc còn lại phiên 2 (kế hoạch ĐÃ DUYỆT – làm ở phiên sau)
 
 ### Quyết định của người dùng
