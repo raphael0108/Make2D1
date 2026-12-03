@@ -136,11 +136,14 @@ Dùng ở 3 chỗ: EditMode test (mọi biome × 4 loại ải × 50 seed), menu
 | | `StageBalance.movingHazardShare` (phần bẫy là di động) | SpeedRush 0 · Survival 0.5 · Hybrid 0.3 · Boss 0.3 |
 | Bẫy | `movingHazardSpeed` (u/s) | 1.5 |
 | Chuyển ải | `stageFadeSeconds` | 0.35 |
-| Rơi | `fallDeathDistance` (u, nếu chọn Q1 = có) | 12 |
+| Rơi (Q1 = có, #41) | `cameraFallMargin` (u, lề dưới khung camera; camera chỉ đi lên) | 1.5 |
 | Quái bay | `flyerSpeed`, `flyerWaveAmplitude` | 1.2 / 0.5 |
 | Boss (mảng `bosses[]` theo id) | `telegraphSeconds`, `attackCooldownSeconds`, `vulnerableSeconds`, `hitInvulnerableSeconds`, `projectileSpeed`, `projectileCount`, `columnCount` | 1.0 / 2.5 / 2.0 / 1.0 / 5 / 3 / 3 |
-| Buff | `roguelikeExtraLaunches` | 1 (Q3) |
-| | `roguelikeCoinBonus` | 0 (không có trong pool – Q4) |
+| Buff (#42–#44) | `roguelikeExtraLaunches` / `roguelikeExtraLaunchesCap` | 1 / 2 (Q3) |
+| | `roguelikeLaunchHeightBonus` | +1u mỗi lần chọn |
+| | `roguelikeFruitMagnetRadius` | 2.5u (Q4; hút quả + Fruit Coin, chọn trùng không tăng) |
+| | `roguelikeCoinBonus` | 0.20 (+20% coin cuối run, chỉ khi thắng; có trong pool – Q4) |
+| | `roguelikeRopeRangeBonus` | 0.20 (tạm; Buff_RopeRange chỉ trong pool Co-op – `RoguelikeBuff.soloAllowed/coopAllowed`, Solo không bao giờ rút được) |
 | HUD | `speedRushWarningSeconds` | 10 |
 
 ### 5.2 Asset SO mới (menu `Poinpy/Build/Run Data` tạo/cập nhật)
@@ -149,7 +152,7 @@ Assets/_Project/Data/
   Stages/   Stage_SpeedRush, Stage_Survival, Stage_Hybrid, Stage_Boss   (StageConfig: type, key tên, stageMask chunk, hasTimer, hasBoss)
   Biomes/   BiomeCatalog, Biome_Garden, Biome_Ice, Biome_Lava            (BiomeConfig)
   Bosses/   Boss_KingSlime, Boss_BatKing, Boss_LavaGolem + Skill_*      (BossDefinition, BossSkillDefinition)
-  Buffs/    Buff_LaunchPower, Buff_FruitMagnet, Buff_ExtraLife, Buff_ExtraLaunch, Buff_RopeRange (RoguelikeBuff)
+  Buffs/    Buff_LaunchHeight, Buff_FruitMagnet, Buff_ExtraLife, Buff_ExtraLaunch, Buff_CoinBonus (Solo+Co-op), Buff_RopeRange (chỉ Co-op) (RoguelikeBuff)
   Chunks/   Chunk_*.asset                                               (ChunkDefinition – bake từ Prefabs/Chunks)
 ```
 `StageConfig` **không** chứa số (độ cao, tỷ lệ, thời gian đọc từ `GameBalance.GetStage(type)`) để không trùng nguồn.
@@ -228,41 +231,59 @@ Mỗi phiên: compile 0 lỗi + toàn bộ EditMode test pass (batchmode theo CL
 5. Xác nhận menu `Run Data` tạo đủ asset (test tay) và game cũ vẫn chạy như Phase 1.
 6. Tick ROADMAP, 1–3 dòng CHANGELOG, commit.
 
-### Phiên 2 – Sinh màn chạy thật + Portal + chuyển ải + vòng run
-- `StarterChunkBuilder` (~16 chunk), `ChunkBaker`, `StagePreview`.
-- `StageGenerator` + `StageBuilder` (vẽ Ground/Walls một chiều như #35, bake collider, tường suốt chiều cao, camera bounds, parallax theo biome), `Portal`, checkpoint ~50u.
-- `RunDirector`, `RunLauncher`, `ScreenFader`; `GameFlowController` reset mỗi ải; `StageSession.BeginStage`; `RespawnService.ResetForStage`.
-- Ải 4 tạm chạy như Hybrid (chưa boss), chưa có buff (ải kế tiếp vào thẳng). Kết thúc ải 4 → `RunCompletePanel` (×2 + Huy hiệu) → Hub. Hub Play → `RunLauncher` (Khu Vườn).
-- HUD: nhãn biome/ải + thanh tiến độ độ cao.
-- `GameSceneBuilder` viết lại; tự kiểm tra bằng `StageLayoutValidator`.
+### Phiên 2a – Chunk, dựng ải, Preview (chưa có vòng run)
+- `StarterChunkBuilder` (~16 chunk prefab) + `ChunkBaker` (prefab → `Chunk_*.asset`), `StageBuilder` (vẽ Ground/Walls một chiều như #35, collider, tường suốt chiều cao, checkpoint ~50u, parallax theo biome), `StagePreview` (chọn biome/ải/seed → dựng vào scene tạm).
+- `StageGenerator` đã có từ phiên 1; thêm test quét **chunk thật** × biome × ải × 50 seed bằng `StageLayoutValidator`.
+- Không đụng `GameSceneBuilder`/flow; game cũ vẫn chạy như Phase 1.
 
-**Xong khi:** từ Hub chơi liền 4 ải Khu Vườn sinh bằng chunk, qua Portal có fade, thắng nhận coin ×2 + 1 Huy hiệu (đúng số trong save); test validator quét chunk thật pass.
-**Test tay:** (1) Preview Stage seed 123 hai lần → giống hệt; (2) leo được hết mỗi ải chỉ bằng phóng, có đoạn phải nảy tường; (3) quả/coin không kẹt trong đất; (4) Portal → fade → ải mới, player ở sàn, lượt đầy, combo 0; (5) checkpoint ~50u, chết sau checkpoint hồi đúng chỗ, quảng cáo hồi sinh dùng lại được ở ải sau; (6) thanh tiến độ & nhãn ải đúng; (7) Game Over ở ải 3 → coin theo #22 trên tổng điểm 3 ải; (8) thắng → coin Hub tăng đúng, Huy hiệu +1; (9) sửa tay 1 prefab chunk → Bake → thấy thay đổi trong ải.
+**Xong khi:** menu Starter Chunks + Bake tạo đủ ~16 chunk asset; test quét chunk thật pass; Preview Stage dựng được 4 ải × Khu Vườn, cùng seed → giống hệt.
+**Test tay:** (1) Preview seed 123 hai lần → giống hệt; (2) leo được hết mỗi ải chỉ bằng phóng, có đoạn nảy tường; (3) quả/coin không kẹt trong đất; (4) checkpoint ~50u; (5) sửa tay 1 prefab chunk → Bake → thấy thay đổi trong Preview; (6) Console 0 lỗi, game cũ vẫn chơi.
 
-### Phiên 3 – Bẫy, chướng ngại di động, Speed Rush, quái theo biome
-- Gán role sprite bẫy trong `sprite_roles.csv` (Q8), prefab `Hazard` tĩnh + `MovingHazard` cho 3 biome; chunk có marker bẫy di động; `movingHazardShare`.
+### Phiên 2b – Portal, chuyển ải, vòng run
+- `Portal`, `RunDirector`, `RunLauncher`, `ScreenFader`; `GameFlowController` reset mỗi ải; `StageSession.BeginStage`; `RespawnService.ResetForStage`; `PlayerLauncher` đặt lại lượt khi đổi ải.
+- Ải 4 tạm chạy như Hybrid (chưa boss), chưa có buff. Kết thúc ải 4 → `RunCompletePanel` (×2 + Huy hiệu) → Hub. Hub Play → `RunLauncher` (Khu Vườn).
+- HUD: nhãn biome/ải + thanh tiến độ độ cao. `GameSceneBuilder` viết lại phần level, tự kiểm tra bằng validator.
+
+**Xong khi:** từ Hub chơi liền 4 ải Khu Vườn sinh bằng chunk, qua Portal có fade, thắng nhận coin ×2 + 1 Huy hiệu (đúng số trong save).
+**Test tay:** (1) Portal → fade → ải mới, player ở sàn, lượt đầy, combo 0; (2) chết sau checkpoint hồi đúng chỗ, quảng cáo hồi sinh dùng lại được ở ải sau; (3) thanh tiến độ & nhãn ải đúng; (4) Game Over ở ải 3 → coin theo #22 trên tổng điểm 3 ải; (5) thắng → coin Hub tăng đúng, Huy hiệu +1.
+
+### Phiên 3a – Bẫy tĩnh + chướng ngại di động
+- Gán role sprite bẫy trong `sprite_roles.csv` (Q8), prefab `Hazard` + `MovingHazard` cho 3 biome; chunk có marker bẫy di động; `movingHazardShare`/`hazardSplits`; bất tử 2s sau hồi sinh.
+
+**Xong khi:** Survival/Hybrid có bẫy tĩnh + di động, chạm = chết (`Hazard`, bảng hồi sinh ghi lý do bẫy); test validator vẫn pass với bẫy (luôn còn chỗ đáp).
+**Test tay:** (1) bẫy tĩnh: chạm cạnh/trên đều chết; (2) chướng ngại di động mượt, đúng tốc độ, không đẩy player xuyên tường; (3) bất tử 2s sau hồi sinh đi xuyên bẫy được.
+
+### Phiên 3b – Speed Rush, quái bay, rơi vực
 - `SpeedRushClock` + HUD đồng hồ; hết giờ → bảng hồi sinh dòng "Hết giờ!", quảng cáo = +15s tại chỗ, tính là lượt quảng cáo của ải (#18).
-- `FlyingEnemy`, prefab quái theo biome (Q7); `BiomeConfig` gán quái/bẫy.
-- `FallDeathLine` nếu Q1 = có.
+- `FlyingEnemy`, prefab quái theo biome (Q7); `BiomeConfig` gán quái/bẫy; rơi vực theo camera (#41, `cameraFallMargin`).
 
-**Xong khi:** Survival/Hybrid có bẫy tĩnh + di động, chạm = chết (`Hazard`); Speed Rush có đồng hồ 90s và luồng hết giờ đúng #18; test validator vẫn pass với bẫy (luôn còn chỗ đáp).
-**Test tay:** (1) bẫy tĩnh: chạm cạnh/trên đều chết, bảng hồi sinh ghi lý do bẫy; (2) chướng ngại di động chạy mượt, đúng tốc độ, không đẩy player xuyên tường; (3) bất tử 2s sau hồi sinh đi xuyên bẫy được; (4) Speed Rush: đồng hồ dừng khi Pause/hồi sinh/fade, ≤10s đổi màu, hết giờ → bảng → quảng cáo +15s ở chỗ cũ; lần hết giờ thứ 2 → Game Over; (5) Speed Rush không có quái/bẫy; (6) quái bay lượn đúng, dẫm từ trên diệt được.
+**Xong khi:** Speed Rush có đồng hồ 90s và luồng hết giờ đúng #18; quái bay theo biome; rơi quá mép dưới camera + lề = rơi vực.
+**Test tay:** (1) đồng hồ dừng khi Pause/hồi sinh/fade, ≤10s đổi màu, hết giờ → bảng → quảng cáo +15s ở chỗ cũ; lần hết giờ thứ 2 → Game Over; (2) Speed Rush không có quái/bẫy; (3) quái bay lượn đúng, dẫm từ trên diệt được; (4) rơi vực đúng lề 1.5u.
 
-### Phiên 4 – Boss
-- `BossBrain`, `BossHealth`, `BossController`, `BossWeakPoint`, 4 kiểu skill; `BossDefinition` ×3 + skill data; số liệu `GameBalance.bosses[]`.
-- Prefab boss ×3 (override controller có sẵn), đạn/vùng cảnh báo; ải 4 dùng chunk tag Boss + `Portal_Boss`.
-- `PlayerStomp` nhận điểm yếu; +500 điểm nhân combo; HUD hiện 3 chấm điểm yếu.
+### Phiên 4a – Lõi boss + King_Slime
+- `BossBrain`, `BossHealth`, `BossController`, `BossWeakPoint`, skill telegraph→attack, `BossDefinition` + số liệu `GameBalance.bosses[]`; prefab King_Slime (override controller có sẵn), `PlayerStomp` nhận điểm yếu; +500 điểm × combo; ải 4 dùng chunk tag Boss + `Portal_Boss`.
+- Test `BossBrainTests`, `BossHealthTests`.
 
-**Xong khi:** ải 4 Khu Vườn có King_Slime tung skill Telegraph → Attack liên tục; dẫm 3 lần → boss chết, +500×combo; tới Portal = thắng dù boss còn sống; Bat_King, Lava_Golem chạy được bằng cùng controller (thử qua Preview / debug biome).
-**Test tay:** (1) Telegraph luôn hiện trước Attack đủ lâu để né; (2) trúng đạn/vùng = chết lý do boss; (3) dẫm điểm yếu lúc lộ: boss Hurt, player nảy, +1 lượt; dẫm lúc không lộ/từ cạnh → theo Q5; (4) 3 lần → Die, skill dừng, điểm +500 nhân combo hiện chữ nổi; (5) boss không che Portal/không kẹt ngoài khung khi xoay màn hình; (6) hồi sinh ở ải boss: boss giữ số lần đã trúng (Q5).
+**Xong khi:** ải 4 Khu Vườn có King_Slime tung skill Telegraph → Attack liên tục; dẫm 3 lần → boss chết, +500×combo; tới Portal = thắng dù boss còn sống.
+**Test tay:** (1) Telegraph luôn hiện đủ lâu trước Attack để né; (2) trúng đạn/vùng = chết lý do boss; (3) dẫm điểm yếu lúc lộ: boss Hurt, player nảy, +1 lượt; dẫm lúc không lộ/từ cạnh → theo Q5; (4) 3 lần → Die, +500×combo hiện chữ nổi; (5) hồi sinh ở ải boss: boss giữ số lần đã trúng (Q5).
 
-### Phiên 5 – Buff roguelike + Biome Băng Tuyết/Dung Nham + random biome
-- `BuffChoicePanel` sau ải 1–3, `RunBuffApplier`, `FruitMagnet`, mạng dự phòng trong `GameFlowController` (#11).
-- Biome Ice/Lava: tint tile + nền, Portal màu riêng, quái/bẫy/boss riêng; mở khoá tuần tự; `BiomeSelector` khi bấm Play; nhãn biome ở Hub (Q9).
-- Menu debug `Poinpy/Debug/Unlock All Biomes` / `Reset Biome Progress`.
+### Phiên 4b – Đủ 3 boss, skill còn lại, HUD
+- 4 kiểu skill (`BossProjectile`, `BossColumnStrike`, `BossDash`, `BossShockwave`), prefab Bat_King, Lava_Golem dùng chung controller, đạn/vùng cảnh báo, HUD 3 chấm điểm yếu.
+
+**Xong khi:** Bat_King, Lava_Golem chạy được bằng cùng controller (thử qua Preview / debug biome); đủ 4 kiểu skill.
+**Test tay:** (1) mỗi skill có telegraph; (2) boss không che Portal/không kẹt ngoài khung khi xoay màn hình; (3) HUD 3 chấm giảm đúng; (4) điểm yếu với tới được bằng 1–2 cú phóng.
+
+### Phiên 5a – Buff roguelike
+- `BuffChoicePanel` + `BuffCard` sau ải 1–3, `RunBuffApplier`, `FruitMagnet`, mạng dự phòng trong `GameFlowController` (#11).
+
+**Xong khi:** sau ải 1–3 hiện 3 buff khác nhau (Solo không bao giờ có RopeRange), game đứng yên, chọn xong mới fade; buff áp đúng và mất khi về Hub / run mới.
+**Test tay:** (1) 3 buff khác nhau, game đứng yên; (2) +lực phóng: đỉnh phóng cao hơn rõ, cộng dồn; (3) hút quả + Fruit Coin trong 2.5u (Q4); (4) mạng dự phòng: chết → tự hồi ở checkpoint, 2s bất tử, không mở bảng, lần sau mới mở bảng; (5) +lượt: HUD lượt 3/3 (trần 2 buff); (6) +coin áp khi thắng.
+
+### Phiên 5b – Biome Băng Tuyết/Dung Nham + random biome
+- Biome Ice/Lava: tint tile + nền, Portal màu riêng, quái/bẫy/boss riêng; mở khoá tuần tự; `BiomeSelector` khi bấm Play; nhãn biome ở Hub (Q9); menu debug `Poinpy/Debug/Unlock All Biomes` / `Reset Biome Progress`.
 
 **Xong khi:** đạt toàn bộ "Xong khi" của ROADMAP Phase 2 → tick ROADMAP.
-**Test tay:** (1) sau ải 1–3 hiện 3 buff khác nhau, game đứng yên; chọn xong mới fade sang ải; (2) +lực phóng: đỉnh phóng thẳng cao hơn rõ, cộng dồn khi chọn lại; (3) hút quả trong 2u, không hút coin (Q4); (4) mạng dự phòng: chết → tự hồi ở checkpoint, 2s bất tử, không mở bảng, lần sau mới mở bảng; (5) +lượt: HUD lượt 3/3; (6) buff mất khi về Hub / run mới; (7) thắng Khu Vườn → Băng Tuyết mở; run sau không trùng biome liền trước; Băng Tuyết có màu, quái, boss Bat_King riêng; (8) thắng Băng Tuyết → mở Dung Nham; thắng lại biome cũ không mở thêm nhưng vẫn +Huy hiệu.
+**Test tay:** (1) thắng Khu Vườn → Băng Tuyết mở; run sau không trùng biome liền trước; Băng Tuyết có màu, quái, boss Bat_King riêng; (2) thắng Băng Tuyết → mở Dung Nham; (3) thắng lại biome cũ không mở thêm nhưng vẫn +Huy hiệu; (4) menu debug hoạt động.
 
 ---
 ## 8. Rủi ro

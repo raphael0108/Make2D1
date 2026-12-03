@@ -102,6 +102,22 @@ namespace Poinpy.Tests
         }
 
         [Test]
+        public void RealBuffPool_Solo_NeverOffersRopeRange_CoopCan()
+        {
+            var buffs = LoadAll<RoguelikeBuff>("Assets/_Project/Data/Buffs").ToList();
+            var rules = BuffRules.FromBalance(Balance);
+            var coopSeen = false;
+            for (var seed = 0; seed < 200; seed++)
+            {
+                var solo = BuffPool.Draw(buffs, new RunBuffs(rules), BuffMode.Solo, 3, new SeededRandom(seed));
+                Assert.IsFalse(solo.Any(b => b.effect == BuffEffect.RopeRange), $"seed {seed}");
+                coopSeen |= BuffPool.Draw(buffs, new RunBuffs(rules), BuffMode.Coop, 3, new SeededRandom(seed))
+                    .Any(b => b.effect == BuffEffect.RopeRange);
+            }
+            Assert.IsTrue(coopSeen);
+        }
+
+        [Test]
         public void AllLocalizationKeys_ExistInViAndEn()
         {
             var table = Strings;
