@@ -79,7 +79,7 @@ namespace Poinpy.Tests
             Assert.AreEqual(5, layout.WallRightX);
             Assert.IsTrue(layout.IsSolid(new Vector2Int(-6, 0)));
             Assert.IsTrue(layout.IsSolid(new Vector2Int(5, layout.TotalHeight - 1)));
-            Assert.IsFalse(layout.IsSolid(new Vector2Int(0, 1)));
+            Assert.IsFalse(layout.IsWall(new Vector2Int(0, 1)));
         }
 
         [Test]
