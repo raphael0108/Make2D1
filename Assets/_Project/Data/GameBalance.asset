@@ -105,22 +105,22 @@ MonoBehaviour:
   skinBuffs:
   - rarity: 0
     coinBonus: 0
-    launchForceBonus: 0
+    launchHeightBonus: 0
     extraLaunches: 0
     shieldsPerStage: 0
   - rarity: 1
     coinBonus: 0.05
-    launchForceBonus: 0
+    launchHeightBonus: 0
     extraLaunches: 0
     shieldsPerStage: 0
   - rarity: 2
     coinBonus: 0.05
-    launchForceBonus: 0.05
+    launchHeightBonus: 0.05
     extraLaunches: 0
     shieldsPerStage: 0
   - rarity: 3
     coinBonus: 0.1
-    launchForceBonus: 0
+    launchHeightBonus: 0
     extraLaunches: 1
     shieldsPerStage: 1
   skinRarities:
@@ -140,12 +140,66 @@ MonoBehaviour:
     rarity: 2
   - skinId: Golden_King
     rarity: 3
-  roguelikeLaunchForceBonus: 0.1
-  roguelikeFruitMagnetRadius: 2
+  roguelikeLaunchHeightBonus: 1
+  roguelikeFruitMagnetRadius: 2.5
+  roguelikeExtraLaunches: 1
+  roguelikeExtraLaunchesCap: 2
+  roguelikeCoinBonus: 0.2
   roguelikeRopeRangeBonus: 0.2
   roguelikeExtraLifeCount: 1
   buffChoicesPerStage: 3
   roguelikeBuffsStack: 1
+  chunkWidthCells: 10
+  maxPlatformGap: 5
+  wallBounceEveryHeight: 60
+  safeLandingCells: 3
+  hazardSplits:
+  - type: 0
+    movingShare: 0
+  - type: 1
+    movingShare: 0.5
+  - type: 2
+    movingShare: 0.3
+  - type: 3
+    movingShare: 0.3
+  movingHazardSpeed: 1.5
+  movingHazardTravelCells: 2
+  stageFadeSeconds: 0.35
+  cameraFallMargin: 1.5
+  flyerSpeed: 1.2
+  flyerWaveAmplitude: 0.5
+  speedRushWarningSeconds: 10
+  bosses:
+  - bossId: King_Slime
+    telegraphSeconds: 1
+    skillCooldownSeconds: 2.5
+    vulnerableSeconds: 2
+    hitInvulnerableSeconds: 1
+    projectileSpeed: 5
+    projectileCount: 5
+    columnCount: 3
+    minionCount: 2
+    shockwaveSpeed: 6
+  - bossId: Bat_King
+    telegraphSeconds: 1
+    skillCooldownSeconds: 2.5
+    vulnerableSeconds: 2
+    hitInvulnerableSeconds: 1
+    projectileSpeed: 5
+    projectileCount: 5
+    columnCount: 3
+    minionCount: 2
+    shockwaveSpeed: 6
+  - bossId: Lava_Golem
+    telegraphSeconds: 1
+    skillCooldownSeconds: 2.5
+    vulnerableSeconds: 2
+    hitInvulnerableSeconds: 1
+    projectileSpeed: 5
+    projectileCount: 5
+    columnCount: 3
+    minionCount: 2
+    shockwaveSpeed: 6
   noRepeatBiomeMinUnlocked: 2
   teamRescueBonusPerSave: 0.1
   teamMultiplierCap: 1.5

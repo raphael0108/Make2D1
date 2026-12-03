@@ -1,0 +1,248 @@
+using System;
+using System.Collections.Generic;
+using Poinpy.Core;
+using Poinpy.Editor.Art;
+using Poinpy.Editor.Setup;
+using Poinpy.Gameplay;
+using Poinpy.Run;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+namespace Poinpy.Editor.Build
+{
+    /// <summary>
+    /// Menu <c>Poinpy/Build/Run Data</c>: tạo (nếu chưa có) các ScriptableObject của Phase 2 –
+    /// Stage×4, Biome×3 + Catalog, Boss×3, Buff×6 (GDD §3, §7, #42–#46). Asset đã có thì GIỮ NGUYÊN (không ghi đè chỉnh tay),
+    /// chỉ điền lại tham chiếu còn trống. Số liệu cân bằng nằm trong <see cref="GameBalance"/>, không ở đây.
+    /// </summary>
+    public static class RunDataBuilder
+    {
+        public const string DataRoot = "Assets/_Project/Data";
+        public const string StagesDir = DataRoot + "/Stages";
+        public const string BiomesDir = DataRoot + "/Biomes";
+        public const string BossesDir = DataRoot + "/Bosses";
+        public const string BuffsDir = DataRoot + "/Buffs";
+
+        private struct BiomeSpec
+        {
+            public string Id;
+            public string NameKey;
+            public string PortalRolePrefix;
+            public Color Sky;
+            public Color TileTint;
+            public Color FarTint;
+            public Color NearTint;
+            public string BossId;
+        }
+
+        // Băng Tuyết / Dung Nham: đổi màu tileset + nền trước (ROADMAP Phase 2), art riêng sau.
+        private static readonly BiomeSpec[] Biomes =
+        {
+            new BiomeSpec
+            {
+                Id = "Garden", NameKey = "biome.garden", PortalRolePrefix = "Portal_Garden",
+                Sky = new Color(0.62f, 0.85f, 0.98f), TileTint = Color.white,
+                FarTint = new Color(1f, 1f, 1f, 0.55f), NearTint = new Color(1f, 1f, 1f, 0.8f), BossId = "King_Slime",
+            },
+            new BiomeSpec
+            {
+                Id = "Ice", NameKey = "biome.ice", PortalRolePrefix = "Portal_Ice",
+                Sky = new Color(0.74f, 0.88f, 1f), TileTint = new Color(0.62f, 0.85f, 1f),
+                FarTint = new Color(0.7f, 0.88f, 1f, 0.55f), NearTint = new Color(0.7f, 0.88f, 1f, 0.8f), BossId = "Bat_King",
+            },
+            new BiomeSpec
+            {
+                Id = "Lava", NameKey = "biome.lava", PortalRolePrefix = "Portal_Lava",
+                Sky = new Color(0.32f, 0.12f, 0.12f), TileTint = new Color(1f, 0.55f, 0.4f),
+                FarTint = new Color(1f, 0.5f, 0.4f, 0.55f), NearTint = new Color(1f, 0.55f, 0.4f, 0.8f), BossId = "Lava_Golem",
+            },
+        };
+
+        [MenuItem("Poinpy/Build/Run Data", priority = 22)]
+        private static void Menu()
+        {
+            BuildAll();
+            Debug.Log("[RunDataBuilder] Xong. Asset đã có được giữ nguyên; xem Assets/_Project/Data/{Stages,Biomes,Bosses,Buffs}.");
+        }
+
+        /// <summary>Điểm vào cho batchmode: <c>-executeMethod Poinpy.Editor.Build.RunDataBuilder.BuildAllBatch</c>.</summary>
+        public static void BuildAllBatch() => BuildAll();
+
+        public static void BuildAll()
+        {
+            if (!GameplayPrefabBuilder.AllExist()) GameplayPrefabBuilder.BuildAll();
+            var balance = AssetDatabase.LoadAssetAtPath<GameBalance>(GameBalance.AssetPath)
+                          ?? ProjectSetupMenu.CreateOrGetGameBalance();
+            var roles = SpriteRoles.LoadPaths();
+
+            foreach (var dir in new[] { StagesDir, BiomesDir, BossesDir, BuffsDir }) AnimationGenerator.EnsureFolder(dir);
+
+            BuildStages();
+            var bosses = BuildBosses(balance);
+            var biomes = BuildBiomes(roles, bosses);
+            BuildCatalog(biomes);
+            BuildBuffs();
+
+            EditorUtility.SetDirty(balance); // ghi các trường Phase 2 mới vào GameBalance.asset (giá trị khởi đầu)
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+        }
+
+        // ---------- Ải ----------
+
+        private static void BuildStages()
+        {
+            Stage(StageType.SpeedRush, "stage.speedrush", hasTimer: true, hasBoss: false);
+            Stage(StageType.Survival, "stage.survival", false, false);
+            Stage(StageType.Hybrid, "stage.hybrid", false, false);
+            Stage(StageType.Boss, "stage.boss", false, true);
+        }
+
+        private static void Stage(StageType type, string nameKey, bool hasTimer, bool hasBoss)
+        {
+            var asset = LoadOrCreate<StageConfig>($"{StagesDir}/Stage_{type}.asset", out var created);
+            if (!created) return;
+            asset.type = type;
+            asset.nameKey = nameKey;
+            asset.hasTimer = hasTimer;
+            asset.hasBoss = hasBoss;
+            EditorUtility.SetDirty(asset);
+        }
+
+        // ---------- Boss ----------
+
+        private static Dictionary<string, BossDefinition> BuildBosses(GameBalance balance)
+        {
+            var result = new Dictionary<string, BossDefinition>();
+            // GDD #46: mỗi boss 2 skill.
+            result["King_Slime"] = Boss("King_Slime", "boss.king_slime", BossSkillKind.JumpSlamShockwave, BossSkillKind.SpawnMinions);
+            result["Bat_King"] = Boss("Bat_King", "boss.bat_king", BossSkillKind.DiveStrike, BossSkillKind.ProjectileRain);
+            result["Lava_Golem"] = Boss("Lava_Golem", "boss.lava_golem", BossSkillKind.MeteorRain, BossSkillKind.FireColumn);
+
+            foreach (var id in result.Keys)
+            {
+                try { balance.GetBoss(id); }
+                catch (ArgumentException) { Debug.LogError($"[RunDataBuilder] GameBalance.bosses thiếu '{id}'."); }
+            }
+            return result;
+        }
+
+        private static BossDefinition Boss(string id, string nameKey, params BossSkillKind[] skills)
+        {
+            var asset = LoadOrCreate<BossDefinition>($"{BossesDir}/Boss_{id}.asset", out var created);
+            if (!created) return asset;
+            asset.bossId = id;
+            asset.nameKey = nameKey;
+            asset.skills = skills;
+            EditorUtility.SetDirty(asset);
+            return asset;
+        }
+
+        // ---------- Biome ----------
+
+        private static List<BiomeConfig> BuildBiomes(IReadOnlyDictionary<string, string> roles, Dictionary<string, BossDefinition> bosses)
+        {
+            var list = new List<BiomeConfig>();
+            var slime = AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.SlimePrefab);
+            foreach (var spec in Biomes)
+            {
+                var asset = LoadOrCreate<BiomeConfig>($"{BiomesDir}/Biome_{spec.Id}.asset", out var created);
+                list.Add(asset);
+                if (!created) continue;
+
+                asset.biomeId = spec.Id;
+                asset.nameKey = spec.NameKey;
+                asset.skyColor = spec.Sky;
+                asset.tiles = new TileTheme
+                {
+                    groundTop = Load<TileBase>(GameplayPrefabBuilder.TileGroundTop),
+                    groundFill = Load<TileBase>(GameplayPrefabBuilder.TileGroundFill),
+                    platformTop = Load<TileBase>(GameplayPrefabBuilder.TilePlatformTop),
+                    wall = Load<TileBase>(GameplayPrefabBuilder.TileWall),
+                    tint = spec.TileTint,
+                };
+                asset.parallaxFar = Sprites(roles, "BG_Garden_Far", 4);
+                asset.parallaxNear = Sprites(roles, "BG_Garden_Near", 4);
+                asset.parallaxFarTint = spec.FarTint;
+                asset.parallaxNearTint = spec.NearTint;
+                asset.portalIdle = SpriteRoles.RequireAt(roles, $"{spec.PortalRolePrefix}_Idle");
+                asset.portalActive = SpriteRoles.RequireAt(roles, $"{spec.PortalRolePrefix}_Active");
+                asset.portalBoss = SpriteRoles.RequireAt(roles, "Portal_Boss");
+                // Phiên 3 thay bằng quái/bẫy riêng từng biome (GDD #48); tạm dùng Slime để chơi được.
+                asset.enemyPrefabs = new[] { slime };
+                asset.staticHazardPrefabs = Array.Empty<GameObject>();
+                asset.movingHazardPrefabs = Array.Empty<GameObject>();
+                asset.boss = bosses[spec.BossId];
+                EditorUtility.SetDirty(asset);
+            }
+            return list;
+        }
+
+        private static void BuildCatalog(List<BiomeConfig> biomes)
+        {
+            var catalog = LoadOrCreate<BiomeCatalog>(BiomeCatalog.AssetPath, out _);
+            if (catalog.biomes != null && catalog.biomes.Length == biomes.Count) return;
+            catalog.biomes = biomes.ToArray(); // thứ tự = thứ tự mở khoá
+            EditorUtility.SetDirty(catalog);
+        }
+
+        // ---------- Buff ----------
+
+        private static void BuildBuffs()
+        {
+            // Pool Solo: 5 buff; RopeRange chỉ Co-op (Phase 5). Độ lớn nằm trong GameBalance.
+            Buff("LaunchHeight", BuffEffect.LaunchHeight, solo: true, coop: true);
+            Buff("FruitMagnet", BuffEffect.FruitMagnet, true, true);
+            Buff("ExtraLife", BuffEffect.ExtraLife, true, true);
+            Buff("ExtraLaunch", BuffEffect.ExtraLaunch, true, true);
+            Buff("CoinBonus", BuffEffect.CoinBonus, true, true);
+            Buff("RopeRange", BuffEffect.RopeRange, false, true);
+        }
+
+        private static void Buff(string id, BuffEffect effect, bool solo, bool coop)
+        {
+            var asset = LoadOrCreate<RoguelikeBuff>($"{BuffsDir}/Buff_{id}.asset", out var created);
+            if (!created) return;
+            var key = id.ToLowerInvariant();
+            asset.buffId = id;
+            asset.nameKey = $"buff.{key}.name";
+            asset.descriptionKey = $"buff.{key}.desc";
+            asset.effect = effect;
+            asset.soloAllowed = solo;
+            asset.coopAllowed = coop;
+            asset.weight = 1f;
+            EditorUtility.SetDirty(asset);
+        }
+
+        // ---------- Tiện ích ----------
+
+        private static T LoadOrCreate<T>(string path, out bool created) where T : ScriptableObject
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (existing != null)
+            {
+                created = false;
+                return existing;
+            }
+            var asset = ScriptableObject.CreateInstance<T>();
+            AssetDatabase.CreateAsset(asset, path);
+            created = true;
+            return asset;
+        }
+
+        private static T Load<T>(string path) where T : UnityEngine.Object
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset == null) Debug.LogError($"[RunDataBuilder] Không load được {path} – chạy Poinpy/Build/Gameplay Prefabs trước.");
+            return asset;
+        }
+
+        private static Sprite[] Sprites(IReadOnlyDictionary<string, string> roles, string prefix, int count)
+        {
+            var sprites = new Sprite[count];
+            for (var i = 0; i < count; i++) sprites[i] = SpriteRoles.RequireAt(roles, $"{prefix}{i + 1}");
+            return sprites;
+        }
+    }
+}

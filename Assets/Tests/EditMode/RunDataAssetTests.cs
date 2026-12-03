@@ -1,0 +1,139 @@
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using Poinpy.Core;
+using Poinpy.Gameplay;
+using Poinpy.Run;
+using UnityEditor;
+
+namespace Poinpy.Tests
+{
+    /// <summary>Asset dữ liệu Phase 2 do menu <c>Poinpy/Build/Run Data</c> tạo phải đủ và khớp GDD.</summary>
+    public class RunDataAssetTests
+    {
+        private const string StringsPath = "Assets/_Project/Data/Resources/Localization/strings.csv";
+
+        private static T[] LoadAll<T>(string folder) where T : UnityEngine.Object =>
+            AssetDatabase.FindAssets($"t:{typeof(T).Name}", new[] { folder })
+                .Select(g => AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(g))).ToArray();
+
+        private static LocalizationTable Strings => LocalizationTable.Parse(File.ReadAllText(StringsPath));
+
+        private static GameBalance Balance => AssetDatabase.LoadAssetAtPath<GameBalance>(GameBalance.AssetPath);
+
+        [Test]
+        public void Catalog_HasThreeBiomes_InUnlockOrder()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<BiomeCatalog>(BiomeCatalog.AssetPath);
+            Assert.IsNotNull(catalog, "chạy Poinpy/Build/Run Data");
+            CollectionAssert.AreEqual(new[] { "Garden", "Ice", "Lava" }, catalog.biomes.Select(b => b.biomeId));
+        }
+
+        [Test]
+        public void EveryBiome_IsFullyConfigured()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<BiomeCatalog>(BiomeCatalog.AssetPath);
+            foreach (var biome in catalog.biomes)
+            {
+                Assert.IsNotNull(biome.tiles.groundTop, $"{biome.biomeId} groundTop");
+                Assert.IsNotNull(biome.tiles.groundFill, $"{biome.biomeId} groundFill");
+                Assert.IsNotNull(biome.tiles.platformTop, $"{biome.biomeId} platformTop");
+                Assert.IsNotNull(biome.tiles.wall, $"{biome.biomeId} wall");
+                Assert.IsNotNull(biome.portalIdle, $"{biome.biomeId} portalIdle");
+                Assert.IsNotNull(biome.portalActive, $"{biome.biomeId} portalActive");
+                Assert.IsNotNull(biome.portalBoss, $"{biome.biomeId} portalBoss");
+                Assert.AreEqual(4, biome.parallaxFar.Length);
+                Assert.AreEqual(4, biome.parallaxNear.Length);
+                Assert.IsNotEmpty(biome.enemyPrefabs, $"{biome.biomeId} cần ít nhất 1 quái");
+                Assert.IsNotNull(biome.boss, $"{biome.biomeId} boss");
+            }
+        }
+
+        [Test]
+        public void BossPerBiome_MatchesGdd()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<BiomeCatalog>(BiomeCatalog.AssetPath);
+            CollectionAssert.AreEqual(new[] { "King_Slime", "Bat_King", "Lava_Golem" },
+                catalog.biomes.Select(b => b.boss.bossId));
+        }
+
+        [Test]
+        public void EveryBoss_HasTwoSkills_AndBalanceEntry()
+        {
+            var bosses = LoadAll<BossDefinition>("Assets/_Project/Data/Bosses");
+            Assert.AreEqual(3, bosses.Length);
+            foreach (var boss in bosses)
+            {
+                Assert.AreEqual(2, boss.skills.Length, $"{boss.bossId} 2 skill (#46)");
+                Assert.DoesNotThrow(() => Balance.GetBoss(boss.bossId), $"GameBalance.bosses thiếu {boss.bossId}");
+            }
+        }
+
+        [Test]
+        public void Skills_MatchGdd()
+        {
+            BossSkillKind[] Of(string id) => LoadAll<BossDefinition>("Assets/_Project/Data/Bosses").Single(b => b.bossId == id).skills;
+            CollectionAssert.AreEquivalent(new[] { BossSkillKind.JumpSlamShockwave, BossSkillKind.SpawnMinions }, Of("King_Slime"));
+            CollectionAssert.AreEquivalent(new[] { BossSkillKind.DiveStrike, BossSkillKind.ProjectileRain }, Of("Bat_King"));
+            CollectionAssert.AreEquivalent(new[] { BossSkillKind.MeteorRain, BossSkillKind.FireColumn }, Of("Lava_Golem"));
+        }
+
+        [Test]
+        public void Stages_OnePerType_WithTimerAndBossFlags()
+        {
+            var stages = LoadAll<StageConfig>("Assets/_Project/Data/Stages");
+            CollectionAssert.AreEquivalent(
+                new[] { StageType.SpeedRush, StageType.Survival, StageType.Hybrid, StageType.Boss },
+                stages.Select(s => s.type));
+            foreach (var stage in stages)
+            {
+                Assert.AreEqual(stage.type == StageType.SpeedRush, stage.hasTimer, stage.type.ToString());
+                Assert.AreEqual(stage.type == StageType.Boss, stage.hasBoss, stage.type.ToString());
+            }
+        }
+
+        [Test]
+        public void Buffs_CoverEveryEffect_SoloPoolHasFive()
+        {
+            var buffs = LoadAll<RoguelikeBuff>("Assets/_Project/Data/Buffs");
+            CollectionAssert.AreEquivalent(System.Enum.GetValues(typeof(BuffEffect)).Cast<BuffEffect>(), buffs.Select(b => b.effect));
+            Assert.AreEqual(5, buffs.Count(b => b.soloAllowed));
+            Assert.IsFalse(buffs.Single(b => b.effect == BuffEffect.RopeRange).soloAllowed, "dây chỉ có ở Co-op");
+        }
+
+        [Test]
+        public void AllLocalizationKeys_ExistInViAndEn()
+        {
+            var table = Strings;
+            var keys = new System.Collections.Generic.List<string>();
+            keys.AddRange(LoadAll<StageConfig>("Assets/_Project/Data/Stages").Select(s => s.nameKey));
+            keys.AddRange(LoadAll<BiomeConfig>("Assets/_Project/Data/Biomes").Select(b => b.nameKey));
+            keys.AddRange(LoadAll<BossDefinition>("Assets/_Project/Data/Bosses").Select(b => b.nameKey));
+            foreach (var buff in LoadAll<RoguelikeBuff>("Assets/_Project/Data/Buffs"))
+            {
+                keys.Add(buff.nameKey);
+                keys.Add(buff.descriptionKey);
+            }
+            keys.Add("hud.stage");
+
+            foreach (var key in keys)
+            {
+                Assert.IsTrue(table.TryGet("vi", key, out _), $"thiếu vi: {key}");
+                Assert.IsTrue(table.TryGet("en", key, out _), $"thiếu en: {key}");
+            }
+        }
+
+        [Test]
+        public void GameBalanceAsset_Phase2Values_AreConsistent()
+        {
+            var balance = Balance;
+            Assert.AreEqual(balance.levelWidth, balance.chunkWidthCells + 2);
+            Assert.Less(balance.maxPlatformGap, balance.maxLaunchHeight);
+            Assert.AreEqual(2.5f, balance.roguelikeFruitMagnetRadius, "#44");
+            Assert.AreEqual(1f, balance.roguelikeLaunchHeightBonus, "#42");
+            Assert.AreEqual(3, balance.bosses.Length);
+            Assert.AreEqual(4, balance.hazardSplits.Length);
+            foreach (var stage in balance.stages) Assert.AreEqual(100f, stage.RateSum, 0.001f, stage.type.ToString());
+        }
+    }
+}

@@ -36,3 +36,28 @@ mode.solo,1 Người chơi,1 Player
 mode.coop,2 Người chơi,2 Players
 mode.coming_soon,Sắp ra mắt,Coming soon
 common.close,Đóng,Close
+# Ải / Biome / Boss (Phase 2)
+stage.speedrush,Đua tốc độ,Speed Rush
+stage.survival,Sinh tồn,Survival
+stage.hybrid,Hỗn hợp,Hybrid
+stage.boss,Trùm cuối,Boss
+hud.stage,Ải {0}/{1}: {2},Stage {0}/{1}: {2}
+biome.garden,Khu Vườn,Garden
+biome.ice,Băng Tuyết,Frozen Realm
+biome.lava,Dung Nham,Lava Land
+boss.king_slime,Vua Slime,King Slime
+boss.bat_king,Vua Dơi,Bat King
+boss.lava_golem,Golem Dung Nham,Lava Golem
+# Buff roguelike (Phase 2; {0} = độ lớn lấy từ GameBalance)
+buff.launchheight.name,Phóng cao hơn,Higher Launch
+buff.launchheight.desc,+{0} độ cao phóng tối đa,+{0} max launch height
+buff.fruitmagnet.name,Nam châm trái cây,Fruit Magnet
+buff.fruitmagnet.desc,Hút quả và Fruit Coin trong bán kính {0},Pulls fruit and Fruit Coins within {0} units
+buff.extralife.name,Mạng dự phòng,Spare Life
+buff.extralife.desc,Chết một lần được hồi sinh tại checkpoint,Revive once at the checkpoint after dying
+buff.extralaunch.name,Thêm lượt phóng,Extra Launch
+buff.extralaunch.desc,+{0} lượt phóng,+{0} launch
+buff.coinbonus.name,Thợ săn coin,Coin Hunter
+buff.coinbonus.desc,+{0}% coin cuối run khi thắng,+{0}% coins at the end of a winning run
+buff.roperange.name,Dây dài hơn,Longer Rope
+buff.roperange.desc,+{0}% phạm vi dây (Co-op),+{0}% rope range (Co-op)
