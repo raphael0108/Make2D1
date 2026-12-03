@@ -61,6 +61,8 @@ namespace Poinpy.Gameplay
             balance = GameContext.Balance;
             cam = Camera.main;
             Charges = new LaunchCharges(balance != null ? balance.maxLaunches : 2);
+            Charges.Changed += OnChargesChanged;
+            OnChargesChanged();
             if (balance != null)
             {
                 rb.gravityScale = balance.playerGravityScale;
@@ -89,6 +91,8 @@ namespace Poinpy.Gameplay
         {
             LaunchRefillRules.Apply(source, Charges, balance != null ? balance.launchRefillOnKill : 1);
         }
+
+        private void OnChargesChanged() => GameEvents.RaiseLaunchChargesChanged(Charges.Remaining, Charges.Max);
 
         private void OnLanded()
         {

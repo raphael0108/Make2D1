@@ -18,6 +18,7 @@ namespace Poinpy.Run
         public ComboTracker Combo { get; private set; }
         public ScoreCalculator Score { get; private set; }
         public int Coins { get; private set; }
+        public Transform PlayerTransform => player;
 
         private void Awake()
         {

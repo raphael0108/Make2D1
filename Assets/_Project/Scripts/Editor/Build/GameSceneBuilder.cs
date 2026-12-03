@@ -103,6 +103,7 @@ namespace Poinpy.Editor.Build
             PlacePickupsAndEnemies(rows, groundMap, wallMap, balance.itemClearance);
             BuildParallax(roles);
             BuildSystems(player, vcam);
+            GameUiBuilder.AddToActiveScene();
 
             var ok = ValidateTilemapColliders(tilemaps);
             ok &= ValidateGroundIsOneWay(groundMap);
@@ -550,14 +551,6 @@ namespace Poinpy.Editor.Build
             var rig = systems.AddComponent<GameCameraRig>();
             EditorSerialized.Set(rig, "vcam", vcam);
             EditorSerialized.Set(rig, "target", player.transform);
-
-            var autoRespawn = systems.AddComponent<DevAutoRespawn>();
-            EditorSerialized.Set(autoRespawn, "life", player.GetComponent<PlayerLife>());
-            EditorSerialized.Set(autoRespawn, "respawn", respawn);
-
-            var overlay = systems.AddComponent<DevStageOverlay>();
-            EditorSerialized.Set(overlay, "session", session);
-            EditorSerialized.Set(overlay, "launcher", player.GetComponent<PlayerLauncher>());
 
             new GameObject("DevSceneSwitcher").AddComponent<DevSceneSwitcher>();
         }

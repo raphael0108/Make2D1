@@ -40,6 +40,14 @@
   - **Cụm 2 Font + chuỗi**: `Core/Localization/{LocalizationTable,Localization}`, `UI/LocalizedText`, bảng `Data/Resources/Localization/strings.csv` (vi/en, đã có sẵn key cho HUD/pause/revive/game over/hub/mode), `Bootstrap` đặt ngôn ngữ từ Save. Menu `Poinpy/Build/UI Font` (`UiFontBuilder`) – **CHƯA chạy được: `Assets/_Project/Fonts/` không có file font** (người dùng nói đã chép Be Vietnam Pro Bold nhưng thư mục không tồn tại ở bản làm việc; có thể chưa lưu/commit). Chép font vào rồi bấm menu; log đỏ nếu font thiếu ký tự Việt. Asmdef Runtime/Editor thêm `Unity.TextMeshPro`.
   - **Cụm 5 Play From Boot**: `Editor/Setup/PlayFromBoot` (`playModeStartScene` = Boot, lưu scene đang mở vào `SessionState`), `Bootstrap` nạp lại scene đó (`#if UNITY_EDITOR`, scene ngoài Build Settings dùng `LoadSceneAsyncInPlayMode`), menu bật/tắt `Poinpy/Play From Boot`. `SceneLoader.TryGetSceneId` + test.
 
+- [x] **Cụm 3 xong (2026-12-03)**, 188/188 test pass, compile 0 `error CS`; đã chạy `GameUiBuilder.ApplyToGameScene` bằng batchmode (không lỗi, 0 missing script, 0 reference null trong `Game.unity`). **Chưa test tay trong Unity.**
+  - Runtime: `Core/Ads/{IRewardedAdService,FakeRewardedAd}`, `Run/{GameFlowController,ReviveRules,RunRewards}`, `UI/Game/{HudView,PausePanel,RevivePanel,GameOverPanel,FloatingTextSpawner}`; `GameEvents.LaunchChargesChanged` (qua `LaunchCharges.Changed`); `GameBalance.reviveOverlayAlpha` = 0.6; `StageSession.PlayerTransform`.
+  - Editor: `UiFactory` (canvas 1080×1920, nút bo góc sinh `Assets/_Project/Art/UI/Rounded.png` tô màu, không dùng ảnh có chữ vẽ sẵn), `GameUiBuilder`. Role sprite mới trong `sprite_roles.csv`: `UI_Icon_{Coin,Star,Play,Pause,Home,Video,Settings}`.
+  - `DevStageOverlay` bị gỡ khỏi scene (HUD thay thế); file script còn, xoá ở cụm 6/dọn dẹp.
+  - `FakeRewardedAd` nằm trên object `GameFlow` (không nằm trên panel vì coroutine cần object active).
+  - Game đóng băng bằng `TimeScaleService.SetPaused` ở Pause/Hồi sinh/Game Over; đếm ngược hồi sinh dùng thời gian thật và tạm dừng khi quảng cáo chạy.
+  - Khi Play thẳng scene Game (không qua Boot) không có `SaveSystem` → coin không được lưu; dùng `Poinpy/Play From Boot`.
+
 ## 0b. Việc còn lại phiên 2 (kế hoạch ĐÃ DUYỆT – làm ở phiên sau)
 
 ### Quyết định của người dùng

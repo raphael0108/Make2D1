@@ -22,8 +22,8 @@ Tick `[x]` khi xong. Ghi chú ngắn vào `docs/CHANGELOG.md`.
 - [x] `ComboTracker` + `ScoreCalculator` đúng công thức GDD §4 (có EditMode test).
 - [ ] Quả (≥4 loại), Fruit Coin xoay, 1 loại quái (Slime) có hurt/die, vực + KillZone, Checkpoint 2 trạng thái. *(code + builder xong, chờ test tay)*
 - [ ] Tilemap Khu Vườn (Tiles_32x32), nền parallax, camera Cinemachine theo người chơi đi lên. *(menu Build Game Scene xong, chờ test tay)*
-- [ ] HUD (điểm, coin, combo, pause), thông báo nổi "+Coin", "Combo".
-- [ ] `IRewardedAdService` + `FakeRewardedAd` (AdMob thật ở Phase 7); Revive panel đúng GDD §7; Game Over.
+- [x] HUD (điểm, coin, combo, pause), thông báo nổi "+Coin", "Combo". (cần test tay)
+- [x] `IRewardedAdService` + `FakeRewardedAd` (AdMob thật ở Phase 7); Revive panel đúng GDD §7; Game Over. (cần test tay)
 - [ ] Hub tối thiểu: Top bar coin, nút Play, popup chọn chế độ (2P disabled "Sắp ra mắt").
 - [x] `SaveSystem` JSON (coin, skin sở hữu, skin đang mặc, biome mở, pity, FTUE, settings) + test.
 - [x] Font TMP + bảng chuỗi vi/en *(code xong; chờ chép font Be Vietnam Pro vào `Assets/_Project/Fonts/` rồi bấm menu `Poinpy/Build/UI Font`)*; Play From Boot trong Editor.

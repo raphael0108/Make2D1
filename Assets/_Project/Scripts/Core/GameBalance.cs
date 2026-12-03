@@ -69,8 +69,6 @@ namespace Poinpy.Core
         public float slimeMoveSpeed = 1f;
         [Tooltip("Orthographic size camera dọc (nửa chiều cao màn hình, units).")]
         public float cameraOrthoSize = 9f;
-        [Tooltip("Tạm (thay bằng RevivePanel ở phiên sau): chết → tự hồi sinh sau N giây.")]
-        public float devAutoRespawnDelay = 1f;
 
         [Header("Combo (§4, #14)")]
         [Tooltip("Hệ số khi combo dưới comboStartLaunches (0–4 lần: ×1.0).")]
@@ -113,7 +111,8 @@ namespace Poinpy.Core
         public float reviveCountdownSeconds = 5f;
         public float reviveInvulnerableSeconds = 2f;
         public int adRevivesPerStage = 1;
-        [Tooltip("Độ mờ nền đen bảng hồi sinh (§7: 50–70%).")]
+        [Tooltip("Độ mờ nền đen bảng hồi sinh, kẹp trong [Min, Max] (§7: 50–70%).")]
+        [Range(0f, 1f)] public float reviveOverlayAlpha = 0.6f;
         [Range(0f, 1f)] public float reviveOverlayAlphaMin = 0.5f;
         [Range(0f, 1f)] public float reviveOverlayAlphaMax = 0.7f;
         [Tooltip("Khiên chặn được rơi vực? (#10 – giả định của Claude: không).")]

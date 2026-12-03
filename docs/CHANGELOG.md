@@ -31,3 +31,6 @@
 ## 2026-12-03 – Phase 1 (phiên 2, phần 1/3)
 - `SaveSystem` JSON (`Core/Save/`): version + migrate, ghi tmp → `File.Replace` + `.bak`, FTUE ghi cả PlayerPrefs, import PlayerPrefs game cũ; `Bootstrap` tạo service. Bảng chuỗi vi/en (`strings.csv`, `Localization`, `LocalizedText`); menu `Poinpy/Build/UI Font` (cần chép font vào `Assets/_Project/Fonts/`); menu `Poinpy/Play From Boot` (Editor). 178 EditMode test pass.
 - Kế hoạch đã duyệt cho cụm 3 (HUD/Pause/Hồi sinh/Game Over), 4 (Hub), 6 (xoá legacy) ghi ở `PHASE1_PROGRESS.md` mục 0b.
+
+## 2026-12-03 – Phase 1 (phiên 2, phần 2/3: cụm 3)
+- HUD, Pause (Esc/Back), bảng hồi sinh (đếm ngược 5s thật, 1 lần xem quảng cáo/ải, nền alpha 0.6), Game Over, `FakeRewardedAd`, chữ nổi; `GameFlowController` + `RunRewards` (chốt coin #22 đúng 1 lần mọi lối thoát) + `ReviveRules`. Menu `Poinpy/Build/Game UI` (GameSceneBuilder cũng tự gọi). Xoá `DevAutoRespawn` và `devAutoRespawnDelay`. 188 test pass.

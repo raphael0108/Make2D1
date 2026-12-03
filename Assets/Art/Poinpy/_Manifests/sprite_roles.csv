@@ -5,8 +5,8 @@ HUD/Kit,HUD_Element_03,,heart red
 HUD/Kit,HUD_Element_04,,heart half
 HUD/Kit,HUD_Element_05,,heart empty
 HUD/Kit,HUD_Element_06,,blue cat mascot
-HUD/Kit,HUD_Element_07,,coin icon (HUD - phien 2)
-HUD/Kit,HUD_Element_08,,star icon
+HUD/Kit,HUD_Element_07,UI_Icon_Coin,coin icon vang
+HUD/Kit,HUD_Element_08,UI_Icon_Star,star icon
 HUD/Kit,HUD_Element_09,,COMBO bar (chu ve san - phien 2)
 HUD/Kit,HUD_Element_10,,flower/gear badge
 Items_Fruits,ITM_R1_C1,Fruit_Strawberry,
@@ -131,3 +131,9 @@ VFX/InGame_Effects,VFX_InGame_12,,lap lanh nho
 VFX/InGame_Effects,VFX_InGame_13,,lap lanh cam
 VFX/InGame_Effects,VFX_InGame_14,,tim pha le
 VFX/InGame_Effects,VFX_InGame_15,,LEVEL UP (chu ve san)
+UI_Buttons/Kit,UI_Button_02,UI_Icon_Play,nut play cam
+UI_Buttons/Kit,UI_Button_03,UI_Icon_Pause,nut pause cam
+UI_Buttons/Kit,UI_Button_04,UI_Icon_HomeAlt,nut home tim (khong dung)
+UI_Buttons/Kit,UI_Button_05,UI_Icon_Home,nut home xanh
+UI_Buttons/Kit,UI_Button_08,UI_Icon_Video,nut play/video tim - icon quang cao
+UI_Buttons/Kit,UI_Button_11,UI_Icon_Settings,nut banh rang tim
