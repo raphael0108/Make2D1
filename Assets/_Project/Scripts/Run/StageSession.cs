@@ -14,11 +14,19 @@ namespace Poinpy.Run
         [SerializeField] private Transform player;
 
         private float startY;
+        private int carriedCoins;
+        private double carriedScore;
 
         public ComboTracker Combo { get; private set; }
+        /// <summary>Điểm của ải hiện tại.</summary>
         public ScoreCalculator Score { get; private set; }
+        /// <summary>Coin nhặt trong ải hiện tại.</summary>
         public int Coins { get; private set; }
         public Transform PlayerTransform => player;
+
+        /// <summary>Điểm hiển thị = tổng run (các ải đã qua + ải này, Q10).</summary>
+        public int RunDisplayScore => (int)System.Math.Floor(carriedScore + Score.Total + 1e-6);
+        public int RunCoins => carriedCoins + Coins;
 
         private void Awake()
         {
@@ -30,9 +38,14 @@ namespace Poinpy.Run
         private void Start()
         {
             if (player != null) startY = player.position.y;
-            GameEvents.RaiseScoreChanged(Score.DisplayScore);
+            RaiseAll();
+        }
+
+        private void RaiseAll()
+        {
+            GameEvents.RaiseScoreChanged(RunDisplayScore);
             GameEvents.RaiseComboChanged(Combo.Count, Combo.Multiplier);
-            GameEvents.RaiseStageCoinsChanged(Coins);
+            GameEvents.RaiseStageCoinsChanged(RunCoins);
         }
 
         private void OnEnable()
@@ -60,20 +73,23 @@ namespace Poinpy.Run
         private void Update()
         {
             if (player != null && Score.UpdateHeight(player.position.y - startY))
-                GameEvents.RaiseScoreChanged(Score.DisplayScore);
+                GameEvents.RaiseScoreChanged(RunDisplayScore);
         }
 
-        /// <summary>Ải mới: điểm/coin/combo về 0, độ cao tính lại từ vị trí player hiện tại.</summary>
-        public void BeginStage()
+        /// <summary>
+        /// Ải mới: điểm/coin/combo ải về 0, độ cao tính lại từ vị trí player hiện tại.
+        /// <paramref name="runCoins"/>/<paramref name="runScore"/> = tổng các ải đã qua (để HUD hiện tổng run).
+        /// </summary>
+        public void BeginStage(int runCoins = 0, double runScore = 0d)
         {
             var balance = GameContext.Balance;
             Combo.Reset();
             Score = new ScoreCalculator(ScoreRules.FromBalance(balance));
             Coins = 0;
+            carriedCoins = runCoins;
+            carriedScore = runScore;
             if (player != null) startY = player.position.y;
-            GameEvents.RaiseScoreChanged(Score.DisplayScore);
-            GameEvents.RaiseComboChanged(Combo.Count, Combo.Multiplier);
-            GameEvents.RaiseStageCoinsChanged(Coins);
+            RaiseAll();
         }
 
         private void OnLaunched(bool fromGround) => Combo.RegisterLaunch();
@@ -83,20 +99,20 @@ namespace Poinpy.Run
         private void OnFruit(FruitType type, Vector3 position)
         {
             Score.AddFruit(Combo.Multiplier);
-            GameEvents.RaiseScoreChanged(Score.DisplayScore);
+            GameEvents.RaiseScoreChanged(RunDisplayScore);
         }
 
         private void OnEnemyKilled(Vector3 position)
         {
             Score.AddEnemyKill(Combo.Multiplier);
-            GameEvents.RaiseScoreChanged(Score.DisplayScore);
+            GameEvents.RaiseScoreChanged(RunDisplayScore);
         }
 
         private void OnCoin(Vector3 position)
         {
             Coins++;
-            if (Score.AddFruitCoin() > 0d) GameEvents.RaiseScoreChanged(Score.DisplayScore);
-            GameEvents.RaiseStageCoinsChanged(Coins);
+            if (Score.AddFruitCoin() > 0d) GameEvents.RaiseScoreChanged(RunDisplayScore);
+            GameEvents.RaiseStageCoinsChanged(RunCoins);
         }
     }
 }

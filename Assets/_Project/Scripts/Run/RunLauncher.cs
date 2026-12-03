@@ -59,7 +59,7 @@ namespace Poinpy.Run
 
         public static void Clear() => pending = null;
 
-        private static int NewSeed()
+        public static int NewSeed()
         {
             unchecked
             {

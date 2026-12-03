@@ -72,6 +72,13 @@ namespace Poinpy.Gameplay
             IsDead = false;
         }
 
+        /// <summary>Qua Portal: đứng yên, tắt vật lý tới khi <see cref="ResetForStage"/> (không chết, không phát event).</summary>
+        public void Freeze()
+        {
+            rb.velocity = Vector2.zero;
+            rb.simulated = false;
+        }
+
         public void SetInvulnerable(float seconds)
         {
             if (invulnerableRoutine != null) StopCoroutine(invulnerableRoutine);
