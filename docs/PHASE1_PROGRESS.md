@@ -24,7 +24,13 @@
   - Kiểm tra tự động trong builder Game Scene (log đỏ nếu sai): shapeCount Ground/Walls > 0, Ground có effector one-way, không còn object `Platforms`, 32 item/quái/checkpoint không chồng Ground/Walls, collider player không trigger + đáy khớp chân. Lần chạy cuối: tất cả OK.
   - Test mới: `LandingRulesTests`, `CellClearanceTests`, `OpaqueBoundsTests`. 129/129 pass, compile 0 lỗi.
   - Cần lưu ý khi test tay: tâm collider lệch +0.06 unit theo x, còn `flipX` chỉ lật hình, nên khi quay trái thân lệch ~0.12 unit so với collider.
-- [x] **Phóng đất không trừ lượt** (§10 #32): giữ, là bool `groundLaunchConsumesCharge`.
+- [x] **Đổi thiết kế lần 4 (GDD §10 #39, #40; thay #32, #12)**:
+  - Phóng từ đất trừ lượt: `groundLaunchConsumesCharge` = true; `maxAirLaunches` → `maxLaunches` = 2 (gồm cú từ đất), `SkinRarityBuff.extraAirLaunches` → `extraLaunches` (có `FormerlySerializedAs`); `GameBalance.MaxLaunchesFor(rarity)` (Legendary = 3). Chi phí ở `LaunchRules` (thuần).
+  - Dậm xuống: `PointerGesture` (thuần) phân loại tap/launch/none; `DiveState` (thuần) + `PlayerDive` giữ vận tốc (0, −`diveSpeed`) mỗi FixedUpdate, kết thúc khi Landed (cùng sensor/`LandingRules`), stomp (`PlayerStomp` gọi `EndDive` trước khi nảy), phóng, chết/hồi sinh. `PlayerLauncher` viết lại: nhấn → chỉ hiện đường ngắm khi `ShouldShowAim`; thả → Classify; phím S/↓/chuột phải → dậm.
+  - Animator: state `Dive` (clip Fall) thêm vào `AnimationGenerator`; override bỏ trùng clip. Đã chạy lại Generate Animations + 2 builder (Enemy/Boss controller sinh lại chỉ đổi ID nội bộ → đã trả về bản cũ, không commit).
+  - Test mới: `LaunchRulesTests`, `DiveTests`. 145/145 pass, compile 0 lỗi; builder Game Scene: kiểm tra tự động tất cả OK.
+  - Áp buff skin (Legendary +1) vào trận vẫn để Phase 3 (`Charges.SetMax(MaxLaunchesFor(...))`).
+- [x] ~~**Phóng đất không trừ lượt** (§10 #32)~~ – bị #39 thay thế.
 
 
 > Bàn giao giữa các phiên Claude Code. Phiên 1 (2026-12-02 → 12-03) **dừng giữa chừng**: code đã viết **CHƯA compile thử lần nào**, chưa có test, chưa có Editor builder. Commit `wip(phase1): player core (chưa compile)`.
@@ -132,7 +138,7 @@ API đã có (để file sau dùng đúng):
 4. **Kiểm tra**: người dùng đóng Unity → chạy batchmode trong CLAUDE.md → sửa đến 0 `error CS`, test pass. (Chưa chạy lần nào.)
 5. **Docs**: ROADMAP – tick `[x]` mục ComboTracker/ScoreCalculator; các mục Player / Quả-Slime-Checkpoint / Tilemap ghi "code xong – chờ test tay". CHANGELOG 1–3 dòng. Xoá hoặc cập nhật file này.
 6. **Commit** nhỏ theo module, không push.
-7. **Báo người dùng**: thứ tự menu (Configure Layers → Generate Animations nếu cần → Build Gameplay Prefabs → Build Game Scene → Play Game.unity) + checklist test tay kèm tên trường GameBalance (`maxLaunchHeight`, `minLaunchHeight`, `maxDragDistance`, `minDragDistance`, `aimSlowMoScale`, `playerGravityScale`, `trajectoryPoints`, `trajectoryTimeStep`, `maxAirLaunches`, `groundLaunchConsumesCharge`, `stompBounceVelocity`, `stompNormalThreshold`, `slimeMoveSpeed`, `cameraOrthoSize`).
+7. **Báo người dùng**: thứ tự menu (Configure Layers → Generate Animations nếu cần → Build Gameplay Prefabs → Build Game Scene → Play Game.unity) + checklist test tay kèm tên trường GameBalance (`maxLaunchHeight`, `minLaunchHeight`, `maxDragDistance`, `minDragDistance`, `aimSlowMoScale`, `playerGravityScale`, `trajectoryPoints`, `trajectoryTimeStep`, `maxLaunches`, `groundLaunchConsumesCharge`, `tapMaxDuration`, `diveSpeed`, `stompBounceVelocity`, `stompNormalThreshold`, `slimeMoveSpeed`, `cameraOrthoSize`).
 
 ## 5. Quyết định / giả định trong phiên 1
 1. **Phóng từ mặt đất không trừ lượt** (`groundLaunchConsumesCharge=false`) → đất + 2 lần trên không, hiểu theo chữ GDD §2. Legacy thì trừ (= đất + 1). Người dùng không phản đối khi duyệt plan.

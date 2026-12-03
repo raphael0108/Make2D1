@@ -24,3 +24,6 @@
 
 ## 2026-12-03 – Phase 1 (Ground một chiều, luật đáp, đặt item, collider player)
 - GDD §10 #35–#38: gộp Platforms vào tilemap `Ground` một chiều; "đáp" cần đáy collider trên mặt platform (`landingMaxVerticalSpeed`, `landingSurfaceTolerance`); item cách Ground ≥ `itemClearance`; collider player Capsule tính từ pixel đặc sprite Idle, prefab cho 8 skin. Builder Game Scene tự kiểm tra và log lỗi đỏ. 129 test pass.
+
+## 2026-12-03 – Phase 1 (phóng từ đất trừ lượt + Dậm xuống)
+- GDD §10 #39: phóng từ đất trừ lượt, `maxLaunches` = 2 tổng (đổi tên từ `maxAirLaunches`), Legendary +1. #40: Dậm xuống (S / ↓ / chuột phải / chạm nhanh ≤ `tapMaxDuration`), vận tốc −`diveSpeed`, không tốn lượt, trúng quái = stomp, đáp = đáp thường; Animator state `Dive`. 145 test pass.

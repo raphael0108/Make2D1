@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 6362413210435911756}
   - component: {fileID: 1832628199284963658}
   - component: {fileID: 3592634048874456245}
+  - component: {fileID: 3020426888756221390}
   - component: {fileID: 7840330063563076189}
   - component: {fileID: 4973566602538953568}
   - component: {fileID: 5535118482949382130}
@@ -133,6 +134,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   spriteRenderer: {fileID: 7399263914983922025}
+--- !u!114 &3020426888756221390
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 916978816316488122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b6bcafaed59231438a0a0f2bba8a9e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!114 &7840330063563076189
 MonoBehaviour:
   m_ObjectHideFlags: 0

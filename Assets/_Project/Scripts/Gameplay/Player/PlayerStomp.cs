@@ -38,6 +38,9 @@ namespace Poinpy.Gameplay
             {
                 var enemyPos = enemy.transform.position;
                 enemy.Kill();
+                // Dậm trúng đầu quái = stomp (#40): thoát trạng thái dậm trước khi nảy, nếu không dive sẽ ghi đè vận tốc.
+                var dive = GetComponent<PlayerDive>();
+                if (dive != null) dive.EndDive();
                 var v = rb.velocity;
                 v.y = balance != null ? balance.stompBounceVelocity : 6f;
                 rb.velocity = v;

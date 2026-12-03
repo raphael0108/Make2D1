@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Poinpy.Core
 {
@@ -13,9 +14,10 @@ namespace Poinpy.Core
     {
         public const string AssetPath = "Assets/_Project/Data/GameBalance.asset";
 
-        [Header("Phóng (§2, #13, #15)")]
-        [Tooltip("Số lần phóng trên không tối đa (§2).")]
-        public int maxAirLaunches = 2;
+        [Header("Phóng (§2, #13, #15, #39)")]
+        [Tooltip("Tổng số lần phóng tối đa, GỒM cả cú phóng từ mặt đất (#39). Skin Legendary +extraLaunches.")]
+        [FormerlySerializedAs("maxAirLaunches")]
+        public int maxLaunches = 2;
         [Tooltip("Độ cao đỉnh (units) khi phóng thẳng đứng với độ kéo tối đa (kéo hết tầm). Vận tốc v = sqrt(2·g·h), g = |Physics2D.gravity.y| × playerGravityScale. Dùng cho cả phóng trên không (GDD §10 #31).")]
         public float maxLaunchHeight = 7f;
         [Tooltip("Độ cao đỉnh (units) khi phóng thẳng đứng với độ kéo nhỏ nhất còn hợp lệ (= minDragDistance).")]
@@ -38,10 +40,16 @@ namespace Poinpy.Core
         public float stompNormalThreshold = 0.5f;
         [Tooltip("Vận tốc nảy lên sau khi diệt quái (khởi đầu từ code cũ).")]
         public float stompBounceVelocity = 6f;
-        [Tooltip("Phóng từ mặt đất có trừ 1 lần phóng không? false = đất miễn phí + maxAirLaunches lần trên không (§2). Code cũ = true (GDD §10 #32).")]
-        public bool groundLaunchConsumesCharge = false;
-        [Tooltip("Kéo ngắn hơn khoảng này (units) khi thả = huỷ, không phóng (khởi đầu – Claude đặt).")]
+        [Tooltip("Phóng từ mặt đất có trừ 1 lượt không? true = mọi cú phóng đều tốn lượt, tổng = maxLaunches (GDD §10 #39, thay #32).")]
+        public bool groundLaunchConsumesCharge = true;
+        [Tooltip("Kéo ngắn hơn khoảng này (units) khi thả = không phóng; nếu thả nhanh thì là Dậm xuống (#40). Khởi đầu – Claude đặt.")]
         public float minDragDistance = 0.3f;
+
+        [Header("Dậm xuống (#40)")]
+        [Tooltip("Chạm rồi thả trong ≤ N giây (thời gian thật) với độ kéo < minDragDistance = Dậm xuống.")]
+        public float tapMaxDuration = 0.2f;
+        [Tooltip("Vận tốc rơi khi dậm (u/s), giữ cố định tới khi chạm đất/quái (khởi đầu từ slamForce code cũ).")]
+        public float diveSpeed = 25f;
 
         [Header("Vật lý Player (khởi đầu từ prefab Player_P1 cũ)")]
         public float playerGravityScale = 1f;
@@ -183,6 +191,9 @@ namespace Poinpy.Core
             }
             throw new ArgumentException($"GameBalance thiếu cấu hình ải {type}", nameof(type));
         }
+
+        /// <summary>Tổng lượt phóng tối đa cho skin độ hiếm <paramref name="rarity"/> (Legendary +1, #39).</summary>
+        public int MaxLaunchesFor(Rarity rarity) => maxLaunches + GetSkinBuff(rarity).extraLaunches;
 
         public SkinRarityBuff GetSkinBuff(Rarity rarity)
         {

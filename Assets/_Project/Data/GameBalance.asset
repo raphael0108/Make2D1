@@ -12,7 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: acc64a4f056cec44488aeb2c6a6dfc0d, type: 3}
   m_Name: GameBalance
   m_EditorClassIdentifier: 
-  maxAirLaunches: 2
+  maxLaunches: 2
+  groundLaunchConsumesCharge: 1
+  minDragDistance: 0.3
+  tapMaxDuration: 0.2
+  diveSpeed: 25
   maxLaunchHeight: 7
   minLaunchHeight: 1.5
   maxDragDistance: 3
@@ -93,22 +97,22 @@ MonoBehaviour:
   - rarity: 0
     coinBonus: 0
     launchForceBonus: 0
-    extraAirLaunches: 0
+    extraLaunches: 0
     shieldsPerStage: 0
   - rarity: 1
     coinBonus: 0.05
     launchForceBonus: 0
-    extraAirLaunches: 0
+    extraLaunches: 0
     shieldsPerStage: 0
   - rarity: 2
     coinBonus: 0.05
     launchForceBonus: 0.05
-    extraAirLaunches: 0
+    extraLaunches: 0
     shieldsPerStage: 0
   - rarity: 3
     coinBonus: 0.1
     launchForceBonus: 0
-    extraAirLaunches: 1
+    extraLaunches: 1
     shieldsPerStage: 1
   skinRarities:
   - skinId: Classic_Cat

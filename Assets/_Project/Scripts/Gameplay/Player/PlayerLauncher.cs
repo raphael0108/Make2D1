@@ -7,7 +7,9 @@ namespace Poinpy.Gameplay
 {
     /// <summary>
     /// Solo (§2): chạm giữ → kéo để ngắm (đường ngắm + slow-mo) → thả để phóng ngược hướng kéo. Không có dây.
-    /// Lõi phóng: kẹp độ kéo, đặt thẳng <c>rb.velocity</c> theo <see cref="LaunchMath"/> (độ cao đỉnh → v = sqrt(2·g·h)).
+    /// Chạm rồi thả nhanh (≤ tapMaxDuration, kéo &lt; minDragDistance) hoặc phím S / ↓ / chuột phải = Dậm xuống (#40),
+    /// phân loại bằng <see cref="PointerGesture"/>. Đường ngắm chỉ hiện khi chắc chắn không phải chạm nhanh.
+    /// Lõi phóng: kẹp độ kéo, đặt thẳng <c>rb.velocity</c> theo <see cref="LaunchMath"/>; chi phí theo <see cref="LaunchRules"/>.
     /// Độ kéo đo trên màn hình rồi quy ra units, nên camera trôi trong lúc ngắm không làm lệch hướng.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(PlayerGroundSensor), typeof(PlayerLife))]
@@ -22,15 +24,21 @@ namespace Poinpy.Gameplay
         private Rigidbody2D rb;
         private PlayerGroundSensor ground;
         private PlayerLife life;
+        private PlayerDive dive;
         private GameBalance balance;
         private Camera cam;
 
+        /// <summary>Ngón/chuột đang nhấn (chưa chắc đã ngắm).</summary>
         private int pointerId = NoPointer;
+        private bool aiming;
+        private float pressStartRealtime;
         private Vector2 startScreen;
         private Vector2 currentScreen;
 
         public LaunchCharges Charges { get; private set; }
-        public bool IsAiming => pointerId != NoPointer;
+        /// <summary>Đang hiện đường ngắm + slow-mo (không gồm giai đoạn chạm nhanh).</summary>
+        public bool IsAiming => aiming;
+        private bool IsPressing => pointerId != NoPointer;
         /// <summary>Hệ số lực từ buff (skin Epic +5%, roguelike +10%/lần – #30). Phase 1 = 1.</summary>
         public float ForceMultiplier { get; set; } = 1f;
         public bool InputEnabled { get; set; } = true;
@@ -44,6 +52,7 @@ namespace Poinpy.Gameplay
             rb = GetComponent<Rigidbody2D>();
             ground = GetComponent<PlayerGroundSensor>();
             life = GetComponent<PlayerLife>();
+            dive = GetComponent<PlayerDive>();
             if (bodyCollider == null) bodyCollider = GetComponent<Collider2D>();
         }
 
@@ -51,7 +60,7 @@ namespace Poinpy.Gameplay
         {
             balance = GameContext.Balance;
             cam = Camera.main;
-            Charges = new LaunchCharges(balance != null ? balance.maxAirLaunches : 2);
+            Charges = new LaunchCharges(balance != null ? balance.maxLaunches : 2);
             if (balance != null)
             {
                 rb.gravityScale = balance.playerGravityScale;
@@ -71,8 +80,9 @@ namespace Poinpy.Gameplay
 
         private void OnDisable() => CancelAim();
 
-        public bool CanLaunch => ground.IsGrounded && !(balance != null && balance.groundLaunchConsumesCharge)
-                                 || Charges.HasCharge;
+        private bool GroundConsumes => balance == null || balance.groundLaunchConsumesCharge;
+
+        public bool CanLaunch => LaunchRules.CanLaunch(ground.IsGrounded, GroundConsumes, Charges);
 
         /// <summary>Áp luật hồi lượt (#34). Landing đi qua <see cref="OnLanded"/>, nên chỉ Stomp cần gọi từ ngoài.</summary>
         public void ApplyRefill(RefillSource source)
@@ -82,7 +92,7 @@ namespace Poinpy.Gameplay
 
         private void OnLanded()
         {
-            // Landing hồi đầy + reset combo (StageSession nghe PlayerLanded).
+            // Landing hồi đầy + reset combo (StageSession nghe PlayerLanded). Đáp sau khi dậm cũng đi qua đây.
             if (LaunchRefillRules.Apply(RefillSource.Landing, Charges, 0))
                 GameEvents.RaisePlayerLanded();
         }
@@ -103,22 +113,31 @@ namespace Poinpy.Gameplay
                 return;
             }
 
-            if (Input.touchCount > 0 || (IsAiming && pointerId != MouseId)) HandleTouches();
+            if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow) || Input.GetMouseButtonDown(1))
+                RequestDive();
+
+            if (Input.touchCount > 0 || (IsPressing && pointerId != MouseId)) HandleTouches();
             else HandleMouse();
 
-            if (IsAiming) UpdateAimView();
+            if (!IsPressing) return;
+            if (!aiming && CanLaunch && PointerGesture.ShouldShowAim(HeldSeconds, DragVector().magnitude,
+                    balance.tapMaxDuration, balance.minDragDistance))
+                BeginAim();
+            if (aiming) UpdateAimView();
         }
+
+        private float HeldSeconds => Time.unscaledTime - pressStartRealtime;
 
         private void HandleTouches()
         {
             for (var i = 0; i < Input.touchCount; i++)
             {
                 var t = Input.GetTouch(i);
-                if (!IsAiming && t.phase == TouchPhase.Began)
+                if (!IsPressing && t.phase == TouchPhase.Began)
                 {
-                    TryBeginAim(t.fingerId, t.position);
+                    TryBeginPress(t.fingerId, t.position);
                 }
-                else if (IsAiming && t.fingerId == pointerId)
+                else if (IsPressing && t.fingerId == pointerId)
                 {
                     currentScreen = t.position;
                     if (t.phase == TouchPhase.Ended) Release();
@@ -126,8 +145,8 @@ namespace Poinpy.Gameplay
                 }
             }
 
-            // Ngón đang ngắm biến mất mà không có Ended (mất focus…) → huỷ.
-            if (IsAiming && pointerId != MouseId && !TouchStillDown(pointerId)) CancelAim();
+            // Ngón đang nhấn biến mất mà không có Ended (mất focus…) → huỷ.
+            if (IsPressing && pointerId != MouseId && !TouchStillDown(pointerId)) CancelAim();
         }
 
         private static bool TouchStillDown(int fingerId)
@@ -139,26 +158,32 @@ namespace Poinpy.Gameplay
 
         private void HandleMouse()
         {
-            if (!IsAiming && Input.GetMouseButtonDown(0))
+            if (!IsPressing && Input.GetMouseButtonDown(0))
             {
-                TryBeginAim(MouseId, Input.mousePosition);
+                TryBeginPress(MouseId, Input.mousePosition);
             }
-            else if (IsAiming && pointerId == MouseId)
+            else if (IsPressing && pointerId == MouseId)
             {
                 currentScreen = Input.mousePosition;
                 if (Input.GetMouseButtonUp(0) || !Input.GetMouseButton(0)) Release();
             }
         }
 
-        private void TryBeginAim(int id, Vector2 screenPos)
+        /// <summary>Bắt đầu theo dõi một lần nhấn; chưa hiện đường ngắm (có thể chỉ là chạm nhanh để dậm).</summary>
+        private void TryBeginPress(int id, Vector2 screenPos)
         {
-            if (!CanLaunch || IsPointerOverUi(id)) return;
-
+            if (IsPointerOverUi(id)) return;
             pointerId = id;
+            aiming = false;
+            pressStartRealtime = Time.unscaledTime;
             startScreen = currentScreen = screenPos;
+        }
+
+        private void BeginAim()
+        {
+            aiming = true;
             TimeScaleService.SetSlowMo(balance.aimSlowMoScale);
             AimStarted?.Invoke();
-            UpdateAimView();
         }
 
         private static bool IsPointerOverUi(int id)
@@ -202,17 +227,36 @@ namespace Poinpy.Gameplay
         private void Release()
         {
             var drag = DragVector();
+            var gesture = PointerGesture.Classify(HeldSeconds, drag.magnitude, balance.tapMaxDuration, balance.minDragDistance);
+            var wasAiming = aiming;
             EndAim();
-            if (drag.magnitude < balance.minDragDistance) return;
-            Launch(drag);
+
+            switch (gesture)
+            {
+                case GestureKind.Launch:
+                    if (CanLaunch) Launch(drag);
+                    break;
+                case GestureKind.Tap:
+                    // Đã hiện đường ngắm rồi kéo về tâm = huỷ ngắm, không phải chạm nhanh.
+                    if (!wasAiming) RequestDive();
+                    break;
+            }
+        }
+
+        /// <summary>Dậm xuống: chỉ trên không, không tốn lượt; huỷ ngắm/slow-mo đang có.</summary>
+        private void RequestDive()
+        {
+            if (dive == null || ground.IsGrounded) return;
+            CancelAim();
+            dive.TryDive();
         }
 
         private void Launch(Vector2 drag)
         {
             var fromGround = ground.IsGrounded;
-            var free = fromGround && !balance.groundLaunchConsumesCharge;
-            if (!free && !Charges.TryConsume()) return;
+            if (!LaunchRules.TryPay(fromGround, GroundConsumes, Charges)) return;
 
+            if (dive != null) dive.EndDive(); // phóng huỷ trạng thái dậm
             rb.velocity = LaunchVelocity(drag);
             ground.SuppressAfterLaunch();
 
@@ -222,18 +266,21 @@ namespace Poinpy.Gameplay
 
         public void CancelAim()
         {
-            if (!IsAiming) return;
+            if (!IsPressing) return;
             EndAim();
         }
 
         private void EndAim()
         {
+            var wasAiming = aiming;
             pointerId = NoPointer;
+            aiming = false;
+            if (!wasAiming) return;
             TimeScaleService.ClearSlowMo();
             if (aimView != null) aimView.Hide();
         }
 
         /// <summary>Hướng đang ngắm (để quay mặt nhân vật), zero nếu không ngắm.</summary>
-        public Vector2 AimDirection => IsAiming && balance != null && cam != null ? DragVector() : Vector2.zero;
+        public Vector2 AimDirection => aiming && balance != null && cam != null ? DragVector() : Vector2.zero;
     }
 }

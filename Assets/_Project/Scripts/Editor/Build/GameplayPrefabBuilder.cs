@@ -194,6 +194,8 @@ namespace Poinpy.Editor.Build
                 var life = root.AddComponent<PlayerLife>();
                 EditorSerialized.Set(life, "spriteRenderer", sr);
 
+                root.AddComponent<PlayerDive>();
+
                 var launcher = root.AddComponent<PlayerLauncher>();
                 EditorSerialized.Set(launcher, "aimView", aim);
                 EditorSerialized.Set(launcher, "bodyCollider", collider);

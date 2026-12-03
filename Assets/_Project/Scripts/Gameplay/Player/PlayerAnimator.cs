@@ -4,7 +4,7 @@ namespace Poinpy.Gameplay
 {
     /// <summary>
     /// Chọn state của controller <c>Player_Base</c> theo trạng thái gameplay:
-    /// Idle / Aim / Launch (→Fly tự động) / Fly / Fall / Land (→Idle tự động) / Die.
+    /// Idle / Aim / Launch (→Fly tự động) / Fly / Fall / Dive (clip Fall, #40) / Land (→Idle tự động) / Die.
     /// Chạm đất từ trên không → Land rồi để controller tự sang Idle (không Play Idle đè).
     /// </summary>
     [RequireComponent(typeof(PlayerLauncher), typeof(PlayerGroundSensor), typeof(PlayerLife))]
@@ -19,6 +19,7 @@ namespace Poinpy.Gameplay
         private static readonly int Fly = Animator.StringToHash("Fly");
         private static readonly int Fall = Animator.StringToHash("Fall");
         private static readonly int Land = Animator.StringToHash("Land");
+        private static readonly int Dive = Animator.StringToHash("Dive");
         private static readonly int Die = Animator.StringToHash("Die");
 
         [SerializeField] private Animator animator;
@@ -29,6 +30,7 @@ namespace Poinpy.Gameplay
         private PlayerLauncher launcher;
         private PlayerGroundSensor ground;
         private PlayerLife life;
+        private PlayerDive dive;
         private Rigidbody2D rb;
 
         private int current;
@@ -41,6 +43,7 @@ namespace Poinpy.Gameplay
             launcher = GetComponent<PlayerLauncher>();
             ground = GetComponent<PlayerGroundSensor>();
             life = GetComponent<PlayerLife>();
+            dive = GetComponent<PlayerDive>();
             rb = GetComponent<Rigidbody2D>();
             if (animator == null) animator = GetComponentInChildren<Animator>();
             if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
@@ -101,9 +104,14 @@ namespace Poinpy.Gameplay
                 if (landPending)
                 {
                     landPending = false;
+            if (dive != null && dive.IsDiving)
+            {
+                if (current != Dive) Play(Dive);
+                return;
+            }
                     Play(Land);
                 }
-                else if (current == Aim || current == Fly || current == Fall || current == Launch || current == Die)
+                else if (current == Aim || current == Fly || current == Fall || current == Dive || current == Launch || current == Die)
                 {
                     Play(Idle);
                 }

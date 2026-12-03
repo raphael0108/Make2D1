@@ -1,4 +1,5 @@
 using System;
+using UnityEngine.Serialization;
 
 namespace Poinpy.Core
 {
@@ -9,15 +10,16 @@ namespace Poinpy.Core
         public Rarity rarity;
         public float coinBonus;
         public float launchForceBonus;
-        public int extraAirLaunches;
+        [FormerlySerializedAs("extraAirLaunches")]
+        public int extraLaunches;
         public int shieldsPerStage;
 
-        public SkinRarityBuff(Rarity rarity, float coinBonus, float launchForceBonus, int extraAirLaunches, int shieldsPerStage)
+        public SkinRarityBuff(Rarity rarity, float coinBonus, float launchForceBonus, int extraLaunches, int shieldsPerStage)
         {
             this.rarity = rarity;
             this.coinBonus = coinBonus;
             this.launchForceBonus = launchForceBonus;
-            this.extraAirLaunches = extraAirLaunches;
+            this.extraLaunches = extraLaunches;
             this.shieldsPerStage = shieldsPerStage;
         }
     }

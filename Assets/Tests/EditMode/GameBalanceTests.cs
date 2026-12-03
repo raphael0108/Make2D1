@@ -18,10 +18,14 @@ namespace Poinpy.Tests
         [Test]
         public void Launch_MatchesGdd()
         {
-            Assert.AreEqual(2, balance.maxAirLaunches);
+            Assert.AreEqual(2, balance.maxLaunches);
             Assert.AreEqual(7f, balance.maxLaunchHeight);
             Assert.AreEqual(1.5f, balance.minLaunchHeight);
-            Assert.IsFalse(balance.groundLaunchConsumesCharge);
+            Assert.IsTrue(balance.groundLaunchConsumesCharge, "phóng từ đất trừ lượt (#39)");
+            Assert.AreEqual(0.2f, balance.tapMaxDuration);
+            Assert.AreEqual(25f, balance.diveSpeed);
+            Assert.AreEqual(2, balance.MaxLaunchesFor(Rarity.Common));
+            Assert.AreEqual(3, balance.MaxLaunchesFor(Rarity.Legendary), "Legendary +1 lượt");
             Assert.AreEqual(3f, balance.maxDragDistance);
             Assert.AreEqual(0.2f, balance.aimSlowMoScale);
             Assert.AreEqual(0.5f, balance.landingNormalThreshold);
@@ -128,7 +132,7 @@ namespace Poinpy.Tests
             var buff = balance.GetSkinBuff(rarity);
             Assert.AreEqual(coin, buff.coinBonus, 0.0001f);
             Assert.AreEqual(force, buff.launchForceBonus, 0.0001f);
-            Assert.AreEqual(launches, buff.extraAirLaunches);
+            Assert.AreEqual(launches, buff.extraLaunches);
             Assert.AreEqual(shields, buff.shieldsPerStage);
         }
 

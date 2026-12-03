@@ -65,6 +65,7 @@ namespace Poinpy.Editor.Art
             new StateDef("Launch", "Jump", "Fly"),
             new StateDef("Fly", "Fly"),
             new StateDef("Fall", "Fall"),
+            new StateDef("Dive", "Fall"), // Dậm xuống (GDD §10 #40) dùng chung clip Fall
             new StateDef("Land", "Land", "Idle"),
             new StateDef("Hurt", "Hurt"),
             new StateDef("Die", "Die"),
@@ -281,9 +282,11 @@ namespace Poinpy.Editor.Art
             else aoc.runtimeAnimatorController = controller;
 
             var list = new List<KeyValuePair<AnimationClip, AnimationClip>>();
+            var seen = new HashSet<AnimationClip>();
             foreach (var def in group.States)
             {
                 if (!baseClips.TryGetValue(def.Action, out var original)) continue;
+                if (!seen.Add(original)) continue; // nhiều state dùng chung 1 clip (Fall/Dive) → override 1 lần
                 if (characterClips.TryGetValue(def.Action, out var replacement))
                     list.Add(new KeyValuePair<AnimationClip, AnimationClip>(original, replacement));
                 else
