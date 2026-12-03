@@ -9,7 +9,7 @@ namespace Poinpy.Editor.Chunks
 {
     /// <summary>
     /// Menu <c>Poinpy/Build/Starter Chunks</c>: ghi bộ chunk khởi đầu (<see cref="StarterChunkLibrary"/>) thành prefab trong
-    /// <see cref="ChunkBaker.PrefabDir"/> rồi Bake. Prefab đã có thì GIỮ NGUYÊN (không ghi đè chỉnh tay).
+    /// <see cref="ChunkBaker.PrefabDir"/> rồi Bake. Prefab đã có thì GIỮ NGUYÊN (không ghi đè chỉnh tay), trừ khi nó không còn hợp lệ.
     /// </summary>
     public static class StarterChunkBuilder
     {
@@ -21,7 +21,7 @@ namespace Poinpy.Editor.Chunks
             foreach (var def in StarterChunkLibrary.Build())
             {
                 var path = $"{ChunkBaker.PrefabDir}/{def.Id}.prefab";
-                if (!File.Exists(path))
+                if (!File.Exists(path) || IsStale(path))
                 {
                     WritePrefab(def, path);
                     created++;
@@ -29,8 +29,26 @@ namespace Poinpy.Editor.Chunks
                 Object.DestroyImmediate(def);
             }
             AssetDatabase.Refresh();
-            Debug.Log($"[StarterChunkBuilder] Tạo {created} prefab chunk mới (prefab đã có được giữ nguyên).");
+            Debug.Log($"[StarterChunkBuilder] Ghi {created} prefab chunk (mới hoặc cũ không hợp lệ; còn lại giữ nguyên).");
             ChunkBaker.BakeAll();
+        }
+
+        /// <summary>Prefab cũ vi phạm luật chunk hiện tại (vd khe hẹp 1 ô) → ghi đè bằng bản thư viện đã sửa (giữ GUID).</summary>
+        private static bool IsStale(string path)
+        {
+            var root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                var temp = ScriptableObject.CreateInstance<ChunkDefinition>();
+                var errors = ChunkBaker.Read(root, temp);
+                errors.AddRange(temp.Validate(-5, 4));
+                Object.DestroyImmediate(temp);
+                return errors.Count > 0;
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
         }
 
         /// <summary>Ghi <paramref name="def"/> thành prefab: Grid + tilemap Ground (tile Khu Vườn) + marker con.</summary>

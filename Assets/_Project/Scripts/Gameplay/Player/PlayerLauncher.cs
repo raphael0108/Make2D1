@@ -27,6 +27,7 @@ namespace Poinpy.Gameplay
         private PlayerDive dive;
         private GameBalance balance;
         private Camera cam;
+        private readonly IdleTimer stuckTimer = new IdleTimer();
 
         /// <summary>Ngón/chuột đang nhấn (chưa chắc đã ngắm).</summary>
         private int pointerId = NoPointer;
@@ -125,6 +126,22 @@ namespace Poinpy.Gameplay
             CancelAim();
             ground.ResetState();
             Charges.RefillAll();
+        }
+
+        /// <summary>
+        /// Cứu kẹt (anti-softlock): hết lượt, không đáp được, gần như đứng yên đủ lâu → cấp lượt phóng cứu hộ.
+        /// Lượt phóng 0 + trên không + đứng yên chỉ xảy ra khi kẹt (đỉnh quỹ đạo chỉ dưới 1 khung vật lý).
+        /// </summary>
+        private void FixedUpdate()
+        {
+            if (balance == null) return;
+            var stuck = !life.IsDead && !ground.IsGrounded && !Charges.HasCharge
+                && rb.velocity.sqrMagnitude <= balance.rescueMaxSpeed * balance.rescueMaxSpeed;
+            if (!stuckTimer.Tick(Time.fixedDeltaTime, stuck, balance.rescueIdleSeconds)) return;
+
+            stuckTimer.Reset();
+            Charges.Refill(balance.rescueCharges);
+            Debug.Log($"[PlayerLauncher] Cứu kẹt: cấp {balance.rescueCharges} lượt phóng tại {rb.position}.");
         }
 
         private void Update()
@@ -272,6 +289,14 @@ namespace Poinpy.Gameplay
             if (dive == null || ground.IsGrounded) return;
             CancelAim();
             dive.TryDive();
+        }
+
+        /// <summary>Phóng theo vector kéo (units) như khi thả tay; dùng cho test/AI. false nếu không được phóng.</summary>
+        public bool TryLaunch(Vector2 drag)
+        {
+            if (balance == null || !CanLaunch) return false;
+            Launch(drag);
+            return true;
         }
 
         private void Launch(Vector2 drag)

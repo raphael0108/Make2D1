@@ -7,7 +7,7 @@ namespace Poinpy.Editor.Chunks
     /// <summary>
     /// Bộ chunk khởi đầu (16) mô tả bằng code, theo các mẫu hàng của builder Phase 1 (hàng so le, hàng nảy tường có tấm chắn,
     /// hàng checkpoint rộng, hàng đỉnh + Portal). Chỉ là điểm xuất phát: <see cref="StarterChunkBuilder"/> ghi thành prefab,
-    /// người dùng sửa tay prefab rồi Bake. Lòng màn x −5..4; mặt đáp = y hàng + 1; Slot/Coin ghi theo ô chứa đối tượng.
+    /// người dùng sửa tay prefab rồi Bake. Lòng màn x −5..4; khe giữa tường/platform cùng hàng phải 0 hoặc ≥ 2 ô (NarrowGapFinder); mặt đáp = y hàng + 1; Slot/Coin ghi theo ô chứa đối tượng.
     /// Hình chunk nảy tường (W_*) cần người dùng chỉnh tay sau khi thử.
     /// </summary>
     public static class StarterChunkLibrary
@@ -28,19 +28,19 @@ namespace Poinpy.Editor.Chunks
                     .Slot(-4, 2).Slot(2, 6).Air(0, 4).Coin(-3, 3),
                 new Spec("N_Stagger_R", ChunkRole.Normal, 8, 1).Row(1, 0, R).Row(5, L, -1)
                     .Slot(2, 2).Slot(-3, 6).Air(0, 4).Coin(1, 3),
-                new Spec("N_Wide", ChunkRole.Normal, 8, 1).Row(1, -4, 3).Row(5, -3, 2)
+                new Spec("N_Wide", ChunkRole.Normal, 8, 1).Row(1, L, 2).Row(5, -3, 2)
                     .Slot(-2, 2).Slot(1, 6).Air(0, 4),
                 new Spec("N_Steps", ChunkRole.Normal, 8, 2).Row(1, L, -3).Row(3, -1, 1).Row(5, 3, R)
                     .Slot(-4, 2).Slot(0, 4).Slot(3, 6).Air(2, 3),
-                new Spec("N_Islands", ChunkRole.Normal, 8, 2).Row(1, -4, -2).Row(1, 1, 3).Row(5, -3, -1).Row(5, 2, R)
+                new Spec("N_Islands", ChunkRole.Normal, 8, 2).Row(1, L, -2).Row(1, 1, R).Row(5, -3, -1).Row(5, 2, R)
                     .Slot(-3, 2).Slot(2, 2).Slot(-2, 6).Slot(3, 6),
-                new Spec("N_Narrow", ChunkRole.Normal, 8, 3).Row(1, -1, 0).Row(5, 2, 3)
+                new Spec("N_Narrow", ChunkRole.Normal, 8, 3).Row(1, -1, 0).Row(5, 2, R)
                     .Air(-1, 3).Air(2, 4).Coin(0, 3),
                 new Spec("N_Zigzag", ChunkRole.Normal, 8, 3).Row(1, L, -3).Row(5, -1, 0).Row(5, 3, R)
                     .Slot(-4, 2).Slot(-1, 6).Slot(4, 6).Air(1, 3),
 
                 // ---- Normal cao 10 ----
-                new Spec("N_Tall", ChunkRole.Normal, 10, 2).Row(1, L, -2).Row(4, 1, R).Row(8, -4, -1)
+                new Spec("N_Tall", ChunkRole.Normal, 10, 2).Row(1, L, -2).Row(4, 1, R).Row(8, L, -1)
                     .Slot(-4, 2).Slot(2, 5).Slot(-3, 9).Air(0, 6),
 
                 // ---- Nảy tường (cao 10: hàng thấp một bên, tấm chắn ngay phía trên, hàng cao bên đối diện) ----
@@ -57,11 +57,11 @@ namespace Poinpy.Editor.Chunks
                 // ---- Checkpoint (cao 8) ----
                 new Spec("Checkpoint_Wide", ChunkRole.Checkpoint, 8, 1).Row(1, L, R).Row(5, -3, 2)
                     .Marker(MarkerKind.Checkpoint, 0, 2).Slot(-2, 6),
-                new Spec("Checkpoint_Split", ChunkRole.Checkpoint, 8, 1).Row(1, -4, 3).Row(5, L, -2).Row(5, 1, R)
+                new Spec("Checkpoint_Split", ChunkRole.Checkpoint, 8, 1).Row(1, L, 2).Row(5, L, -2).Row(5, 1, R)
                     .Marker(MarkerKind.Checkpoint, 0, 2).Slot(2, 6),
 
                 // ---- Top (cao 8, Portal đứng trên hàng y5) ----
-                new Spec("Top_Wide", ChunkRole.Top, 8, 1).Row(1, -4, 3).Row(5, L, R)
+                new Spec("Top_Wide", ChunkRole.Top, 8, 1).Row(1, L, 2).Row(5, L, R)
                     .Marker(MarkerKind.Portal, 0, 6).Slot(-3, 2),
                 new Spec("Top_Narrow", ChunkRole.Top, 8, 1).Row(1, L, R).Row(5, -3, 2)
                     .Marker(MarkerKind.Portal, 0, 6).Slot(3, 2),

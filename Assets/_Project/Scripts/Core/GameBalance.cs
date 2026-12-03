@@ -34,6 +34,20 @@ namespace Poinpy.Core
         public float landingMaxVerticalSpeed = 0.05f;
         [Tooltip("Đáy collider player phải ≥ mặt tiếp xúc − sai số này (units); chặn tính là đáp khi đang ở giữa thân platform lúc bay xuyên (#36).")]
         public float landingSurfaceTolerance = 0.05f;
+        [Header("Đáp khi nằm yên & cứu kẹt")]
+        [Tooltip("Đáp khi nằm yên (kể cả tiếp xúc ở góc): tốc độ tối đa (u/s) coi là đứng yên.")]
+        public float restLandingMaxSpeed = 0.1f;
+        [Tooltip("Đứng yên + Ground ngay dưới chân liên tục ≥ N giây thì tính là đáp (hồi đầy lượt + reset combo).")]
+        public float restLandingSeconds = 0.1f;
+        [Tooltip("Khoảng dò Ground dưới đáy collider (units) cho nhận đáp khi nằm yên.")]
+        public float restProbeDistance = 0.08f;
+        [Tooltip("Cứu kẹt: hết lượt phóng, không đáp được, tốc độ < ngưỡng này (u/s) liên tục đủ thời gian → cho lượt cứu hộ.")]
+        public float rescueMaxSpeed = 0.15f;
+        [Tooltip("Cứu kẹt: số giây kẹt liên tục trước khi cấp lượt cứu hộ.")]
+        public float rescueIdleSeconds = 0.75f;
+        [Tooltip("Cứu kẹt: số lượt phóng cấp mỗi lần.")]
+        public int rescueCharges = 1;
+
         [Tooltip("Nảy tường: vận tốc ngang mới = −vận tốc ngang cũ × hệ số này; vận tốc dọc giữ nguyên (#33).")]
         public float wallBounceFactor = 0.6f;
         [Tooltip("Pháp tuyến va chạm y > ngưỡng = đáp từ trên → quái chết (#15).")]

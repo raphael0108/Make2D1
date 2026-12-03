@@ -59,3 +59,7 @@
 ## 2026-12-04 – Sửa lỗi 2b (NRE khi vào Game) + PlayMode tests
 - Gốc lỗi: `PlayerLauncher` tạo `Charges`/đăng ký event trong `Start`, còn `RunDirector.Start` gọi `ResetForStage()` trước đó (thứ tự Start không đảm bảo) → NRE. Chuyển khởi tạo sang `Awake`; rà `PlayerLife`/`RespawnService`/`StageSession`/`GameCameraRig`: đã khởi tạo ở Awake, không cùng lỗi.
 - Thêm `Poinpy.Tests.PlayMode` (smoke Boot→Hub→Game 3s + ép Portal 4 lần tới RunComplete, fail nếu có Error/Exception; sao lưu/khôi phục `save.json`). Đã xác nhận test fail khi hoàn nguyên fix. CLAUDE.md ghi lệnh chạy EditMode + PlayMode. 342 EditMode + 2 PlayMode pass.
+
+## 2026-12-04 – Sửa lỗi kẹt cứng 2b (test tay) + UI HUD
+- Sinh màn: `NarrowGapFinder` – cấm khe hở đúng 1 ô giữa tường–platform / platform–platform cùng hàng (khe phải 0 hoặc ≥ 2); vào `StageLayoutValidator` + `ChunkDefinition.Validate`; sửa 6 chunk khởi đầu (N_Wide, N_Islands, N_Narrow, N_Tall, Checkpoint_Split, Top_Wide), `StarterChunkBuilder` tự ghi đè prefab cũ không còn hợp lệ.
+- Đáp khi nằm yên (`PlayerGroundSensor`: đứng yên + Ground dưới chân ≥ 0.1s, kể cả tiếp xúc góc) và cứu kẹt (`PlayerLauncher`: 0 lượt + không đáp + đứng yên ≥ 0.75s → +1 lượt); thông số trong `GameBalance`. PlayMode test khe V dốc đứng. Thanh độ cao: viền sáng + nền tối + phần đầy vàng, rộng 52px, lệch vào trong; HUD có nền đục (canvas order 100). 348 EditMode + 3 PlayMode pass.

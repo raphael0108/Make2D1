@@ -23,6 +23,7 @@ namespace Poinpy.Run
 
             CheckStartAndPortal(layout, rules, errors);
             CheckSurfaceGaps(layout, rules, errors);
+            CheckNarrowGaps(layout, errors);
             CheckCheckpoints(layout, rules, errors);
             CheckWallBounce(layout, rules, errors);
             CheckSpawns(layout, rules, errors);
@@ -70,6 +71,15 @@ namespace Poinpy.Run
                     errors.Add($"{Where(layout)} khoảng trống {top - previous.Value} (từ mặt y={previous} tới y={top}) > maxPlatformGap {rules.MaxPlatformGap}.");
                 previous = top;
             }
+        }
+
+        /// <summary>Không có khe hở đúng 1 ô giữa tường và platform, hoặc giữa hai platform cùng hàng (player kẹt tại góc).</summary>
+        private static void CheckNarrowGaps(StageLayout layout, List<string> errors)
+        {
+            var gaps = NarrowGapFinder.Find(layout.IsSolid, layout.WallLeftX, layout.WallRightX, 0, layout.TotalHeight - 1);
+            if (gaps.Count == 0) return;
+            var sample = string.Join(", ", gaps.Take(3));
+            errors.Add($"{Where(layout)} có {gaps.Count} ô nằm trong khe hẹp 1 ô giữa hai vật đặc (vd {sample}); khe phải là 0 hoặc ≥ {NarrowGapFinder.MinGapCells} ô.");
         }
 
         private static void CheckCheckpoints(StageLayout layout, GenerationRules rules, List<string> errors)

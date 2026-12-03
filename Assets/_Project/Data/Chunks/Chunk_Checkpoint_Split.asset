@@ -21,6 +21,9 @@ MonoBehaviour:
   height: 8
   requiresWallBounce: 0
   cells:
+  - x: -5
+    y: 1
+    kind: 2
   - x: -4
     y: 1
     kind: 2
@@ -40,9 +43,6 @@ MonoBehaviour:
     y: 1
     kind: 2
   - x: 2
-    y: 1
-    kind: 2
-  - x: 3
     y: 1
     kind: 2
   - x: -5

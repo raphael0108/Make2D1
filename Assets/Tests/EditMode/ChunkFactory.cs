@@ -99,7 +99,7 @@ namespace Poinpy.Tests
         public ChunkDefinition Top(string id = "Top", StageMask stages = StageMask.All, int biomeMask = 0)
         {
             var c = Make(id, ChunkRole.Top, 8, 1, stages, biomeMask);
-            Row(c, 1, -4, 3);
+            Row(c, 1, MinX, 2);
             Row(c, 5, MinX, MaxX);
             Marker(c, MarkerKind.Portal, 0, 6);
             return c;

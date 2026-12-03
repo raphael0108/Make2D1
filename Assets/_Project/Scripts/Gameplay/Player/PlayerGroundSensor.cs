@@ -23,6 +23,11 @@ namespace Poinpy.Gameplay
         private float normalThreshold = 0.5f;
         private float maxVerticalSpeed = 0.05f;
         private float surfaceTolerance = 0.05f;
+        private float restMaxSpeed = 0.1f;
+        private float restSeconds = 0.1f;
+        private float restProbe = 0.08f;
+        private readonly IdleTimer restTimer = new IdleTimer();
+        private readonly RaycastHit2D[] castHits = new RaycastHit2D[4];
 
         public bool IsGrounded { get; private set; }
         public LayerMask GroundMask => groundMask;
@@ -45,12 +50,16 @@ namespace Poinpy.Gameplay
             normalThreshold = balance.landingNormalThreshold;
             maxVerticalSpeed = balance.landingMaxVerticalSpeed;
             surfaceTolerance = balance.landingSurfaceTolerance;
+            restMaxSpeed = balance.restLandingMaxSpeed;
+            restSeconds = balance.restLandingSeconds;
+            restProbe = balance.restProbeDistance;
         }
 
         public void SuppressAfterLaunch()
         {
             ignoreUntil = Time.time + graceAfterLaunch;
             IsGrounded = false;
+            restTimer.Reset();
         }
 
         /// <summary>Đặt lại trạng thái (hồi sinh/teleport) mà không bắn <see cref="Landed"/>.</summary>
@@ -58,13 +67,36 @@ namespace Poinpy.Gameplay
         {
             IsGrounded = false;
             ignoreUntil = 0f;
+            restTimer.Reset();
         }
 
         private void FixedUpdate()
         {
             var was = IsGrounded;
-            IsGrounded = Time.time >= ignoreUntil && rb.simulated && CheckContacts();
+            var active = Time.time >= ignoreUntil && rb.simulated;
+            IsGrounded = active && (CheckContacts() || CheckResting());
             if (IsGrounded && !was) Landed?.Invoke();
+        }
+
+        /// <summary>
+        /// Nằm yên trên Ground (kể cả chỉ tựa góc platform + tường, pháp tuyến nghiêng nên <see cref="CheckContacts"/> không nhận):
+        /// tốc độ rất nhỏ và có Ground ngay dưới đáy collider liên tục ≥ restLandingSeconds.
+        /// </summary>
+        private bool CheckResting()
+        {
+            var still = rb.velocity.sqrMagnitude <= restMaxSpeed * restMaxSpeed;
+            return restTimer.Tick(Time.fixedDeltaTime, still && GroundBelowFeet(), restSeconds);
+        }
+
+        private bool GroundBelowFeet()
+        {
+            if (bodyCollider == null) return false;
+            if (bodyCollider.Cast(Vector2.down, filter, castHits, restProbe) > 0) return true;
+            var count = rb.GetContacts(filter, contacts);
+            var feetY = bodyCollider.bounds.min.y;
+            for (var i = 0; i < count; i++)
+                if (contacts[i].point.y <= feetY + surfaceTolerance) return true;
+            return false;
         }
 
         private bool CheckContacts()

@@ -105,6 +105,10 @@ namespace Poinpy.Run
             }
             if (HighestSurfaceTop < 0) errors.Add($"[{id}] không có mặt đáp nào.");
 
+            var gaps = NarrowGapFinder.Find(p => solid.Contains(p) || p.x == minX - 1 || p.x == maxX + 1, minX - 1, maxX + 1, 0, height - 1);
+            if (gaps.Count > 0)
+                errors.Add($"[{id}] khe hẹp 1 ô giữa tường/platform tại {gaps[0]} (+{gaps.Count - 1} ô); khe phải là 0 hoặc ≥ {NarrowGapFinder.MinGapCells} ô.");
+
             foreach (var m in markers)
             {
                 var cell = m.cell;

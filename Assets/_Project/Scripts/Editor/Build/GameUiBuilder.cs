@@ -19,6 +19,10 @@ namespace Poinpy.Editor.Build
     {
         private const string UiRootName = "GameUI";
         private const string FlowRootName = "GameFlow";
+        /// <summary>HUD luôn trên mọi thứ: canvas Overlay vẽ sau toàn bộ sprite thế giới; số lớn để cũng thắng canvas khác.</summary>
+        private const int HudSortingOrder = 100;
+        /// <summary>Nền gần như đục sau chữ HUD (đọc được trên mọi props/nền).</summary>
+        private static readonly Color HudPlate = new Color(0.08f, 0.05f, 0.18f, 0.92f);
 
         private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
         private static readonly Vector2 ButtonSize = new Vector2(640f, 150f);
@@ -64,7 +68,7 @@ namespace Poinpy.Editor.Build
 
             var roles = SpriteRoles.LoadPaths();
             UiFactory.EnsureEventSystem();
-            var canvas = UiFactory.CreateCanvas(UiRootName, 10);
+            var canvas = UiFactory.CreateCanvas(UiRootName, HudSortingOrder);
             var uiRoot = canvas.transform;
 
             var hud = BuildHud(uiRoot, roles);
@@ -108,6 +112,17 @@ namespace Poinpy.Editor.Build
             UiFactory.Stretch(rt);
             var hud = rt.gameObject.AddComponent<HudView>();
 
+            // Nền đục sau chữ giữa trên: props/hoa phía sau không làm mờ chữ. Vẽ trước chữ (sibling đứng trước).
+            var scorePlate = UiFactory.Panel(rt, "ScorePlate", HudPlate, true);
+            scorePlate.raycastTarget = false;
+            UiFactory.Place(scorePlate.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(560f, 205f));
+            var stagePlate = UiFactory.Panel(rt, "StagePlate", HudPlate, true);
+            stagePlate.raycastTarget = false;
+            UiFactory.Place(stagePlate.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -322f), new Vector2(820f, 76f));
+            var comboPlate = UiFactory.Panel(rt, "ComboPlate", HudPlate, true);
+            comboPlate.raycastTarget = false;
+            UiFactory.Place(comboPlate.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -226f), new Vector2(420f, 90f));
+
             // Điểm: giữa trên.
             var scoreLabel = UiFactory.Text(rt, "ScoreLabel", "hud.score", 40, new Color(1f, 1f, 1f, 0.8f));
             UiFactory.Place(scoreLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(400f, 50f));
@@ -120,7 +135,7 @@ namespace Poinpy.Editor.Build
             UiFactory.Place(combo.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -230f), new Vector2(600f, 90f));
 
             // Coin: trái trên.
-            var coinBox = UiFactory.Panel(rt, "CoinBox", UiFactory.Dim, true);
+            var coinBox = UiFactory.Panel(rt, "CoinBox", HudPlate, true);
             UiFactory.Place(coinBox.rectTransform, new Vector2(0f, 1f), new Vector2(30f, -30f), new Vector2(300f, 110f));
             var coinIcon = UiFactory.Panel(coinBox.transform, "CoinIcon", Color.white, false);
             coinIcon.sprite = UiFactory.Role(roles, "UI_Icon_Coin");
@@ -139,7 +154,7 @@ namespace Poinpy.Editor.Build
             pauseButton.targetGraphic = pauseImage;
 
             // Lượt phóng: trái dưới.
-            var launchBox = UiFactory.Panel(rt, "LaunchBox", UiFactory.Dim, true);
+            var launchBox = UiFactory.Panel(rt, "LaunchBox", HudPlate, true);
             UiFactory.Place(launchBox.rectTransform, new Vector2(0f, 0f), new Vector2(30f, 30f), new Vector2(420f, 110f));
             var launchLabel = UiFactory.Text(launchBox.transform, "LaunchLabel", "hud.launches", 36, new Color(1f, 1f, 1f, 0.85f),
                 TextAlignmentOptions.MidlineLeft);
@@ -158,29 +173,40 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(hud, "scoreText", score);
             EditorSerialized.Set(hud, "coinsText", coins);
             EditorSerialized.Set(hud, "comboText", combo);
+            EditorSerialized.Set(hud, "comboBackdrop", comboPlate.gameObject);
             EditorSerialized.Set(hud, "launchesText", launches);
             EditorSerialized.Set(hud, "pauseButton", pauseButton);
             return hud;
         }
 
+        /// <summary>
+        /// Thanh độ cao: viền sáng + nền tối đục + phần đầy vàng sáng, rộng 44px, lệch vào trong để không đè tường phải
+        /// (tường ≈ 1/13 bề rộng màn ≈ 85px trên canvas 1080).
+        /// </summary>
         private static void BuildHeightBar(Transform parent)
         {
-            var track = UiFactory.Panel(parent, "HeightBar", UiFactory.Dim, true);
-            UiFactory.Place(track.rectTransform, new Vector2(1f, 0.5f), new Vector2(-45f, -60f), new Vector2(26f, 900f));
-            var fillImage = UiFactory.Panel(track.transform, "Fill", new Color(1f, 0.78f, 0.2f), true);
+            var track = UiFactory.Panel(parent, "HeightBar", new Color(1f, 1f, 1f, 0.95f), true);
+            UiFactory.Place(track.rectTransform, new Vector2(1f, 0.5f), new Vector2(-120f, -60f), new Vector2(52f, 900f));
+            var inner = UiFactory.Panel(track.transform, "Inner", new Color(0.07f, 0.05f, 0.16f, 1f), true);
+            inner.raycastTarget = false;
+            UiFactory.Stretch(inner.rectTransform);
+            inner.rectTransform.offsetMin = new Vector2(5f, 5f);
+            inner.rectTransform.offsetMax = new Vector2(-5f, -5f);
+
+            var fillImage = UiFactory.Panel(inner.transform, "Fill", new Color(1f, 0.82f, 0.15f, 1f), true);
             fillImage.raycastTarget = false;
             var fillRt = fillImage.rectTransform;
             fillRt.anchorMin = Vector2.zero;
             fillRt.anchorMax = new Vector2(1f, 0f);
             fillRt.offsetMin = fillRt.offsetMax = Vector2.zero;
 
-            var tick = UiFactory.Panel(track.transform, "TickTemplate", Color.white, false);
+            var tick = UiFactory.Panel(inner.transform, "TickTemplate", new Color(0.35f, 0.9f, 1f, 1f), false);
             tick.raycastTarget = false;
             var tickRt = tick.rectTransform;
             tickRt.anchorMin = new Vector2(0f, 0.5f);
             tickRt.anchorMax = new Vector2(1f, 0.5f);
-            tickRt.offsetMin = new Vector2(-12f, -3f);
-            tickRt.offsetMax = new Vector2(12f, 3f);
+            tickRt.offsetMin = new Vector2(-10f, -4f);
+            tickRt.offsetMax = new Vector2(10f, 4f);
             tick.gameObject.SetActive(false);
 
             var bar = track.gameObject.AddComponent<HeightProgressBar>();

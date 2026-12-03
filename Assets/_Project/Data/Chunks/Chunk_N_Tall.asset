@@ -45,6 +45,9 @@ MonoBehaviour:
   - x: 4
     y: 4
     kind: 2
+  - x: -5
+    y: 8
+    kind: 2
   - x: -4
     y: 8
     kind: 2

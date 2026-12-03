@@ -13,6 +13,8 @@ namespace Poinpy.UI
         [SerializeField] private TMP_Text scoreText;
         [SerializeField] private TMP_Text coinsText;
         [SerializeField] private TMP_Text comboText;
+        [Tooltip("Nền đục sau chữ combo; bật/tắt cùng chữ.")]
+        [SerializeField] private GameObject comboBackdrop;
         [SerializeField] private TMP_Text launchesText;
         [SerializeField] private TMP_Text stageLabelText;
         [SerializeField] private BiomeCatalog catalog;
@@ -70,6 +72,7 @@ namespace Poinpy.UI
             if (comboText == null) return;
             var visible = multiplier > 1f;
             comboText.gameObject.SetActive(visible);
+            if (comboBackdrop != null) comboBackdrop.SetActive(visible);
             if (visible) comboText.text = Localization.Format("hud.combo", multiplier.ToString("0.0#"));
         }
     }

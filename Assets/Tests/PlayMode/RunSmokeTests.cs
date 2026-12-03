@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using NUnit.Framework;
 using Poinpy.Core;
+using Poinpy.Gameplay;
 using Poinpy.Run;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -148,6 +149,54 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsTrue(director.Run.Won, "Qua Portal ải cuối mà run không ở trạng thái thắng.");
             yield return null;
             yield return null;
+            AssertNoErrors();
+        }
+
+        /// <summary>
+        /// Lỗi kẹt cứng (test tay 2b): player nằm yên tựa hai mặt dốc đứng (pháp tuyến y < ngưỡng đáp) với 0 lượt.
+        /// Phải được nhận là đáp (nằm yên) hoặc được cấp lượt cứu hộ, rồi phóng thoát ra khỏi khe.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator StuckInSteepWedge_ZeroCharges_RecoversAndEscapes()
+        {
+            yield return EnterGameFromHub();
+
+            var director = Object.FindObjectOfType<RunDirector>();
+            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+
+            var launcher = Object.FindObjectOfType<PlayerLauncher>();
+            var sensor = launcher.GetComponent<PlayerGroundSensor>();
+            var rb = launcher.GetComponent<Rigidbody2D>();
+            var body = launcher.GetComponent<Collider2D>();
+            Assert.Less(body.bounds.size.x, 1.8f, "Collider player quá rộng để kẹt trong khe thử.");
+
+            // Khe chữ V hẹp ngoài vùng chơi: đáy phẳng 0.2, miệng rộng 2 ở cao 4 → mặt dốc ≈ 73°, pháp tuyến y ≈ 0.3 < 0.5.
+            var layer = 0;
+            while (((1 << layer) & sensor.GroundMask.value) == 0) layer++;
+            var origin = new Vector2(60f, rb.position.y + 20f);
+            var pit = new GameObject("TestSteepWedge") { layer = layer };
+            pit.transform.position = origin;
+            var poly = pit.AddComponent<PolygonCollider2D>();
+            poly.points = new[]
+            {
+                new Vector2(-3f, 4f), new Vector2(-1f, 4f), new Vector2(-0.1f, 0f), new Vector2(0.1f, 0f),
+                new Vector2(1f, 4f), new Vector2(3f, 4f), new Vector2(3f, -1f), new Vector2(-3f, -1f),
+            };
+
+            rb.position = origin + new Vector2(0f, 6f);
+            rb.velocity = Vector2.zero;
+            while (launcher.Charges.TryConsume()) { }
+            Assert.AreEqual(0, launcher.Charges.Remaining);
+
+            yield return WaitUntil(() => launcher.Charges.Remaining > 0, "kẹt trong khe mà không được hồi/cấp lượt phóng.");
+            var restY = rb.position.y;
+            Assert.Less(restY, origin.y + 4f, "Player không nằm trong khe.");
+
+            Assert.IsTrue(launcher.TryLaunch(new Vector2(0f, 3f)), "Có lượt nhưng không phóng được.");
+            yield return new WaitForSeconds(0.6f);
+            Assert.Greater(rb.position.y, restY + 1.5f, "Phóng xong vẫn không thoát khỏi khe.");
+
+            Object.Destroy(pit);
             AssertNoErrors();
         }
     }

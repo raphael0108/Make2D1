@@ -33,6 +33,9 @@ MonoBehaviour:
   - x: 3
     y: 5
     kind: 2
+  - x: 4
+    y: 5
+    kind: 2
   markers:
   - kind: 0
     cell: {x: -1, y: 3}
