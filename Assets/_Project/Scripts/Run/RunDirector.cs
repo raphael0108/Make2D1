@@ -44,6 +44,7 @@ namespace Poinpy.Run
         public StageFraming Framing { get; private set; }
         /// <summary>Đang fade/dựng ải: không Pause, không chết.</summary>
         public bool Transitioning { get; private set; }
+        public int BiomeCount => catalog != null ? catalog.Count : 1;
 
         /// <summary>Qua Portal ải cuối (<see cref="RunState.Won"/> = true). <see cref="GameFlowController"/> chốt thưởng.</summary>
         public event Action RunWon;

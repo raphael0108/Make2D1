@@ -11,22 +11,26 @@ namespace Poinpy.Run
         Paused,
         Reviving,
         GameOver,
+        RunComplete,
     }
 
     /// <summary>
-    /// Điều phối luồng ải Solo: Playing / Paused / Reviving / GameOver (GDD §7). Đóng băng game qua
+    /// Điều phối luồng Solo: Playing / Paused / Reviving / GameOver / RunComplete (GDD §7). Đóng băng game qua
     /// <see cref="TimeScaleService"/>; đếm ngược hồi sinh và quảng cáo dùng thời gian thật.
-    /// Mọi lối kết thúc ải chốt coin đúng một lần theo #22 qua <see cref="RunRewards"/>.
+    /// Thưởng chốt đúng một lần trên TỔNG run qua <see cref="RunSettlement"/>: thắng (#21 ×2 + Huy hiệu) khi
+    /// <see cref="RunDirector"/> báo qua Portal ải cuối; mọi lối thoát khác theo #22. Quảng cáo hồi sinh tính theo ải.
     /// </summary>
     public class GameFlowController : MonoBehaviour
     {
         [SerializeField] private PlayerLife life;
         [SerializeField] private RespawnService respawn;
         [SerializeField] private StageSession session;
+        [SerializeField] private RunDirector director;
         [SerializeField] private HudView hud;
         [SerializeField] private PausePanel pausePanel;
         [SerializeField] private RevivePanel revivePanel;
         [SerializeField] private GameOverPanel gameOverPanel;
+        [SerializeField] private RunCompletePanel runCompletePanel;
         [SerializeField] private FakeRewardedAd ads;
 
         private readonly RunRewards rewards = new RunRewards();
@@ -60,6 +64,13 @@ namespace Poinpy.Run
             revivePanel.HomeClicked += GoHome;
             gameOverPanel.RestartClicked += Restart;
             gameOverPanel.HomeClicked += GoHome;
+            if (runCompletePanel != null)
+            {
+                runCompletePanel.RestartClicked += Restart;
+                runCompletePanel.HomeClicked += GoHome;
+            }
+            if (director != null) director.RunWon += OnRunWon;
+            GameEvents.StageStarted += OnStageStarted;
         }
 
         private void OnDisable()
@@ -74,6 +85,13 @@ namespace Poinpy.Run
             revivePanel.HomeClicked -= GoHome;
             gameOverPanel.RestartClicked -= Restart;
             gameOverPanel.HomeClicked -= GoHome;
+            if (runCompletePanel != null)
+            {
+                runCompletePanel.RestartClicked -= Restart;
+                runCompletePanel.HomeClicked -= GoHome;
+            }
+            if (director != null) director.RunWon -= OnRunWon;
+            GameEvents.StageStarted -= OnStageStarted;
         }
 
         private void OnDestroy()
@@ -97,10 +115,13 @@ namespace Poinpy.Run
         private void LateUpdate()
         {
             var visible = (pausePanel.gameObject.activeSelf ? 1 : 0) + (revivePanel.gameObject.activeSelf ? 1 : 0)
-                          + (gameOverPanel.gameObject.activeSelf ? 1 : 0);
+                          + (gameOverPanel.gameObject.activeSelf ? 1 : 0)
+                          + (runCompletePanel != null && runCompletePanel.gameObject.activeSelf ? 1 : 0);
             if (visible > 1) Debug.LogError($"[GameFlow] {visible} panel đang hiện cùng lúc (trạng thái {State}) – chỉ được một.", this);
         }
 #endif
+
+        private bool Transitioning => director != null && director.Transitioning;
 
         /// <summary>Mỗi trạng thái chỉ hiện đúng một panel (Playing = không panel). Gọi sau mỗi lần đổi <see cref="State"/>.</summary>
         private void ApplyPanels()
@@ -108,7 +129,8 @@ namespace Poinpy.Run
             SetActive(pausePanel.gameObject, State == GameFlowState.Paused);
             SetActive(revivePanel.gameObject, State == GameFlowState.Reviving);
             SetActive(gameOverPanel.gameObject, State == GameFlowState.GameOver);
-            hud.SetInteractable(State == GameFlowState.Playing); // Pause/Hồi sinh/Game Over: nút Pause HUD không bấm được
+            if (runCompletePanel != null) SetActive(runCompletePanel.gameObject, State == GameFlowState.RunComplete);
+            hud.SetInteractable(State == GameFlowState.Playing); // panel đang mở: nút Pause HUD không bấm được
         }
 
         private static void SetActive(GameObject go, bool active)
@@ -116,11 +138,14 @@ namespace Poinpy.Run
             if (go.activeSelf != active) go.SetActive(active);
         }
 
+        /// <summary>Ải mới: quảng cáo hồi sinh dùng lại được (adRevivesPerStage tính theo ải, PHASE2_PLAN §4.2).</summary>
+        private void OnStageStarted(int index, int total, StageType type, int biome) => adRevivesUsed = 0;
+
         // ---------- Pause ----------
 
         private void Pause()
         {
-            if (State != GameFlowState.Playing) return;
+            if (State != GameFlowState.Playing || Transitioning) return;
             State = GameFlowState.Paused;
             TimeScaleService.SetPaused(true);
             ApplyPanels();
@@ -184,40 +209,85 @@ namespace Poinpy.Run
             life.RespawnAt(respawn.Point, balance != null ? balance.reviveInvulnerableSeconds : 2f);
         }
 
-        // ---------- Game Over / rời ải ----------
+        // ---------- Thắng run ----------
+
+        private void OnRunWon()
+        {
+            if (State == GameFlowState.GameOver || State == GameFlowState.RunComplete) return;
+            State = GameFlowState.RunComplete;
+            TimeScaleService.ClearSlowMo();
+            TimeScaleService.SetPaused(true);
+            Settle(out var coins, out var badges);
+            ApplyPanels();
+            if (runCompletePanel != null) runCompletePanel.Show(session.RunDisplayScore, coins, badges);
+            else Leave(SceneId.Hub); // scene cũ chưa có panel: về sảnh, thưởng đã chốt
+        }
+
+        // ---------- Game Over / rời run ----------
 
         private void ShowGameOver()
         {
             if (State == GameFlowState.GameOver) return;
             State = GameFlowState.GameOver;
-            var coins = SettleCoins();
+            Settle(out var coins, out _);
             ApplyPanels();
-            gameOverPanel.Show(session.Score.DisplayScore, coins);
+            gameOverPanel.Show(session.RunDisplayScore, coins);
         }
 
-        private void Restart() => Leave(SceneId.Game);
+        /// <summary>
+        /// Chơi lại: thua/thoát giữa chừng → cả run, cùng biome, seed mới (Q11); sau khi thắng → run mới chọn biome theo #28.
+        /// </summary>
+        private void Restart()
+        {
+            var run = director != null ? director.Run : null;
+            var sameBiome = run != null && !run.Won ? run.BiomeIndex : (int?)null;
+            Leave(SceneId.Game, () => RunLauncher.Begin(balance, biomeIndex: sameBiome));
+        }
 
         private void GoHome() => Leave(SceneId.Hub);
 
-        private void Leave(SceneId target)
+        private void Leave(SceneId target, System.Action beforeLoad = null)
         {
-            SettleCoins();
+            Settle(out _, out _);
             TimeScaleService.SetPaused(false);
             TimeScaleService.ClearSlowMo();
+            beforeLoad?.Invoke();
             SceneLoader.Load(target);
         }
 
-        /// <summary>Chốt coin (#22) đúng một lần; gọi lại trả về số đã nhận.</summary>
-        private int SettleCoins()
+        /// <summary>Chốt thưởng run đúng một lần; gọi lại trả về số đã nhận.</summary>
+        private void Settle(out int coins, out int badges)
         {
-            if (rewards.Settled) return rewards.CoinsAwarded;
+            coins = rewards.CoinsAwarded;
+            badges = rewards.BadgesAwarded;
+            if (rewards.Settled) return;
 
-            var ppc = balance != null ? balance.pointsPerFruitCoin : 100;
-            if (rewards.TrySettleLoss(session.Coins, session.Score.Total, EquippedSkinCoinBonus(), ppc, out var coins)
-                && SaveSystem.Instance != null)
-                SaveSystem.Instance.AddCoins(coins);
-            return rewards.CoinsAwarded;
+            var run = director != null ? director.Run : null;
+            if (run == null)
+            {
+                // Scene cũ không có RunDirector: chốt #22 trên ải hiện tại như Phase 1.
+                if (rewards.TrySettleLoss(session.Coins, session.Score.Total, EquippedSkinCoinBonus(), PointsPerFruitCoin, out coins)
+                    && SaveSystem.Instance != null)
+                    SaveSystem.Instance.AddCoins(coins);
+                return;
+            }
+
+            if (!run.Won) run.Fail();
+            if (!RunSettlement.TrySettle(rewards, run, session.Coins, session.Score.Total, EquippedSkinCoinBonus(),
+                    PointsPerFruitCoin, balance != null ? balance.fullRunCoinMultiplier : 2f,
+                    balance != null ? balance.badgesPerFullRun : 1, out coins, out badges))
+                return;
+
+            var save = SaveSystem.Instance;
+            if (save == null) return;
+            if (run.Won)
+                save.RecordRunWon(coins, badges,
+                    BiomeProgress.OnRunWon(run.BiomeIndex, save.Data.unlockedBiomeCount, director.BiomeCount));
+            else
+                save.AddCoins(coins);
         }
+
+        private int PointsPerFruitCoin => balance != null ? balance.pointsPerFruitCoin : 100;
 
         /// <summary>Buff coin theo độ hiếm skin đang mặc; không có save/balance (Play thẳng scene Game) → 0.</summary>
         private float EquippedSkinCoinBonus()

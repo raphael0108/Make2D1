@@ -48,7 +48,12 @@ namespace Poinpy.UI
         private void StartSolo()
         {
             soloButton.interactable = false; // chặn bấm đúp khi đang load
-            if (!SceneLoader.Load(SceneId.Game)) soloButton.interactable = true;
+            Run.RunLauncher.Begin(Bootstrap.Balance); // chọn biome theo #28, ghi lastBiomeIndex
+            if (!SceneLoader.Load(SceneId.Game))
+            {
+                Run.RunLauncher.Clear();
+                soloButton.interactable = true;
+            }
         }
     }
 }

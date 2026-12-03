@@ -34,16 +34,21 @@ namespace Poinpy.Run
             return new RunRequest(biome, runSeed);
         }
 
-        /// <summary>Chuẩn bị run kế từ save hiện tại; ghi biome vừa chọn vào save.</summary>
-        public static RunRequest Begin(GameBalance balance, int? debugSeed = null)
+        /// <summary>
+        /// Chuẩn bị run kế từ save hiện tại; ghi biome vừa chọn vào save.
+        /// <paramref name="biomeIndex"/> có giá trị = giữ biome đó (Chơi lại sau khi thua, Q11), không chọn theo #28.
+        /// </summary>
+        public static RunRequest Begin(GameBalance balance, int? debugSeed = null, int? biomeIndex = null)
         {
             var save = SaveSystem.Instance;
             var seed = debugSeed ?? NewSeed();
-            var request = Prepare(
-                save != null ? save.Data.unlockedBiomeCount : 1,
-                save != null ? save.Data.lastBiomeIndex : -1,
-                balance != null ? balance.noRepeatBiomeMinUnlocked : 2,
-                seed);
+            var request = biomeIndex.HasValue
+                ? new RunRequest(biomeIndex.Value, seed)
+                : Prepare(
+                    save != null ? save.Data.unlockedBiomeCount : 1,
+                    save != null ? save.Data.lastBiomeIndex : -1,
+                    balance != null ? balance.noRepeatBiomeMinUnlocked : 2,
+                    seed);
             pending = request;
             if (save != null) save.SetLastBiome(request.BiomeIndex);
             return request;
