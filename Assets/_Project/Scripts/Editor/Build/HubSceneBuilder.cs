@@ -64,9 +64,12 @@ namespace Poinpy.Editor.Build
             pedestalRenderer.color = PedestalColor;
             pedestalRenderer.sortingOrder = 5;
 
-            // Transform nằm ở chân nhân vật (pivot Bottom Center, như prefab Player).
+            // Mặt trên bệ = tâm + nửa chiều cao sprite đã scale. Pivot sprite là Bottom Center nhưng đáy pixel đặc
+            // cao hơn pivot một đoạn tuỳ skin (footOffset) nên HubSkinPreview hạ nhân vật xuống cho chân chạm bệ.
+            var pedestalTopY = pedestal.transform.position.y
+                               + pedestalRenderer.sprite.bounds.size.y * pedestal.transform.localScale.y * 0.5f;
             var root = new GameObject("Poinpy");
-            root.transform.position = new Vector3(0f, -1.5f, 0f);
+            root.transform.position = new Vector3(0f, pedestalTopY, 0f);
             root.transform.localScale = Vector3.one * 3f;
             var sr = root.AddComponent<SpriteRenderer>();
             sr.sortingOrder = 10;
@@ -86,12 +89,14 @@ namespace Poinpy.Editor.Build
                     skinId = skin.skinId,
                     controller = controller,
                     idleSprite = GameplayPrefabBuilder.IdleSprite(skin.skinId),
+                    footOffset = OpaqueBounds.ComputeLocalRect(GameplayPrefabBuilder.IdleSprite(skin.skinId)).yMin,
                 });
             }
 
             var preview = root.AddComponent<HubSkinPreview>();
             EditorSerialized.Set(preview, "spriteRenderer", sr);
             EditorSerialized.Set(preview, "animator", animator);
+            EditorSerialized.SetFloat(preview, "standY", pedestalTopY);
             var so = new SerializedObject(preview);
             var list = so.FindProperty("skins");
             list.arraySize = entries.Count;
@@ -101,11 +106,15 @@ namespace Poinpy.Editor.Build
                 item.FindPropertyRelative("skinId").stringValue = entries[i].skinId;
                 item.FindPropertyRelative("controller").objectReferenceValue = entries[i].controller;
                 item.FindPropertyRelative("idleSprite").objectReferenceValue = entries[i].idleSprite;
+                item.FindPropertyRelative("footOffset").floatValue = entries[i].footOffset;
             }
             so.ApplyModifiedPropertiesWithoutUndo();
 
             // Xem trước khi chưa Play: hiện Idle của skin gốc.
             sr.sprite = GameplayPrefabBuilder.IdleSprite(balance.defaultSkinId);
+            var defaultEntry = entries.Find(e => e.skinId == balance.defaultSkinId) ?? (entries.Count > 0 ? entries[0] : null);
+            if (defaultEntry != null)
+                root.transform.position = new Vector3(0f, pedestalTopY - defaultEntry.footOffset * root.transform.localScale.y, 0f);
             animator.runtimeAnimatorController = entries.Count > 0 ? entries[0].controller : null;
         }
 

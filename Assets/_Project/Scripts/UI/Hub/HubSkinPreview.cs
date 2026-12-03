@@ -13,11 +13,15 @@ namespace Poinpy.UI
             public string skinId;
             public RuntimeAnimatorController controller;
             public Sprite idleSprite;
+            [Tooltip("Khoảng từ pivot (Bottom Center) tới đáy pixel đặc của sprite Idle, units chưa nhân scale.")]
+            public float footOffset;
         }
 
         [SerializeField] private SpriteRenderer spriteRenderer;
         [SerializeField] private Animator animator;
         [SerializeField] private Entry[] skins;
+        [Tooltip("Cao độ mặt trên của bệ (world Y): chân nhân vật đặt đúng ở đây.")]
+        [SerializeField] private float standY;
 
         private void OnEnable()
         {
@@ -37,6 +41,9 @@ namespace Poinpy.UI
             if (entry == null) return;
 
             spriteRenderer.sprite = entry.idleSprite;
+            var position = transform.position;
+            position.y = standY - entry.footOffset * transform.lossyScale.y;
+            transform.position = position;
             if (animator.runtimeAnimatorController != entry.controller) animator.runtimeAnimatorController = entry.controller;
         }
 
