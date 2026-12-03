@@ -63,6 +63,19 @@ namespace Poinpy.Run
                 GameEvents.RaiseScoreChanged(Score.DisplayScore);
         }
 
+        /// <summary>Ải mới: điểm/coin/combo về 0, độ cao tính lại từ vị trí player hiện tại.</summary>
+        public void BeginStage()
+        {
+            var balance = GameContext.Balance;
+            Combo.Reset();
+            Score = new ScoreCalculator(ScoreRules.FromBalance(balance));
+            Coins = 0;
+            if (player != null) startY = player.position.y;
+            GameEvents.RaiseScoreChanged(Score.DisplayScore);
+            GameEvents.RaiseComboChanged(Combo.Count, Combo.Multiplier);
+            GameEvents.RaiseStageCoinsChanged(Coins);
+        }
+
         private void OnLaunched(bool fromGround) => Combo.RegisterLaunch();
 
         private void OnComboBreak() => Combo.Reset();

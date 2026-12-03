@@ -252,6 +252,18 @@ Mỗi phiên: compile 0 lỗi + toàn bộ EditMode test pass (batchmode theo CL
 **Xong khi:** từ Hub chơi liền 4 ải Khu Vườn sinh bằng chunk, qua Portal có fade, thắng nhận coin ×2 + 1 Huy hiệu (đúng số trong save).
 **Test tay:** (1) Portal → fade → ải mới, player ở sàn, lượt đầy, combo 0; (2) chết sau checkpoint hồi đúng chỗ, quảng cáo hồi sinh dùng lại được ở ải sau; (3) thanh tiến độ & nhãn ải đúng; (4) Game Over ở ải 3 → coin theo #22 trên tổng điểm 3 ải; (5) thắng → coin Hub tăng đúng, Huy hiệu +1.
 
+#### Tiến độ phiên 2b (2026-12-04) – DỞ, dừng vì ngữ cảnh chat > 80k; 333 test pass
+**Nhận xét test tay 2a:** ổn (Preview 4 ải, cùng seed cùng chữ ký, item không kẹt, game cũ chơi được).
+**Đã xong (cụm A, đã push):** `GameEvents.StageStarted/PortalReached`; `SaveSystem.RecordRunWon/SetLastBiome`; `PlayerLife.ResetForStage`, `RespawnService.ResetForStage`, `PlayerLauncher.ResetForStage`, `StageSession.BeginStage`, `GameCameraRig.Warp`; `RunLauncher` (+`RunLauncherTests`); `Portal` (MB trigger); `ScreenFader` (MB, fade thời gian thật).
+**Còn lại (theo thứ tự, chưa viết):**
+1. `Portal.prefab` (GameplayPrefabBuilder: sprite + BoxCollider2D trigger + `Portal`); `StageBuilder` gọi `Portal.Configure(biome.portalIdle, portalActive)`; thêm portal vào `PreviewPrefabs()`/`StagePrefabs`.
+2. `RunDirector` (MB): `RunLauncher.TryConsume` (không có → Khu Vườn, seed ngẫu nhiên) → `RunState`; mỗi ải: fade đen → generate (`ChunkPool` + `GenerationRules`, `RunState.StageSeed`) → validator (log đỏ ở Editor/dev) → `StageBuilder.Build` → `PlayerLife/Launcher/RespawnService/StageSession` reset → cập nhật camera bounds (confiner `InvalidateCache`) + KillZone → `GameCameraRig.Warp` → fade sáng → `StageStarted`. `PortalReached` → khoá `InputEnabled`, `RunState.CompleteStage` → ải kế hoặc thắng. Ải 4 tạm như Hybrid (chưa boss), chưa buff.
+3. `GameFlowController`: nhận `RunState`; `adRevivesUsed = 0` + về Playing mỗi ải; thua = `TrySettleLoss` trên TỔNG run (#22); thắng = `TrySettleWin` (×`fullRunMultiplier`, +`badgesPerFullRun`, `RunBuffs.CoinBonus`) → `SaveSystem.RecordRunWon` với `BiomeProgress.OnRunWon`; `Restart` gọi `RunLauncher.Begin` trước khi load Game. `HubController.StartSolo` gọi `RunLauncher.Begin`.
+4. UI: `RunCompletePanel` (coin, Huy hiệu, Chơi lại/Về sảnh), `HeightProgressBar`, nhãn "Khu Vườn – Ải n/4" trong `HudView` (key `hud.stage` đã có; thêm key runcomplete.* vào strings.csv, chạy `UiFontCharsetTests`); `ScreenFader` trong canvas (`GameUiBuilder`).
+5. `GameSceneBuilder`: bỏ màn thử 60u (BuildLevel/KillZone/Checkpoint/Portal/Pickups/Parallax cũ), thêm `StageBuilder` + `RunDirector` + camera bounds/KillZone do director điều khiển; giữ camera/UI/kiểm tra. Chạy lại menu Game Scene.
+6. Test: `RunDirector` logic thuần nếu tách được (vd. `RunFlowRules`), test thắng/thua tổng run đã có ở `RunRewardsTests`/`RunStateTests`.
+7. Tick ROADMAP (các mục "Sinh màn theo chunk…", "Portal…"), CHANGELOG, commit + push.
+
 ### Phiên 3a – Bẫy tĩnh + chướng ngại di động
 - Gán role sprite bẫy trong `sprite_roles.csv` (Q8), prefab `Hazard` + `MovingHazard` cho 3 biome; chunk có marker bẫy di động; `movingHazardShare`/`hazardSplits`; bất tử 2s sau hồi sinh.
 

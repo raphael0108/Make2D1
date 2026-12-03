@@ -59,6 +59,19 @@ namespace Poinpy.Gameplay
             SetInvulnerable(invulnerableSeconds);
         }
 
+        /// <summary>Sang ải mới: đặt player ở <paramref name="position"/>, sống lại, không bất tử, không phát event hồi sinh.</summary>
+        public void ResetForStage(Vector3 position)
+        {
+            if (invulnerableRoutine != null) StopCoroutine(invulnerableRoutine);
+            invulnerableRoutine = null;
+            EndInvulnerable();
+            transform.position = position;
+            rb.position = position;
+            rb.velocity = Vector2.zero;
+            rb.simulated = true;
+            IsDead = false;
+        }
+
         public void SetInvulnerable(float seconds)
         {
             if (invulnerableRoutine != null) StopCoroutine(invulnerableRoutine);

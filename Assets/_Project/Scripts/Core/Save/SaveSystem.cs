@@ -48,6 +48,22 @@ namespace Poinpy.Core
             return true;
         }
 
+        /// <summary>Thắng run: cộng coin + Huy hiệu, cập nhật số biome đã mở (một lần Commit).</summary>
+        public void RecordRunWon(int coins, int badges, int unlockedBiomeCount)
+        {
+            Data.coins = (int)Math.Min((long)Data.coins + Math.Max(0, coins), int.MaxValue);
+            Data.badges = (int)Math.Min((long)Data.badges + Math.Max(0, badges), int.MaxValue);
+            Data.unlockedBiomeCount = Math.Max(Data.unlockedBiomeCount, unlockedBiomeCount);
+            Commit();
+        }
+
+        /// <summary>Ghi biome của run vừa bắt đầu (#28: run sau không trùng biome liền trước).</summary>
+        public void SetLastBiome(int biomeIndex)
+        {
+            Data.lastBiomeIndex = biomeIndex;
+            Commit();
+        }
+
         public void SetFtueCompleted(bool completed)
         {
             Data.ftueCompleted = completed;

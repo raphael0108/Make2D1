@@ -29,6 +29,10 @@ namespace Poinpy.Core
         public static event Action<int> StageCoinsChanged;
         /// <summary>Lượt phóng còn lại, tối đa.</summary>
         public static event Action<int, int> LaunchChargesChanged;
+        /// <summary>Ải mới bắt đầu: chỉ số ải (0..), tổng số ải, loại ải, chỉ số biome.</summary>
+        public static event Action<int, int, StageType, int> StageStarted;
+        /// <summary>Player chạm Portal cuối ải.</summary>
+        public static event Action PortalReached;
 
         internal static void RaiseSceneLoadStarted(SceneId id) => SceneLoadStarted?.Invoke(id);
         internal static void RaiseSceneLoaded(SceneId id) => SceneLoaded?.Invoke(id);
@@ -46,6 +50,8 @@ namespace Poinpy.Core
         internal static void RaiseScoreChanged(int score) => ScoreChanged?.Invoke(score);
         internal static void RaiseComboChanged(int count, float multiplier) => ComboChanged?.Invoke(count, multiplier);
         internal static void RaiseStageCoinsChanged(int coins) => StageCoinsChanged?.Invoke(coins);
+        internal static void RaiseStageStarted(int index, int total, StageType type, int biome) => StageStarted?.Invoke(index, total, type, biome);
+        internal static void RaisePortalReached() => PortalReached?.Invoke();
         internal static void RaiseLaunchChargesChanged(int remaining, int max) => LaunchChargesChanged?.Invoke(remaining, max);
     }
 }

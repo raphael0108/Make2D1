@@ -58,6 +58,9 @@ namespace Poinpy.Gameplay
                 balance.levelWidth, balance.cameraWidthMargin, (float)Screen.width / Screen.height);
         }
 
+        /// <summary>Gọi sau khi dịch chuyển player (sang ải mới): camera nhảy tới ngay, không lướt.</summary>
+        public void Warp() => OnRespawned();
+
         private void OnRespawned()
         {
             if (vcam == null || target == null) return;

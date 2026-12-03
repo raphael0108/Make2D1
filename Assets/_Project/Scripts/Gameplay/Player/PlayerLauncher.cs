@@ -101,6 +101,14 @@ namespace Poinpy.Gameplay
                 GameEvents.RaisePlayerLanded();
         }
 
+        /// <summary>Ải mới: huỷ ngắm, reset sensor đất, hồi đầy lượt.</summary>
+        public void ResetForStage()
+        {
+            CancelAim();
+            ground.ResetState();
+            Charges.RefillAll();
+        }
+
         private void OnRespawned()
         {
             CancelAim();

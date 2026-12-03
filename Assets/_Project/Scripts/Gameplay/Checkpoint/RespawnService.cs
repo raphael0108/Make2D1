@@ -12,6 +12,13 @@ namespace Poinpy.Gameplay
 
         public Vector3 Point => checkpoint ?? (startPoint != null ? startPoint.position : Vector3.zero);
 
+        /// <summary>Ải mới: đặt lại điểm bắt đầu và xoá checkpoint của ải trước.</summary>
+        public void ResetForStage(Vector3 start)
+        {
+            checkpoint = null;
+            if (startPoint != null) startPoint.position = start;
+        }
+
         private void OnEnable() => GameEvents.CheckpointActivated += OnCheckpoint;
 
         private void OnDisable() => GameEvents.CheckpointActivated -= OnCheckpoint;
