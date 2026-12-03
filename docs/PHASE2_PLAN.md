@@ -206,7 +206,9 @@ Mỗi phiên: compile 0 lỗi + toàn bộ EditMode test pass (batchmode theo CL
 **Xong khi:** test mới pass (gồm: cùng seed → cùng layout; ràng buộc gap/checkpoint/nảy tường; #28; #21/#22 + Huy hiệu; 3 buff khác nhau; timer +15s); menu Run Data tạo đủ asset.
 **Test tay:** chạy `Poinpy/Build/Run Data` → mở từng asset trong Inspector, field hợp lý, Console 0 lỗi; game cũ vẫn chơi như Phase 1.
 
-#### Tiến độ phiên 1 (kiểm kê 2026-12-04, sau khi phiên bị dừng; CHƯA chạy compile/test)
+#### Tiến độ phiên 1 (cập nhật 2026-12-04)
+
+**Kết quả kiểm tra:** compile 0 `error CS`; EditMode 318/318 pass (sửa 1 test sai giả định: `Walls_SitOutsideThePlayArea` dùng `IsWall`). Còn lại bên dưới: bước 1–3 ĐÃ XONG; bước 4 bỏ (coverage đủ trong test hiện có); bước 5 chờ người dùng test tay; bước 6 đã tick ROADMAP + CHANGELOG. **Phiên 1 xong về mặt code, chờ duyệt số liệu GameBalance.**
 
 **Đã viết (có file):**
 - Quyết định #41–#48 trong GDD (commit 03a576a).

@@ -45,3 +45,6 @@
 - Sửa UI nhỏ: chữ nút "Hồi sinh" dịch phải sau icon, nút Play ở Hub bỏ icon, nút Pause HUD bị khoá khi mở Pause/Hồi sinh/Game Over.
 - Xoá legacy (kèm `.meta`) sau khi quét GUID: `Assets/Scripts/`, `Scenes/SampleScene`, `Terrain/`, `Biome/`, `Level/`, `Art/{Prefabs,Animators,Sprites}`, `Sprites/`, `TilePalette/`, `Physic2d/` (bản dùng nằm ở `Data/Physics/`); 248 GUID, 0 tham chiếu ngoài. Xoá `DevSceneSwitcher`, `DevStageOverlay`. Build Settings chỉ còn Boot/Hub/Game. Chạy lại builder Game/Hub: 0 missing script, 195 test pass.
 - `PHASE1_PROGRESS.md` chuyển vào `docs/archive/`.
+
+## 2026-12-04 – Phase 2 phiên 1 (dữ liệu & logic thuần)
+- Sinh màn theo chunk (ChunkSequencer/SpawnResolver/StageLayoutValidator/StageGenerator), RunState, BiomeSelector/Progress, StageTimer, RoguelikeBuff/BuffPool/RunBuffs, RunRewards thắng + Huy hiệu, SO Stage/Biome/Boss/Buff qua menu `Poinpy/Build/Run Data`. Compile 0 lỗi, 318 test pass.
