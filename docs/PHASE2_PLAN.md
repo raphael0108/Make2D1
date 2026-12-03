@@ -206,6 +206,26 @@ Mỗi phiên: compile 0 lỗi + toàn bộ EditMode test pass (batchmode theo CL
 **Xong khi:** test mới pass (gồm: cùng seed → cùng layout; ràng buộc gap/checkpoint/nảy tường; #28; #21/#22 + Huy hiệu; 3 buff khác nhau; timer +15s); menu Run Data tạo đủ asset.
 **Test tay:** chạy `Poinpy/Build/Run Data` → mở từng asset trong Inspector, field hợp lý, Console 0 lỗi; game cũ vẫn chơi như Phase 1.
 
+#### Tiến độ phiên 1 (kiểm kê 2026-12-04, sau khi phiên bị dừng; CHƯA chạy compile/test)
+
+**Đã viết (có file):**
+- Quyết định #41–#48 trong GDD (commit 03a576a).
+- Core: `SeededRandom`, `BossBalance`, `StageBalance`/`StageHazardSplit`, trường Phase 2 trong `GameBalance` (+ `GameBalance.asset` đã sửa).
+- Run: `RunState`, `BiomeSelector`, `BiomeProgress`, `StageTimer`, `RunRewards` (win + Huy hiệu), `StageConfig`, `StageMask`, `BiomeConfig`, `BiomeCatalog`, `TileTheme`.
+- Buffs: `RoguelikeBuff`, `BuffEffect`, `BuffMode`, `BuffRules`, `BuffPool`, `RunBuffs`.
+- Generation: `ChunkDefinition/Cell/Marker/Role/Placement`, `MarkerAnchor/Kind`, `TileKind`, `SpawnKind`, `GenerationRules`, `ChunkSequencer`, `SpawnResolver`, `StageLayout`, `LayoutCell/Spawn`, `StageLayoutValidator`, `StageGenerator` (làm trước cả phiên 2).
+- Boss: `BossDefinition`, `BossSkillKind` (thuộc phiên 4, viết sớm).
+- Editor: `RunDataBuilder` (menu `Poinpy/Build/Run Data`) + asset đã sinh: Stage×4, Biome×3, BiomeCatalog, Boss×3, Buff×6 (plan nói 5; có thêm `Buff_RopeRange`).
+- Test: `SeededRandomTests`, `RunStateTests`, `BiomeTests`, `StageTimerTests`, `RunRewardsTests`, `RunBuffsTests` (gồm BuffPool), `ChunkDefinitionTests`, `ChunkSequencerTests`, `StageGeneratorTests` (gồm SpawnResolver/Validator), `RunDataAssetTests`, `ChunkFactory` (helper).
+
+**Còn lại (theo thứ tự):**
+1. Đóng Unity, chạy compile + EditMode batchmode; đọc `Logs/unity.log` tìm `error CS`, sửa đến 0 lỗi (việc đầu tiên – 30 file chưa từng compile).
+2. Chạy test; sửa test/logic fail.
+3. Rà đối chiếu "Xong khi": cùng seed → cùng layout; gap/checkpoint/nảy tường; #28; #21/#22 + Huy hiệu; 3 buff khác nhau; timer +15s; đối chiếu `GameBalance` với plan mục 5.1.
+4. Cân nhắc tách test riêng `BuffPoolTests`, `SpawnResolverTests`, `StageLayoutValidatorTests`, `BiomeSelector/ProgressTests` nếu coverage hiện tại mỏng.
+5. Xác nhận menu `Run Data` tạo đủ asset (test tay) và game cũ vẫn chạy như Phase 1.
+6. Tick ROADMAP, 1–3 dòng CHANGELOG, commit.
+
 ### Phiên 2 – Sinh màn chạy thật + Portal + chuyển ải + vòng run
 - `StarterChunkBuilder` (~16 chunk), `ChunkBaker`, `StagePreview`.
 - `StageGenerator` + `StageBuilder` (vẽ Ground/Walls một chiều như #35, bake collider, tường suốt chiều cao, camera bounds, parallax theo biome), `Portal`, checkpoint ~50u.
