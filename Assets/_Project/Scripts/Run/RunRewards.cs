@@ -5,7 +5,7 @@ namespace Poinpy.Run
     /// <summary>
     /// Chốt coin của một ải (GDD §10 #21, #22). Mọi cách kết thúc ải gọi <see cref="TrySettleLoss"/>;
     /// cờ <see cref="Settled"/> chặn cộng coin hai lần (vd. Game Over rồi bấm Về sảnh).
-    /// Công thức thắng chỉ viết sẵn cho Phase 2.
+    /// Thắng cả run: <see cref="TrySettleWin"/> (×2 + Huy hiệu, #21, #29); coin/điểm là tổng cả run.
     /// </summary>
     public class RunRewards
     {
@@ -13,6 +13,8 @@ namespace Poinpy.Run
 
         public bool Settled { get; private set; }
         public int CoinsAwarded { get; private set; }
+        public int BadgesAwarded { get; private set; }
+        public bool Won { get; private set; }
 
         /// <summary>Thua: <c>floor((coinNhặt + điểm/pointsPerFruitCoin) × (1 + buffCoinSkin))</c> (#22).</summary>
         public static int LossCoins(int coinsPicked, double score, float skinCoinBonus, int pointsPerFruitCoin)
@@ -41,6 +43,29 @@ namespace Poinpy.Run
             Settled = true;
             coins = LossCoins(coinsPicked, score, skinCoinBonus, pointsPerFruitCoin);
             CoinsAwarded = coins;
+            return true;
+        }
+
+        /// <summary>
+        /// Thắng trọn run (#21, #29): coin = <see cref="WinCoins"/>, +<paramref name="badgesPerWin"/> Huy hiệu
+        /// (kể cả biome đã thắng trước đó). Chốt đúng một lần chung cờ <see cref="Settled"/> với thua.
+        /// </summary>
+        public bool TrySettleWin(int coinsPicked, double score, float skinCoinBonus, float roguelikeCoinBonus,
+            int pointsPerFruitCoin, float fullRunMultiplier, int badgesPerWin, out int coins, out int badges)
+        {
+            if (Settled)
+            {
+                coins = 0;
+                badges = 0;
+                return false;
+            }
+
+            Settled = true;
+            Won = true;
+            coins = WinCoins(coinsPicked, score, skinCoinBonus, roguelikeCoinBonus, pointsPerFruitCoin, fullRunMultiplier);
+            badges = Math.Max(0, badgesPerWin);
+            CoinsAwarded = coins;
+            BadgesAwarded = badges;
             return true;
         }
 
