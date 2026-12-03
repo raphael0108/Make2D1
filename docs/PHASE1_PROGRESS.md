@@ -35,6 +35,37 @@
   - Tinh chỉnh sau test tay: `GameBalance.asset` đặt `diveSpeed` = 15 (mặc định code/GDD gốc 25; `GameBalanceTests` kiểm mặc định code nên vẫn 25). Asset cũng được Unity sắp lại thứ tự field và thêm các field mới (`playerGravityScale`, `trajectoryPoints`...).
   - GDD_v2 §10/§11 đã đối chiếu: #35–#40 đủ; sửa câu #34 còn ghi "phóng đất không trừ lượt", ghi `diveSpeed` asset = 15, đổi chữ "phóng trên không" → `extraLaunches`.
 - [x] ~~**Phóng đất không trừ lượt** (§10 #32)~~ – bị #39 thay thế.
+- [x] **Phiên 2 – đã làm (2026-12-03)**, 178/178 test pass, compile 0 `error CS`:
+  - **Cụm 1 SaveSystem** (`Core/Save/`): `SaveData` (version, coins, badges, ownedSkins, equippedSkin, unlockedBiomeCount, lastBiomeIndex, gachaPity, ftueCompleted, settings), `SaveStore` (ghi `save.json.tmp` → `File.Replace` giữ `.bak`; đọc hỏng → `.bak` → mặc định), `SaveMigrator` (v0→v1 + vá bất biến), `IPrefs`/`UnityPrefs`, `SaveSystem` (singleton do `Bootstrap` tạo; `AddCoins`, `TrySpendCoins`, `SetFtueCompleted`, `Commit`, event `Changed`). `FTUE_Completed` ghi cả JSON lẫn PlayerPrefs; lần chạy đầu import `FruitCoins`/`Biome_UnlockedCount`/`TutorialDone` của game cũ. `SaveStoreTests` 15 test.
+  - **Cụm 2 Font + chuỗi**: `Core/Localization/{LocalizationTable,Localization}`, `UI/LocalizedText`, bảng `Data/Resources/Localization/strings.csv` (vi/en, đã có sẵn key cho HUD/pause/revive/game over/hub/mode), `Bootstrap` đặt ngôn ngữ từ Save. Menu `Poinpy/Build/UI Font` (`UiFontBuilder`) – **CHƯA chạy được: `Assets/_Project/Fonts/` không có file font** (người dùng nói đã chép Be Vietnam Pro Bold nhưng thư mục không tồn tại ở bản làm việc; có thể chưa lưu/commit). Chép font vào rồi bấm menu; log đỏ nếu font thiếu ký tự Việt. Asmdef Runtime/Editor thêm `Unity.TextMeshPro`.
+  - **Cụm 5 Play From Boot**: `Editor/Setup/PlayFromBoot` (`playModeStartScene` = Boot, lưu scene đang mở vào `SessionState`), `Bootstrap` nạp lại scene đó (`#if UNITY_EDITOR`, scene ngoài Build Settings dùng `LoadSceneAsyncInPlayMode`), menu bật/tắt `Poinpy/Play From Boot`. `SceneLoader.TryGetSceneId` + test.
+
+## 0b. Việc còn lại phiên 2 (kế hoạch ĐÃ DUYỆT – làm ở phiên sau)
+
+### Quyết định của người dùng
+- **A. Font:** Be Vietnam Pro (Bold) ở `Assets/_Project/Fonts/` – dùng font này (xem ghi chú "chưa có file" ở trên).
+- **B. Chốt coin:** mọi cách kết thúc ải (chết → Game Over, hết giờ hồi sinh, Chơi lại / Về sảnh từ Pause hoặc từ bảng hồi sinh) đều chốt coin **đúng một lần** theo công thức #22: `floor((coin nhặt + điểm/100) × (1 + buffCoinSkin))`, không ×2, không buff roguelike.
+
+### Cụm 3 – Quảng cáo, HUD, Pause, Hồi sinh, Game Over (menu `Poinpy/Build/Game UI`, ghép vào `Game.unity`)
+- **Quảng cáo:** `IRewardedAdService` (callback thành công + thất bại/huỷ) + `FakeRewardedAd` hiện panel "Đang xem video" 1.5s thời gian thật.
+- **HUD:** Canvas Scale With Screen Size 1080×1920 (portrait). Điểm, coin trong trận, combo (chỉ hiện "x1.5", "x2.0"… khi hệ số > 1), số lượt phóng còn lại (thêm event `LaunchChargesChanged`), nút tạm dừng. `FloatingTextSpawner` (pool) hiện "+10", "+Coin", "Combo x1.5" tại vị trí thế giới. Sprite từ `HUD/Kit`, `UI_Buttons`, `Popups`, `Icons`, `Panels`; xem ảnh rồi điền vai trò vào `sprite_roles.csv` (dòng không chắc đánh `UNSURE:`).
+- **`GameFlowController`:** trạng thái Playing / Paused / Reviving / GameOver, dùng `TimeScaleService`.
+- **Pause:** Tiếp tục, Chơi lại, Về sảnh; Esc / Back Android mở được.
+- **Bảng hồi sinh (GDD §7):** nền đen alpha 0.6 (thêm `reviveOverlayAlpha` vào GameBalance, trong khoảng 0.5–0.7); dòng thông báo theo `DeathCause` ("Bạn đã rơi xuống vực!"…); đếm ngược 5s thời gian thật, hết giờ → Game Over; 3 nút Hồi sinh (Xem video, icon quảng cáo) / Chơi lại từ đầu / Về sảnh. Tối đa 1 lần hồi sinh bằng quảng cáo mỗi ải (`adRevivesPerStage`), lần sau ẩn nút. Hồi sinh tại `RespawnService.Point` (checkpoint gần nhất, chưa có thì điểm bắt đầu ải) + `reviveInvulnerableSeconds` (2s) nhấp nháy. Quy tắc nằm trong `ReviveRules` (thuần, có test).
+- **Game Over:** tổng điểm, coin nhận được, Chơi lại, Về sảnh. `RunRewards` (thuần, có test): thua dùng #22; có cờ chặn để cộng vào `SaveSystem` đúng 1 lần; buff coin lấy theo độ hiếm skin đang mặc (`GameBalance.GetSkinBuff`). Công thức thắng (#21) chỉ viết sẵn, Phase 2 mới dùng.
+- Xoá `Gameplay/Debug/DevAutoRespawn` (+ `.meta`) và trường `devAutoRespawnDelay`; ROADMAP: tick HUD, Revive, Game Over.
+
+### Cụm 4 – Hub tối thiểu (menu `Poinpy/Build/Hub Scene`)
+- Top bar: Fruit Coin lấy từ `SaveSystem` (nghe `Changed`), nút Cài đặt (chưa có nội dung).
+- Giữa màn hình: Poinpy đang mặc (`SaveData.equippedSkin`) chạy Idle – SpriteRenderer + Animator với override của skin (builder gán sẵn 8 override).
+- Nút Play lớn → popup chọn chế độ: "1 Người chơi" → Game; "2 Người chơi" khoá, ghi "Sắp ra mắt". Mọi chữ qua TMP + `LocalizedText` (key đã có trong `strings.csv`); builder dùng `UiFontBuilder.LoadDefaultFont()`.
+
+### Cụm 6 – Xoá legacy (cuối phiên, theo LEGACY_AUDIT §4)
+- **Chỉ làm khi người dùng xác nhận đã test tay luồng Hub → Game → chết → hồi sinh/Game Over → Hub.**
+- Xoá (kèm `.meta`): `Assets/Scripts/`, `Assets/Scenes/SampleScene*`, `Terrain/`, `Biome/`, `Level/`, `Art/Prefabs`, `Art/Animators`, `Art/Sprites`, `Sprites/`, `TilePalette/`; `Physic2d/` chỉ xoá nếu không còn GUID nào tham chiếu (đã có bản trong `Data/Physics/`).
+- Trước khi xoá: quét GUID của từng file bị xoá trong `Assets/_Project`, `Assets/Tests`, `ProjectSettings`, `Packages`; sau khi xoá: compile 0 `error CS`, test pass, không còn "Missing script". Cập nhật `EditorBuildSettings` nếu còn `SampleScene`.
+
+### Mỗi cụm: compile + test (đóng Unity trước batchmode), commit `feat(...)`, cập nhật file này + ROADMAP + CHANGELOG; cuối phiên push `v2-rebuild`, báo thứ tự menu và checklist test tay.
 
 
 > Bàn giao giữa các phiên Claude Code. Phiên 1 (2026-12-02 → 12-03) **dừng giữa chừng**: code đã viết **CHƯA compile thử lần nào**, chưa có test, chưa có Editor builder. Commit `wip(phase1): player core (chưa compile)`.

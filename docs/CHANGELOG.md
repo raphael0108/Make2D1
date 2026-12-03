@@ -27,3 +27,7 @@
 
 ## 2026-12-03 – Phase 1 (phóng từ đất trừ lượt + Dậm xuống)
 - GDD §10 #39: phóng từ đất trừ lượt, `maxLaunches` = 2 tổng (đổi tên từ `maxAirLaunches`), Legendary +1. #40: Dậm xuống (S / ↓ / chuột phải / chạm nhanh ≤ `tapMaxDuration`), vận tốc −`diveSpeed`, không tốn lượt, trúng quái = stomp, đáp = đáp thường; Animator state `Dive`. 145 test pass.
+
+## 2026-12-03 – Phase 1 (phiên 2, phần 1/3)
+- `SaveSystem` JSON (`Core/Save/`): version + migrate, ghi tmp → `File.Replace` + `.bak`, FTUE ghi cả PlayerPrefs, import PlayerPrefs game cũ; `Bootstrap` tạo service. Bảng chuỗi vi/en (`strings.csv`, `Localization`, `LocalizedText`); menu `Poinpy/Build/UI Font` (cần chép font vào `Assets/_Project/Fonts/`); menu `Poinpy/Play From Boot` (Editor). 178 EditMode test pass.
+- Kế hoạch đã duyệt cho cụm 3 (HUD/Pause/Hồi sinh/Game Over), 4 (Hub), 6 (xoá legacy) ghi ở `PHASE1_PROGRESS.md` mục 0b.
