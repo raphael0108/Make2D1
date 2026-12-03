@@ -5,6 +5,7 @@ using Poinpy.Editor.Art;
 using Poinpy.Editor.Setup;
 using Poinpy.Gameplay;
 using Poinpy.Run;
+using Poinpy.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -13,53 +14,23 @@ using UnityEngine.Tilemaps;
 namespace Poinpy.Editor.Build
 {
     /// <summary>
-    /// Menu <c>Poinpy/Build/Game Scene</c>: dựng màn thử Khu Vườn cao ~60 units trong <c>Game.unity</c>
-    /// (ghi đè scene Game cũ). Một tilemap "Ground" (đất + platform, toàn bộ một chiều – GDD §10 #35) và tilemap
-    /// "Walls" cứng hai bên (#33). Item đặt theo itemClearance (#37). Sau khi build tự kiểm tra và log lỗi đỏ nếu sai.
+    /// Menu <c>Poinpy/Build/Game Scene</c>: dựng <c>Game.unity</c> (ghi đè scene cũ) chỉ gồm hệ thống – camera, player, KillZone,
+    /// <see cref="StageBuilder"/>, <see cref="RunDirector"/>, UI. Màn chơi KHÔNG nằm trong scene: <see cref="RunDirector"/> sinh từng ải
+    /// bằng chunk lúc chạy (PHASE2_PLAN §2). Sau khi dựng, builder sinh thử 4 loại ải Khu Vườn bằng <see cref="StageBuilder"/>
+    /// để kiểm tra (validator + tilemap + item), rồi xoá ải thử khỏi scene.
     /// </summary>
     public static class GameSceneBuilder
     {
         private static readonly Color SkyColor = new Color(0.62f, 0.85f, 0.98f);
 
-        private const int FloorLeft = -5;
-        private const int FloorRight = 4;
-        private const int PitLeft = 0;
-        private const int PitRight = 1;
         private const int WallLeftX = -6;
         private const int WallRightX = 5;
-        private const int WallBottomY = -3;
-        private const int WallTopY = 65; // tới sát BoundsTop (66): tường liền suốt chiều cao màn
-        private const int CheckpointRowY = 49;
-        private const int TopRowY = 59;
-        private const float CameraBoundsHalfWidth = 40f; // rộng dư: camera cố định X, confiner chỉ kẹp trục Y
-        private const float BoundsBottom = -6f;
-        private const float BoundsTop = 66f;
+        private const float CameraBoundsHalfWidth = StageFraming.HalfWidth; // RunDirector đặt lại theo từng ải
+        private const float InitialBoundsBottom = -6f;
+        private const float InitialBoundsTop = 66f;
         private const float KillZoneY = -6f;
+        private const int ValidationSeed = 123;
         private static readonly Vector3 PlayerStart = new Vector3(-3f, 0f, 0f);
-
-        // Đoạn platform [xMin, xMax] (tính theo ô), xoay vòng theo hàng.
-        // Hàng "cách xa": hai platform nhỏ ở hai mép + tấm đá chặn giữa → đường nảy tường là lối tự nhiên.
-        private static readonly int[] BounceRowsY = { 19, 35 };
-        private static readonly int[] BounceLeft = { -5, -4 };
-        private static readonly int[] BounceRight = { 3, 4 };
-        private const int BounceSlabXMin = -3;
-        private const int BounceSlabXMax = 2;
-        private const int BounceSlabOffsetY = 3;
-
-        private static readonly int[][] Segments =
-        {
-            new[] { -5, -2 }, new[] { 1, 4 }, new[] { -2, 1 }, new[] { -5, -3 }, new[] { 2, 4 }, new[] { -1, 2 },
-        };
-
-        private struct PlatformRow
-        {
-            public int Y;
-            public int XMin;
-            public int XMax;
-            public float CenterX => (XMin + XMax + 1) * 0.5f;
-            public int Length => XMax - XMin + 1;
-            public float TopY => Y + 1;
-        }
 
         [MenuItem("Poinpy/Build/Game Scene", priority = 21)]
         private static void Menu()
@@ -67,7 +38,7 @@ namespace Poinpy.Editor.Build
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             var path = SceneLoader.GetScenePath(SceneId.Game);
             if (!EditorUtility.DisplayDialog("Poinpy – Build Game Scene",
-                    $"Sẽ ghi đè {path} bằng màn thử Khu Vườn.", "Ghi đè", "Huỷ"))
+                    $"Sẽ ghi đè {path} (scene hệ thống + RunDirector; ải sinh lúc chạy).", "Ghi đè", "Huỷ"))
                 return;
 
             Build();
@@ -81,9 +52,16 @@ namespace Poinpy.Editor.Build
 
             var balance = AssetDatabase.LoadAssetAtPath<GameBalance>(GameBalance.AssetPath)
                           ?? ProjectSetupMenu.CreateOrGetGameBalance();
-            var roles = SpriteRoles.LoadPaths();
-            AnimationGenerator.EnsureFolder(SceneLoader.ScenesFolder);
+            var catalog = AssetDatabase.LoadAssetAtPath<BiomeCatalog>(BiomeCatalog.AssetPath);
+            var pool = AssetDatabase.LoadAssetAtPath<ChunkPool>(ChunkPool.AssetPath);
+            if (catalog == null || pool == null || pool.chunks.Count == 0)
+            {
+                Debug.LogError("[GameSceneBuilder] Thiếu BiomeCatalog hoặc ChunkPool: chạy Poinpy/Build/Run Data, Poinpy/Build/Starter Chunks " +
+                               "và Poinpy/Chunks/Bake Chunks trước. Không ghi đè Game.unity.");
+                return;
+            }
 
+            AnimationGenerator.EnsureFolder(SceneLoader.ScenesFolder);
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             var contextGo = new GameObject("GameContext");
@@ -92,40 +70,99 @@ namespace Poinpy.Editor.Build
             var cam = ProjectSetupMenu.CreateCamera(SkyColor, CameraFraming.OrthoSize(balance.levelWidth, balance.cameraWidthMargin, 1080f / 1920f));
             cam.gameObject.AddComponent<CinemachineBrain>();
 
-            var tilemaps = BuildLevel(out var rows, out var groundMap, out var wallMap);
             var player = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.PlayerPrefab));
             player.transform.position = PlayerStart;
 
-            var vcam = BuildVirtualCamera(player.transform, balance);
-            BuildKillZone();
-            PlaceCheckpoint();
-            PlacePortal(roles);
-            PlacePickupsAndEnemies(rows, groundMap, wallMap, balance.itemClearance);
-            BuildParallax(roles);
-            BuildSystems(player, vcam);
+            var vcam = BuildVirtualCamera(player.transform, balance, out var confiner, out var bounds);
+            var killZone = BuildKillZone();
+            var builder = BuildSystems(player, vcam, confiner, bounds, killZone, catalog, pool);
             GameUiBuilder.AddToActiveScene();
 
-            var ok = ValidateTilemapColliders(tilemaps);
-            ok &= ValidateGroundIsOneWay(groundMap);
-            ok &= ValidateNoPlatformsObject();
-            ok &= ValidateItemsClearOfGround(groundMap, wallMap);
-            ok &= ValidatePlayerCollider(player);
+            var ok = ValidatePlayerCollider(player);
             ok &= ValidateLevelWidth(balance);
+            ok &= ValidateReferencesAssigned();
+            ok &= ValidateGeneratedStages(builder, balance, catalog, pool);
             EditorSceneManager.SaveScene(scene, SceneLoader.GetScenePath(SceneId.Game));
             if (ok) Debug.Log("[GameSceneBuilder] Kiểm tra tự động: tất cả OK.");
             else Debug.LogError("[GameSceneBuilder] Scene đã lưu nhưng KIỂM TRA TỰ ĐỘNG THẤT BẠI – xem lỗi đỏ phía trên.");
         }
 
-        /// <summary>
-        /// TilemapCollider2D chỉ xử lý thay đổi ô ở lượt update kế tiếp; builder lưu scene ngay trong cùng lời gọi
-        /// (nhất là batchmode) nên phải ép sinh shape + composite trước khi lưu, nếu không CompositeCollider2D
-        /// được serialize với 0 path và giữ nguyên rỗng khi mở scene.
-        /// </summary>
-        private static void BakeColliders(Tilemap map)
+        private static bool ValidateLevelWidth(GameBalance balance)
         {
-            var tileCollider = map.GetComponent<TilemapCollider2D>();
-            tileCollider.ProcessTilemapChanges();
-            map.GetComponent<CompositeCollider2D>().GenerateGeometry();
+            var width = WallRightX + 1 - WallLeftX;
+            var ok = true;
+            if (!Mathf.Approximately(balance.levelWidth, width))
+            {
+                Debug.LogError($"[GameSceneBuilder] GameBalance.levelWidth = {balance.levelWidth} nhưng màn chơi (2 tường) rộng {width} – sửa GameBalance.asset.");
+                ok = false;
+            }
+            if (balance.chunkWidthCells != width - 2)
+            {
+                Debug.LogError($"[GameSceneBuilder] GameBalance.chunkWidthCells = {balance.chunkWidthCells} nhưng lòng màn rộng {width - 2} ô.");
+                ok = false;
+            }
+            return ok;
+        }
+
+        /// <summary>Mọi field object-reference của RunDirector/GameFlowController/HudView/GameCameraRig phải được gán (không missing lúc chạy).</summary>
+        private static bool ValidateReferencesAssigned()
+        {
+            var ok = true;
+            foreach (var behaviour in new Object[]
+                     {
+                         Object.FindObjectOfType<RunDirector>(), Object.FindObjectOfType<GameFlowController>(),
+                         Object.FindObjectOfType<HudView>(), Object.FindObjectOfType<HeightProgressBar>(),
+                         Object.FindObjectOfType<RunCompletePanel>(true), Object.FindObjectOfType<ScreenFader>(),
+                     })
+            {
+                if (behaviour == null)
+                {
+                    Debug.LogError("[GameSceneBuilder] Thiếu RunDirector / GameFlowController / HudView / HeightProgressBar / RunCompletePanel / ScreenFader trong scene.");
+                    ok = false;
+                    continue;
+                }
+                var prop = new SerializedObject(behaviour).GetIterator();
+                for (var enter = true; prop.NextVisible(enter); enter = false)
+                {
+                    if (prop.propertyType != SerializedPropertyType.ObjectReference || prop.name == "m_Script") continue;
+                    if (prop.objectReferenceValue != null) continue;
+                    Debug.LogError($"[GameSceneBuilder] {behaviour.GetType().Name}.{prop.name} chưa được gán.", behaviour);
+                    ok = false;
+                }
+            }
+            return ok;
+        }
+
+        /// <summary>Sinh thử 4 loại ải Khu Vườn bằng đúng pipeline runtime rồi dọn đi: validator, collider tilemap, item không chồng đất.</summary>
+        private static bool ValidateGeneratedStages(StageBuilder builder, GameBalance balance, BiomeCatalog catalog, ChunkPool pool)
+        {
+            var ok = true;
+            var biome = catalog.Get(0);
+            foreach (var type in (StageType[])System.Enum.GetValues(typeof(StageType)))
+            {
+                var rules = GenerationRules.FromBalance(balance, type);
+                var layout = StageGenerator.Generate(pool.chunks, type, 0, rules, ValidationSeed);
+                if (layout.Errors.Count > 0)
+                {
+                    Debug.LogError($"[GameSceneBuilder] Sinh ải {type} thất bại: {string.Join("; ", layout.Errors)}");
+                    ok = false;
+                    continue;
+                }
+                foreach (var error in StageLayoutValidator.Validate(layout, rules))
+                {
+                    Debug.LogError($"[GameSceneBuilder] Ải {type}: {error}");
+                    ok = false;
+                }
+
+                builder.Build(layout, biome);
+                var ground = builder.Root.Find("Grid/Ground").GetComponent<Tilemap>();
+                var walls = builder.Root.Find("Grid/Walls").GetComponent<Tilemap>();
+                ok &= ValidateTilemapColliders(new[] { ground, walls });
+                ok &= ValidateGroundIsOneWay(ground);
+                ok &= ValidateItemsClearOfGround(ground, walls);
+                builder.Clear();
+            }
+            return ok;
         }
 
         private static bool ValidateGroundIsOneWay(Tilemap ground)
@@ -136,26 +173,6 @@ namespace Poinpy.Editor.Build
                 && ground.gameObject.layer == LayerSetup.LayerOf(LayerSetup.Ground)) return true;
             Debug.LogError("[GameSceneBuilder] Tilemap 'Ground' phải ở layer Ground, có PlatformEffector2D (useOneWay) và CompositeCollider2D.usedByEffector.", ground);
             return false;
-        }
-
-        private static bool ValidateLevelWidth(GameBalance balance)
-        {
-            var width = WallRightX + 1 - WallLeftX;
-            if (Mathf.Approximately(balance.levelWidth, width)) return true;
-            Debug.LogError($"[GameSceneBuilder] GameBalance.levelWidth = {balance.levelWidth} nhưng màn chơi (2 tường) rộng {width} – sửa GameBalance.asset.");
-            return false;
-        }
-
-        private static bool ValidateNoPlatformsObject()
-        {
-            foreach (var root in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
-            foreach (var t in root.GetComponentsInChildren<Transform>(true))
-            {
-                if (t.name != "Platforms") continue;
-                Debug.LogError("[GameSceneBuilder] Còn object 'Platforms' – đất và platform phải gộp vào tilemap 'Ground'.", t);
-                return false;
-            }
-            return true;
         }
 
         /// <summary>Quả, coin, quái, checkpoint: collider không được chồng lên ô Ground/Wall; quả/coin phải là trigger tĩnh.</summary>
@@ -278,105 +295,10 @@ namespace Poinpy.Editor.Build
             return ok;
         }
 
-        // ---------- Level ----------
-
-        private static Tilemap[] BuildLevel(out List<PlatformRow> rows, out Tilemap groundMap, out Tilemap wallMap)
-        {
-            var gridGo = new GameObject("Grid");
-            gridGo.AddComponent<Grid>().cellSize = Vector3.one;
-
-            // Đất + platform chung một tilemap, toàn bộ là platform một chiều (#35). Tường tách riêng, cứng.
-            groundMap = CreateTilemap(gridGo.transform, "Ground", LayerSetup.Ground, true);
-            wallMap = CreateTilemap(gridGo.transform, "Walls", LayerSetup.Wall, false);
-            var wallMaterial = GameplayPrefabBuilder.BuildWallMaterial();
-            wallMap.GetComponent<TilemapCollider2D>().sharedMaterial = wallMaterial;
-            wallMap.GetComponent<CompositeCollider2D>().sharedMaterial = wallMaterial;
-
-            var top = Load(GameplayPrefabBuilder.TileGroundTop);
-            var fill = Load(GameplayPrefabBuilder.TileGroundFill);
-            var platform = Load(GameplayPrefabBuilder.TilePlatformTop);
-            var wall = Load(GameplayPrefabBuilder.TileWall);
-
-            // Sàn: mặt trên y=0, có vực x=PitLeft..PitRight.
-            for (var x = FloorLeft; x <= FloorRight; x++)
-            {
-                if (x >= PitLeft && x <= PitRight) continue;
-                groundMap.SetTile(new Vector3Int(x, -1, 0), top);
-                groundMap.SetTile(new Vector3Int(x, -2, 0), fill);
-                groundMap.SetTile(new Vector3Int(x, -3, 0), fill);
-            }
-
-            for (var y = WallBottomY; y <= WallTopY; y++)
-            {
-                wallMap.SetTile(new Vector3Int(WallLeftX, y, 0), wall);
-                wallMap.SetTile(new Vector3Int(WallRightX, y, 0), wall);
-            }
-
-            rows = new List<PlatformRow>();
-            var segIndex = 0;
-            for (var y = 3; y <= 55; y += 4)
-            {
-                if (Mathf.Abs(y - CheckpointRowY) <= 2) continue;
-                if (System.Array.IndexOf(BounceRowsY, y) >= 0)
-                {
-                    foreach (var side in new[] { BounceLeft, BounceRight })
-                    {
-                        rows.Add(new PlatformRow { Y = y, XMin = side[0], XMax = side[1] });
-                        for (var x = side[0]; x <= side[1]; x++) groundMap.SetTile(new Vector3Int(x, y, 0), platform);
-                    }
-                    for (var x = BounceSlabXMin; x <= BounceSlabXMax; x++)
-                        groundMap.SetTile(new Vector3Int(x, y + BounceSlabOffsetY, 0), fill);
-                    continue;
-                }
-
-                var seg = Segments[segIndex++ % Segments.Length];
-                rows.Add(new PlatformRow { Y = y, XMin = seg[0], XMax = seg[1] });
-                for (var x = seg[0]; x <= seg[1]; x++) groundMap.SetTile(new Vector3Int(x, y, 0), platform);
-            }
-
-            for (var x = -4; x <= 3; x++) groundMap.SetTile(new Vector3Int(x, CheckpointRowY, 0), platform);
-            for (var x = -5; x <= 4; x++) groundMap.SetTile(new Vector3Int(x, TopRowY, 0), platform);
-
-            var maps = new[] { groundMap, wallMap };
-            foreach (var map in maps)
-            {
-                map.CompressBounds();
-                BakeColliders(map);
-            }
-            return maps;
-        }
-
-        private static TileBase Load(string path) => AssetDatabase.LoadAssetAtPath<TileBase>(path);
-
-        private static Tilemap CreateTilemap(Transform parent, string name, string layerName, bool oneWay)
-        {
-            var go = new GameObject(name) { layer = LayerSetup.LayerOf(layerName) };
-            go.transform.SetParent(parent, false);
-            var map = go.AddComponent<Tilemap>();
-            go.AddComponent<TilemapRenderer>().sortingOrder = 0;
-
-            var tileCollider = go.AddComponent<TilemapCollider2D>();
-            tileCollider.usedByComposite = true;
-            var composite = go.AddComponent<CompositeCollider2D>(); // tự thêm Rigidbody2D
-            go.GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Static;
-            composite.geometryType = CompositeCollider2D.GeometryType.Polygons;
-
-            if (oneWay)
-            {
-                composite.usedByEffector = true;
-                var effector = go.AddComponent<PlatformEffector2D>();
-                effector.useOneWay = true;
-                effector.useOneWayGrouping = true;
-                effector.surfaceArc = 170f;
-                effector.useSideFriction = false;
-                effector.useSideBounce = false;
-            }
-            return map;
-        }
-
         // ---------- Camera ----------
 
-        private static CinemachineVirtualCamera BuildVirtualCamera(Transform target, GameBalance balance)
+        private static CinemachineVirtualCamera BuildVirtualCamera(Transform target, GameBalance balance,
+            out CinemachineConfiner2D confiner, out PolygonCollider2D bounds)
         {
             var go = new GameObject("VCam");
             go.transform.position = new Vector3(0f, 3f, -10f);
@@ -398,10 +320,11 @@ namespace Poinpy.Editor.Build
             poly.isTrigger = true;
             poly.points = new[]
             {
-                new Vector2(-CameraBoundsHalfWidth, BoundsBottom), new Vector2(CameraBoundsHalfWidth, BoundsBottom),
-                new Vector2(CameraBoundsHalfWidth, BoundsTop), new Vector2(-CameraBoundsHalfWidth, BoundsTop),
+                new Vector2(-CameraBoundsHalfWidth, InitialBoundsBottom), new Vector2(CameraBoundsHalfWidth, InitialBoundsBottom),
+                new Vector2(CameraBoundsHalfWidth, InitialBoundsTop), new Vector2(-CameraBoundsHalfWidth, InitialBoundsTop),
             };
-            var confiner = go.AddComponent<CinemachineConfiner2D>();
+            confiner = go.AddComponent<CinemachineConfiner2D>();
+            bounds = poly;
             confiner.m_BoundingShape2D = poly;
             confiner.m_Damping = 0f;
             return vcam;
@@ -409,7 +332,7 @@ namespace Poinpy.Editor.Build
 
         // ---------- Đối tượng ----------
 
-        private static void BuildKillZone()
+        private static Transform BuildKillZone()
         {
             var go = new GameObject("KillZone") { layer = LayerSetup.LayerOf(LayerSetup.Hazard) };
             go.transform.position = new Vector3(0f, KillZoneY, 0f);
@@ -417,133 +340,13 @@ namespace Poinpy.Editor.Build
             box.isTrigger = true;
             box.size = new Vector2(14f, 2f);
             go.AddComponent<KillZone>();
-        }
-
-        private static void PlaceCheckpoint()
-        {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.CheckpointPrefab);
-            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
-            go.transform.position = new Vector3(0f, CheckpointRowY + 1f, 0f);
-        }
-
-        private static void PlacePortal(IReadOnlyDictionary<string, string> roles)
-        {
-            var go = new GameObject("Portal_Garden (trang trí)");
-            go.transform.position = new Vector3(0f, TopRowY + 1f, 0f);
-            go.transform.localScale = Vector3.one * 0.8f;
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = SpriteRoles.RequireAt(roles, "Portal_Garden_Idle");
-            sr.sortingOrder = 4;
-        }
-
-        /// <summary>Vùng lòng màn (ô) được đặt item: trong hai tường, dưới hàng đỉnh.</summary>
-        private static readonly RectInt PlayArea = new RectInt(WallLeftX + 1, 0, WallRightX - WallLeftX - 1, TopRowY);
-
-        private static void PlacePickupsAndEnemies(List<PlatformRow> rows, Tilemap groundMap, Tilemap wallMap, int clearance)
-        {
-            var root = new GameObject("Pickups_Enemies").transform;
-            var taken = new HashSet<Vector2Int>();
-            bool IsSolid(Vector2Int c) => groundMap.HasTile((Vector3Int)c) || wallMap.HasTile((Vector3Int)c);
-
-            // Quả/coin: ô trống gần vị trí mong muốn nhất, cách Ground/Wall ≥ clearance ô (#37).
-            void SpawnItem(string prefab, Vector2 desired)
-            {
-                if (!CellClearance.TryFindNearest(IsSolid, taken.Contains, CellClearance.CellOf(desired), clearance,
-                        PlayArea, 4, out var cell))
-                {
-                    Debug.LogWarning($"[GameSceneBuilder] Không tìm được ô trống cho {System.IO.Path.GetFileNameWithoutExtension(prefab)} gần {desired} – bỏ qua.");
-                    return;
-                }
-                taken.Add(cell);
-                Spawn(prefab, CellClearance.CellCenter(cell), root);
-            }
-            var fruitTypes = (FruitType[])System.Enum.GetValues(typeof(FruitType));
-            var fruitIndex = 0;
-            var coinCount = 0;
-            var slimeCount = 0;
-            var longRowIndex = 0;
-
-            for (var i = 0; i < rows.Count; i++)
-            {
-                var row = rows[i];
-                SpawnItem(GameplayPrefabBuilder.FruitPrefab(fruitTypes[fruitIndex++ % fruitTypes.Length]),
-                    new Vector2(row.CenterX, row.TopY + 1.5f));
-
-                // Quả thứ hai lơ lửng giữa hai tầng, lệch về phía tầng kế.
-                if (i % 2 == 0 && i + 1 < rows.Count)
-                    SpawnItem(GameplayPrefabBuilder.FruitPrefab(fruitTypes[fruitIndex++ % fruitTypes.Length]),
-                        new Vector2(rows[i + 1].CenterX, row.TopY + 1.5f));
-
-                if (i % 2 == 1 && coinCount < 6)
-                {
-                    SpawnItem(GameplayPrefabBuilder.FruitCoinPrefab,
-                        new Vector2(Mathf.Clamp(row.CenterX + 1.2f, -4.5f, 4.5f), row.TopY + 1.5f));
-                    coinCount++;
-                }
-
-                if (row.Length >= 4)
-                {
-                    if (longRowIndex % 2 == 1 && slimeCount < 3)
-                    {
-                        // Quái đứng trên mặt platform: ô thân (ngay trên mặt) phải trống.
-                        var bodyCell = new Vector2Int(Mathf.FloorToInt(row.CenterX), (int)row.TopY);
-                        if (IsSolid(bodyCell) || IsSolid(bodyCell + Vector2Int.left) || IsSolid(bodyCell + Vector2Int.right))
-                        {
-                            Debug.LogWarning($"[GameSceneBuilder] Bỏ Slime ở hàng y={row.Y}: thân chạm Ground.");
-                        }
-                        else
-                        {
-                            Spawn(GameplayPrefabBuilder.SlimePrefab, new Vector3(row.CenterX, row.TopY + 0.02f, 0f), root);
-                            slimeCount++;
-                        }
-                    }
-                    longRowIndex++;
-                }
-            }
-
-            // Phần thưởng gần mặt đất để thử nhặt ngay.
-            SpawnItem(GameplayPrefabBuilder.FruitCoinPrefab, new Vector2(-1.5f, 1.5f));
-        }
-
-        private static GameObject Spawn(string prefabPath, Vector3 position, Transform parent)
-        {
-            var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath), parent);
-            go.transform.position = position;
-            return go;
-        }
-
-        // ---------- Parallax ----------
-
-        private static void BuildParallax(IReadOnlyDictionary<string, string> roles)
-        {
-            BuildParallaxLayer(roles, "BG_Far", "BG_Garden_Far", 0.8f, -100, 2f, new Color(1f, 1f, 1f, 0.55f), -10f, 22f, 6f);
-            BuildParallaxLayer(roles, "BG_Near", "BG_Garden_Near", 0.4f, -50, 1.5f, new Color(1f, 1f, 1f, 0.8f), -10f, 46f, 7f);
-        }
-
-        private static void BuildParallaxLayer(IReadOnlyDictionary<string, string> roles, string name, string rolePrefix,
-            float factor, int sortingOrder, float scale, Color tint, float yMin, float yMax, float step)
-        {
-            var root = new GameObject(name);
-            EditorSerialized.SetFloat(root.AddComponent<ParallaxLayer>(), "factor", factor);
-
-            var xs = new[] { -3.5f, 2.5f, -1f, 3.5f, -4f, 0.5f };
-            var i = 0;
-            for (var y = yMin; y <= yMax; y += step, i++)
-            {
-                var go = new GameObject($"{name}_{i}");
-                go.transform.SetParent(root.transform, false);
-                go.transform.position = new Vector3(xs[i % xs.Length], y, 0f);
-                go.transform.localScale = Vector3.one * scale;
-                var sr = go.AddComponent<SpriteRenderer>();
-                sr.sprite = SpriteRoles.RequireAt(roles, $"{rolePrefix}{i % 4 + 1}");
-                sr.color = tint;
-                sr.sortingOrder = sortingOrder;
-            }
+            return go.transform;
         }
 
         // ---------- Hệ thống ----------
 
-        private static void BuildSystems(GameObject player, CinemachineVirtualCamera vcam)
+        private static StageBuilder BuildSystems(GameObject player, CinemachineVirtualCamera vcam, CinemachineConfiner2D confiner,
+            PolygonCollider2D bounds, Transform killZone, BiomeCatalog catalog, ChunkPool pool)
         {
             var systems = new GameObject("Systems");
 
@@ -562,6 +365,26 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(rig, "target", player.transform);
             EditorSerialized.SetFloat(rig, "levelCenterX", (WallLeftX + WallRightX + 1) * 0.5f);
 
+            var stageGo = new GameObject("StageBuilder");
+            var builder = stageGo.AddComponent<StageBuilder>();
+            builder.Configure(GameplayPrefabBuilder.LoadStagePrefabs(),
+                AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(GameplayPrefabBuilder.WallMaterial));
+            EditorUtility.SetDirty(builder);
+
+            var director = systems.AddComponent<RunDirector>();
+            EditorSerialized.Set(director, "builder", builder);
+            EditorSerialized.Set(director, "chunkPool", pool);
+            EditorSerialized.Set(director, "catalog", catalog);
+            EditorSerialized.Set(director, "life", player.GetComponent<PlayerLife>());
+            EditorSerialized.Set(director, "launcher", player.GetComponent<PlayerLauncher>());
+            EditorSerialized.Set(director, "respawn", respawn);
+            EditorSerialized.Set(director, "session", session);
+            EditorSerialized.Set(director, "cameraRig", rig);
+            EditorSerialized.Set(director, "confiner", confiner);
+            EditorSerialized.Set(director, "cameraBounds", bounds);
+            EditorSerialized.Set(director, "killZone", killZone);
+            // fader do GameUiBuilder gán (Canvas được dựng sau).
+            return builder;
         }
     }
 }
