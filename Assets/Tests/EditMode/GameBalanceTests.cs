@@ -19,7 +19,9 @@ namespace Poinpy.Tests
         public void Launch_MatchesGdd()
         {
             Assert.AreEqual(2, balance.maxAirLaunches);
-            Assert.AreEqual(12f, balance.launchForce);
+            Assert.AreEqual(7f, balance.maxLaunchHeight);
+            Assert.AreEqual(1.5f, balance.minLaunchHeight);
+            Assert.IsFalse(balance.groundLaunchConsumesCharge);
             Assert.AreEqual(3f, balance.maxDragDistance);
             Assert.AreEqual(0.2f, balance.aimSlowMoScale);
             Assert.AreEqual(1, balance.launchRefillOnFruit);

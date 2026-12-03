@@ -16,9 +16,11 @@ namespace Poinpy.Core
         [Header("Phóng (§2, #13, #15)")]
         [Tooltip("Số lần phóng trên không tối đa (§2).")]
         public int maxAirLaunches = 2;
-        [Tooltip("Lực phóng ở độ kéo tối đa (khởi đầu từ code cũ).")]
-        public float launchForce = 12f;
-        [Tooltip("Khoảng kéo tối đa, units (khởi đầu từ code cũ).")]
+        [Tooltip("Độ cao đỉnh (units) khi phóng thẳng đứng với độ kéo tối đa (kéo hết tầm). Vận tốc v = sqrt(2·g·h), g = |Physics2D.gravity.y| × playerGravityScale. Dùng cho cả phóng trên không (GDD §10 #31).")]
+        public float maxLaunchHeight = 7f;
+        [Tooltip("Độ cao đỉnh (units) khi phóng thẳng đứng với độ kéo nhỏ nhất còn hợp lệ (= minDragDistance).")]
+        public float minLaunchHeight = 1.5f;
+        [Tooltip("Khoảng kéo tối đa, units (khởi đầu từ code cũ). Kéo từ minDragDistance → maxDragDistance nội suy tuyến tính minLaunchHeight → maxLaunchHeight.")]
         public float maxDragDistance = 3f;
         [Tooltip("Time.timeScale khi đang ngắm (khởi đầu từ code cũ).")]
         public float aimSlowMoScale = 0.2f;
@@ -30,7 +32,7 @@ namespace Poinpy.Core
         public float stompNormalThreshold = 0.5f;
         [Tooltip("Vận tốc nảy lên sau khi diệt quái (khởi đầu từ code cũ).")]
         public float stompBounceVelocity = 6f;
-        [Tooltip("Phóng từ mặt đất có trừ 1 lần phóng không? false = đất miễn phí + maxAirLaunches lần trên không (§2). Code cũ = true.")]
+        [Tooltip("Phóng từ mặt đất có trừ 1 lần phóng không? false = đất miễn phí + maxAirLaunches lần trên không (§2). Code cũ = true (GDD §10 #32).")]
         public bool groundLaunchConsumesCharge = false;
         [Tooltip("Kéo ngắn hơn khoảng này (units) khi thả = huỷ, không phóng (khởi đầu – Claude đặt).")]
         public float minDragDistance = 0.3f;

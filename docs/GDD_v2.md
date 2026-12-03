@@ -128,6 +128,8 @@ P2: Bảng xếp hạng, Thành tựu, hạt ở sảnh, vật trang trí.
 | 28 | Random biome run sau | Chọn trong các biome đã mở; **không trùng** biome của run liền trước nếu đã mở ≥ 2 biome. Không bắt buộc quay lại biome vừa thua. |
 | 29 | Huy hiệu | Mỗi lần thắng trọn run +1 Huy hiệu, kể cả biome đã thắng trước đó. |
 | 30 | Buff roguelike | Tăng lực phóng **+10%**/lần chọn; trường hút trái cây bán kính **2 units**; mở rộng phạm vi dây (Co-op) **+20%** *(tạm, chỉnh ở Phase 5)*; được cộng dồn khi chọn trùng. Buff "+% lực phóng" (skin Epic và roguelike) nhân vào hệ số lực, áp dụng ở mọi độ kéo. Mật độ spawn và mọi số liệu buff nằm trong `GameBalance` để chỉnh sau. |
+| 31 | Lực phóng | Bỏ `launchForce` của code cũ. Độ cao đỉnh khi phóng thẳng đứng: `maxLaunchHeight` = **7 units** (kéo hết tầm `maxDragDistance`), `minLaunchHeight` = **1.5 units** (kéo tối thiểu `minDragDistance`), nội suy tuyến tính theo độ kéo. Vận tốc `v = sqrt(2·g·h)` với `g = |Physics2D.gravity.y| × playerGravityScale` (gravityScale thực tế). Phóng trên không dùng cùng công thức. Phóng chéo cùng tốc độ `v` nên đỉnh thấp hơn 7; buff +% lực nhân vào `v`. |
+| 32 | Phóng từ mặt đất | **Không trừ lượt** (đất miễn phí + `maxAirLaunches` lần trên không, đúng chữ §2). Là tùy chọn bool `groundLaunchConsumesCharge` (mặc định false; true = như code cũ). |
 
 ## 11. Đặc tả `GameBalance` (ScriptableObject)
 Một asset duy nhất `Assets/_Project/Data/GameBalance.asset`. Code không được hard-code các số dưới đây. "Khởi đầu" = giá trị ban đầu, chỉnh tự do.
@@ -135,7 +137,8 @@ Một asset duy nhất `Assets/_Project/Data/GameBalance.asset`. Code không đ�
 | Nhóm | Trường | Giá trị | Nguồn |
 |---|---|---|---|
 | Phóng | `maxAirLaunches` | 2 | §2 |
-| | `launchForce`, `maxDragDistance`, `aimSlowMoScale` | 12 / 3 / 0.2 (khởi đầu, lấy từ code cũ) | LEGACY |
+| | `maxLaunchHeight`, `minLaunchHeight`, `maxDragDistance`, `aimSlowMoScale` | 7 / 1.5 / 3 / 0.2 (`maxDragDistance`, `aimSlowMoScale` khởi đầu từ code cũ) | #31 |
+| | `groundLaunchConsumesCharge` | false | #32 |
 | | `launchRefillOnFruit`, `launchRefillOnKill` | 1 / 1 | #13 |
 | | `stompNormalThreshold` | 0.5 (pháp tuyến va chạm y > 0.5 = từ trên) | #15, LEGACY |
 | | `stompBounceVelocity` | 6 (khởi đầu) | LEGACY |

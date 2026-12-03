@@ -7,7 +7,7 @@ namespace Poinpy.Gameplay
 {
     /// <summary>
     /// Solo (§2): chạm giữ → kéo để ngắm (đường ngắm + slow-mo) → thả để phóng ngược hướng kéo. Không có dây.
-    /// Lõi phóng port từ PlayerController cũ: kẹp độ kéo, <c>velocity = 0</c> rồi <c>AddForce(Impulse)</c>.
+    /// Lõi phóng: kẹp độ kéo, đặt thẳng <c>rb.velocity</c> theo <see cref="LaunchMath"/> (độ cao đỉnh → v = sqrt(2·g·h)).
     /// Độ kéo đo trên màn hình rồi quy ra units, nên camera trôi trong lúc ngắm không làm lệch hướng.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(PlayerGroundSensor), typeof(PlayerLife))]
@@ -171,8 +171,15 @@ namespace Poinpy.Gameplay
             return Vector2.ClampMagnitude(drag, balance.maxDragDistance);
         }
 
-        private Vector2 LaunchVelocity(Vector2 drag) =>
-            drag * (balance.launchForce * ForceMultiplier) / Mathf.Max(0.0001f, rb.mass);
+        /// <summary>Vận tốc phóng: hướng = vector kéo, độ lớn theo độ cao đỉnh (GDD §10 #31). Không phụ thuộc mass.</summary>
+        private Vector2 LaunchVelocity(Vector2 drag)
+        {
+            if (drag.sqrMagnitude < 0.000001f) return Vector2.zero;
+            var gravity = Mathf.Abs(Physics2D.gravity.y) * rb.gravityScale;
+            var speed = LaunchMath.SpeedForDrag(drag.magnitude, balance.minDragDistance, balance.maxDragDistance,
+                balance.minLaunchHeight, balance.maxLaunchHeight, gravity, ForceMultiplier);
+            return drag.normalized * speed;
+        }
 
         private Vector2 LaunchOrigin => bodyCollider != null ? (Vector2)bodyCollider.bounds.center : rb.position;
 
@@ -201,8 +208,7 @@ namespace Poinpy.Gameplay
             var free = fromGround && !balance.groundLaunchConsumesCharge;
             if (!free && !Charges.TryConsume()) return;
 
-            rb.velocity = Vector2.zero;
-            rb.AddForce(drag * (balance.launchForce * ForceMultiplier), ForceMode2D.Impulse);
+            rb.velocity = LaunchVelocity(drag);
             ground.SuppressAfterLaunch();
 
             Launched?.Invoke(fromGround);

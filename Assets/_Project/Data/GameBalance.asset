@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: GameBalance
   m_EditorClassIdentifier: 
   maxAirLaunches: 2
-  launchForce: 12
+  maxLaunchHeight: 7
+  minLaunchHeight: 1.5
   maxDragDistance: 3
   aimSlowMoScale: 0.2
   launchRefillOnFruit: 1

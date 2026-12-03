@@ -1,5 +1,11 @@
 # PHASE 1 – Tiến độ (phiên 1/3)
 
+## 0. Nhật ký phiên tiếp theo (cập nhật mỗi commit)
+- [x] Compile code wip: 0 `error CS`, 73/73 test pass (batchmode, trước khi thêm runtime còn thiếu).
+- [x] **Lực phóng** (GDD §10 #31): bỏ `launchForce`; thêm `maxLaunchHeight`=7, `minLaunchHeight`=1.5; `LaunchMath` (v = sqrt(2·g·h), g = |Physics2D.gravity.y|×gravityScale) + `LaunchMathTests`; `PlayerLauncher` đặt `rb.velocity` thẳng.
+- [x] **Phóng đất không trừ lượt** (§10 #32): giữ, là bool `groundLaunchConsumesCharge`.
+
+
 > Bàn giao giữa các phiên Claude Code. Phiên 1 (2026-12-02 → 12-03) **dừng giữa chừng**: code đã viết **CHƯA compile thử lần nào**, chưa có test, chưa có Editor builder. Commit `wip(phase1): player core (chưa compile)`.
 > Phiên sau: đọc file này + CLAUDE.md, rồi làm tiếp mục "Việc còn lại" theo đúng thứ tự.
 
@@ -105,11 +111,11 @@ API đã có (để file sau dùng đúng):
 4. **Kiểm tra**: người dùng đóng Unity → chạy batchmode trong CLAUDE.md → sửa đến 0 `error CS`, test pass. (Chưa chạy lần nào.)
 5. **Docs**: ROADMAP – tick `[x]` mục ComboTracker/ScoreCalculator; các mục Player / Quả-Slime-Checkpoint / Tilemap ghi "code xong – chờ test tay". CHANGELOG 1–3 dòng. Xoá hoặc cập nhật file này.
 6. **Commit** nhỏ theo module, không push.
-7. **Báo người dùng**: thứ tự menu (Configure Layers → Generate Animations nếu cần → Build Gameplay Prefabs → Build Game Scene → Play Game.unity) + checklist test tay kèm tên trường GameBalance (`launchForce`, `maxDragDistance`, `minDragDistance`, `aimSlowMoScale`, `playerGravityScale`, `trajectoryPoints`, `trajectoryTimeStep`, `maxAirLaunches`, `groundLaunchConsumesCharge`, `stompBounceVelocity`, `stompNormalThreshold`, `slimeMoveSpeed`, `cameraOrthoSize`).
+7. **Báo người dùng**: thứ tự menu (Configure Layers → Generate Animations nếu cần → Build Gameplay Prefabs → Build Game Scene → Play Game.unity) + checklist test tay kèm tên trường GameBalance (`maxLaunchHeight`, `minLaunchHeight`, `maxDragDistance`, `minDragDistance`, `aimSlowMoScale`, `playerGravityScale`, `trajectoryPoints`, `trajectoryTimeStep`, `maxAirLaunches`, `groundLaunchConsumesCharge`, `stompBounceVelocity`, `stompNormalThreshold`, `slimeMoveSpeed`, `cameraOrthoSize`).
 
 ## 5. Quyết định / giả định trong phiên 1
 1. **Phóng từ mặt đất không trừ lượt** (`groundLaunchConsumesCharge=false`) → đất + 2 lần trên không, hiểu theo chữ GDD §2. Legacy thì trừ (= đất + 1). Người dùng không phản đối khi duyệt plan.
-2. **Lực phóng giữ số legacy** `launchForce 12 × maxDrag 3` = 36 u/s (đỉnh khoảng 66 unit, quá mạnh). Đây là thông số đầu tiên cần chỉnh: `launchForce` khoảng 5–6 hoặc `playerGravityScale` khoảng 2–3.
+2. ~~Lực phóng giữ số legacy~~ **Đã thay** bằng `maxLaunchHeight`/`minLaunchHeight` (GDD §10 #31, xem mục 0).
 3. **Tổng điểm là số thực** (double); mỗi lần cộng làm tròn 2 chữ số để bỏ sai số float; HUD hiện `DisplayScore` = floor. Lý do: công thức coin #21 dùng `điểm/100` không làm tròn riêng.
 4. **Điểm độ cao** = floor(độ cao max so với điểm bắt đầu ải × `heightPointsPerUnit`).
 5. **Độ kéo đo theo pixel màn hình**, quy ra unit bằng `Screen.height / (2 × orthoSize)`, nên camera trôi khi slow-mo không làm lệch hướng ngắm.
