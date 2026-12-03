@@ -61,3 +61,11 @@ buff.coinbonus.name,Thợ săn coin,Coin Hunter
 buff.coinbonus.desc,+{0}% coin cuối run khi thắng,+{0}% coins at the end of a winning run
 buff.roperange.name,Dây dài hơn,Longer Rope
 buff.roperange.desc,+{0}% phạm vi dây (Co-op),+{0}% rope range (Co-op)
+# HUD ải + màn thắng run (Phase 2b)
+hud.stage_label,{0} – Ải {1}/{2},{0} – Stage {1}/{2}
+runcomplete.title,Hoàn thành!,Run complete!
+runcomplete.score,Tổng điểm: {0},Total score: {0}
+runcomplete.coins,Coin nhận được: {0},Coins earned: {0}
+runcomplete.badges,Huy hiệu: +{0},Badges: +{0}
+runcomplete.restart,Chơi lại,Play again
+runcomplete.home,Về sảnh,Home

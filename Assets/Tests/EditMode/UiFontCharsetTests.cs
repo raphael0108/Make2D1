@@ -15,6 +15,12 @@ namespace Poinpy.Tests
         }
 
         [Test]
+        public void Charset_HasEnDashUsedByStageLabel()
+        {
+            Assert.IsTrue(UiFontBuilder.VietnameseCharacters.IndexOf('–') >= 0, "thiếu '–' (hud.stage_label)");
+        }
+
+        [Test]
         public void Charset_HasAsciiAndNoDuplicates()
         {
             var s = UiFontBuilder.VietnameseCharacters;

@@ -72,7 +72,11 @@ namespace Poinpy.Editor.Build
             var pause = BuildPause(uiRoot, roles);
             var revive = BuildRevive(uiRoot, roles);
             var gameOver = BuildGameOver(uiRoot, roles);
+            var runComplete = BuildRunComplete(uiRoot, roles);
             var adPanel = BuildAdOverlay(uiRoot);
+            var fader = BuildFader(uiRoot);
+            var sceneDirector = Object.FindObjectOfType<RunDirector>();
+            if (sceneDirector != null) EditorSerialized.Set(sceneDirector, "fader", fader);
 
             // Panel phải nằm SAU HUD trong thứ tự sibling để lớp nền tối phủ (và chặn bấm) cả nút Pause.
             hud.transform.SetAsFirstSibling();
@@ -89,6 +93,10 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(flow, "pausePanel", pause);
             EditorSerialized.Set(flow, "revivePanel", revive);
             EditorSerialized.Set(flow, "gameOverPanel", gameOver);
+            EditorSerialized.Set(flow, "runCompletePanel", runComplete);
+            var director = Object.FindObjectOfType<RunDirector>();
+            if (director != null) EditorSerialized.Set(flow, "director", director);
+            else Debug.LogWarning("[GameUiBuilder] Game.unity chưa có RunDirector – chạy Poinpy/Build/Game Scene (GameFlow.director để trống).");
             EditorSerialized.Set(flow, "ads", ad);
         }
 
@@ -140,12 +148,44 @@ namespace Poinpy.Editor.Build
             launches.text = "0/0";
             UiFactory.Place(launches.rectTransform, new Vector2(1f, 0.5f), new Vector2(-25f, 0f), new Vector2(140f, 100f));
 
+            // Nhãn "Khu Vườn – Ải n/4" dưới Combo; thanh tiến độ độ cao dọc mép phải, dưới nút Pause.
+            var stageLabel = UiFactory.Text(rt, "StageLabel", null, 44, new Color(1f, 1f, 1f, 0.9f));
+            UiFactory.Place(stageLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -330f), new Vector2(800f, 60f));
+            BuildHeightBar(rt);
+
+            EditorSerialized.Set(hud, "stageLabelText", stageLabel);
+            EditorSerialized.Set(hud, "catalog", AssetDatabase.LoadAssetAtPath<BiomeCatalog>(BiomeCatalog.AssetPath));
             EditorSerialized.Set(hud, "scoreText", score);
             EditorSerialized.Set(hud, "coinsText", coins);
             EditorSerialized.Set(hud, "comboText", combo);
             EditorSerialized.Set(hud, "launchesText", launches);
             EditorSerialized.Set(hud, "pauseButton", pauseButton);
             return hud;
+        }
+
+        private static void BuildHeightBar(Transform parent)
+        {
+            var track = UiFactory.Panel(parent, "HeightBar", UiFactory.Dim, true);
+            UiFactory.Place(track.rectTransform, new Vector2(1f, 0.5f), new Vector2(-45f, -60f), new Vector2(26f, 900f));
+            var fillImage = UiFactory.Panel(track.transform, "Fill", new Color(1f, 0.78f, 0.2f), true);
+            fillImage.raycastTarget = false;
+            var fillRt = fillImage.rectTransform;
+            fillRt.anchorMin = Vector2.zero;
+            fillRt.anchorMax = new Vector2(1f, 0f);
+            fillRt.offsetMin = fillRt.offsetMax = Vector2.zero;
+
+            var tick = UiFactory.Panel(track.transform, "TickTemplate", Color.white, false);
+            tick.raycastTarget = false;
+            var tickRt = tick.rectTransform;
+            tickRt.anchorMin = new Vector2(0f, 0.5f);
+            tickRt.anchorMax = new Vector2(1f, 0.5f);
+            tickRt.offsetMin = new Vector2(-12f, -3f);
+            tickRt.offsetMax = new Vector2(12f, 3f);
+            tick.gameObject.SetActive(false);
+
+            var bar = track.gameObject.AddComponent<HeightProgressBar>();
+            EditorSerialized.Set(bar, "fill", fillRt);
+            EditorSerialized.Set(bar, "tickTemplate", tickRt);
         }
 
         private static void BuildFloatingLayer(Transform parent, StageSession session)
@@ -247,6 +287,53 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(panel, "homeButton", home);
             overlay.gameObject.SetActive(false);
             return panel;
+        }
+
+        // ---------- Thắng trọn run ----------
+
+        private static RunCompletePanel BuildRunComplete(Transform parent, System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
+        {
+            var overlay = UiFactory.Panel(parent, "RunCompletePanel", new Color(0f, 0f, 0f, 0.7f), false);
+            UiFactory.Stretch(overlay.rectTransform);
+            var panel = overlay.gameObject.AddComponent<RunCompletePanel>();
+
+            var card = UiFactory.Panel(overlay.transform, "Card", UiFactory.Card, true);
+            UiFactory.Place(card.rectTransform, Center, Vector2.zero, new Vector2(860f, 1100f));
+            var title = UiFactory.Text(card.transform, "Title", "runcomplete.title", 100, new Color(1f, 0.85f, 0.3f));
+            title.rectTransform.sizeDelta = new Vector2(780f, 130f);
+            var score = UiFactory.Text(card.transform, "ScoreText", null, 60, Color.white);
+            score.rectTransform.sizeDelta = new Vector2(800f, 90f);
+            var coins = UiFactory.Text(card.transform, "CoinsText", null, 60, new Color(1f, 0.85f, 0.3f));
+            coins.rectTransform.sizeDelta = new Vector2(800f, 90f);
+            var badges = UiFactory.Text(card.transform, "BadgesText", null, 60, new Color(0.6f, 0.9f, 1f));
+            badges.rectTransform.sizeDelta = new Vector2(800f, 90f);
+            var restart = UiFactory.Button(card.transform, "RestartButton", "runcomplete.restart", UiFactory.Orange, ButtonSize,
+                UiFactory.Role(roles, "UI_Icon_Play"));
+            var home = UiFactory.Button(card.transform, "HomeButton", "runcomplete.home", UiFactory.Blue, ButtonSize,
+                UiFactory.Role(roles, "UI_Icon_Home"));
+            UiFactory.Stack(card.rectTransform, 36f, 60f, 70f, title.rectTransform, score.rectTransform, coins.rectTransform,
+                badges.rectTransform, (RectTransform)restart.transform, (RectTransform)home.transform);
+
+            EditorSerialized.Set(panel, "scoreText", score);
+            EditorSerialized.Set(panel, "coinsText", coins);
+            EditorSerialized.Set(panel, "badgesText", badges);
+            EditorSerialized.Set(panel, "restartButton", restart);
+            EditorSerialized.Set(panel, "homeButton", home);
+            overlay.gameObject.SetActive(false);
+            return panel;
+        }
+
+        // ---------- Fader (trên cùng, phủ toàn màn) ----------
+
+        private static ScreenFader BuildFader(Transform parent)
+        {
+            var image = UiFactory.Panel(parent, "ScreenFader", Color.black, false);
+            UiFactory.Stretch(image.rectTransform);
+            image.raycastTarget = true;
+            image.gameObject.AddComponent<CanvasGroup>().alpha = 0f; // RunDirector tự bật đen lúc vào ải 1
+            var fader = image.gameObject.AddComponent<ScreenFader>();
+            image.transform.SetAsLastSibling();
+            return fader;
         }
 
         // ---------- Quảng cáo giả ----------
