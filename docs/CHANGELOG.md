@@ -70,3 +70,6 @@
 ## 2026-12-04 – Phase 2, phiên 3b (Speed Rush, quái bay, rơi vực)
 - `SpeedRushClock` + đồng hồ HUD (đỏ nhấp nháy ≤ 10s); hết giờ = `TimeUp` (xuyên bất tử), quảng cáo hồi sinh tại chỗ +15s, tính là lượt quảng cáo của ải. `EnemyBase` chung cho `PatrolEnemy`/`FlyingEnemy` (+`FlyerMotion`); prefab Snail/Bat/Ghost/Mushroom(tint đỏ)/Cactus, gán vào 3 biome (Q7).
 - Camera Solo chỉ đi lên + `FallDeathLine` (đáy camera − `cameraFallMargin`, #41); KillZone thành lưới an toàn thấp hơn một lề. 360 EditMode + 8 PlayMode pass.
+
+## 2026-12-04 – Sửa HUD
+- Hàng trên cùng cố định [Xu]–[Điểm]–[Pause] (layout group, safe area), đồng hồ Speed Rush có khung nền tối, đỏ nhấp nháy ≤10s; thêm `SafeAreaFitter` + `HudLayoutTests`. 364 EditMode + 8 PlayMode pass.

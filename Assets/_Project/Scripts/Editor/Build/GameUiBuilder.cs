@@ -109,50 +109,78 @@ namespace Poinpy.Editor.Build
 
         private static HudView BuildHud(Transform parent, System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
         {
-            var rt = UiFactory.Rect(parent, "Hud");
+            var hudRoot = UiFactory.Rect(parent, "Hud");
+            UiFactory.Stretch(hudRoot);
+            var hud = hudRoot.gameObject.AddComponent<HudView>();
+            // Mọi phần tử nằm trong vùng an toàn (tai thỏ, thanh điều hướng).
+            var rt = UiFactory.Rect(hudRoot, "SafeArea");
             UiFactory.Stretch(rt);
-            var hud = rt.gameObject.AddComponent<HudView>();
+            rt.gameObject.AddComponent<SafeAreaFitter>();
 
-            // Nền đục sau chữ giữa trên: props/hoa phía sau không làm mờ chữ. Vẽ trước chữ (sibling đứng trước).
-            var scorePlate = UiFactory.Panel(rt, "ScorePlate", HudPlate, true);
-            scorePlate.raycastTarget = false;
-            UiFactory.Place(scorePlate.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(560f, 205f));
-            var stagePlate = UiFactory.Panel(rt, "StagePlate", HudPlate, true);
-            stagePlate.raycastTarget = false;
-            UiFactory.Place(stagePlate.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -322f), new Vector2(820f, 76f));
-            var comboPlate = UiFactory.Panel(rt, "ComboPlate", HudPlate, true);
-            comboPlate.raycastTarget = false;
-            UiFactory.Place(comboPlate.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -226f), new Vector2(420f, 90f));
+            // Hàng trên cùng: [Xu] – [Điểm] – [Pause], cùng cao TopRowHeight, HorizontalLayoutGroup + 2 spacer co giãn
+            // → khoảng cách đều, không chồng nhau ở mọi tỉ lệ dọc (tổng bề rộng cố định 770 + lề 60 << 960px canvas hẹp nhất).
+            const float TopRowHeight = 130f;
+            var topRow = UiFactory.Rect(rt, "TopRow");
+            topRow.anchorMin = new Vector2(0f, 1f);
+            topRow.anchorMax = new Vector2(1f, 1f);
+            topRow.pivot = new Vector2(0.5f, 1f);
+            topRow.offsetMin = new Vector2(30f, -30f - TopRowHeight);
+            topRow.offsetMax = new Vector2(-30f, -30f);
+            var rowLayout = topRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            rowLayout.childAlignment = TextAnchor.MiddleCenter;
+            rowLayout.childControlWidth = rowLayout.childControlHeight = true;
+            rowLayout.childForceExpandWidth = rowLayout.childForceExpandHeight = false;
+            rowLayout.spacing = 0f;
 
-            // Điểm: giữa trên.
-            var scoreLabel = UiFactory.Text(rt, "ScoreLabel", "hud.score", 40, new Color(1f, 1f, 1f, 0.8f));
-            UiFactory.Place(scoreLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(400f, 50f));
-            var score = UiFactory.Text(rt, "ScoreText", null, 96, Color.white);
-            score.text = "0";
-            UiFactory.Place(score.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -90f), new Vector2(600f, 120f));
-
-            // Combo dưới điểm, chỉ hiện khi hệ số > 1.
-            var combo = UiFactory.Text(rt, "ComboText", null, 64, new Color(1f, 0.55f, 0.85f));
-            UiFactory.Place(combo.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -230f), new Vector2(600f, 90f));
-
-            // Coin: trái trên.
-            var coinBox = UiFactory.Panel(rt, "CoinBox", HudPlate, true);
-            UiFactory.Place(coinBox.rectTransform, new Vector2(0f, 1f), new Vector2(30f, -30f), new Vector2(300f, 110f));
+            // Xu: trái.
+            var coinBox = UiFactory.Panel(topRow, "CoinBox", HudPlate, true);
+            FixedSize(coinBox.gameObject, 260f, TopRowHeight);
             var coinIcon = UiFactory.Panel(coinBox.transform, "CoinIcon", Color.white, false);
             coinIcon.sprite = UiFactory.Role(roles, "UI_Icon_Coin");
             coinIcon.preserveAspect = true;
-            UiFactory.Place(coinIcon.rectTransform, new Vector2(0f, 0.5f), new Vector2(25f, 0f), Vector2.one * 80f);
-            var coins = UiFactory.Text(coinBox.transform, "CoinsText", null, 64, Color.white, TextAlignmentOptions.MidlineRight);
+            UiFactory.Place(coinIcon.rectTransform, new Vector2(0f, 0.5f), new Vector2(22f, 0f), Vector2.one * 76f);
+            var coins = UiFactory.Text(coinBox.transform, "CoinsText", null, 60, Color.white, TextAlignmentOptions.MidlineRight);
             coins.text = "0";
-            UiFactory.Place(coins.rectTransform, new Vector2(1f, 0.5f), new Vector2(-30f, 0f), new Vector2(180f, 100f));
+            UiFactory.Place(coins.rectTransform, new Vector2(1f, 0.5f), new Vector2(-24f, 0f), new Vector2(140f, TopRowHeight));
+            Spacer(topRow);
 
-            // Tạm dừng: phải trên (sprite nút có sẵn, không tô màu).
-            var pauseImage = UiFactory.Panel(rt, "PauseButton", Color.white, false);
+            // Điểm: giữa. Nhãn nhỏ phía trên, số lớn phía dưới, trong cùng một khung.
+            var scorePlate = UiFactory.Panel(topRow, "ScorePlate", HudPlate, true);
+            scorePlate.raycastTarget = false;
+            FixedSize(scorePlate.gameObject, 380f, TopRowHeight);
+            var scoreLabel = UiFactory.Text(scorePlate.transform, "ScoreLabel", "hud.score", 34, new Color(1f, 1f, 1f, 0.8f));
+            UiFactory.Place(scoreLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -8f), new Vector2(340f, 40f));
+            var score = UiFactory.Text(scorePlate.transform, "ScoreText", null, 76, Color.white);
+            score.text = "0";
+            UiFactory.Place(score.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 6f), new Vector2(360f, 86f));
+            Spacer(topRow);
+
+            // Tạm dừng: phải (sprite nút có sẵn, không tô màu).
+            var pauseImage = UiFactory.Panel(topRow, "PauseButton", Color.white, false);
             pauseImage.sprite = UiFactory.Role(roles, "UI_Icon_Pause");
             pauseImage.preserveAspect = true;
-            UiFactory.Place(pauseImage.rectTransform, new Vector2(1f, 1f), new Vector2(-30f, -30f), Vector2.one * 130f);
+            FixedSize(pauseImage.gameObject, TopRowHeight, TopRowHeight);
             var pauseButton = pauseImage.gameObject.AddComponent<Button>();
             pauseButton.targetGraphic = pauseImage;
+
+            // Kiểm tra: ở 1080x2340 (match 0.5) canvas rộng ≈ 978; màn dọc hẹp nhất hỗ trợ ≈ 9:21 → ≈ 925. Phải còn ≥ 40px/khe.
+            var rowFixedWidth = 260f + 380f + TopRowHeight + 60f;
+            var narrowestCanvasWidth = 920f;
+            if (narrowestCanvasWidth - rowFixedWidth < 80f)
+                Debug.LogError($"[GameUiBuilder] Hàng trên cùng quá rộng ({rowFixedWidth}px) cho canvas {narrowestCanvasWidth}px – các khung sẽ chạm nhau.");
+
+            // Dưới hàng trên: nhãn ải → đồng hồ Speed Rush → combo (mỗi khung cách nhau 14px).
+            var stagePlate = UiFactory.Panel(rt, "StagePlate", HudPlate, true);
+            stagePlate.raycastTarget = false;
+            UiFactory.Place(stagePlate.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -176f), new Vector2(820f, 76f));
+            var timerPlate = UiFactory.Panel(rt, "TimerPlate", HudPlate, true);
+            timerPlate.raycastTarget = false;
+            UiFactory.Place(timerPlate.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -266f), new Vector2(300f, 110f));
+            var comboPlate = UiFactory.Panel(rt, "ComboPlate", HudPlate, true);
+            comboPlate.raycastTarget = false;
+            UiFactory.Place(comboPlate.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -390f), new Vector2(420f, 90f));
+            var combo = UiFactory.Text(rt, "ComboText", null, 64, new Color(1f, 0.55f, 0.85f));
+            UiFactory.Place(combo.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -390f), new Vector2(600f, 90f));
 
             // Lượt phóng: trái dưới.
             var launchBox = UiFactory.Panel(rt, "LaunchBox", HudPlate, true);
@@ -166,14 +194,16 @@ namespace Poinpy.Editor.Build
 
             // Nhãn "Khu Vườn – Ải n/4" dưới Combo; thanh tiến độ độ cao dọc mép phải, dưới nút Pause.
             var stageLabel = UiFactory.Text(rt, "StageLabel", null, 44, new Color(1f, 1f, 1f, 0.9f));
-            UiFactory.Place(stageLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -330f), new Vector2(800f, 60f));
+            UiFactory.Place(stageLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -184f), new Vector2(800f, 60f));
             BuildHeightBar(rt);
 
-            // Đồng hồ Speed Rush: giữa trên, dưới nhãn ải; chỉ hiện ở ải Speed Rush (HudView bật/tắt).
-            var timer = UiFactory.Text(rt, "TimerText", null, 84, Color.white);
+            // Đồng hồ Speed Rush: khung tối bo góc (TimerPlate, dựng ở trên) dưới nhãn ải; chỉ hiện ở ải Speed Rush,
+            // ≤ speedRushWarningSeconds thì khung đỏ nhấp nháy (HudView).
+            var timer = UiFactory.Text(timerPlate.transform, "TimerText", null, 84, Color.white);
             timer.text = "1:30";
-            UiFactory.Place(timer.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -400f), new Vector2(400f, 100f));
+            UiFactory.Place(timer.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(280f, 100f));
             EditorSerialized.Set(hud, "timerText", timer);
+            EditorSerialized.Set(hud, "timerPlate", timerPlate);
 
             EditorSerialized.Set(hud, "stageLabelText", stageLabel);
             EditorSerialized.Set(hud, "catalog", AssetDatabase.LoadAssetAtPath<BiomeCatalog>(BiomeCatalog.AssetPath));
@@ -184,6 +214,19 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(hud, "launchesText", launches);
             EditorSerialized.Set(hud, "pauseButton", pauseButton);
             return hud;
+        }
+
+        private static void FixedSize(GameObject go, float width, float height)
+        {
+            var element = go.AddComponent<LayoutElement>();
+            element.minWidth = element.preferredWidth = width;
+            element.minHeight = element.preferredHeight = height;
+        }
+
+        private static void Spacer(Transform row)
+        {
+            var go = UiFactory.Rect(row, "Spacer").gameObject;
+            go.AddComponent<LayoutElement>().flexibleWidth = 1f;
         }
 
         /// <summary>

@@ -19,8 +19,10 @@ namespace Poinpy.UI
         [SerializeField] private TMP_Text stageLabelText;
         [Tooltip("Đồng hồ Speed Rush mm:ss; ẩn ở ải khác.")]
         [SerializeField] private TMP_Text timerText;
-        [SerializeField] private Color timerColor = Color.white;
-        [SerializeField] private Color timerWarningColor = new Color(1f, 0.25f, 0.2f);
+        [Tooltip("Khung nền tối bo góc của đồng hồ (cha của timerText); đỏ nhấp nháy khi cảnh báo.")]
+        [SerializeField] private Image timerPlate;
+        [SerializeField] private Color timerPlateColor = new Color(0.08f, 0.05f, 0.18f, 0.92f);
+        [SerializeField] private Color timerWarningColor = new Color(0.85f, 0.1f, 0.1f, 0.95f);
         [SerializeField] private BiomeCatalog catalog;
         [SerializeField] private Button pauseButton;
 
@@ -34,17 +36,21 @@ namespace Poinpy.UI
         {
             if (pauseButton != null) pauseButton.onClick.AddListener(() => PauseClicked?.Invoke());
             SetCombo(1f);
-            if (timerText != null) timerText.gameObject.SetActive(false);
+            SetTimerVisible(false);
         }
 
         private void Update()
         {
-            if (!timerWarning || timerText == null) return;
-            // Nhấp nháy theo thời gian thật (vẫn chạy khi Pause).
+            if (!timerWarning || timerPlate == null) return;
+            // Nhấp nháy khung đỏ theo thời gian thật (vẫn chạy khi Pause).
             var on = Mathf.FloorToInt(Time.unscaledTime * WarningBlinkHz * 2f) % 2 == 0;
-            var c = timerWarningColor;
-            c.a = on ? 1f : 0.35f;
-            timerText.color = c;
+            timerPlate.color = on ? timerWarningColor : timerPlateColor;
+        }
+
+        private void SetTimerVisible(bool visible)
+        {
+            if (timerPlate != null) timerPlate.gameObject.SetActive(visible);
+            else if (timerText != null) timerText.gameObject.SetActive(visible);
         }
 
         private void OnEnable()
@@ -84,11 +90,11 @@ namespace Poinpy.UI
         {
             if (timerText == null) return;
             var visible = remainingSeconds >= 0f;
-            timerText.gameObject.SetActive(visible);
+            SetTimerVisible(visible);
             timerWarning = visible && warning;
             if (!visible) return;
             timerText.text = StageTimer.Format(remainingSeconds);
-            if (!timerWarning) timerText.color = timerColor;
+            if (!timerWarning && timerPlate != null) timerPlate.color = timerPlateColor;
         }
 
         private void OnStageStarted(int index, int total, StageType type, int biome)
