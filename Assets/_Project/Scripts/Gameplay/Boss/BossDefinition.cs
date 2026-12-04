@@ -13,6 +13,8 @@ namespace Poinpy.Gameplay
         public string nameKey;
         [Tooltip("Prefab boss (gán ở Phiên 4).")]
         public GameObject prefab;
+        [Tooltip("Prefab slime con (King_Slime – skill SpawnMinions).")]
+        public GameObject minionPrefab;
         [Tooltip("Mỗi boss 2 skill, luân phiên.")]
         public BossSkillKind[] skills;
     }

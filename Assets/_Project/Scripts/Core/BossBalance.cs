@@ -14,6 +14,8 @@ namespace Poinpy.Core
         public float telegraphSeconds = 1f;
         [UnityEngine.Tooltip("Nghỉ giữa hai skill (giây).")]
         public float skillCooldownSeconds = 2.5f;
+        [UnityEngine.Tooltip("Thời gian đòn đánh thật (Attack) sau Telegraph (giây).")]
+        public float attackSeconds = 1f;
         [UnityEngine.Tooltip("Thời gian hồi sức sau mỗi đòn: điểm yếu dẫm được, boss phát sáng (giây) – #45: ~2.")]
         public float vulnerableSeconds = 2f;
         [UnityEngine.Tooltip("Bất tử ngắn sau mỗi lần bị dẫm (giây).")]
