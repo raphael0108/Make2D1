@@ -26,6 +26,7 @@ namespace Poinpy.Run
         [SerializeField] private RespawnService respawn;
         [SerializeField] private StageSession session;
         [SerializeField] private RunDirector director;
+        [SerializeField] private SpeedRushClock speedRushClock;
         [SerializeField] private HudView hud;
         [SerializeField] private PausePanel pausePanel;
         [SerializeField] private RevivePanel revivePanel;
@@ -206,7 +207,11 @@ namespace Poinpy.Run
             State = GameFlowState.Playing;
             ApplyPanels();
             TimeScaleService.SetPaused(false);
-            life.RespawnAt(respawn.Point, balance != null ? balance.reviveInvulnerableSeconds : 2f);
+            // Hết giờ Speed Rush (#18): quảng cáo = +15s và hồi sinh tại chỗ, không lùi về checkpoint.
+            var timeUp = life.LastCause == DeathCause.TimeUp;
+            if (timeUp && speedRushClock != null) speedRushClock.ExtendAfterAd();
+            var point = timeUp ? life.transform.position : respawn.Point;
+            life.RespawnAt(point, balance != null ? balance.reviveInvulnerableSeconds : 2f);
         }
 
         // ---------- Thắng run ----------

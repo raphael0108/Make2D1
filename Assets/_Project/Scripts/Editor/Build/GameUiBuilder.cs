@@ -101,6 +101,7 @@ namespace Poinpy.Editor.Build
             var director = Object.FindObjectOfType<RunDirector>();
             if (director != null) EditorSerialized.Set(flow, "director", director);
             else Debug.LogWarning("[GameUiBuilder] Game.unity chưa có RunDirector – chạy Poinpy/Build/Game Scene (GameFlow.director để trống).");
+            EditorSerialized.Set(flow, "speedRushClock", Object.FindObjectOfType<SpeedRushClock>());
             EditorSerialized.Set(flow, "ads", ad);
         }
 
@@ -167,6 +168,12 @@ namespace Poinpy.Editor.Build
             var stageLabel = UiFactory.Text(rt, "StageLabel", null, 44, new Color(1f, 1f, 1f, 0.9f));
             UiFactory.Place(stageLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -330f), new Vector2(800f, 60f));
             BuildHeightBar(rt);
+
+            // Đồng hồ Speed Rush: giữa trên, dưới nhãn ải; chỉ hiện ở ải Speed Rush (HudView bật/tắt).
+            var timer = UiFactory.Text(rt, "TimerText", null, 84, Color.white);
+            timer.text = "1:30";
+            UiFactory.Place(timer.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -400f), new Vector2(400f, 100f));
+            EditorSerialized.Set(hud, "timerText", timer);
 
             EditorSerialized.Set(hud, "stageLabelText", stageLabel);
             EditorSerialized.Set(hud, "catalog", AssetDatabase.LoadAssetAtPath<BiomeCatalog>(BiomeCatalog.AssetPath));

@@ -154,6 +154,9 @@ namespace Poinpy.Editor.Build
                     asset.staticHazardPrefabs = new[] { AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.HazardPrefab(spec.Id, false)) };
                 if (asset.movingHazardPrefabs == null || asset.movingHazardPrefabs.Length == 0)
                     asset.movingHazardPrefabs = new[] { AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.HazardPrefab(spec.Id, true)) };
+                // Quái theo biome (Phiên 3b, Q7): thay danh sách trống hoặc placeholder cũ (chỉ Slime); không đè lựa chọn tay khác.
+                if (IsPlaceholder(asset.enemyPrefabs, slime))
+                    asset.enemyPrefabs = System.Array.ConvertAll(BiomeEnemies(spec.Id), n => AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.EnemyPrefabPath(n)));
                 EditorUtility.SetDirty(asset);
                 if (!created) continue;
 
@@ -175,13 +178,24 @@ namespace Poinpy.Editor.Build
                 asset.portalIdle = SpriteRoles.RequireAt(roles, $"{spec.PortalRolePrefix}_Idle");
                 asset.portalActive = SpriteRoles.RequireAt(roles, $"{spec.PortalRolePrefix}_Active");
                 asset.portalBoss = SpriteRoles.RequireAt(roles, "Portal_Boss");
-                // Phiên 3 thay bằng quái/bẫy riêng từng biome (GDD #48); tạm dùng Slime để chơi được.
-                asset.enemyPrefabs = new[] { slime };
                 asset.boss = bosses[spec.BossId];
                 EditorUtility.SetDirty(asset);
             }
             return list;
         }
+
+        public static string[] BiomeEnemies(string biomeId)
+        {
+            switch (biomeId)
+            {
+                case "Ice": return new[] { "Bat", "Ghost" };
+                case "Lava": return new[] { "Mushroom", "Cactus" };
+                default: return new[] { "Slime", "Snail" };
+            }
+        }
+
+        private static bool IsPlaceholder(GameObject[] prefabs, GameObject slime) =>
+            prefabs == null || prefabs.Length == 0 || (prefabs.Length == 1 && prefabs[0] == slime);
 
         private static void BuildCatalog(List<BiomeConfig> biomes)
         {

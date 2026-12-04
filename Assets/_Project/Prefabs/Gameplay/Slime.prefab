@@ -109,13 +109,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c06289958ce0e5c46ba85a13d343cb67, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  groundMask:
-    serializedVersion: 2
-    m_Bits: 192
   bodyCollider: {fileID: 3454532126504827414}
   animator: {fileID: 9144477466529128370}
   spriteRenderer: {fileID: 3707694049180475774}
   spriteFacesRight: 1
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 192
   edgeCheckAhead: 0.15
   edgeCheckDepth: 0.6
   wallCheckDistance: 0.1

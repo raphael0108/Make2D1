@@ -260,6 +260,103 @@ namespace Poinpy.Tests.PlayMode
             Object.Destroy(go);
             AssertNoErrors();
         }
+
+        [UnityTest]
+        public IEnumerator FallLine_UsesCameraBottomPlusMargin_AndCameraOnlyRises()
+        {
+            yield return EnterGameFromHub();
+            var director = Object.FindObjectOfType<RunDirector>();
+            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            var life = Object.FindObjectOfType<PlayerLife>();
+            var cam = Camera.main;
+            var margin = Bootstrap.Balance.cameraFallMargin;
+            yield return new WaitForSeconds(0.2f);
+
+            // Đưa player lên cao, đứng yên (tắt vật lý) để camera đi lên theo.
+            var rb = life.GetComponent<Rigidbody2D>();
+            rb.simulated = false;
+            life.transform.position = new Vector3(life.transform.position.x, 30f, 0f);
+            yield return WaitUntil(() => Mathf.Abs(cam.transform.position.y - 30f) < 0.3f, "camera không đi lên theo player.");
+            var bottom = cam.transform.position.y - cam.orthographicSize;
+
+            // Rơi xuống tầng dưới còn trong khung + lề: sống, và camera không đi xuống.
+            life.transform.position = new Vector3(life.transform.position.x, bottom - margin + 0.5f, 0f);
+            for (var i = 0; i < 10; i++) yield return null;
+            Assert.IsFalse(life.IsDead, "Chết khi mới thấp hơn mép camera nhưng còn trong lề.");
+            Assert.Greater(cam.transform.position.y, 29.5f, "Camera đi xuống theo player.");
+
+            life.transform.position = new Vector3(life.transform.position.x, bottom - margin - 0.5f, 0f);
+            yield return WaitUntil(() => life.IsDead, "Quá lề dưới camera mà không chết.");
+            Assert.AreEqual(DeathCause.Fall, life.LastCause);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator SpeedRush_TimeUp_AdReviveExtendsInPlace_SecondTimeUpHasNoAd()
+        {
+            yield return EnterGameFromHub();
+            var director = Object.FindObjectOfType<RunDirector>();
+            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            var life = Object.FindObjectOfType<PlayerLife>();
+            var clock = Object.FindObjectOfType<SpeedRushClock>();
+            var flow = Object.FindObjectOfType<GameFlowController>();
+            var revive = Object.FindObjectOfType<Poinpy.UI.RevivePanel>(true);
+            Assert.IsTrue(clock.Active, "Ải 1 (Speed Rush) phải có đồng hồ.");
+            var reviveButton = (UnityEngine.UI.Button)typeof(Poinpy.UI.RevivePanel)
+                .GetField("reviveButton", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(revive);
+
+            clock.DebugSetRemaining(0.3f);
+            yield return WaitUntil(() => life.IsDead, "hết giờ mà player không chết.");
+            Assert.AreEqual(DeathCause.TimeUp, life.LastCause);
+            Assert.AreEqual(GameFlowState.Reviving, flow.State);
+            Assert.IsTrue(reviveButton.gameObject.activeSelf, "Lần hết giờ đầu phải có nút quảng cáo.");
+            var deathPos = life.transform.position;
+
+            reviveButton.onClick.Invoke();
+            yield return WaitUntil(() => !life.IsDead, "hồi sinh bằng quảng cáo không chạy.");
+            Assert.AreEqual(15f, clock.Remaining, 1f, "Quảng cáo phải cho +15s.");
+            Assert.Less(Vector3.Distance(deathPos, life.transform.position), 1f, "Hồi sinh sau hết giờ phải tại chỗ.");
+
+            clock.DebugSetRemaining(0.3f);
+            yield return WaitUntil(() => life.IsDead, "hết giờ lần 2 mà player không chết.");
+            Assert.AreEqual(DeathCause.TimeUp, life.LastCause);
+            Assert.IsFalse(reviveButton.gameObject.activeSelf, "Quảng cáo chỉ 1 lần mỗi ải (#18) – lần 2 không có nút.");
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator FlyingEnemy_PatrolsAndWaves_AndTouchKillsPlayer()
+        {
+            yield return EnterGameFromHub();
+            var director = Object.FindObjectOfType<RunDirector>();
+            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            var life = Object.FindObjectOfType<PlayerLife>();
+
+            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Gameplay/Bat.prefab");
+            Assert.IsNotNull(prefab, "Thiếu prefab Bat – chạy Poinpy/Build/Gameplay Prefabs.");
+            var bat = Object.Instantiate(prefab, life.transform.position + new Vector3(0f, 8f, 0f), Quaternion.identity);
+            var flyer = bat.GetComponent<FlyingEnemy>();
+            Assert.IsNotNull(flyer);
+            yield return null;
+            float minX = float.MaxValue, maxX = float.MinValue, minY = float.MaxValue, maxY = float.MinValue;
+            for (var i = 0; i < 150; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                var p = bat.transform.position;
+                minX = Mathf.Min(minX, p.x); maxX = Mathf.Max(maxX, p.x);
+                minY = Mathf.Min(minY, p.y); maxY = Mathf.Max(maxY, p.y);
+            }
+            Assert.Greater(maxX - minX, 1f, "Quái bay không bay ngang.");
+            Assert.Greater(maxY - minY, 0.3f, "Quái bay không lượn.");
+            Assert.IsFalse(life.IsDead);
+
+            // Chạm cạnh (đặt đè lên player) = chết do quái.
+            bat.transform.position = life.transform.position + Vector3.up * 0.8f;
+            yield return WaitUntil(() => life.IsDead, "quái bay chạm player mà player không chết.");
+            Assert.AreEqual(DeathCause.Enemy, life.LastCause);
+            Object.Destroy(bat);
+            AssertNoErrors();
+        }
 #endif
     }
 }

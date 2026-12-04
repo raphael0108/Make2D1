@@ -40,6 +40,7 @@ namespace Poinpy.Editor.Build
         private const float PortalScale = 0.8f;
         private const float PortalTriggerShrink = 0.7f;
         private const float SlimeMass = 5f;
+        private const float EnemyColliderShrink = 0.85f;
         private const float HazardTriggerShrink = 0.75f;
         private const float MovingLavaScale = 0.6f;
 
@@ -81,7 +82,7 @@ namespace Poinpy.Editor.Build
         }
 
         public static bool AllExist() =>
-            File.Exists(WallMaterial) && File.Exists(PlayerPrefab) && File.Exists(FruitCoinPrefab) && File.Exists(SlimePrefab)
+            File.Exists(WallMaterial) && File.Exists(PlayerPrefab) && File.Exists(FruitCoinPrefab) && File.Exists(SlimePrefab) && EnemyPrefabsExist()
             && File.Exists(CheckpointPrefab) && File.Exists(PortalPrefab) && HazardPrefabsExist() && File.Exists(TileGroundTop) && File.Exists(TileWall)
             && Array.TrueForAll((FruitType[])Enum.GetValues(typeof(FruitType)), t => File.Exists(FruitPrefab(t)));
 
@@ -119,7 +120,7 @@ namespace Poinpy.Editor.Build
             }
             foreach (FruitType type in Enum.GetValues(typeof(FruitType))) BuildFruit(type, roles);
             BuildCoin();
-            BuildSlime();
+            BuildEnemies();
             BuildCheckpoint(roles);
             BuildPortal(roles);
             BuildHazards(roles);
@@ -321,40 +322,92 @@ namespace Poinpy.Editor.Build
             c.offset = sprite.bounds.center;
         }
 
-        // ---------- Slime ----------
+        // ---------- Quái ----------
 
-        private static void BuildSlime()
+        /// <summary>Quái theo biome (Q7): Vườn = Slime + Snail, Băng = Bat + Ghost (bay), Dung Nham = Mushroom (tint đỏ) + Cactus.</summary>
+        public static readonly EnemySpec[] Enemies =
         {
-            var root = new GameObject("Slime") { layer = LayerSetup.LayerOf(LayerSetup.Enemy) };
+            new EnemySpec("Slime", false, Color.white),
+            new EnemySpec("Snail", false, Color.white),
+            new EnemySpec("Bat", true, Color.white),
+            new EnemySpec("Ghost", true, Color.white),
+            new EnemySpec("Mushroom", false, new Color(1f, 0.55f, 0.5f, 1f)),
+            new EnemySpec("Cactus", false, Color.white),
+        };
+
+        public readonly struct EnemySpec
+        {
+            public readonly string Name;
+            public readonly bool Flying;
+            public readonly Color Tint;
+
+            public EnemySpec(string name, bool flying, Color tint)
+            {
+                Name = name;
+                Flying = flying;
+                Tint = tint;
+            }
+
+            public string PrefabPath => $"{PrefabDir}/{Name}.prefab";
+        }
+
+        public static string EnemyPrefabPath(string name) => $"{PrefabDir}/{name}.prefab";
+
+        private static bool EnemyPrefabsExist() => Array.TrueForAll(Enemies, e => File.Exists(e.PrefabPath));
+
+        private static void BuildEnemies()
+        {
+            foreach (var spec in Enemies) BuildEnemy(spec);
+        }
+
+        private static void BuildEnemy(EnemySpec spec)
+        {
+            var root = new GameObject(spec.Name) { layer = LayerSetup.LayerOf(LayerSetup.Enemy) };
             try
             {
                 var rb = root.AddComponent<Rigidbody2D>();
-                rb.bodyType = RigidbodyType2D.Dynamic;
+                rb.bodyType = spec.Flying ? RigidbodyType2D.Kinematic : RigidbodyType2D.Dynamic;
                 rb.mass = SlimeMass;
                 rb.freezeRotation = true;
                 rb.interpolation = RigidbodyInterpolation2D.Interpolate;
 
+                var idleDir = $"{ArtPaths.StripsRoot}/Enemies/{spec.Name}";
+                var idleFiles = Directory.Exists(idleDir) ? Directory.GetFiles(idleDir, $"ENM_{spec.Name}_Idle_Strip_*.png") : Array.Empty<string>();
+                if (idleFiles.Length == 0) throw new InvalidOperationException($"Không thấy dải Idle của quái {spec.Name} trong {idleDir}.");
+                var idle = SpriteRoles.RequireStrip($"Enemies/{spec.Name}/{Path.GetFileName(idleFiles[0])}")[0];
+
                 var collider = root.AddComponent<CapsuleCollider2D>();
                 collider.direction = CapsuleDirection2D.Horizontal;
-                collider.size = new Vector2(1.0f, 0.7f);
-                collider.offset = new Vector2(0f, 0.35f);
+                if (spec.Name == "Slime")
+                {
+                    collider.size = new Vector2(1.0f, 0.7f); // giữ đúng cảm giác Phase 1
+                    collider.offset = new Vector2(0f, 0.35f);
+                }
+                else
+                {
+                    var body = OpaqueBounds.ComputeLocalRect(idle);
+                    var size = body.size * EnemyColliderShrink;
+                    collider.size = size;
+                    collider.offset = new Vector2(body.center.x, body.yMin + size.y * 0.5f);
+                }
 
                 var visual = new GameObject("Visual");
                 visual.transform.SetParent(root.transform, false);
                 var sr = visual.AddComponent<SpriteRenderer>();
-                sr.sprite = SpriteRoles.RequireStrip("Enemies/Slime/ENM_Slime_Idle_Strip_4f_64px.png")[0];
+                sr.sprite = idle;
+                sr.color = spec.Tint;
                 sr.sortingOrder = 8;
                 var animator = visual.AddComponent<Animator>();
                 animator.runtimeAnimatorController =
-                    AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(AnimationGenerator.Enemy.OverridePath("Slime"));
+                    AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(AnimationGenerator.Enemy.OverridePath(spec.Name));
 
-                var enemy = root.AddComponent<PatrolEnemy>();
+                EnemyBase enemy = spec.Flying ? root.AddComponent<FlyingEnemy>() : root.AddComponent<PatrolEnemy>();
                 EditorSerialized.SetMask(enemy, "groundMask", LayerSetup.MaskOf(LayerSetup.Ground, LayerSetup.Wall));
                 EditorSerialized.Set(enemy, "bodyCollider", collider);
                 EditorSerialized.Set(enemy, "animator", animator);
                 EditorSerialized.Set(enemy, "spriteRenderer", sr);
 
-                PrefabUtility.SaveAsPrefabAsset(root, SlimePrefab);
+                PrefabUtility.SaveAsPrefabAsset(root, spec.PrefabPath);
             }
             finally
             {

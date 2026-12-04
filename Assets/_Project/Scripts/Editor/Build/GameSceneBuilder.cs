@@ -79,7 +79,7 @@ namespace Poinpy.Editor.Build
 
             var vcam = BuildVirtualCamera(player.transform, balance, out var confiner, out var bounds);
             var killZone = BuildKillZone();
-            var builder = BuildSystems(player, vcam, confiner, bounds, killZone, catalog, pool);
+            var builder = BuildSystems(player, cam, vcam, confiner, bounds, killZone, catalog, pool);
             GameUiBuilder.AddToActiveScene();
 
             var ok = ValidatePlayerCollider(player);
@@ -115,13 +115,14 @@ namespace Poinpy.Editor.Build
             foreach (var behaviour in new Object[]
                      {
                          Object.FindObjectOfType<RunDirector>(), Object.FindObjectOfType<GameFlowController>(),
+                         Object.FindObjectOfType<SpeedRushClock>(), Object.FindObjectOfType<FallDeathLine>(),
                          Object.FindObjectOfType<HudView>(), Object.FindObjectOfType<HeightProgressBar>(),
                          Object.FindObjectOfType<RunCompletePanel>(true), Object.FindObjectOfType<ScreenFader>(),
                      })
             {
                 if (behaviour == null)
                 {
-                    Debug.LogError("[GameSceneBuilder] Thiếu RunDirector / GameFlowController / HudView / HeightProgressBar / RunCompletePanel / ScreenFader trong scene.");
+                    Debug.LogError("[GameSceneBuilder] Thiếu RunDirector / GameFlowController / SpeedRushClock / FallDeathLine / HudView / HeightProgressBar / RunCompletePanel / ScreenFader trong scene.");
                     ok = false;
                     continue;
                 }
@@ -188,7 +189,7 @@ namespace Poinpy.Editor.Build
             {
                 var go = col.gameObject;
                 var isPickup = go.GetComponent<FruitPickup>() != null || go.GetComponent<CoinPickup>() != null;
-                var isOther = go.GetComponent<PatrolEnemy>() != null || go.GetComponent<Checkpoint>() != null;
+                var isOther = go.GetComponent<EnemyBase>() != null || go.GetComponent<Checkpoint>() != null;
                 if (!isPickup && !isOther) continue;
                 count++;
 
@@ -352,7 +353,7 @@ namespace Poinpy.Editor.Build
 
         // ---------- Hệ thống ----------
 
-        private static StageBuilder BuildSystems(GameObject player, CinemachineVirtualCamera vcam, CinemachineConfiner2D confiner,
+        private static StageBuilder BuildSystems(GameObject player, Camera cam, CinemachineVirtualCamera vcam, CinemachineConfiner2D confiner,
             PolygonCollider2D bounds, Transform killZone, BiomeCatalog catalog, ChunkPool pool)
         {
             var systems = new GameObject("Systems");
@@ -390,6 +391,15 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(director, "confiner", confiner);
             EditorSerialized.Set(director, "cameraBounds", bounds);
             EditorSerialized.Set(director, "killZone", killZone);
+
+            var clock = systems.AddComponent<SpeedRushClock>();
+            EditorSerialized.Set(clock, "life", player.GetComponent<PlayerLife>());
+            EditorSerialized.Set(clock, "director", director);
+
+            var fall = systems.AddComponent<FallDeathLine>();
+            EditorSerialized.Set(fall, "life", player.GetComponent<PlayerLife>());
+            EditorSerialized.Set(fall, "director", director);
+            EditorSerialized.Set(fall, "viewCamera", cam);
             // fader do GameUiBuilder gán (Canvas được dựng sau).
             return builder;
         }

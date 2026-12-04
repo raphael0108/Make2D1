@@ -28,7 +28,7 @@ namespace Poinpy.Gameplay
         private void Resolve(Collision2D collision)
         {
             if (life.IsDead) return;
-            var enemy = collision.collider.GetComponentInParent<PatrolEnemy>();
+            var enemy = collision.collider.GetComponentInParent<EnemyBase>();
             if (enemy == null || enemy.IsDead) return;
 
             var balance = GameContext.Balance;

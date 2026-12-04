@@ -286,6 +286,11 @@ Mỗi phiên: compile 0 lỗi + toàn bộ EditMode test pass (batchmode theo CL
 **Xong khi:** Speed Rush có đồng hồ 90s và luồng hết giờ đúng #18; quái bay theo biome; rơi quá mép dưới camera + lề = rơi vực.
 **Test tay:** (1) đồng hồ dừng khi Pause/hồi sinh/fade, ≤10s đổi màu, hết giờ → bảng → quảng cáo +15s ở chỗ cũ; lần hết giờ thứ 2 → Game Over; (2) Speed Rush không có quái/bẫy; (3) quái bay lượn đúng, dẫm từ trên diệt được; (4) rơi vực đúng lề 1.5u.
 
+#### Tiến độ phiên 3b (2026-12-04) – XONG code, chờ test tay
+**Đã làm:** `SpeedRushClock` (dừng khi Pause/Revive/fade/chết, dùng thời gian thật), event `StageTimerChanged`, HUD `timerText`; `GameFlowController.speedRushClock` (hết giờ + quảng cáo → +15s, hồi sinh tại chỗ); `PlayerLife.Die` cho `TimeUp` xuyên bất tử (như Fall). `EnemyBase` (Kill/anim chung) ← `PatrolEnemy`, `FlyingEnemy` (kinematic, bay ngang quay đầu ở tường, lượn sin `flyerWaveAmplitude`, bay cao hơn điểm spawn 1u); `PlayerStomp` nhận `EnemyBase`. Prefab Snail/Bat/Ghost/Mushroom/Cactus (`GameplayPrefabBuilder.Enemies`), `RunDataBuilder` gán theo biome (chỉ thay danh sách trống/placeholder Slime). `GameCameraRig` chỉ đi lên (reset khi hồi sinh/sang ải), `FallDeathLine` (+ grace 3 frame sau dịch chuyển), `FallRules` thuần.
+**Kiểm tra:** compile 0 lỗi; 360 EditMode + 8 PlayMode pass (PlayMode mới: rơi vực theo lề + camera chỉ lên; hết giờ → quảng cáo +15s tại chỗ → lần 2 không có quảng cáo; quái bay đi/lượn và giết khi chạm). Builder đã chạy batchmode: Gameplay Prefabs → Run Data → Game Scene.
+**Lưu ý:** Mushroom dùng tint đỏ trên art có sẵn; hướng mặc định sprite (`spriteFacesRight`) của Snail/Cactus chưa kiểm tay.
+
 ### Phiên 4a – Lõi boss + King_Slime
 - `BossBrain`, `BossHealth`, `BossController`, `BossWeakPoint`, skill telegraph→attack, `BossDefinition` + số liệu `GameBalance.bosses[]`; prefab King_Slime (override controller có sẵn), `PlayerStomp` nhận điểm yếu; +500 điểm × combo; ải 4 dùng chunk tag Boss + `Portal_Boss`.
 - Test `BossBrainTests`, `BossHealthTests`.

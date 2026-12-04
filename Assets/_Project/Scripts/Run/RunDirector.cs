@@ -12,7 +12,7 @@ namespace Poinpy.Run
     /// Điều khiển một run trong scene Game (PHASE2_PLAN §2): nhận <see cref="RunRequest"/> từ <see cref="RunLauncher"/>
     /// (mở thẳng scene Game → Khu Vườn, seed ngẫu nhiên), dựng lần lượt <c>stagesPerRun</c> ải, chuyển ải qua Portal có fade.
     /// Mỗi ải: sinh layout theo seed con → kiểm tra → dựng → đặt lại player/lượt/checkpoint/combo → camera bounds + KillZone.
-    /// Ải 4 tạm chạy như ải thường (boss ở Phiên 4), chưa có buff (Phiên 5a).
+    /// Ải 4 tạm chạy như ải thường (boss ở Phiên 4), chưa có buff (Phiên 5a). Rơi vực theo camera: <see cref="FallDeathLine"/>.
     /// </summary>
     public class RunDirector : MonoBehaviour
     {
@@ -177,7 +177,9 @@ namespace Poinpy.Run
             if (killZone != null)
             {
                 var p = killZone.position;
-                killZone.position = new Vector3(p.x, Framing.KillZoneY, p.z);
+                // KillZone chỉ còn là lưới an toàn dưới sàn xuất phát, thấp hơn đường rơi vực của camera (#41) một lề.
+                var margin = balance != null ? balance.cameraFallMargin : 0f;
+                killZone.position = new Vector3(p.x, Framing.KillZoneY - margin, p.z);
             }
         }
     }

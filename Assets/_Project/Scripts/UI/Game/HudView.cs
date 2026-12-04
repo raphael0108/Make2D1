@@ -17,8 +17,16 @@ namespace Poinpy.UI
         [SerializeField] private GameObject comboBackdrop;
         [SerializeField] private TMP_Text launchesText;
         [SerializeField] private TMP_Text stageLabelText;
+        [Tooltip("Đồng hồ Speed Rush mm:ss; ẩn ở ải khác.")]
+        [SerializeField] private TMP_Text timerText;
+        [SerializeField] private Color timerColor = Color.white;
+        [SerializeField] private Color timerWarningColor = new Color(1f, 0.25f, 0.2f);
         [SerializeField] private BiomeCatalog catalog;
         [SerializeField] private Button pauseButton;
+
+        private const float WarningBlinkHz = 3f;
+
+        private bool timerWarning;
 
         public event Action PauseClicked;
 
@@ -26,6 +34,17 @@ namespace Poinpy.UI
         {
             if (pauseButton != null) pauseButton.onClick.AddListener(() => PauseClicked?.Invoke());
             SetCombo(1f);
+            if (timerText != null) timerText.gameObject.SetActive(false);
+        }
+
+        private void Update()
+        {
+            if (!timerWarning || timerText == null) return;
+            // Nhấp nháy theo thời gian thật (vẫn chạy khi Pause).
+            var on = Mathf.FloorToInt(Time.unscaledTime * WarningBlinkHz * 2f) % 2 == 0;
+            var c = timerWarningColor;
+            c.a = on ? 1f : 0.35f;
+            timerText.color = c;
         }
 
         private void OnEnable()
@@ -35,6 +54,7 @@ namespace Poinpy.UI
             GameEvents.ComboChanged += OnCombo;
             GameEvents.LaunchChargesChanged += OnCharges;
             GameEvents.StageStarted += OnStageStarted;
+            GameEvents.StageTimerChanged += OnTimer;
         }
 
         private void OnDisable()
@@ -44,6 +64,7 @@ namespace Poinpy.UI
             GameEvents.ComboChanged -= OnCombo;
             GameEvents.LaunchChargesChanged -= OnCharges;
             GameEvents.StageStarted -= OnStageStarted;
+            GameEvents.StageTimerChanged -= OnTimer;
         }
 
         public void SetInteractable(bool value)
@@ -58,6 +79,17 @@ namespace Poinpy.UI
         private void OnCombo(int count, float multiplier) => SetCombo(multiplier);
 
         private void OnCharges(int remaining, int max) => launchesText.text = $"{remaining}/{max}";
+
+        private void OnTimer(float remainingSeconds, bool warning)
+        {
+            if (timerText == null) return;
+            var visible = remainingSeconds >= 0f;
+            timerText.gameObject.SetActive(visible);
+            timerWarning = visible && warning;
+            if (!visible) return;
+            timerText.text = StageTimer.Format(remainingSeconds);
+            if (!timerWarning) timerText.color = timerColor;
+        }
 
         private void OnStageStarted(int index, int total, StageType type, int biome)
         {

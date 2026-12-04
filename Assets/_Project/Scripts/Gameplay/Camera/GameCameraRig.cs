@@ -7,7 +7,7 @@ namespace Poinpy.Gameplay
     /// <summary>
     /// Camera Solo: X cố định ở giữa màn chơi, chỉ theo player theo trục Y (vcam bám một target phụ có x cố định);
     /// cỡ ortho tính từ bề rộng màn chơi + aspect (<see cref="CameraFraming"/>), cập nhật khi đổi kích thước màn hình.
-    /// Khi hồi sinh báo Cinemachine biết target vừa dịch chuyển (không lướt qua).
+    /// Chỉ đi lên (#41): giữ độ cao cao nhất đã đạt, reset khi hồi sinh/sang ải. Khi hồi sinh báo Cinemachine biết target vừa dịch chuyển (không lướt qua).
     /// </summary>
     [DefaultExecutionOrder(100)] // trước CinemachineBrain (200) để target phụ đã cập nhật trong frame
     public class GameCameraRig : MonoBehaviour
@@ -20,11 +20,13 @@ namespace Poinpy.Gameplay
         private Transform followProxy;
         private Vector3 lastProxyPosition;
         private Vector2Int lastScreen;
+        private float highestY;
 
         private void Awake()
         {
             followProxy = new GameObject("CameraFollowY").transform;
             followProxy.SetParent(transform, false);
+            if (target != null) highestY = target.position.y;
             SyncProxy();
             lastProxyPosition = followProxy.position;
             if (vcam != null) vcam.Follow = followProxy;
@@ -46,7 +48,8 @@ namespace Poinpy.Gameplay
         private void SyncProxy()
         {
             if (target == null) return;
-            followProxy.position = new Vector3(levelCenterX, target.position.y, target.position.z);
+            highestY = FallRules.RiseOnly(highestY, target.position.y);
+            followProxy.position = new Vector3(levelCenterX, highestY, target.position.z);
         }
 
         private void ApplySize()
@@ -64,6 +67,7 @@ namespace Poinpy.Gameplay
         private void OnRespawned()
         {
             if (vcam == null || target == null) return;
+            highestY = target.position.y; // hồi sinh/sang ải: camera theo player ở vị trí mới, kể cả thấp hơn
             SyncProxy();
             vcam.OnTargetObjectWarped(followProxy, followProxy.position - lastProxyPosition);
             lastProxyPosition = followProxy.position;

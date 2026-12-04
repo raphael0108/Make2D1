@@ -38,6 +38,9 @@ namespace Poinpy.Core
         /// <summary>Độ cao cao nhất đã đạt trong ải, độ cao cần leo.</summary>
         public static event Action<float, float> HeightProgressChanged;
 
+        /// <summary>Đồng hồ Speed Rush: giây còn lại (&lt; 0 = ải không có đồng hồ → ẩn), đang cảnh báo (≤ speedRushWarningSeconds).</summary>
+        public static event Action<float, bool> StageTimerChanged;
+
         internal static void RaiseSceneLoadStarted(SceneId id) => SceneLoadStarted?.Invoke(id);
         internal static void RaiseSceneLoaded(SceneId id) => SceneLoaded?.Invoke(id);
 
@@ -58,6 +61,7 @@ namespace Poinpy.Core
         internal static void RaisePortalReached() => PortalReached?.Invoke();
         internal static void RaiseStageHeightsConfigured(float target, float[] checkpoints) => StageHeightsConfigured?.Invoke(target, checkpoints);
         internal static void RaiseHeightProgressChanged(float best, float target) => HeightProgressChanged?.Invoke(best, target);
+        internal static void RaiseStageTimerChanged(float remainingSeconds, bool warning) => StageTimerChanged?.Invoke(remainingSeconds, warning);
         internal static void RaiseLaunchChargesChanged(int remaining, int max) => LaunchChargesChanged?.Invoke(remaining, max);
     }
 }

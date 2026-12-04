@@ -7,7 +7,7 @@ namespace Poinpy.Gameplay
 {
     /// <summary>
     /// Sống/chết của player: không có máu, mọi đòn là chết ngay (#9). Hồi sinh có N giây bất tử
-    /// nhấp nháy (§7, ý từ PlayerCollision cũ). Bất tử không chặn rơi vực.
+    /// nhấp nháy (§7, ý từ PlayerCollision cũ). Bất tử không chặn rơi vực và hết giờ.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class PlayerLife : MonoBehaviour
@@ -36,7 +36,7 @@ namespace Poinpy.Gameplay
         public bool Die(DeathCause cause)
         {
             if (IsDead) return false;
-            if (IsInvulnerable && cause != DeathCause.Fall) return false;
+            if (IsInvulnerable && cause != DeathCause.Fall && cause != DeathCause.TimeUp) return false;
 
             IsDead = true;
             LastCause = cause;
