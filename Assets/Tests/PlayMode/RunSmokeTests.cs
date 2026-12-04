@@ -21,8 +21,33 @@ namespace Poinpy.Tests.PlayMode
         private const float RunSeconds = 3f;
 
         private readonly List<string> errors = new List<string>();
-        private string savePath;
-        private byte[] saveBackup;
+        private string realSavePath;
+        private byte[] realSaveSnapshot;
+        private System.DateTime realSaveWriteTime;
+
+        /// <summary>
+        /// Test KHÔNG sao lưu/khôi phục save thật nữa (cách cũ để lọt coin test vào save thật): SaveSystem tự dùng thư mục
+        /// test (<see cref="SavePaths"/>). Ở đây chỉ chụp save thật để cuối fixture kiểm tra không byte nào đổi.
+        /// </summary>
+        [OneTimeSetUp]
+        public void SnapshotRealSave()
+        {
+            realSavePath = Path.Combine(SavePaths.RealDirectory, SaveStore.FileName);
+            realSaveSnapshot = File.Exists(realSavePath) ? File.ReadAllBytes(realSavePath) : null;
+            realSaveWriteTime = File.Exists(realSavePath) ? File.GetLastWriteTimeUtc(realSavePath) : default;
+        }
+
+        [OneTimeTearDown]
+        public void RealSaveUntouched() => AssertRealSaveUntouched();
+
+        private void AssertRealSaveUntouched()
+        {
+            var exists = File.Exists(realSavePath);
+            Assert.AreEqual(realSaveSnapshot != null, exists, $"Test đã tạo/xoá save thật {realSavePath}.");
+            if (!exists) return;
+            Assert.AreEqual(realSaveWriteTime, File.GetLastWriteTimeUtc(realSavePath), $"Test đã ghi vào save thật {realSavePath}.");
+            CollectionAssert.AreEqual(realSaveSnapshot, File.ReadAllBytes(realSavePath), $"Nội dung save thật bị đổi: {realSavePath}.");
+        }
 
         [SetUp]
         public void SetUp()
@@ -34,10 +59,6 @@ namespace Poinpy.Tests.PlayMode
             // Hook "Play From Boot" của editor ghi scene đang mở (InitTestScene) làm scene quay lại → Bootstrap sẽ bỏ qua Hub.
             UnityEditor.SessionState.EraseString(Bootstrap.EditorReturnSceneKey);
 #endif
-
-            // Thắng run sẽ chốt thưởng vào save thật: sao lưu rồi trả lại sau test.
-            savePath = Path.Combine(Application.persistentDataPath, SaveStore.FileName);
-            saveBackup = File.Exists(savePath) ? File.ReadAllBytes(savePath) : null;
         }
 
         [TearDown]
@@ -47,9 +68,6 @@ namespace Poinpy.Tests.PlayMode
             LogAssert.ignoreFailingMessages = false;
             Time.timeScale = 1f;
             RunLauncher.Clear();
-
-            if (saveBackup != null) File.WriteAllBytes(savePath, saveBackup);
-            else if (File.Exists(savePath)) File.Delete(savePath);
         }
 
         private void OnLog(string condition, string stackTrace, LogType type)
@@ -149,6 +167,40 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsTrue(director.Run.Won, "Qua Portal ải cuối mà run không ở trạng thái thắng.");
             yield return null;
             yield return null;
+            AssertNoErrors();
+        }
+
+        /// <summary>Lỗi coin 9,7 triệu: mọi lần ghi save trong lúc test phải vào thư mục test, save thật không đổi một byte.</summary>
+        [UnityTest]
+        public IEnumerator Save_DuringTests_WritesOnlyToTestFolder_RealSaveUntouched()
+        {
+            yield return EnterGameFromHub();
+            var save = SaveSystem.Instance;
+            Assert.IsNotNull(save, "Boot chưa tạo SaveSystem.");
+            Assert.IsFalse(SavePaths.SamePath(Path.GetDirectoryName(save.FilePath), SavePaths.RealDirectory),
+                $"SaveSystem khi chạy test đang trỏ vào save thật: {save.FilePath}");
+            Assert.IsTrue(SavePaths.SamePath(Path.GetDirectoryName(save.FilePath), SavePaths.TestDirectory),
+                $"SaveSystem khi chạy test không ở thư mục test: {save.FilePath}");
+
+            // Thắng run thật (chốt thưởng + Huy hiệu) rồi cộng coin lớn: tất cả chỉ được rơi vào save test.
+            var director = Object.FindObjectOfType<RunDirector>();
+            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            var badgesBefore = save.Data.badges;
+            for (var i = 1; i <= director.Run.StageCount; i++)
+            {
+                GameEvents.RaisePortalReached();
+                var expected = i;
+                yield return WaitUntil(() => director.Run.Finished || (!director.Transitioning && director.Run.StageIndex == expected),
+                    $"chưa sang ải {expected}.");
+                yield return null;
+            }
+            Assert.IsTrue(director.Run.Won);
+            Assert.AreEqual(badgesBefore + Bootstrap.Balance.badgesPerFullRun, save.Data.badges, "thắng run phải cộng Huy hiệu (vào save test).");
+            save.AddCoins(9_700_000);
+
+            var onDisk = JsonUtility.FromJson<SaveData>(File.ReadAllText(save.FilePath));
+            Assert.AreEqual(save.Data.coins, onDisk.coins, "coin phải được ghi xuống file save test.");
+            AssertRealSaveUntouched();
             AssertNoErrors();
         }
 
@@ -428,8 +480,10 @@ namespace Poinpy.Tests.PlayMode
                 var bounds = boss.GetComponentInChildren<Collider2D>().bounds;
                 var top = cam.transform.position.y + cam.orthographicSize;
                 Assert.AreEqual(top - viewHeight * balance.bossHudReserveRatio, bounds.max.y, 0.05f, "đỉnh boss phải ngay dưới hàng HUD.");
-                Assert.LessOrEqual(bounds.max.x, cam.transform.position.x + balance.levelWidth * 0.5f + 0.01f, "boss chạm tường phải.");
-                Assert.GreaterOrEqual(bounds.min.x, cam.transform.position.x - balance.levelWidth * 0.5f - 0.01f, "boss chạm tường trái.");
+                // Mép trong tường = ±chunkWidthCells/2; mép boss phải cách ≥ bossWallMargin.
+                var wallLimit = balance.chunkWidthCells * 0.5f - balance.bossWallMargin + 0.02f;
+                Assert.LessOrEqual(bounds.max.x, cam.transform.position.x + wallLimit, "boss sát/chạm tường phải.");
+                Assert.GreaterOrEqual(bounds.min.x, cam.transform.position.x - wallLimit, "boss sát/chạm tường trái.");
                 minX = Mathf.Min(minX, boss.transform.position.x); maxX = Mathf.Max(maxX, boss.transform.position.x);
             }
             Assert.Greater(maxX - minX, 0.5f, "boss không đung đưa ngang.");
@@ -444,6 +498,9 @@ namespace Poinpy.Tests.PlayMode
             var rb = life.GetComponent<Rigidbody2D>();
             yield return new WaitForFixedUpdate();
             yield return new WaitForFixedUpdate(); // Collider2D.bounds chỉ đúng sau khi physics đồng bộ vị trí/scale mới
+            // Boss luôn tự giữ cách đầu player ≥ bossMinPlayerGap (đẩy camera lên) nên bình thường không thể chạm thân:
+            // tắt controller để boss đứng yên rồi đặt player đè lên, chỉ kiểm tra va chạm thân = chết + boss bất tử.
+            boss.enabled = false;
             var body = boss.GetComponentInChildren<Collider2D>().bounds;
             var p = new Vector3(body.center.x, body.max.y + 0.3f, 0f); // đáp từ trên đỉnh boss: không còn "dẫm được"
             Assert.IsFalse(life.IsDead);
@@ -453,6 +510,47 @@ namespace Poinpy.Tests.PlayMode
             yield return WaitUntil(() => life.IsDead, "chạm thân boss mà không chết.");
             Assert.AreEqual(DeathCause.Enemy, life.LastCause);
             Assert.IsNotNull(boss, "boss phải còn nguyên sau khi bị dẫm (bất tử).");
+            AssertNoErrors();
+        }
+
+        /// <summary>
+        /// Test tay ải Boss: player leo nhanh hơn camera (Cinemachine damping) tới ngang boss. Camera THẬT (brain bật):
+        /// player bay lên liên tục + vài cú vọt lên 8u trong 1 frame; mỗi frame (sau LateUpdate) đáy boss phải cao hơn
+        /// đầu player ≥ bossMinPlayerGap.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Boss_PlayerRisingFasterThanCamera_StaysAtLeastMinGapBelowBoss()
+        {
+            yield return EnterGameFromHub();
+            var director = Object.FindObjectOfType<RunDirector>();
+            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            var life = Object.FindObjectOfType<PlayerLife>();
+            Object.FindObjectOfType<GameCameraRig>().SetAspectOverride(1080f / 1920f); // batch có thể là cửa sổ ngang
+            yield return null;
+            life.SetInvulnerable(60f);
+            var boss = SpawnKingSlime(director, life);
+            var balance = Bootstrap.Balance;
+
+            Physics2D.SyncTransforms();
+            var headOffset = life.GetComponent<Collider2D>().bounds.max.y - life.transform.position.y;
+            life.GetComponent<Rigidbody2D>().simulated = false; // bay xuyên platform, không va chạm/rơi
+            var startY = life.transform.position.y;
+            var minGap = float.MaxValue;
+            for (var i = 0; i < 240; i++)
+            {
+                var step = i % 40 == 39 ? 8f : 30f * Time.deltaTime;
+                life.transform.position += Vector3.up * step;
+                yield return new WaitForEndOfFrame();
+                var gap = boss.BottomY - (life.transform.position.y + headOffset);
+                minGap = Mathf.Min(minGap, gap);
+                Assert.GreaterOrEqual(gap, balance.bossMinPlayerGap - 0.01f,
+                    $"frame {i}: đáy boss chỉ cao hơn đầu player {gap:0.00}u (< {balance.bossMinPlayerGap}).");
+                Assert.IsFalse(life.IsDead, $"frame {i}: player chết ({life.LastCause}) khi đang bay lên.");
+            }
+
+            Assert.Greater(life.transform.position.y - startY, 60f, "player chưa bay đủ cao.");
+            Assert.Less(minGap, balance.bossMinPlayerGap + 0.5f,
+                "Camera luôn theo kịp nên chưa lần nào phải đẩy boss – test không kiểm được ca player nhanh hơn camera.");
             AssertNoErrors();
         }
 

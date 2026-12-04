@@ -229,19 +229,38 @@ namespace Poinpy.Editor.Build
             go.AddComponent<LayoutElement>().flexibleWidth = 1f;
         }
 
+        private const float HeightBarWidth = 22f;
+        private const float HeightBarWallGap = 4f;
+
         /// <summary>
-        /// Thanh độ cao: viền sáng + nền tối đục + phần đầy vàng sáng, rộng 44px, lệch vào trong để không đè tường phải
-        /// (tường ≈ 1/13 bề rộng màn ≈ 85px trên canvas 1080).
+        /// Thanh độ cao mảnh: viền sáng + nền tối đục + phần đầy vàng sáng, rộng <see cref="HeightBarWidth"/>px, mép phải sát
+        /// mép trong tường phải (neo theo tỉ lệ bề ngang nên đúng ở mọi aspect). Boss đung đưa cách tường ≥ bossWallMargin
+        /// (≈ 40px với 0.5u) nên thanh nằm gọn trong khe đó, không đè thân boss.
         /// </summary>
         private static void BuildHeightBar(Transform parent)
         {
+            var balance = AssetDatabase.LoadAssetAtPath<GameBalance>(GameBalance.AssetPath);
+            var viewWidth = balance != null ? balance.levelWidth + balance.cameraWidthMargin : 12.4f;
+            var innerHalf = balance != null ? balance.chunkWidthCells * 0.5f : 5f;
+            var wallInnerX = 0.5f + innerHalf / viewWidth; // tỉ lệ bề ngang màn của mép trong tường phải
+
             var track = UiFactory.Panel(parent, "HeightBar", new Color(1f, 1f, 1f, 0.95f), true);
-            UiFactory.Place(track.rectTransform, new Vector2(1f, 0.5f), new Vector2(-120f, -60f), new Vector2(52f, 900f));
+            var trackRt = track.rectTransform;
+            trackRt.anchorMin = trackRt.anchorMax = new Vector2(wallInnerX, 0.5f);
+            trackRt.pivot = new Vector2(1f, 0.5f);
+            trackRt.anchoredPosition = new Vector2(-HeightBarWallGap, -60f);
+            trackRt.sizeDelta = new Vector2(HeightBarWidth, 900f);
+            if (balance != null)
+            {
+                var bossGapPx = balance.bossWallMargin / viewWidth * 920f; // canvas dọc hẹp nhất ≈ 920px
+                if (HeightBarWallGap + HeightBarWidth > bossGapPx)
+                    Debug.LogWarning($"[GameUiBuilder] Thanh độ cao ({HeightBarWallGap + HeightBarWidth}px) rộng hơn khe tường–boss ({bossGapPx:0}px).");
+            }
             var inner = UiFactory.Panel(track.transform, "Inner", new Color(0.07f, 0.05f, 0.16f, 1f), true);
             inner.raycastTarget = false;
             UiFactory.Stretch(inner.rectTransform);
-            inner.rectTransform.offsetMin = new Vector2(5f, 5f);
-            inner.rectTransform.offsetMax = new Vector2(-5f, -5f);
+            inner.rectTransform.offsetMin = new Vector2(4f, 4f);
+            inner.rectTransform.offsetMax = new Vector2(-4f, -4f);
 
             var fillImage = UiFactory.Panel(inner.transform, "Fill", new Color(1f, 0.82f, 0.15f, 1f), true);
             fillImage.raycastTarget = false;
@@ -255,8 +274,8 @@ namespace Poinpy.Editor.Build
             var tickRt = tick.rectTransform;
             tickRt.anchorMin = new Vector2(0f, 0.5f);
             tickRt.anchorMax = new Vector2(1f, 0.5f);
-            tickRt.offsetMin = new Vector2(-10f, -4f);
-            tickRt.offsetMax = new Vector2(10f, 4f);
+            tickRt.offsetMin = new Vector2(-4f, -3f);
+            tickRt.offsetMax = new Vector2(4f, 3f);
             tick.gameObject.SetActive(false);
 
             var bar = track.gameObject.AddComponent<HeightProgressBar>();

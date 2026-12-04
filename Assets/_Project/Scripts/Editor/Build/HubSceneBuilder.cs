@@ -126,16 +126,31 @@ namespace Poinpy.Editor.Build
             UiFactory.Stretch(root);
             var hub = root.gameObject.AddComponent<HubController>();
 
-            // Thanh trên: Fruit Coin (trái) + Cài đặt (phải).
+            // Thanh trên: Fruit Coin (trái) + Cài đặt (phải). Khung coin = [icon][số] xếp ngang, tự giãn theo độ dài số
+            // (ContentSizeFitter) về bên phải nên chữ không bao giờ đè icon; số lớn rút gọn (CoinFormat: 12.5K, 1.2M).
             var coinBox = UiFactory.Panel(root, "CoinBox", UiFactory.Dim, true);
             UiFactory.Place(coinBox.rectTransform, new Vector2(0f, 1f), new Vector2(30f, -30f), new Vector2(380f, 120f));
+            var coinLayout = coinBox.gameObject.AddComponent<HorizontalLayoutGroup>();
+            coinLayout.padding = new RectOffset(25, 35, 15, 15);
+            coinLayout.spacing = 18f;
+            coinLayout.childAlignment = TextAnchor.MiddleLeft;
+            coinLayout.childControlWidth = coinLayout.childControlHeight = true;
+            coinLayout.childForceExpandWidth = coinLayout.childForceExpandHeight = false;
+            var coinFitter = coinBox.gameObject.AddComponent<ContentSizeFitter>();
+            coinFitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            coinFitter.verticalFit = ContentSizeFitter.FitMode.Unconstrained;
+
             var coinIcon = UiFactory.Panel(coinBox.transform, "CoinIcon", Color.white, false);
             coinIcon.sprite = UiFactory.Role(roles, "UI_Icon_Coin");
             coinIcon.preserveAspect = true;
-            UiFactory.Place(coinIcon.rectTransform, new Vector2(0f, 0.5f), new Vector2(25f, 0f), Vector2.one * 90f);
-            var coins = UiFactory.Text(coinBox.transform, "CoinsText", null, 70, Color.white, TextAlignmentOptions.MidlineRight);
+            var iconElement = coinIcon.gameObject.AddComponent<LayoutElement>();
+            iconElement.minWidth = iconElement.preferredWidth = 90f;
+            iconElement.minHeight = iconElement.preferredHeight = 90f;
+            var coins = UiFactory.Text(coinBox.transform, "CoinsText", null, 70, Color.white, TextAlignmentOptions.MidlineLeft);
             coins.text = "0";
-            UiFactory.Place(coins.rectTransform, new Vector2(1f, 0.5f), new Vector2(-30f, 0f), new Vector2(240f, 100f));
+            var textElement = coins.gameObject.AddComponent<LayoutElement>();
+            textElement.minWidth = 110f; // số ngắn (0, 85) vẫn giữ khung cân đối
+            textElement.minHeight = textElement.preferredHeight = 100f;
 
             var settingsImage = UiFactory.Panel(root, "SettingsButton", Color.white, false);
             settingsImage.sprite = UiFactory.Role(roles, "UI_Icon_Settings");

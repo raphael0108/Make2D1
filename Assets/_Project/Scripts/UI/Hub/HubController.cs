@@ -43,7 +43,7 @@ namespace Poinpy.UI
         }
 
         private void RefreshCoins() =>
-            coinsText.text = (SaveSystem.Instance != null ? SaveSystem.Instance.Data.coins : 0).ToString();
+            coinsText.text = CoinFormat.Short(SaveSystem.Instance != null ? SaveSystem.Instance.Data.coins : 0);
 
         private void StartSolo()
         {

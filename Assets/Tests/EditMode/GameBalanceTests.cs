@@ -195,13 +195,18 @@ namespace Poinpy.Tests
         public void Bosses_HaveBalance_MatchGdd(string bossId)
         {
             var boss = balance.GetBoss(bossId);
-            Assert.AreEqual(1f, boss.telegraphSeconds, "cảnh báo ~1s (#46)");
+            Assert.AreEqual(1.4f, boss.telegraphSeconds, 1e-4f, "cảnh báo 1.4s (#46 ≥1s, giảm độ khó sau test tay)");
+            Assert.AreEqual(3.5f, boss.skillCooldownSeconds, 1e-4f);
             Assert.GreaterOrEqual(boss.shockwaveCount, 1);
-            Assert.Greater(balance.bossWidthRatio, 0.49f, "boss rộng 50–60% bề ngang màn");
+            Assert.Greater(balance.bossWidthRatio, 0.3f, "boss rộng 30–60% bề ngang màn (người dùng tinh chỉnh 0.42)");
             Assert.Less(balance.bossWidthRatio, 0.61f);
             Assert.Greater(balance.bossHudReserveRatio, 0f);
             Assert.Greater(balance.bossPortalClearance, 0f);
-            Assert.GreaterOrEqual(balance.bossIntensityBonus, 0f);
+            Assert.AreEqual(0.25f, balance.bossIntensityBonus, 1e-4f);
+            Assert.AreEqual(2, balance.bossMaxShockwaveRows);
+            Assert.AreEqual(2, balance.bossMaxMinions);
+            Assert.AreEqual(6f, balance.bossMinPlayerGap, 1e-4f);
+            Assert.AreEqual(0.5f, balance.bossWallMargin, 1e-4f);
         }
 
         [Test]

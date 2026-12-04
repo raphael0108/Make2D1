@@ -134,8 +134,16 @@ namespace Poinpy.Core
         public float bossSwayRange = 0.8f;
         [Tooltip("Tốc độ đung đưa (rad/s).")]
         public float bossSwaySpeed = 0.6f;
-        [Tooltip("Skill dày thêm tối đa +N% (0.5 = +50%) khi player lên tới Portal.")]
-        public float bossIntensityBonus = 0.5f;
+        [Tooltip("Skill dày thêm tối đa +N% (0.25 = +25%) khi player lên tới Portal.")]
+        public float bossIntensityBonus = 0.25f;
+        [Tooltip("Trần số dải sóng dậm mỗi lần (kể cả khi đã cộng bossIntensityBonus).")]
+        public int bossMaxShockwaveRows = 2;
+        [Tooltip("Trần số slime con cùng lúc trên màn.")]
+        public int bossMaxMinions = 2;
+        [Tooltip("Đáy boss luôn cao hơn đỉnh đầu player ít nhất N units; player leo nhanh hơn camera thì boss + camera bị đẩy lên ngay.")]
+        public float bossMinPlayerGap = 6f;
+        [Tooltip("Khi đung đưa, mép boss cách mép trong tường ít nhất N units.")]
+        public float bossWallMargin = 0.5f;
 
         [Header("Hồi sinh (§7, #10, #23)")]
         public float reviveCountdownSeconds = 5f;

@@ -25,12 +25,27 @@ namespace Poinpy.Gameplay
         public static float TopAbovePortal(float viewHeight, float hudRatio, float bossHeight, float portalClearance) =>
             HudReserve(viewHeight, hudRatio) + bossHeight + portalClearance;
 
-        /// <summary>Độ lệch ngang nhẹ qua lại; luôn nằm trong lòng màn (boss không chạm tường).</summary>
-        public static float SwayX(float centerX, float levelWidth, float bossWidth, float range, float speed, float time)
-        {
-            var half = Math.Max(0f, (levelWidth - bossWidth) * 0.5f) * Math.Min(1f, Math.Max(0f, range));
-            return centerX + half * (float)Math.Sin(time * speed);
-        }
+        /// <summary>
+        /// Độ lệch ngang nhẹ qua lại; mép boss luôn cách mép trong tường ≥ <paramref name="wallMargin"/>.
+        /// <paramref name="innerWidth"/> = bề ngang lòng màn giữa hai tường (không tính bề dày tường).
+        /// </summary>
+        public static float SwayX(float centerX, float innerWidth, float bossWidth, float wallMargin, float range, float speed, float time) =>
+            centerX + SwayHalfRange(innerWidth, bossWidth, wallMargin, range) * (float)Math.Sin(time * speed);
+
+        /// <summary>Biên độ đung đưa tối đa quanh tâm (u).</summary>
+        public static float SwayHalfRange(float innerWidth, float bossWidth, float wallMargin, float range) =>
+            Math.Max(0f, (innerWidth - bossWidth) * 0.5f - Math.Max(0f, wallMargin)) * Math.Min(1f, Math.Max(0f, range));
+
+        /// <summary>
+        /// Y camera thấp nhất để đáy boss (neo dưới HUD) cao hơn đỉnh đầu player ≥ <paramref name="minGap"/>.
+        /// Camera đang thấp hơn mức này thì phải đẩy camera (và boss theo) lên ngay.
+        /// </summary>
+        public static float MinCameraYForGap(float playerTopY, float minGap, float viewHeight, float hudRatio, float bossHeight) =>
+            playerTopY + Math.Max(0f, minGap) + bossHeight + HudReserve(viewHeight, hudRatio) - viewHeight * 0.5f;
+
+        /// <summary>Đáy boss khi camera ở <paramref name="cameraY"/>.</summary>
+        public static float BottomY(float cameraY, float viewHeight, float hudRatio, float bossHeight) =>
+            AnchorY(cameraY, viewHeight, hudRatio, bossHeight) - bossHeight * 0.5f;
 
         /// <summary>Số lượng skill tại tiến độ 0..1: tăng tối đa <paramref name="bonus"/> (0.5 = +50%) ở đỉnh ải, tối thiểu 1, chặn <paramref name="cap"/>.</summary>
         public static int Scale(int baseCount, float progress, float bonus, int cap)

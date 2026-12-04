@@ -10,10 +10,10 @@ namespace Poinpy.Core
     public class BossBalance
     {
         public string bossId;
-        [UnityEngine.Tooltip("Cảnh báo trước khi gây sát thương (giây) – #46: ~1.")]
-        public float telegraphSeconds = 1f;
+        [UnityEngine.Tooltip("Cảnh báo trước khi gây sát thương (giây) – #46: ≥1 (test tay boss: 1.4).")]
+        public float telegraphSeconds = 1.4f;
         [UnityEngine.Tooltip("Nghỉ giữa hai skill (giây).")]
-        public float skillCooldownSeconds = 2.5f;
+        public float skillCooldownSeconds = 3.5f;
         [UnityEngine.Tooltip("Thời gian đòn đánh thật (Attack) sau Telegraph (giây).")]
         public float attackSeconds = 1f;
         public float projectileSpeed = 5f;

@@ -23,6 +23,7 @@ namespace Poinpy.Gameplay
         private float highestY;
         private CinemachineFramingTransposer framing;
         private float defaultScreenY = -1f;
+        private float? aspectOverride;
 
         private void Awake()
         {
@@ -58,9 +59,17 @@ namespace Poinpy.Gameplay
         {
             lastScreen = new Vector2Int(Screen.width, Screen.height);
             var balance = GameContext.Balance;
-            if (vcam == null || balance == null || Screen.height <= 0) return;
-            vcam.m_Lens.OrthographicSize = CameraFraming.OrthoSize(
-                balance.levelWidth, balance.cameraWidthMargin, (float)Screen.width / Screen.height);
+            if (vcam == null || balance == null) return;
+            if (aspectOverride == null && Screen.height <= 0) return;
+            var aspect = aspectOverride ?? (float)Screen.width / Screen.height;
+            vcam.m_Lens.OrthographicSize = CameraFraming.OrthoSize(balance.levelWidth, balance.cameraWidthMargin, aspect);
+        }
+
+        /// <summary>Test: ép tỉ lệ khung (vd. dọc 9:16 khi chạy batch với cửa sổ ngang). <c>null</c> = theo màn hình.</summary>
+        public void SetAspectOverride(float? aspect)
+        {
+            aspectOverride = aspect;
+            ApplySize();
         }
 
         /// <summary>Đặt vị trí dọc của player trên màn (0..1); <c>null</c> = trả về giá trị mặc định của scene (ải Boss đặt thấp hơn để xa thân boss).</summary>

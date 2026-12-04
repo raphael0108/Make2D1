@@ -6,20 +6,20 @@ using UnityEngine;
 namespace Poinpy.Gameplay
 {
     /// <summary>
-    /// Boss BẤT TỬ (GDD #45): kinematic, treo ở đỉnh khung camera ngay dưới hàng HUD, rộng <c>bossWidthRatio</c> × bề ngang màn,
-    /// đung đưa ngang nhẹ. Không có điểm yếu / máu: qua ải bằng cách né skill và leo tới Portal. Chạm thân = chết.
-    /// Chu kỳ do <see cref="BossBrain"/>: Idle → Telegraph (≥1s, vẽ cảnh báo) → Attack → Idle.
+    /// Boss BẤT TỬ (GDD #45): kinematic, gắn cứng vào đỉnh khung camera ngay dưới hàng HUD (không làm mượt), rộng
+    /// <c>bossWidthRatio</c> × bề ngang màn, đung đưa ngang trong lòng tường (cách tường ≥ <c>bossWallMargin</c>).
+    /// Đáy boss luôn cao hơn đầu player ≥ <c>bossMinPlayerGap</c>: player leo nhanh hơn camera (Cinemachine có damping)
+    /// thì camera + boss bị đẩy lên ngay trong cùng frame. Không có điểm yếu / máu: qua ải bằng cách né skill và leo tới Portal.
+    /// Chạm thân = chết. Chu kỳ do <see cref="BossBrain"/>: Idle → Telegraph (vẽ cảnh báo) → Attack → Idle.
     /// Số liệu từ <see cref="BossBalance"/> + <see cref="GameBalance"/>.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
-    [DefaultExecutionOrder(500)]
+    [DefaultExecutionOrder(500)] // sau CinemachineBrain (0): đọc/sửa vị trí camera cuối cùng của frame, trước khi render
     public class BossController : MonoBehaviour
     {
         private const float StripHeight = 1.2f;
         private const float StripLockProgress = 0.5f;
-        private const int MaxShockwaves = 3;
         private const float WaveRowGap = 2.6f;
-        private const int MinionCap = 4;
         private const float MinionReapBelowCamera = 3f;
 
         private static readonly int IdleState = Animator.StringToHash("Idle");
@@ -61,9 +61,13 @@ namespace Poinpy.Gameplay
         private int currentState = -1;
         private Vector2 extents;
         private float width;
+        private float playerHeadOffset;
+        private float cameraFloorY = float.NegativeInfinity;
 
         public BossBrain Brain { get; private set; }
         public float Width => width;
+        /// <summary>Đáy thân boss (world Y).</summary>
+        public float BottomY => transform.position.y - extents.y;
         /// <summary>Nửa kích thước thân sau khi co theo <c>bossWidthRatio</c>.</summary>
         public Vector2 ScaledExtents => extents;
         public int Minions => minions.Count(m => m != null);
@@ -105,7 +109,13 @@ namespace Poinpy.Gameplay
             transform.localScale = Vector3.one * scale;
             extents = bodyExtents * scale;
 
+            // Đỉnh đầu so với pivot player; player vừa bị dịch chuyển (sang ải) nên đồng bộ physics trước khi đọc bounds.
+            Physics2D.SyncTransforms();
+            playerHeadOffset = playerCollider != null ? playerCollider.bounds.max.y - player.transform.position.y : 1f;
+
             initialized = true;
+            cameraFloorY = float.NegativeInfinity;
+            KeepAbovePlayer();
             ApplyPosition(TargetPosition());
             PlayLoop(IdleState);
         }
@@ -134,6 +144,7 @@ namespace Poinpy.Gameplay
         private void LateUpdate()
         {
             if (!initialized) return;
+            KeepAbovePlayer();
             var target = TargetPosition();
             isMoving = Mathf.Abs(target.x - transform.position.x) > 0.001f;
             ApplyPosition(target);
@@ -142,6 +153,7 @@ namespace Poinpy.Gameplay
         private void OnPlayerRespawned()
         {
             if (!initialized) return;
+            cameraFloorY = float.NegativeInfinity; // hồi sinh ở checkpoint thấp hơn: camera được hạ theo player
             Brain.ResetCycle();
             ClearAttacks();
             PlayLoop(IdleState);
@@ -150,8 +162,38 @@ namespace Poinpy.Gameplay
         // ---------- Vị trí ----------
 
         private Vector2 TargetPosition() => new Vector2(
-            BossLayout.SwayX(cam.transform.position.x, balance.levelWidth, width, balance.bossSwayRange, balance.bossSwaySpeed, Time.time),
+            BossLayout.SwayX(cam.transform.position.x, balance.chunkWidthCells, width, balance.bossWallMargin,
+                balance.bossSwayRange, balance.bossSwaySpeed, Time.time),
             BossLayout.AnchorY(cam.transform.position.y, cam.orthographicSize * 2f, balance.bossHudReserveRatio, extents.y * 2f));
+
+        /// <summary>Đỉnh đầu player (world Y); lấy vị trí cao hơn giữa transform (nội suy) và rigidbody (vật lý).</summary>
+        public float PlayerHeadY
+        {
+            get
+            {
+                var y = life.transform.position.y;
+                var body = playerCollider != null ? playerCollider.attachedRigidbody : null;
+                if (body != null && body.simulated) y = Mathf.Max(y, body.position.y);
+                return y + playerHeadOffset;
+            }
+        }
+
+        /// <summary>
+        /// Camera (Cinemachine damping) có thể trễ sau player: nếu đáy boss sẽ thấp hơn đầu player + bossMinPlayerGap
+        /// thì đẩy camera lên ngay frame này (boss neo theo camera nên lên cùng). Camera ở ải Boss không bao giờ hạ
+        /// xuống dưới mức đã đẩy (trừ khi hồi sinh).
+        /// </summary>
+        private void KeepAbovePlayer()
+        {
+            if (cam == null || life == null) return;
+            var p = cam.transform.position;
+            var y = Mathf.Max(p.y, cameraFloorY);
+            if (!life.IsDead)
+                y = Mathf.Max(y, BossLayout.MinCameraYForGap(PlayerHeadY, balance.bossMinPlayerGap, cam.orthographicSize * 2f,
+                    balance.bossHudReserveRatio, extents.y * 2f));
+            cameraFloorY = y;
+            if (y > p.y) cam.transform.position = new Vector3(p.x, y, p.z);
+        }
 
         private void ApplyPosition(Vector2 position)
         {
@@ -187,7 +229,7 @@ namespace Poinpy.Gameplay
             {
                 case BossSkillKind.JumpSlamShockwave:
                     waveDirection = -waveDirection;
-                    var count = BossLayout.Scale(data.shockwaveCount, Progress, balance.bossIntensityBonus, MaxShockwaves);
+                    var count = BossLayout.Scale(data.shockwaveCount, Progress, balance.bossIntensityBonus, balance.bossMaxShockwaveRows);
                     foreach (var offset in RowOffsets(count))
                     {
                         var strip = BossWarning.CreateBlock("SlamWarning", transform.parent, new Color(1f, 0.2f, 0.15f, 0.3f), 18);
@@ -271,11 +313,12 @@ namespace Poinpy.Gameplay
 
         // ---------- SpawnMinions ----------
 
-        /// <summary>Slime con rơi từ đáy boss, rải đều dưới thân (số lượng tăng nhẹ theo tiến độ, trần <see cref="MinionCap"/>).</summary>
+        /// <summary>Slime con rơi từ đáy boss, rải đều dưới thân (số lượng tăng nhẹ theo tiến độ, trần <c>bossMaxMinions</c> cùng lúc).</summary>
         private IEnumerable<Vector3> MinionSpawnPoints()
         {
-            var wanted = BossLayout.Scale(data.minionCount, Progress, balance.bossIntensityBonus, MinionCap);
-            var count = Mathf.Max(0, Mathf.Min(wanted, MinionCap - Minions));
+            var cap = Mathf.Max(0, balance.bossMaxMinions);
+            var wanted = BossLayout.Scale(data.minionCount, Progress, balance.bossIntensityBonus, cap);
+            var count = Mathf.Max(0, Mathf.Min(wanted, cap - Minions));
             var y = transform.position.y - extents.y - 0.4f;
             var spread = width * 0.6f;
             for (var i = 0; i < count; i++)

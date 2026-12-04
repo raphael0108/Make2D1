@@ -78,13 +78,17 @@ MonoBehaviour:
   speedRushTimeLimit: 90
   speedRushReviveBonusSeconds: 15
   checkpointSpacing: 50
-  bossWidthRatio: 0.55
-  bossHudReserveRatio: 0.12
+  bossWidthRatio: 0.42
+  bossHudReserveRatio: 0.08
   bossPortalClearance: 4
-  bossPlayerScreenY: 0.38
+  bossPlayerScreenY: 0.3
   bossSwayRange: 0.8
   bossSwaySpeed: 0.6
-  bossIntensityBonus: 0.5
+  bossIntensityBonus: 0.25
+  bossMaxShockwaveRows: 2
+  bossMaxMinions: 2
+  bossMinPlayerGap: 6
+  bossWallMargin: 0.5
   reviveCountdownSeconds: 5
   reviveInvulnerableSeconds: 2
   adRevivesPerStage: 1
@@ -181,8 +185,8 @@ MonoBehaviour:
   speedRushWarningSeconds: 10
   bosses:
   - bossId: King_Slime
-    telegraphSeconds: 1
-    skillCooldownSeconds: 2.5
+    telegraphSeconds: 1.4
+    skillCooldownSeconds: 3.5
     attackSeconds: 1
     projectileSpeed: 5
     projectileCount: 5
@@ -191,8 +195,8 @@ MonoBehaviour:
     shockwaveSpeed: 6
     shockwaveCount: 1
   - bossId: Bat_King
-    telegraphSeconds: 1
-    skillCooldownSeconds: 2.5
+    telegraphSeconds: 1.4
+    skillCooldownSeconds: 3.5
     attackSeconds: 1
     projectileSpeed: 5
     projectileCount: 5
@@ -201,8 +205,8 @@ MonoBehaviour:
     shockwaveSpeed: 6
     shockwaveCount: 1
   - bossId: Lava_Golem
-    telegraphSeconds: 1
-    skillCooldownSeconds: 2.5
+    telegraphSeconds: 1.4
+    skillCooldownSeconds: 3.5
     attackSeconds: 1
     projectileSpeed: 5
     projectileCount: 5

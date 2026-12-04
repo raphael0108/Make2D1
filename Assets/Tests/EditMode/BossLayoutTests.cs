@@ -37,21 +37,41 @@ namespace Poinpy.Tests
             Assert.AreEqual(portalY + clearance, bossBottom, 1e-3f);
         }
 
-        [Test]
-        public void SwayX_StaysInsideWalls()
+        [TestCase(1f)]
+        [TestCase(0.8f)]
+        public void SwayX_KeepsWallMarginFromInnerWalls(float range)
         {
-            const float level = 12f, width = 6.6f;
-            for (var t = 0f; t < 60f; t += 0.1f)
+            const float inner = 10f, width = 5.04f, margin = 0.5f;
+            var reachedEdge = false;
+            for (var t = 0f; t < 60f; t += 0.05f)
             {
-                var x = BossLayout.SwayX(0f, level, width, 0.8f, 0.6f, t);
-                Assert.LessOrEqual(System.Math.Abs(x) + width * 0.5f, level * 0.5f, $"t={t}");
+                var x = BossLayout.SwayX(0f, inner, width, margin, range, 0.6f, t);
+                var gap = inner * 0.5f - (System.Math.Abs(x) + width * 0.5f);
+                Assert.GreaterOrEqual(gap, margin - 1e-4f, $"t={t}: mép boss cách tường {gap}u");
+                if (range >= 1f && gap < margin + 0.01f) reachedEdge = true;
             }
+            if (range >= 1f) Assert.IsTrue(reachedEdge, "range 1 phải đung đưa tới sát lề.");
         }
 
         [Test]
         public void SwayX_NoRange_StaysCentered()
         {
-            Assert.AreEqual(3f, BossLayout.SwayX(3f, 12f, 6.6f, 0f, 1f, 1.7f), 1e-5f);
+            Assert.AreEqual(3f, BossLayout.SwayX(3f, 10f, 5f, 0.5f, 0f, 1f, 1.7f), 1e-5f);
+        }
+
+        [Test]
+        public void SwayX_BossWiderThanRoom_StaysCentered()
+        {
+            Assert.AreEqual(0f, BossLayout.SwayHalfRange(10f, 9.5f, 0.5f, 1f), 1e-5f);
+        }
+
+        [Test]
+        public void MinCameraYForGap_PutsBossBottomExactlyGapAbovePlayerHead()
+        {
+            const float view = 22f, hud = 0.08f, bossH = 4f, gap = 6f, head = 87.3f;
+            var camY = BossLayout.MinCameraYForGap(head, gap, view, hud, bossH);
+            Assert.AreEqual(head + gap, BossLayout.BottomY(camY, view, hud, bossH), 1e-3f);
+            Assert.Greater(BossLayout.BottomY(camY + 1f, view, hud, bossH) - head, gap, "camera cao hơn → khoảng cách lớn hơn");
         }
 
         [Test]

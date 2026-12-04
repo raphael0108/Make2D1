@@ -18,11 +18,40 @@ namespace Poinpy.Core
         /// <summary>Phát sau mỗi lần dữ liệu đổi và đã ghi (HUD/Hub cập nhật coin).</summary>
         public event Action Changed;
 
+        /// <summary>Đường dẫn save.json đang dùng (test → thư mục test, không phải save thật).</summary>
+        public string FilePath => store != null ? store.FilePath : null;
+
         public static SaveSystem Create(GameObject host, string defaultSkinId)
         {
             var system = host.AddComponent<SaveSystem>();
-            system.Init(new SaveStore(Application.persistentDataPath, new UnityPrefs(), defaultSkinId));
+            system.Init(CreateStore(defaultSkinId));
             return system;
+        }
+
+        /// <summary>
+        /// Chạy thật: save ở persistentDataPath + PlayerPrefs thật. Chạy test: thư mục test được xoá sạch mỗi lần Boot
+        /// (mỗi lượt chạy test bắt đầu từ save mặc định) và không đọc/ghi PlayerPrefs (không nhập coin legacy, không ghi FTUE).
+        /// </summary>
+        private static SaveStore CreateStore(string defaultSkinId)
+        {
+            var directory = SavePaths.Current;
+            if (!SavePaths.IsTestRun) return new SaveStore(directory, new UnityPrefs(), defaultSkinId);
+
+            if (SavePaths.SamePath(directory, SavePaths.RealDirectory))
+                throw new InvalidOperationException($"[SaveSystem] Test không được dùng thư mục save thật: {directory}");
+            if (string.IsNullOrEmpty(SavePaths.DirectoryOverride))
+            {
+                try
+                {
+                    if (System.IO.Directory.Exists(directory)) System.IO.Directory.Delete(directory, true);
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning($"[SaveSystem] Không xoá được thư mục save test {directory}: {e.Message}");
+                }
+            }
+            Debug.Log($"[SaveSystem] Chạy test → save riêng tại {directory} (không đụng save thật).");
+            return new SaveStore(directory, null, defaultSkinId);
         }
 
         /// <summary>Tách ra để test/tool có thể inject store riêng.</summary>
@@ -31,6 +60,13 @@ namespace Poinpy.Core
             store = saveStore;
             Data = store.Load();
             Instance = this;
+        }
+
+        /// <summary>Đọc lại từ đĩa (menu debug vừa sửa file) rồi báo UI.</summary>
+        public void Reload()
+        {
+            Data = store.Load();
+            Changed?.Invoke();
         }
 
         public void AddCoins(int amount)
@@ -75,8 +111,7 @@ namespace Poinpy.Core
         {
             try
             {
-                store.Save(Data);
-            }
+                store.Save(Data);            }
             catch (Exception e)
             {
                 Debug.LogError($"[SaveSystem] Ghi save thất bại: {e}");
