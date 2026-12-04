@@ -77,10 +77,15 @@ namespace Poinpy.Editor.Build
             var revive = BuildRevive(uiRoot, roles);
             var gameOver = BuildGameOver(uiRoot, roles);
             var runComplete = BuildRunComplete(uiRoot, roles);
+            var buffChoice = BuildBuffChoice(uiRoot, roles);
             var adPanel = BuildAdOverlay(uiRoot);
             var fader = BuildFader(uiRoot);
             var sceneDirector = Object.FindObjectOfType<RunDirector>();
-            if (sceneDirector != null) EditorSerialized.Set(sceneDirector, "fader", fader);
+            if (sceneDirector != null)
+            {
+                EditorSerialized.Set(sceneDirector, "fader", fader);
+                EditorSerialized.Set(sceneDirector, "buffPanel", buffChoice);
+            }
 
             // Panel phải nằm SAU HUD trong thứ tự sibling để lớp nền tối phủ (và chặn bấm) cả nút Pause.
             hud.transform.SetAsFirstSibling();
@@ -205,6 +210,8 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(hud, "timerText", timer);
             EditorSerialized.Set(hud, "timerPlate", timerPlate);
 
+            BuildBuffRow(rt, hud);
+
             EditorSerialized.Set(hud, "stageLabelText", stageLabel);
             EditorSerialized.Set(hud, "catalog", AssetDatabase.LoadAssetAtPath<BiomeCatalog>(BiomeCatalog.AssetPath));
             EditorSerialized.Set(hud, "scoreText", score);
@@ -214,6 +221,122 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(hud, "launchesText", launches);
             EditorSerialized.Set(hud, "pauseButton", pauseButton);
             return hud;
+        }
+
+        private const float BuffChipSize = 88f;
+
+        /// <summary>Hàng icon buff nhỏ trên ô lượt phóng (trái dưới) + mẫu icon (tắt sẵn) để HudView nhân bản.</summary>
+        private static void BuildBuffRow(RectTransform safeArea, HudView hud)
+        {
+            var row = UiFactory.Rect(safeArea, "BuffRow");
+            UiFactory.Place(row, new Vector2(0f, 0f), new Vector2(30f, 30f + 110f + 14f), new Vector2(620f, BuffChipSize));
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.childAlignment = TextAnchor.LowerLeft;
+            layout.childControlWidth = layout.childControlHeight = false;
+            layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+            layout.spacing = 12f;
+
+            var chip = UiFactory.Panel(row, "BuffChipTemplate", HudPlate, true);
+            chip.rectTransform.sizeDelta = Vector2.one * BuffChipSize;
+            chip.raycastTarget = false;
+            var icon = UiFactory.Panel(chip.transform, "Icon", Color.white, false);
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            UiFactory.Place(icon.rectTransform, Center, Vector2.zero, Vector2.one * (BuffChipSize - 16f));
+            var count = UiFactory.Text(chip.transform, "Count", null, 32, Color.white, TextAlignmentOptions.BottomRight);
+            UiFactory.Place(count.rectTransform, new Vector2(1f, 0f), new Vector2(-6f, 4f), new Vector2(BuffChipSize, 40f));
+            chip.gameObject.SetActive(false);
+
+            EditorSerialized.Set(hud, "buffRow", row);
+            EditorSerialized.Set(hud, "buffChipTemplate", chip.gameObject);
+        }
+
+        // ---------- Chọn buff (sau ải 1–3) ----------
+
+        private static readonly Color[] BuffCardColors = { UiFactory.Purple, UiFactory.Blue, UiFactory.Orange };
+        private static readonly Vector2 BuffCardSize = new Vector2(880f, 400f);
+        private const float BuffCardSpacing = 40f;
+
+        private static BuffChoicePanel BuildBuffChoice(Transform parent, System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
+        {
+            var overlay = UiFactory.Panel(parent, "BuffChoicePanel", new Color(0f, 0f, 0f, 0.8f), false);
+            UiFactory.Stretch(overlay.rectTransform);
+            var panel = overlay.gameObject.AddComponent<BuffChoicePanel>();
+
+            var title = UiFactory.Text(overlay.transform, "Title", "buff.choose.title", 90, new Color(1f, 0.85f, 0.3f));
+            UiFactory.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -230f), new Vector2(900f, 130f));
+            title.enableAutoSizing = true;
+            title.fontSizeMax = 90;
+            title.fontSizeMin = 50;
+
+            // 3 thẻ to xếp dọc quanh tâm màn (chiều cao tổng 3×400 + 2×40 = 1280 < 1920).
+            var cardViews = new SerializedCard[BuffCardColors.Length];
+            for (var i = 0; i < cardViews.Length; i++)
+            {
+                var y = (1 - i) * (BuffCardSize.y + BuffCardSpacing) - 60f;
+                cardViews[i] = BuildBuffCard(overlay.transform, i, BuffCardColors[i], y);
+            }
+
+            var so = new SerializedObject(panel);
+            var cards = so.FindProperty("cards");
+            cards.arraySize = cardViews.Length;
+            for (var i = 0; i < cardViews.Length; i++)
+            {
+                var element = cards.GetArrayElementAtIndex(i);
+                element.FindPropertyRelative("button").objectReferenceValue = cardViews[i].Button;
+                element.FindPropertyRelative("icon").objectReferenceValue = cardViews[i].Icon;
+                element.FindPropertyRelative("title").objectReferenceValue = cardViews[i].Title;
+                element.FindPropertyRelative("description").objectReferenceValue = cardViews[i].Description;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            var buffs = new System.Collections.Generic.List<Object>();
+            foreach (var guid in AssetDatabase.FindAssets("t:RoguelikeBuff", new[] { RunDataBuilder.BuffsDir }))
+                buffs.Add(AssetDatabase.LoadAssetAtPath<RoguelikeBuff>(AssetDatabase.GUIDToAssetPath(guid)));
+            if (buffs.Count == 0) Debug.LogWarning("[GameUiBuilder] Chưa có asset Buff – chạy Poinpy/Build/Run Data rồi dựng lại Game UI.");
+            EditorSerialized.SetObjects(panel, "pool", buffs.ToArray());
+
+            overlay.gameObject.SetActive(false);
+            return panel;
+        }
+
+        private struct SerializedCard
+        {
+            public Button Button;
+            public Image Icon;
+            public TMP_Text Title;
+            public TMP_Text Description;
+        }
+
+        private static SerializedCard BuildBuffCard(Transform parent, int index, Color color, float y)
+        {
+            var card = UiFactory.Panel(parent, $"BuffCard{index + 1}", color, true);
+            UiFactory.Place(card.rectTransform, Center, new Vector2(0f, y), BuffCardSize);
+            var button = card.gameObject.AddComponent<Button>();
+            button.targetGraphic = card;
+
+            var plate = UiFactory.Panel(card.transform, "IconPlate", HudPlate, true);
+            plate.raycastTarget = false;
+            UiFactory.Place(plate.rectTransform, new Vector2(0f, 0.5f), new Vector2(40f, 0f), Vector2.one * 220f);
+            var icon = UiFactory.Panel(plate.transform, "Icon", Color.white, false);
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            UiFactory.Place(icon.rectTransform, Center, Vector2.zero, Vector2.one * 170f);
+
+            var title = UiFactory.Text(card.transform, "Title", null, 64, Color.white, TextAlignmentOptions.MidlineLeft);
+            UiFactory.Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(290f, -36f), new Vector2(560f, 90f));
+            title.enableAutoSizing = true;
+            title.fontSizeMax = 64;
+            title.fontSizeMin = 38;
+
+            var description = UiFactory.Text(card.transform, "Description", null, 44, new Color(1f, 1f, 1f, 0.95f), TextAlignmentOptions.TopLeft);
+            UiFactory.Place(description.rectTransform, new Vector2(0f, 1f), new Vector2(290f, -136f), new Vector2(560f, 230f));
+            description.enableWordWrapping = true;
+            description.enableAutoSizing = true;
+            description.fontSizeMax = 44;
+            description.fontSizeMin = 30;
+
+            return new SerializedCard { Button = button, Icon = icon, Title = title, Description = description };
         }
 
         private static void FixedSize(GameObject go, float width, float height)

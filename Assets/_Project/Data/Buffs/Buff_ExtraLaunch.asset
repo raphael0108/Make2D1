@@ -15,7 +15,7 @@ MonoBehaviour:
   buffId: ExtraLaunch
   nameKey: buff.extralaunch.name
   descriptionKey: buff.extralaunch.desc
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 0d2ebc75e168a3f41bee0747bc04564c, type: 3}
   effect: 3
   soloAllowed: 1
   coopAllowed: 1

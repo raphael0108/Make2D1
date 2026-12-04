@@ -49,6 +49,7 @@ boss.king_slime,Vua Slime,King Slime
 boss.bat_king,Vua Dơi,Bat King
 boss.lava_golem,Golem Dung Nham,Lava Golem
 # Buff roguelike (Phase 2; {0} = độ lớn lấy từ GameBalance)
+buff.choose.title,Chọn 1 sức mạnh,Pick a power-up
 buff.launchheight.name,Phóng cao hơn,Higher Launch
 buff.launchheight.desc,+{0} độ cao phóng tối đa,+{0} max launch height
 buff.fruitmagnet.name,Nam châm trái cây,Fruit Magnet

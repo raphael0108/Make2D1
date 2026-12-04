@@ -25,8 +25,13 @@ namespace Poinpy.UI
         [SerializeField] private Color timerWarningColor = new Color(0.85f, 0.1f, 0.1f, 0.95f);
         [SerializeField] private BiomeCatalog catalog;
         [SerializeField] private Button pauseButton;
+        [Tooltip("Hàng icon buff roguelike (HorizontalLayoutGroup). Mỗi buff = một bản sao của buffChipTemplate.")]
+        [SerializeField] private RectTransform buffRow;
+        [Tooltip("Mẫu icon buff: gốc = Image nền, con 'Icon' (Image) và 'Count' (TMP_Text). Tắt sẵn trong scene.")]
+        [SerializeField] private GameObject buffChipTemplate;
 
         private const float WarningBlinkHz = 3f;
+        private const float SpentChipAlpha = 0.35f;
 
         private bool timerWarning;
 
@@ -61,6 +66,40 @@ namespace Poinpy.UI
             GameEvents.LaunchChargesChanged += OnCharges;
             GameEvents.StageStarted += OnStageStarted;
             GameEvents.StageTimerChanged += OnTimer;
+            GameEvents.BuffsChanged += OnBuffs;
+        }
+
+        private void OnBuffs(System.Collections.Generic.IReadOnlyList<BuffChip> chips)
+        {
+            if (buffRow == null || buffChipTemplate == null) return;
+            for (var i = buffRow.childCount - 1; i >= 0; i--)
+            {
+                var child = buffRow.GetChild(i).gameObject;
+                if (child != buffChipTemplate) Destroy(child);
+            }
+            foreach (var chip in chips)
+            {
+                var go = Instantiate(buffChipTemplate, buffRow);
+                go.name = "BuffChip";
+                go.SetActive(true);
+                var icon = go.transform.Find("Icon").GetComponent<Image>();
+                icon.sprite = chip.Icon;
+                icon.enabled = chip.Icon != null;
+                var count = go.transform.Find("Count").GetComponent<TMP_Text>();
+                count.text = chip.Count > 1 ? "x" + chip.Count : string.Empty;
+                if (chip.Spent)
+                {
+                    var plate = go.GetComponent<Image>();
+                    plate.color = WithAlpha(plate.color, SpentChipAlpha);
+                    icon.color = WithAlpha(icon.color, SpentChipAlpha);
+                }
+            }
+        }
+
+        private static Color WithAlpha(Color c, float a)
+        {
+            c.a = a;
+            return c;
         }
 
         private void OnDisable()
@@ -71,6 +110,7 @@ namespace Poinpy.UI
             GameEvents.LaunchChargesChanged -= OnCharges;
             GameEvents.StageStarted -= OnStageStarted;
             GameEvents.StageTimerChanged -= OnTimer;
+            GameEvents.BuffsChanged -= OnBuffs;
         }
 
         public void SetInteractable(bool value)

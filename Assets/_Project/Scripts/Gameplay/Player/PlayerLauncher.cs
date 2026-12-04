@@ -43,6 +43,8 @@ namespace Poinpy.Gameplay
         /// <summary>Hệ số lực từ buff (skin Epic +5%, roguelike +10%/lần – #30). Phase 1 = 1.</summary>
         public float ForceMultiplier { get; set; } = 1f;
         public bool InputEnabled { get; set; } = true;
+        /// <summary>+units vào <c>maxLaunchHeight</c> từ buff roguelike (#42); 0 = không buff. Đặt bởi <c>RunBuffApplier</c>.</summary>
+        public float MaxLaunchHeightBonus { get; set; }
 
         /// <summary>Tham số: phóng từ mặt đất?</summary>
         public event Action<bool> Launched;
@@ -247,7 +249,8 @@ namespace Poinpy.Gameplay
             if (drag.sqrMagnitude < 0.000001f) return Vector2.zero;
             var gravity = Mathf.Abs(Physics2D.gravity.y) * rb.gravityScale;
             var speed = LaunchMath.SpeedForDrag(drag.magnitude, balance.minDragDistance, balance.maxDragDistance,
-                balance.minLaunchHeight, balance.maxLaunchHeight, gravity, ForceMultiplier);
+                balance.minLaunchHeight, Poinpy.Run.RunBuffs.EffectiveMaxLaunchHeight(balance.maxLaunchHeight, MaxLaunchHeightBonus, 0f),
+                gravity, ForceMultiplier);
             return drag.normalized * speed;
         }
 

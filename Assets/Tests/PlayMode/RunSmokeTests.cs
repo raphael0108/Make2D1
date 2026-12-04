@@ -116,6 +116,15 @@ namespace Poinpy.Tests.PlayMode
             }
         }
 
+        /// <summary>Sau Portal ải 1–3 game dừng ở màn chọn buff: chờ panel hiện rồi chạm thẻ <paramref name="index"/>.</summary>
+        private static IEnumerator PickBuff(int index = 0)
+        {
+            var panel = Object.FindObjectOfType<Poinpy.UI.BuffChoicePanel>(true);
+            Assert.IsNotNull(panel, "Scene Game không có BuffChoicePanel – chạy Poinpy/Build/Game UI.");
+            yield return WaitUntil(() => panel.gameObject.activeSelf, "màn chọn buff không hiện sau Portal.");
+            panel.Pick(index);
+        }
+
         [UnityTest]
         public IEnumerator BootHubGame_RunsThreeSeconds_NoErrors()
         {
@@ -151,6 +160,7 @@ namespace Poinpy.Tests.PlayMode
                 GameEvents.RaisePortalReached();
                 if (i < stages)
                 {
+                    yield return PickBuff();
                     var expected = i;
                     yield return WaitUntil(() => !director.Transitioning && director.Run.StageIndex == expected,
                         $"chưa sang ải {expected}.");
@@ -165,6 +175,101 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsTrue(director.Run.Won, "Qua Portal ải cuối mà run không ở trạng thái thắng.");
             yield return null;
             yield return null;
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator BuffChoice_ThreeDistinctSoloBuffs_FreezesGame_PickAppliesAndShowsOnHud()
+        {
+            yield return EnterGameFromHub();
+            var director = Object.FindObjectOfType<RunDirector>();
+            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            var panel = Object.FindObjectOfType<Poinpy.UI.BuffChoicePanel>(true);
+            Assert.IsNotNull(panel);
+            Assert.IsFalse(panel.gameObject.activeSelf, "Panel chọn buff hiện khi chưa qua ải.");
+
+            GameEvents.RaisePortalReached();
+            yield return WaitUntil(() => panel.gameObject.activeSelf, "màn chọn buff không hiện sau Portal.");
+            Assert.AreEqual(0f, Time.timeScale, "Game phải đứng yên khi chọn buff.");
+            Assert.AreEqual(3, panel.Shown.Count);
+            CollectionAssert.AllItemsAreUnique(panel.Shown);
+            foreach (var buff in panel.Shown)
+                Assert.AreNotEqual(BuffEffect.RopeRange, buff.effect, "Solo không được rút RopeRange.");
+            Assert.IsTrue(director.Transitioning, "Trong lúc chọn buff director phải khoá (không Pause/chết).");
+
+            var chosen = panel.Shown[1].effect;
+            panel.Pick(1);
+            yield return WaitUntil(() => !director.Transitioning && director.Run.StageIndex == 1, "chưa sang ải 2 sau khi chọn buff.");
+            Assert.AreEqual(1, director.Run.Buffs.Count(chosen));
+            Assert.AreEqual(1, director.Run.Buffs.TotalPicked);
+            Assert.AreEqual(1f, Time.timeScale);
+
+            var hud = Object.FindObjectOfType<Poinpy.UI.HudView>();
+            var row = hud.transform.Find("SafeArea/BuffRow");
+            Assert.IsNotNull(row, "HUD thiếu BuffRow.");
+            var chips = 0;
+            foreach (Transform child in row) if (child.gameObject.activeSelf) chips++;
+            Assert.AreEqual(1, chips, "HUD phải hiện đúng 1 icon buff.");
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator ExtraLife_AutoRevivesAtCheckpoint_NoPanel_SecondDeathOpensPanel()
+        {
+            yield return EnterGameFromHub();
+            var director = Object.FindObjectOfType<RunDirector>();
+            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            var life = Object.FindObjectOfType<PlayerLife>();
+            var flow = Object.FindObjectOfType<GameFlowController>();
+            director.Run.Buffs.Add(BuffEffect.ExtraLife);
+
+            Assert.IsTrue(life.Die(DeathCause.Hazard));
+            yield return WaitUntil(() => !life.IsDead, "mạng dự phòng không tự hồi sinh.");
+            Assert.AreEqual(GameFlowState.Playing, flow.State, "Mạng dự phòng không được mở bảng hồi sinh.");
+            Assert.IsTrue(life.IsInvulnerable, "Hồi sinh bằng mạng dự phòng phải bất tử vài giây.");
+            Assert.AreEqual(0, director.Run.Buffs.ExtraLivesRemaining);
+
+            life.SetInvulnerable(0f);
+            Assert.IsTrue(life.Die(DeathCause.Hazard));
+            yield return null;
+            Assert.AreEqual(GameFlowState.Reviving, flow.State, "Hết mạng dự phòng thì lần chết sau phải mở bảng hồi sinh.");
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator BuffApplier_AppliesBalanceMagnitudes_AndMagnetPullsCoinIn()
+        {
+            yield return EnterGameFromHub();
+            var director = Object.FindObjectOfType<RunDirector>();
+            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            var launcher = Object.FindObjectOfType<PlayerLauncher>();
+            var balance = Bootstrap.Balance;
+            var buffs = new RunBuffs(BuffRules.FromBalance(balance));
+            buffs.Add(BuffEffect.LaunchHeight);
+            buffs.Add(BuffEffect.LaunchHeight);
+            buffs.Add(BuffEffect.FruitMagnet);
+            buffs.Add(BuffEffect.ExtraLaunch);
+
+            new RunBuffApplier(launcher, balance).Apply(buffs);
+            Assert.AreEqual(2f * balance.roguelikeLaunchHeightBonus, launcher.MaxLaunchHeightBonus, 1e-4f);
+            Assert.AreEqual(balance.maxLaunches + balance.roguelikeExtraLaunches, launcher.Charges.Max);
+            var magnet = launcher.GetComponent<FruitMagnet>();
+            Assert.IsNotNull(magnet);
+            Assert.AreEqual(balance.roguelikeFruitMagnetRadius, magnet.Radius, 1e-4f);
+
+            // Fruit Coin trong trường hút (nhưng ngoài tầm chạm) phải bay tới và được nhặt.
+            var collected = false;
+            System.Action<Vector3> onCoin = _ => collected = true;
+            GameEvents.CoinCollected += onCoin;
+            var coin = new GameObject("TestCoin");
+            var col = coin.AddComponent<CircleCollider2D>();
+            col.isTrigger = true;
+            col.radius = 0.2f;
+            coin.AddComponent<CoinPickup>();
+            var center = (Vector3)launcher.GetComponent<Collider2D>().bounds.center;
+            coin.transform.position = center + Vector3.right * (balance.roguelikeFruitMagnetRadius - 0.3f);
+            yield return WaitUntil(() => collected, "nam châm không hút Fruit Coin vào để nhặt.");
+            GameEvents.CoinCollected -= onCoin;
             AssertNoErrors();
         }
 
@@ -187,6 +292,7 @@ namespace Poinpy.Tests.PlayMode
             for (var i = 1; i <= director.Run.StageCount; i++)
             {
                 GameEvents.RaisePortalReached();
+                if (i < director.Run.StageCount) yield return PickBuff();
                 var expected = i;
                 yield return WaitUntil(() => director.Run.Finished || (!director.Transitioning && director.Run.StageIndex == expected),
                     $"chưa sang ải {expected}.");

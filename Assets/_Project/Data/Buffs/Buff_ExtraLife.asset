@@ -15,7 +15,7 @@ MonoBehaviour:
   buffId: ExtraLife
   nameKey: buff.extralife.name
   descriptionKey: buff.extralife.desc
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 36e42bbf488cee648b8aa531b5737eca, type: 3}
   effect: 2
   soloAllowed: 1
   coopAllowed: 1

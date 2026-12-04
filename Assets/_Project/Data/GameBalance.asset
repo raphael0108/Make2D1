@@ -160,6 +160,7 @@ MonoBehaviour:
     rarity: 3
   roguelikeLaunchHeightBonus: 1
   roguelikeFruitMagnetRadius: 2.5
+  roguelikeFruitMagnetPullSpeed: 10
   roguelikeExtraLaunches: 1
   roguelikeExtraLaunchesCap: 2
   roguelikeCoinBonus: 0.2

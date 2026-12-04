@@ -211,6 +211,8 @@ namespace Poinpy.Core
         public float roguelikeLaunchHeightBonus = 1f;
         [Tooltip("Bán kính trường hút quả + Fruit Coin, units; chọn trùng không tăng (#44).")]
         public float roguelikeFruitMagnetRadius = 2.5f;
+        [Tooltip("Tốc độ quả/Fruit Coin bay về player khi trong trường hút, units/s.")]
+        public float roguelikeFruitMagnetPullSpeed = 10f;
         [Tooltip("+lượt phóng mỗi lần chọn (#43).")]
         public int roguelikeExtraLaunches = 1;
         [Tooltip("Tổng lượt phóng cộng thêm tối đa từ buff trong một run (#43).")]

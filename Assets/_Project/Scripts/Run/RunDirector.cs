@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using Cinemachine;
 using Poinpy.Core;
 using Poinpy.Gameplay;
@@ -12,12 +13,14 @@ namespace Poinpy.Run
     /// Điều khiển một run trong scene Game (PHASE2_PLAN §2): nhận <see cref="RunRequest"/> từ <see cref="RunLauncher"/>
     /// (mở thẳng scene Game → Khu Vườn, seed ngẫu nhiên), dựng lần lượt <c>stagesPerRun</c> ải, chuyển ải qua Portal có fade.
     /// Mỗi ải: sinh layout theo seed con → kiểm tra → dựng → đặt lại player/lượt/checkpoint/combo → camera bounds + KillZone.
-    /// Ải 4 tạm chạy như ải thường (boss ở Phiên 4), chưa có buff (Phiên 5a). Rơi vực theo camera: <see cref="FallDeathLine"/>.
+    /// Sau ải 1–3 hiện màn chọn buff (<see cref="BuffChoicePanel"/>), buff áp bởi <see cref="RunBuffApplier"/>. Rơi vực theo camera: <see cref="FallDeathLine"/>.
     /// </summary>
     public class RunDirector : MonoBehaviour
     {
         private const int MaxGenerateAttempts = 5;
         private const float ProgressStep = 0.05f;
+        /// <summary>Tách chuỗi seed rút buff khỏi seed sinh ải (SubSeed(seed, 0..N)).</summary>
+        private const int BuffSeedSalt = 1000;
 
         [SerializeField] private StageBuilder builder;
         [SerializeField] private ChunkPool chunkPool;
@@ -31,12 +34,17 @@ namespace Poinpy.Run
         [SerializeField] private PolygonCollider2D cameraBounds;
         [SerializeField] private Transform killZone;
         [SerializeField] private ScreenFader fader;
+        [SerializeField] private BuffChoicePanel buffPanel;
         [Tooltip("≥ 0: dùng seed này cho mọi run (tái lập lỗi). < 0: seed từ Hub / ngẫu nhiên.")]
         [SerializeField] private int debugSeed = -1;
 
         private GameBalance balance;
         private float bestHeight;
         private float lastRaisedHeight;
+        private BuffRules buffRules;
+        private RunBuffApplier buffApplier;
+        /// <summary>Buff đã chọn theo thứ tự chọn, mỗi loại hiệu ứng một phần tử (cộng dồn hiện bằng số).</summary>
+        private readonly List<RoguelikeBuff> pickedBuffs = new List<RoguelikeBuff>();
 
         public RunState Run { get; private set; }
         public BiomeConfig Biome { get; private set; }
@@ -54,8 +62,9 @@ namespace Poinpy.Run
             balance = GameContext.Balance;
             var request = RunLauncher.TryConsume(out var pending) ? pending : new RunRequest(0, RunLauncher.NewSeed());
             var seed = debugSeed >= 0 ? debugSeed : request.Seed;
-            Run = new RunState(request.BiomeIndex, seed, balance != null ? balance.stagesPerRun : 4,
-                balance != null ? BuffRules.FromBalance(balance) : default);
+            buffRules = balance != null ? BuffRules.FromBalance(balance) : default;
+            Run = new RunState(request.BiomeIndex, seed, balance != null ? balance.stagesPerRun : 4, buffRules);
+            if (balance != null && launcher != null) buffApplier = new RunBuffApplier(launcher, balance);
             Biome = catalog != null ? catalog.Get(Run.BiomeIndex) : null;
             Debug.Log($"[RunDirector] Run mới: biome {Run.BiomeIndex} ({(Biome != null ? Biome.biomeId : "?")}), seed {Run.Seed}.");
         }
@@ -90,8 +99,55 @@ namespace Poinpy.Run
             var hasNext = Run.CompleteStage(session.Coins, session.Score.Total);
             // Điểm/coin ải vừa qua đã cộng vào RunState: session chuyển sang "tổng run" ngay để không tính hai lần.
             session.BeginStage(Run.CompletedCoins, Run.CompletedScore);
-            if (hasNext) StartCoroutine(StageRoutine(first: false));
+            if (hasNext) StartCoroutine(AdvanceRoutine());
             else RunWon?.Invoke();
+        }
+
+        /// <summary>Sau ải 1–3: chọn buff (game đứng yên), xong mới fade sang ải kế.</summary>
+        private IEnumerator AdvanceRoutine()
+        {
+            // CompleteStage chỉ trả true khi ải vừa qua không phải ải cuối → luôn có buff ở đây (GDD §7).
+            if (buffPanel != null) yield return ChooseBuff();
+            yield return StageRoutine(first: false);
+        }
+
+        private IEnumerator ChooseBuff()
+        {
+            var rng = new SeededRandom(SeededRandom.SubSeed(Run.Seed, BuffSeedSalt + Run.StageIndex));
+            var count = balance != null ? balance.buffChoicesPerStage : 3;
+            var choices = BuffPool.Draw(buffPanel.Pool, Run.Buffs, BuffMode.Solo, count, rng);
+            if (choices.Count == 0) yield break;
+
+            RoguelikeBuff picked = null;
+            TimeScaleService.SetPaused(true);
+            buffPanel.Show(choices, buffRules, buff => picked = buff);
+            while (picked == null) yield return null;
+            buffPanel.Hide();
+            TimeScaleService.SetPaused(false);
+
+            if (!Run.Buffs.Add(picked.effect)) yield break;
+            if (!pickedBuffs.Exists(b => b.effect == picked.effect)) pickedBuffs.Add(picked);
+            RaiseBuffs();
+        }
+
+        /// <summary>Dùng 1 mạng dự phòng (#11) nếu có; HUD cập nhật icon.</summary>
+        public bool TryUseExtraLife()
+        {
+            if (Run == null || !Run.Buffs.TryConsumeExtraLife()) return false;
+            RaiseBuffs();
+            return true;
+        }
+
+        private void RaiseBuffs()
+        {
+            var chips = new List<BuffChip>(pickedBuffs.Count);
+            foreach (var buff in pickedBuffs)
+            {
+                var life = buff.effect == BuffEffect.ExtraLife;
+                var count = life ? Run.Buffs.ExtraLivesRemaining : Run.Buffs.Count(buff.effect);
+                chips.Add(new BuffChip(buff.icon, life ? Mathf.Max(count, 1) : count, life && count == 0));
+            }
+            GameEvents.RaiseBuffsChanged(chips);
         }
 
         private IEnumerator StageRoutine(bool first)
@@ -141,6 +197,7 @@ namespace Poinpy.Run
             Framing = StageFraming.For(Stage, type == StageType.Boss ? BossTopAbovePortal() : StageFraming.TopAbovePortal);
 
             life.ResetForStage(Stage.PlayerStart);
+            buffApplier?.Apply(Run.Buffs); // trước ResetForStage để hồi đầy theo số lượt tối đa mới
             launcher.ResetForStage();
             respawn.ResetForStage(Stage.PlayerStart);
             session.BeginStage(Run.CompletedCoins, Run.CompletedScore);

@@ -41,6 +41,10 @@ namespace Poinpy.Core
         /// <summary>Đồng hồ Speed Rush: giây còn lại (&lt; 0 = ải không có đồng hồ → ẩn), đang cảnh báo (≤ speedRushWarningSeconds).</summary>
         public static event Action<float, bool> StageTimerChanged;
 
+        /// <summary>Danh sách buff roguelike của run đổi (chọn mới / dùng mạng dự phòng): HUD vẽ lại icon.</summary>
+        public static event Action<System.Collections.Generic.IReadOnlyList<BuffChip>> BuffsChanged;
+
+        internal static void RaiseBuffsChanged(System.Collections.Generic.IReadOnlyList<BuffChip> chips) => BuffsChanged?.Invoke(chips);
         internal static void RaiseSceneLoadStarted(SceneId id) => SceneLoadStarted?.Invoke(id);
         internal static void RaiseSceneLoaded(SceneId id) => SceneLoaded?.Invoke(id);
 

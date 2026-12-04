@@ -165,6 +165,13 @@ namespace Poinpy.Run
         private void OnPlayerDied(DeathCause cause)
         {
             if (State != GameFlowState.Playing) return;
+            // Mạng dự phòng (#11) dùng trước: tự hồi, không mở bảng, không tính vào lượt quảng cáo của ải.
+            if (director != null && director.TryUseExtraLife())
+            {
+                TimeScaleService.ClearSlowMo();
+                StartCoroutine(AutoRevive());
+                return;
+            }
             State = GameFlowState.Reviving;
             reviveElapsed = 0f;
             TimeScaleService.ClearSlowMo();
@@ -207,7 +214,19 @@ namespace Poinpy.Run
             State = GameFlowState.Playing;
             ApplyPanels();
             TimeScaleService.SetPaused(false);
-            // Hết giờ Speed Rush (#18): quảng cáo = +15s và hồi sinh tại chỗ, không lùi về checkpoint.
+            RespawnAfterDeath();
+        }
+
+        /// <summary>Hết khung hình chết (event Died còn đang chạy) rồi mới hồi sinh bằng mạng dự phòng.</summary>
+        private System.Collections.IEnumerator AutoRevive()
+        {
+            yield return null;
+            if (State == GameFlowState.Playing && life.IsDead) RespawnAfterDeath();
+        }
+
+        private void RespawnAfterDeath()
+        {
+            // Hết giờ Speed Rush (#18): hồi sinh = +15s tại chỗ, không lùi về checkpoint. Còn lại: checkpoint gần nhất, bất tử vài giây.
             var timeUp = life.LastCause == DeathCause.TimeUp;
             if (timeUp && speedRushClock != null) speedRushClock.ExtendAfterAd();
             var point = timeUp ? life.transform.position : respawn.Point;

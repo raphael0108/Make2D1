@@ -46,6 +46,15 @@ namespace Poinpy.Editor.Build
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        public static void SetObjects(Object target, string field, Object[] values)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(field) ?? throw new System.ArgumentException($"{target.GetType().Name} không có field '{field}'");
+            prop.arraySize = values.Length;
+            for (var i = 0; i < values.Length; i++) prop.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         public static void SetSprites(Object target, string field, Sprite[] sprites)
         {
             var so = new SerializedObject(target);

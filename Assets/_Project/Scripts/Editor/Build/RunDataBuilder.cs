@@ -83,7 +83,7 @@ namespace Poinpy.Editor.Build
             var bosses = BuildBosses(balance);
             var biomes = BuildBiomes(roles, bosses);
             BuildCatalog(biomes);
-            BuildBuffs();
+            BuildBuffs(roles);
 
             EditorUtility.SetDirty(balance); // ghi các trường Phase 2 mới vào GameBalance.asset (giá trị khởi đầu)
             AssetDatabase.SaveAssets();
@@ -235,20 +235,27 @@ namespace Poinpy.Editor.Build
 
         // ---------- Buff ----------
 
-        private static void BuildBuffs()
+        private static void BuildBuffs(System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
         {
             // Pool Solo: 5 buff; RopeRange chỉ Co-op (Phase 5). Độ lớn nằm trong GameBalance.
-            Buff("LaunchHeight", BuffEffect.LaunchHeight, solo: true, coop: true);
-            Buff("FruitMagnet", BuffEffect.FruitMagnet, true, true);
-            Buff("ExtraLife", BuffEffect.ExtraLife, true, true);
-            Buff("ExtraLaunch", BuffEffect.ExtraLaunch, true, true);
-            Buff("CoinBonus", BuffEffect.CoinBonus, true, true);
-            Buff("RopeRange", BuffEffect.RopeRange, false, true);
+            // Icon tạm lấy từ sprite có sẵn (chưa có art buff riêng – Phase 7).
+            Buff(roles, "LaunchHeight", BuffEffect.LaunchHeight, "UI_Icon_Star", solo: true, coop: true);
+            Buff(roles, "FruitMagnet", BuffEffect.FruitMagnet, "Fruit_Grape", true, true);
+            Buff(roles, "ExtraLife", BuffEffect.ExtraLife, "Fruit_Strawberry", true, true);
+            Buff(roles, "ExtraLaunch", BuffEffect.ExtraLaunch, "UI_Icon_Play", true, true);
+            Buff(roles, "CoinBonus", BuffEffect.CoinBonus, "UI_Icon_Coin", true, true);
+            Buff(roles, "RopeRange", BuffEffect.RopeRange, "Fruit_Orange", false, true);
         }
 
-        private static void Buff(string id, BuffEffect effect, bool solo, bool coop)
+        private static void Buff(System.Collections.Generic.IReadOnlyDictionary<string, string> roles, string id, BuffEffect effect,
+            string iconRole, bool solo, bool coop)
         {
             var asset = LoadOrCreate<RoguelikeBuff>($"{BuffsDir}/Buff_{id}.asset", out var created);
+            if (asset.icon == null)
+            {
+                asset.icon = SpriteRoles.RequireAt(roles, iconRole);
+                EditorUtility.SetDirty(asset);
+            }
             if (!created) return;
             var key = id.ToLowerInvariant();
             asset.buffId = id;
