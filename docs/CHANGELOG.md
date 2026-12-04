@@ -97,3 +97,7 @@
 ## 2026-12-04 – Phiên 5a: buff roguelike (Solo)
 - Sau Portal ải 1–3: `BuffChoicePanel` (3 thẻ to xếp dọc, mô tả tiếng Việt, game đứng yên, chọn xong mới fade) rút bằng `BuffPool` (3 buff khác nhau, không RopeRange). `RunBuffApplier` áp +độ cao phóng (`maxLaunchHeight`+1u/lần), +lượt (trần +2), `FruitMagnet` (hút quả + Fruit Coin 2.5u, tốc độ `roguelikeFruitMagnetPullSpeed` mới); mạng dự phòng tự hồi ở checkpoint (hết giờ Speed Rush = tại chỗ +15s), không mở bảng, không tính lượt quảng cáo. Icon buff nhỏ trên HUD (trái dưới); buff mất khi run mới (RunState mới).
 - Icon buff tạm dùng sprite có sẵn (Phase 7 thay). Phải chạy lại `Poinpy/Build/Run Data` rồi `Poinpy/Build/Game UI` (đã chạy batchmode). 408 EditMode + 20 PlayMode pass; save thật không đổi.
+
+## 2026-12-04 – Đổi luật hồi sinh + Phase 2 phiên 5b (đóng Phase 2)
+- Hồi sinh bằng quảng cáo 1 lần cho CẢ run (gồm +15s Speed Rush), không reset theo ải; đã dùng thì bảng không có nút quảng cáo. `adRevivesPerStage` → `adRevivesPerRun`; sửa GDD §7/#18/#23 + test.
+- Biome Băng Tuyết/Dung Nham đổi màu tile + trời + nền rõ hơn, menu debug `Unlock All Biomes`/`Reset Biome Progress`, test biome khác nhau. 409 EditMode + 23 PlayMode pass. Tick Phase 2, chuyển PHASE2_PLAN vào `docs/archive/`.

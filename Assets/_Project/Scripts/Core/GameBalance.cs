@@ -156,7 +156,9 @@ namespace Poinpy.Core
         [Header("Hồi sinh (§7, #10, #23)")]
         public float reviveCountdownSeconds = 5f;
         public float reviveInvulnerableSeconds = 2f;
-        public int adRevivesPerStage = 1;
+        [Tooltip("Số lần hồi sinh bằng quảng cáo cho CẢ run (#23, đổi 2026-12-04). Gồm cả +15s hết giờ Speed Rush.")]
+        [UnityEngine.Serialization.FormerlySerializedAs("adRevivesPerStage")]
+        public int adRevivesPerRun = 1;
         [Tooltip("Độ mờ nền đen bảng hồi sinh, kẹp trong [Min, Max] (§7: 50–70%).")]
         [Range(0f, 1f)] public float reviveOverlayAlpha = 0.6f;
         [Range(0f, 1f)] public float reviveOverlayAlphaMin = 0.5f;

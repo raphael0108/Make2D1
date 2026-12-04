@@ -31,6 +31,42 @@ namespace Poinpy.Editor.DebugTools
             Debug.Log($"[SaveDebugMenu] Đã reset save: {store.FilePath}");
         }
 
+        [MenuItem("Poinpy/Debug/Unlock All Biomes", priority = 42)]
+        private static void UnlockAllBiomes()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<Poinpy.Run.BiomeCatalog>(Poinpy.Run.BiomeCatalog.AssetPath);
+            var total = catalog != null ? catalog.Count : 3;
+            EditSave(d => d.unlockedBiomeCount = total);
+            Debug.Log($"[SaveDebugMenu] Đã mở toàn bộ {total} biome.");
+        }
+
+        [MenuItem("Poinpy/Debug/Reset Biome Progress", priority = 43)]
+        private static void ResetBiomeProgress()
+        {
+            EditSave(d =>
+            {
+                d.unlockedBiomeCount = 1;
+                d.lastBiomeIndex = -1;
+            });
+            Debug.Log("[SaveDebugMenu] Biome về trạng thái ban đầu (chỉ Khu Vườn).");
+        }
+
+        /// <summary>Sửa save thật (đang Play: qua SaveSystem sống, không thì sửa file).</summary>
+        private static void EditSave(System.Action<SaveData> edit)
+        {
+            var live = LiveSave();
+            if (live != null)
+            {
+                edit(live.Data);
+                live.Commit();
+                return;
+            }
+            var store = RealStore();
+            var data = store.Load();
+            edit(data);
+            store.Save(data);
+        }
+
         [MenuItem("Poinpy/Debug/Set Coins…", priority = 41)]
         private static void OpenSetCoins()
         {

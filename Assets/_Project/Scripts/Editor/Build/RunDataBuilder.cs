@@ -48,14 +48,14 @@ namespace Poinpy.Editor.Build
             new BiomeSpec
             {
                 Id = "Ice", NameKey = "biome.ice", PortalRolePrefix = "Portal_Ice",
-                Sky = new Color(0.74f, 0.88f, 1f), TileTint = new Color(0.62f, 0.85f, 1f),
-                FarTint = new Color(0.7f, 0.88f, 1f, 0.55f), NearTint = new Color(0.7f, 0.88f, 1f, 0.8f), BossId = "Bat_King",
+                Sky = new Color(0.45f, 0.62f, 0.85f), TileTint = new Color(0.55f, 0.8f, 1f),
+                FarTint = new Color(0.6f, 0.8f, 1f, 0.6f), NearTint = new Color(0.6f, 0.85f, 1f, 0.85f), BossId = "Bat_King",
             },
             new BiomeSpec
             {
                 Id = "Lava", NameKey = "biome.lava", PortalRolePrefix = "Portal_Lava",
-                Sky = new Color(0.32f, 0.12f, 0.12f), TileTint = new Color(1f, 0.55f, 0.4f),
-                FarTint = new Color(1f, 0.5f, 0.4f, 0.55f), NearTint = new Color(1f, 0.55f, 0.4f, 0.8f), BossId = "Lava_Golem",
+                Sky = new Color(0.32f, 0.12f, 0.12f), TileTint = new Color(1f, 0.5f, 0.35f),
+                FarTint = new Color(1f, 0.45f, 0.3f, 0.6f), NearTint = new Color(1f, 0.5f, 0.35f, 0.85f), BossId = "Lava_Golem",
             },
         };
 
@@ -185,6 +185,15 @@ namespace Poinpy.Editor.Build
                 // Quái theo biome (Phiên 3b, Q7): thay danh sách trống hoặc placeholder cũ (chỉ Slime); không đè lựa chọn tay khác.
                 if (IsPlaceholder(asset.enemyPrefabs, slime))
                     asset.enemyPrefabs = System.Array.ConvertAll(BiomeEnemies(spec.Id), n => AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.EnemyPrefabPath(n)));
+                // Màu riêng biome (placeholder đổi màu, Phase 5b): Băng/Dung Nham luôn lấy lại preset khi chạy menu,
+                // để chỉnh số ở đây là thấy ngay. Khu Vườn là gốc – không đè.
+                if (!created && spec.Id != "Garden")
+                {
+                    asset.skyColor = spec.Sky;
+                    asset.tiles.tint = spec.TileTint;
+                    asset.parallaxFarTint = spec.FarTint;
+                    asset.parallaxNearTint = spec.NearTint;
+                }
                 EditorUtility.SetDirty(asset);
                 if (!created) continue;
 

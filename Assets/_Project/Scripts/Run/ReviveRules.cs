@@ -6,8 +6,8 @@ namespace Poinpy.Run
     /// <summary>Luật bảng hồi sinh (§7, #10, #23). Thuần C# để test.</summary>
     public static class ReviveRules
     {
-        /// <summary>Còn được hồi sinh bằng quảng cáo không (tối đa <paramref name="maxPerStage"/> lần mỗi ải).</summary>
-        public static bool CanOfferAdRevive(int usedThisStage, int maxPerStage) => usedThisStage < maxPerStage;
+        /// <summary>Còn được hồi sinh bằng quảng cáo không (tối đa <paramref name="maxPerRun"/> lần cho cả run, không reset theo ải).</summary>
+        public static bool CanOfferAdRevive(int usedThisRun, int maxPerRun) => usedThisRun < maxPerRun;
 
         /// <summary>Giây còn lại của đếm ngược (không âm).</summary>
         public static float Remaining(float totalSeconds, float elapsedSeconds) =>

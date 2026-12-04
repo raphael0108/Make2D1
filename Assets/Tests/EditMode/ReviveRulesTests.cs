@@ -8,7 +8,7 @@ namespace Poinpy.Tests
     public class ReviveRulesTests
     {
         [Test]
-        public void AdRevive_OncePerStage()
+        public void AdRevive_OncePerRun()
         {
             Assert.IsTrue(ReviveRules.CanOfferAdRevive(0, 1));
             Assert.IsFalse(ReviveRules.CanOfferAdRevive(1, 1));

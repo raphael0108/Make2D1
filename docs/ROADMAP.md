@@ -37,9 +37,9 @@ Tick `[x]` khi xong. Ghi chú ngắn vào `docs/CHANGELOG.md`.
 - [x] Bẫy tĩnh + chướng ngại di động (Survival); Hybrid trộn 50/50 (Phiên 3a; chờ test tay).
 - [x] Speed Rush: đồng hồ 90s + hết giờ/quảng cáo +15s; quái bay theo biome (Bat/Ghost…); rơi vực theo camera (Phiên 3b; chờ test tay).
 - [x] Boss: King_Slime, Bat_King, Lava_Golem dùng chung `BossController` + data skill (4a+4b, test tay 4b ổn).
-- [x] `RoguelikeBuff` ScriptableObject + màn chọn 1/3 sau ải 1–3 (Phiên 5a; chờ test tay).
+- [x] `RoguelikeBuff` ScriptableObject + màn chọn 1/3 sau ải 1–3 (Phiên 5a).
 - [x] `RunRewards`: 100 điểm = 1 coin, buff coin của skin, ×2 khi thắng, Huy hiệu, giữ 100% khi thua (+ test).
-- [ ] Biome Băng Tuyết & Dung Nham (đổi màu tileset trước), mở khoá tuần tự, random biome cho run sau.
+- [x] Biome Băng Tuyết & Dung Nham (đổi màu tileset/nền trước), mở khoá tuần tự, random biome cho run sau (Phiên 5b; chờ test tay).
 
 ## Phase 3 – Meta: Skin, Gacha, Shop, Tủ đồ, Sảnh đầy đủ
 **Xong khi:** quay Gacha, mua Shop, trang bị skin và thấy skin + buff ở bệ sảnh và trong trận.

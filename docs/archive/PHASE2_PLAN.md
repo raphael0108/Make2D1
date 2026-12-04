@@ -43,7 +43,7 @@ Game scene ──► RunDirector ── RunState (thuần: biome, seed, stageInd
 2. Player chạm `Portal` → `GameEvents.PortalReached` → khoá input, cộng điểm/coin ải vào `RunState`.
    - Ải 1–3: hiện `BuffChoicePanel` (game đóng băng qua `TimeScaleService`) → chọn 1/3 → `StartStage(i+1)` (fade).
    - Ải 4: `RunRewards.TrySettleWin` → lưu coin, +Huy hiệu, mở biome kế (nếu thắng biome mới nhất) → `RunCompletePanel` → Hub.
-3. Chết: như Phase 1 (#23) nhưng ưu tiên **mạng dự phòng** (#11: tự hồi ở checkpoint, 2s bất tử, không mở bảng). Hết mạng → bảng hồi sinh (quảng cáo 1 lần/ải). Game Over / Về sảnh / Chơi lại → `RunRewards.TrySettleLoss` trên **tổng run** (#22).
+3. Chết: như Phase 1 (#23) nhưng ưu tiên **mạng dự phòng** (#11: tự hồi ở checkpoint, 2s bất tử, không mở bảng). Hết mạng → bảng hồi sinh (quảng cáo 1 lần cho cả run, #23 đã đổi; đã dùng thì bảng không có nút quảng cáo). Game Over / Về sảnh / Chơi lại → `RunRewards.TrySettleLoss` trên **tổng run** (#22).
 
 **Room-to-room:** một scene `Game` duy nhất, mỗi ải dựng lại dưới object `StageRoot` (huỷ con cũ). Không load scene giữa ải → giữ `RunState`, player, UI; fade che việc dựng lại (≤ 1 frame dựng + bake collider).
 
@@ -89,7 +89,7 @@ Dùng ở 3 chỗ: EditMode test (mọi biome × 4 loại ải × 50 seed), menu
 ### 4.2 Portal, checkpoint, hồi sinh
 - `Portal` (Gameplay/Portal): trigger, sprite Idle/Active theo biome (`Portal_Garden_Idle/Active`…), ải Boss dùng `Portal_Boss`. Chạm → `PortalReached` một lần.
 - Checkpoint prefab có sẵn, đặt theo chunk `Checkpoint` (~50u).
-- Hồi sinh quảng cáo 1 lần/ải (`adRevivesPerStage`) – reset khi sang ải. Mạng dự phòng (buff) dùng trước, không tính vào giới hạn quảng cáo (#11).
+- Hồi sinh quảng cáo **1 lần cho cả run** (`adRevivesPerRun`, đổi 2026-12-04) – KHÔNG reset khi sang ải, reset khi run mới (`StageStarted` index 0); +15s Speed Rush cũng tính. Mạng dự phòng (buff) dùng trước, không tính vào giới hạn quảng cáo (#11).
 - KillZone: xem câu hỏi **Q1** (màn cao 300u, rơi từ trên xuống hiện chỉ đáp lại platform bên dưới).
 
 ### 4.3 Boss (`Gameplay/Boss/`)
@@ -367,3 +367,9 @@ Boss bất tử (xem GDD #45/#46). Đã xoá `BossHealth`, `BossWeakPoint`, `Gam
 #### Tiến độ phiên 5a (2026-12-04) – XONG code, chờ test tay (408 EditMode + 20 PlayMode pass)
 **Đã làm:** `BuffChoicePanel` (3 thẻ 880×400 xếp dọc, cả thẻ là nút, mô tả từ `BuffText` = số trong GameBalance); `RunDirector` (`AdvanceRoutine`: Portal → rút `BuffPool` seed `SubSeed(runSeed, 1000+stage)` → panel + `TimeScaleService.SetPaused` → chọn → fade → ải kế; `TryUseExtraLife`; event `GameEvents.BuffsChanged(BuffChip[])`); `RunBuffApplier` (gọi trước `launcher.ResetForStage`): `PlayerLauncher.MaxLaunchHeightBonus` (+1u/lần vào `maxLaunchHeight`, #42 – không dùng ForceMultiplier), `Charges.SetMax` (trần +2), `FruitMagnet` (tự thêm vào player; `MagnetRegistry` + `IMagnetic` trên `FruitPickup`/`CoinPickup`, `MagnetMath`; `GameBalance.roguelikeFruitMagnetPullSpeed` = 10). `GameFlowController`: mạng dự phòng tự hồi ở checkpoint sau 1 khung (hết giờ Speed Rush → tại chỗ +15s), không mở bảng, không tính lượt quảng cáo. HUD: `BuffRow` trái dưới, trên ô lượt phóng (icon + "xN"; mạng đã dùng thì mờ). Buff coin vẫn áp ở `RunSettlement` (chỉ khi thắng).
 **Lưu ý:** icon buff tạm dùng sprite có sẵn (Star/Grape/Strawberry/Play/Coin) – thay ở Phase 7. `RunBuffs` tạo mới mỗi `RunDirector.Awake` nên buff mất khi về Hub/chơi lại. 2 test PlayMode cũ (4 Portal) phải chọn buff mỗi lần qua Portal. **Sửa kèm:** `docs/ROADMAP.md` bị commit `2a0e027` làm rỗng → khôi phục từ `15ee29a` rồi tick.
+
+#### Đổi luật hồi sinh (2026-12-04) – XONG
+Quảng cáo hồi sinh **1 lần cho cả run** (`GameBalance.adRevivesPerRun`, trước là `adRevivesPerStage`, giữ giá trị cũ bằng `FormerlySerializedAs`): không reset khi sang ải, chỉ reset ở `StageStarted` index 0; +15s Speed Rush cũng tính; đã dùng thì bảng hồi sinh ẩn nút quảng cáo (vẫn đếm ngược → Game Over); mạng dự phòng không tính. GDD §7, #11, #18, #23 đã sửa. Test: `ReviveRulesTests.AdRevive_OncePerRun`, PlayMode `AdRevive_UsedInStage1_NotOfferedAgainInStage2OfSameRun`.
+
+#### Tiến độ phiên 5b (2026-12-04) – XONG code, chờ test tay (409 EditMode + 23 PlayMode pass). PHASE 2 ĐÓNG
+Phần lớn hạ tầng biome đã có từ phiên 1–4 (`BiomeSelector`, `BiomeProgress`, `RunLauncher.Begin` ghi `lastBiomeIndex`, `StageBuilder` áp sky/tint tile/tint nền/Portal, quái + bẫy + boss riêng theo biome). Phiên này: tint Băng (xanh lam) / Dung Nham (đỏ cam) + màu trời đậm hơn (`RunDataBuilder` luôn áp lại preset cho Ice/Lava, không đè Khu Vườn), menu `Poinpy/Debug/Unlock All Biomes` + `Reset Biome Progress`, test `Biomes_AreVisuallyDistinct_…` (EditMode) và `IceAndLavaRuns_BuildBiomeColorsEnemiesAndBoss` (PlayMode). **Chưa làm:** nhãn biome ở Hub (Q9 mặc định = tên biome nằm ở nhãn ải trong HUD; không đổi); tile/nền riêng Băng/Dung Nham (Phase 7 – hiện là tint trên art Khu Vườn).

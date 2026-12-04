@@ -79,7 +79,7 @@ namespace Poinpy.Tests
             Assert.AreEqual(5f, balance.spawnIntervalY);
             Assert.AreEqual(5f, balance.reviveCountdownSeconds);
             Assert.AreEqual(2f, balance.reviveInvulnerableSeconds);
-            Assert.AreEqual(1, balance.adRevivesPerStage);
+            Assert.AreEqual(1, balance.adRevivesPerRun);
             Assert.AreEqual(0.5f, balance.reviveOverlayAlphaMin);
             Assert.AreEqual(0.7f, balance.reviveOverlayAlphaMax);
             Assert.IsFalse(balance.shieldBlocksFall);

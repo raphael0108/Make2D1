@@ -95,7 +95,7 @@ MonoBehaviour:
   bossDiveSpeed: 14
   reviveCountdownSeconds: 5
   reviveInvulnerableSeconds: 2
-  adRevivesPerStage: 1
+  adRevivesPerRun: 1
   reviveOverlayAlpha: 0.6
   reviveOverlayAlphaMin: 0.5
   reviveOverlayAlphaMax: 0.7

@@ -49,6 +49,28 @@ namespace Poinpy.Tests
             }
         }
 
+        private static float Dist(UnityEngine.Color a, UnityEngine.Color b) =>
+            UnityEngine.Mathf.Sqrt(UnityEngine.Mathf.Pow(a.r - b.r, 2) + UnityEngine.Mathf.Pow(a.g - b.g, 2) + UnityEngine.Mathf.Pow(a.b - b.b, 2));
+
+        /// <summary>Phase 5b: Băng Tuyết / Dung Nham phải đổi màu tile + trời + nền rõ rệt so với Khu Vườn và với nhau.</summary>
+        [Test]
+        public void Biomes_AreVisuallyDistinct_TilesSkyBackgroundEnemiesBoss()
+        {
+            var b = AssetDatabase.LoadAssetAtPath<BiomeCatalog>(BiomeCatalog.AssetPath).biomes;
+            for (var i = 0; i < b.Length; i++)
+                for (var j = i + 1; j < b.Length; j++)
+                {
+                    var n = $"{b[i].biomeId} vs {b[j].biomeId}";
+                    Assert.Greater(Dist(b[i].tiles.tint, b[j].tiles.tint), 0.3f, $"tint tile {n}");
+                    Assert.Greater(Dist(b[i].skyColor, b[j].skyColor), 0.25f, $"màu trời {n}");
+                    Assert.Greater(Dist(b[i].parallaxFarTint, b[j].parallaxFarTint), 0.3f, $"tint nền xa {n}");
+                    Assert.AreNotEqual(b[i].portalIdle, b[j].portalIdle, $"portal {n}");
+                    Assert.AreNotEqual(b[i].boss, b[j].boss, $"boss {n}");
+                    CollectionAssert.IsEmpty(b[i].enemyPrefabs.Intersect(b[j].enemyPrefabs), $"quái {n} không được trùng");
+                    CollectionAssert.IsEmpty(b[i].staticHazardPrefabs.Intersect(b[j].staticHazardPrefabs), $"bẫy {n} không được trùng");
+                }
+        }
+
         [Test]
         public void BossPerBiome_MatchesGdd()
         {

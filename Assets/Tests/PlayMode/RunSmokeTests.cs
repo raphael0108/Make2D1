@@ -476,7 +476,59 @@ namespace Poinpy.Tests.PlayMode
             clock.DebugSetRemaining(0.3f);
             yield return WaitUntil(() => life.IsDead, "hết giờ lần 2 mà player không chết.");
             Assert.AreEqual(DeathCause.TimeUp, life.LastCause);
-            Assert.IsFalse(reviveButton.gameObject.activeSelf, "Quảng cáo chỉ 1 lần mỗi ải (#18) – lần 2 không có nút.");
+            Assert.IsFalse(reviveButton.gameObject.activeSelf, "Quảng cáo chỉ 1 lần cho cả run (#18/#23) – lần 2 không có nút.");
+            AssertNoErrors();
+        }
+
+        /// <summary>Phase 5b: run Băng Tuyết / Dung Nham dựng đúng màu nền, tint tile, quái + boss của biome đó.</summary>
+        [UnityTest]
+        public IEnumerator IceAndLavaRuns_BuildBiomeColorsEnemiesAndBoss([NUnit.Framework.Values(1, 2)] int biomeIndex)
+        {
+            if (Bootstrap.Instance == null) SceneManager.LoadScene(SceneId.Boot.ToString());
+            else Assert.IsTrue(SceneLoader.Load(SceneId.Hub));
+            yield return WaitForScene(SceneId.Hub.ToString());
+            RunLauncher.Begin(Bootstrap.Balance, biomeIndex: biomeIndex);
+            Assert.IsTrue(SceneLoader.Load(SceneId.Game));
+            yield return WaitForScene(SceneId.Game.ToString());
+
+            var director = Object.FindObjectOfType<RunDirector>();
+            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            Assert.AreEqual(biomeIndex, director.Run.BiomeIndex);
+            Assert.AreEqual(biomeIndex, SaveSystem.Instance.Data.lastBiomeIndex, "lastBiomeIndex phải được ghi ngay khi bắt đầu run.");
+            var biome = director.Biome;
+            Assert.AreEqual(biome.skyColor, Camera.main.backgroundColor, "màu trời theo biome.");
+            var ground = GameObject.Find("Ground");
+            Assert.IsNotNull(ground);
+            Assert.AreEqual(biome.tiles.tint, ground.GetComponent<UnityEngine.Tilemaps.Tilemap>().color, "tint tile theo biome.");
+            Assert.AreNotEqual(Color.white, biome.tiles.tint);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator AdRevive_UsedInStage1_NotOfferedAgainInStage2OfSameRun()
+        {
+            yield return EnterGameFromHub();
+            var director = Object.FindObjectOfType<RunDirector>();
+            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            var life = Object.FindObjectOfType<PlayerLife>();
+            var flow = Object.FindObjectOfType<GameFlowController>();
+            var revive = Object.FindObjectOfType<Poinpy.UI.RevivePanel>(true);
+            var reviveButton = (UnityEngine.UI.Button)typeof(Poinpy.UI.RevivePanel)
+                .GetField("reviveButton", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(revive);
+
+            Assert.IsTrue(life.Die(DeathCause.Hazard));
+            yield return WaitUntil(() => flow.State == GameFlowState.Reviving, "bảng hồi sinh không mở.");
+            Assert.IsTrue(reviveButton.gameObject.activeSelf, "Lần chết đầu của run phải có nút quảng cáo.");
+            reviveButton.onClick.Invoke();
+            yield return WaitUntil(() => !life.IsDead, "hồi sinh bằng quảng cáo không chạy.");
+
+            GameEvents.RaisePortalReached();
+            yield return PickBuff();
+            yield return WaitUntil(() => director.Stage != null && !director.Transitioning && director.Run.StageIndex == 1, "chưa sang ải 2.");
+
+            Assert.IsTrue(life.Die(DeathCause.Hazard));
+            yield return WaitUntil(() => flow.State == GameFlowState.Reviving, "bảng hồi sinh không mở ở ải 2.");
+            Assert.IsFalse(reviveButton.gameObject.activeSelf, "Đã dùng quảng cáo ở ải 1 → ải 2 không còn nút quảng cáo (#23).");
             AssertNoErrors();
         }
 

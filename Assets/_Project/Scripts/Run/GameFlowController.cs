@@ -139,8 +139,11 @@ namespace Poinpy.Run
             if (go.activeSelf != active) go.SetActive(active);
         }
 
-        /// <summary>Ải mới: quảng cáo hồi sinh dùng lại được (adRevivesPerStage tính theo ải, PHASE2_PLAN §4.2).</summary>
-        private void OnStageStarted(int index, int total, StageType type, int biome) => adRevivesUsed = 0;
+        /// <summary>Quảng cáo hồi sinh tính cho cả run (#23): chỉ reset khi run mới bắt đầu (ải đầu), không reset khi sang ải.</summary>
+        private void OnStageStarted(int index, int total, StageType type, int biome)
+        {
+            if (index == 0) adRevivesUsed = 0;
+        }
 
         // ---------- Pause ----------
 
@@ -177,7 +180,7 @@ namespace Poinpy.Run
             TimeScaleService.ClearSlowMo();
             TimeScaleService.SetPaused(true);
 
-            var maxAdRevives = balance != null ? balance.adRevivesPerStage : 1;
+            var maxAdRevives = balance != null ? balance.adRevivesPerRun : 1;
             var alpha = balance != null
                 ? ReviveRules.OverlayAlpha(balance.reviveOverlayAlpha, balance.reviveOverlayAlphaMin, balance.reviveOverlayAlphaMax)
                 : 0.6f;
