@@ -38,6 +38,8 @@ MonoBehaviour:
   portalBoss: {fileID: 21300000, guid: b8a6279aea15f2846ab5f4c79a8d1845, type: 3}
   enemyPrefabs:
   - {fileID: 1193845620952237203, guid: a9bf1bcb13a1b454985d057c7d884c40, type: 3}
-  staticHazardPrefabs: []
-  movingHazardPrefabs: []
+  staticHazardPrefabs:
+  - {fileID: 7004911141813434112, guid: b52ac1d1e9090e54f99712b51c851725, type: 3}
+  movingHazardPrefabs:
+  - {fileID: 6266458270715557188, guid: fc1b835919d482444886d9257ae88615, type: 3}
   boss: {fileID: 11400000, guid: 59b3e0a3867cb6b4393b37542d8880a2, type: 2}

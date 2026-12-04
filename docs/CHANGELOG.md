@@ -63,3 +63,6 @@
 ## 2026-12-04 – Sửa lỗi kẹt cứng 2b (test tay) + UI HUD
 - Sinh màn: `NarrowGapFinder` – cấm khe hở đúng 1 ô giữa tường–platform / platform–platform cùng hàng (khe phải 0 hoặc ≥ 2); vào `StageLayoutValidator` + `ChunkDefinition.Validate`; sửa 6 chunk khởi đầu (N_Wide, N_Islands, N_Narrow, N_Tall, Checkpoint_Split, Top_Wide), `StarterChunkBuilder` tự ghi đè prefab cũ không còn hợp lệ.
 - Đáp khi nằm yên (`PlayerGroundSensor`: đứng yên + Ground dưới chân ≥ 0.1s, kể cả tiếp xúc góc) và cứu kẹt (`PlayerLauncher`: 0 lượt + không đáp + đứng yên ≥ 0.75s → +1 lượt); thông số trong `GameBalance`. PlayMode test khe V dốc đứng. Thanh độ cao: viền sáng + nền tối + phần đầy vàng, rộng 52px, lệch vào trong; HUD có nền đục (canvas order 100). 348 EditMode + 3 PlayMode pass.
+
+## 2026-12-04 – Phase 2, phiên 3a (bẫy tĩnh + chướng ngại di động)
+- `Hazard`/`MovingHazard` (+`MovingHazardPath` thuần), prefab bẫy cho 3 biome (role sprite Q8), gán vào `BiomeConfig`, 2 chunk có bẫy di động cố định (không dùng cho Speed Rush). Bảng hồi sinh dùng sẵn dòng `revive.hazard`. 354 EditMode + 5 PlayMode pass.

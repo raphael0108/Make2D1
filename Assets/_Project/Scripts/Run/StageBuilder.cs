@@ -174,11 +174,16 @@ namespace Poinpy.Run
                     case SpawnKind.Enemy:
                         Place(Pick(biome.enemyPrefabs, spawn), spawnsRoot, local, "Enemy");
                         break;
-                    case SpawnKind.StaticHazard: // Phiên 3a
+                    case SpawnKind.StaticHazard:
                         Place(Pick(biome.staticHazardPrefabs, spawn), spawnsRoot, local, "StaticHazard");
                         break;
-                    case SpawnKind.MovingHazard: // Phiên 3a
-                        Place(Pick(biome.movingHazardPrefabs, spawn), spawnsRoot, local, "MovingHazard");
+                    case SpawnKind.MovingHazard:
+                        var moving = Place(Pick(biome.movingHazardPrefabs, spawn), spawnsRoot, local, "MovingHazard");
+                        if (moving != null)
+                        {
+                            var mover = moving.GetComponent<MovingHazard>();
+                            if (mover != null) mover.Configure(new Vector2(spawn.Travel.x, spawn.Travel.y), PhaseOf(spawn));
+                        }
                         break;
                 }
             }
@@ -191,6 +196,10 @@ namespace Poinpy.Run
             var index = ((spawn.Cell.x * 31 + spawn.Cell.y) % options.Length + options.Length) % options.Length;
             return options[index];
         }
+
+        /// <summary>Lệch pha 0–1 theo toạ độ ô (xác định) để các chướng ngại không đi cùng nhịp.</summary>
+        private static float PhaseOf(LayoutSpawn spawn) =>
+            (((spawn.Cell.x * 7 + spawn.Cell.y * 13) % 8 + 8) % 8) / 8f;
 
         private GameObject Place(GameObject prefab, Transform parent, Vector3 localPosition, string label)
         {

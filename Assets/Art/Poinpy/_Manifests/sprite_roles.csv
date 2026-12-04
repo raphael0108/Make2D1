@@ -87,11 +87,11 @@ Tiles_Environment/Props,ENV_Environment_Prop_05,,pha le bang
 Tiles_Environment/Props,ENV_Environment_Prop_06,,pha le bang
 Tiles_Environment/Props,ENV_Environment_Prop_07,,hoa nho
 Tiles_Environment/Props,ENV_Environment_Prop_08,,hoa hong mo
-Tiles_Environment/Props,ENV_Environment_Prop_09,,bang nhon (bay Bang Tuyet?)
+Tiles_Environment/Props,ENV_Environment_Prop_09,Hazard_Ice,UNSURE (Q8 #47): bang nhon (bay Bang Tuyet?)
 Tiles_Environment/Props,ENV_Environment_Prop_10,,bui cay
 Tiles_Environment/Props,ENV_Environment_Prop_11,BG_Garden_Near1,UNSURE: hoa tim lam lop parallax gan
 Tiles_Environment/Props,ENV_Environment_Prop_12,BG_Garden_Near2,UNSURE: hoa hong lam lop parallax gan
-Tiles_Environment/Props,ENV_Environment_Prop_13,,bui co (bay gai Khu Vuon? khong ro)
+Tiles_Environment/Props,ENV_Environment_Prop_13,Hazard_Garden,UNSURE (Q8 #47): bui co (bay gai Khu Vuon? khong ro)
 Tiles_Environment/Props,ENV_Environment_Prop_14,,tan cay hong
 Tiles_Environment/Props,ENV_Environment_Prop_15,,hoa heo
 Tiles_Environment/Props,ENV_Environment_Prop_16,BG_Garden_Near3,UNSURE: hoa tim lam lop parallax gan
@@ -100,10 +100,10 @@ Tiles_Environment/Props,ENV_Environment_Prop_18,,hoa hong doi nho
 Tiles_Environment/Props,ENV_Environment_Prop_19,,hoa trang
 Tiles_Environment/Props,ENV_Environment_Prop_20,,hoa trang nho
 Tiles_Environment/Props,ENV_Environment_Prop_21,,cay xanh duong (Bang Tuyet)
-Tiles_Environment/Props,ENV_Environment_Prop_22,,lua (Dung Nham)
+Tiles_Environment/Props,ENV_Environment_Prop_22,Hazard_Lava,UNSURE (Q8 #47): lua (Dung Nham)
 Tiles_Environment/Props,ENV_Environment_Prop_23,,lua (Dung Nham)
 Tiles_Environment/Props,ENV_Environment_Prop_24,,lua (Dung Nham)
-Tiles_Environment/Props,ENV_Platforms_Prop_01,,khoi dung nham (bay Dung Nham)
+Tiles_Environment/Props,ENV_Platforms_Prop_01,HazardMoving_Lava,UNSURE (Q8 #47): khoi dung nham (bay Dung Nham)
 Tiles_Environment/Props,ENV_Platforms_Prop_02,,platform co nho
 Tiles_Environment/Props,ENV_Platforms_Prop_03,,khoi co bang
 Tiles_Environment/Props,ENV_Platforms_Prop_04,,bui co dat

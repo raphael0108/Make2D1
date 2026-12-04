@@ -199,5 +199,67 @@ namespace Poinpy.Tests.PlayMode
             Object.Destroy(pit);
             AssertNoErrors();
         }
+
+#if UNITY_EDITOR
+        private static GameObject SpawnHazard(string biome, bool moving, Vector3 position)
+        {
+            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Prefabs/Gameplay/{(moving ? "MovingHazard" : "Hazard")}_{biome}.prefab");
+            Assert.IsNotNull(prefab, "Thiếu prefab bẫy – chạy Poinpy/Build/Gameplay Prefabs.");
+            var go = Object.Instantiate(prefab, position, Quaternion.identity);
+            return go;
+        }
+
+        [UnityTest]
+        public IEnumerator Hazard_KillsPlayer_WithHazardCause_ButNotWhileInvulnerable()
+        {
+            yield return EnterGameFromHub();
+            var director = Object.FindObjectOfType<RunDirector>();
+            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            var life = Object.FindObjectOfType<PlayerLife>();
+            Assert.IsNotNull(life);
+
+            // Bất tử: bẫy chồng lên player không giết.
+            life.SetInvulnerable(0.6f);
+            var hazard = SpawnHazard("Garden", false, life.transform.position + Vector3.up * 0.3f);
+            for (var i = 0; i < 10; i++) yield return new WaitForFixedUpdate();
+            Assert.IsFalse(life.IsDead, "Bẫy giết player đang bất tử.");
+
+            // Hết bất tử mà còn đứng trong bẫy → chết do Hazard.
+            yield return WaitUntil(() => life.IsDead, "player không chết sau khi hết bất tử trong bẫy.");
+            Assert.AreEqual(DeathCause.Hazard, life.LastCause);
+            Object.Destroy(hazard);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator MovingHazard_MovesBetweenEnds_AndKillsOnTouch()
+        {
+            yield return EnterGameFromHub();
+            var director = Object.FindObjectOfType<RunDirector>();
+            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            var life = Object.FindObjectOfType<PlayerLife>();
+
+            var far = life.transform.position + new Vector3(0f, 6f, 0f);
+            var go = SpawnHazard("Ice", true, far);
+            go.GetComponent<MovingHazard>().Configure(new Vector2(2f, 0f), 0f);
+            float min = float.MaxValue, max = float.MinValue;
+            for (var i = 0; i < 200; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                min = Mathf.Min(min, go.transform.position.x);
+                max = Mathf.Max(max, go.transform.position.x);
+            }
+            Assert.Greater(max - min, 3f, "Chướng ngại di động không đi hết quãng.");
+            Assert.Less(max - min, 4.1f);
+            Assert.IsFalse(life.IsDead);
+
+            go.transform.position = life.transform.position; // đặt sát người chơi: chạm = chết
+            go.GetComponent<MovingHazard>().Configure(Vector2.zero, 0f);
+            yield return WaitUntil(() => life.IsDead, "chướng ngại di động không giết player.");
+            Assert.AreEqual(DeathCause.Hazard, life.LastCause);
+            Object.Destroy(go);
+            AssertNoErrors();
+        }
+#endif
     }
 }

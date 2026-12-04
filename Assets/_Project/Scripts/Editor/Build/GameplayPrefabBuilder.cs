@@ -26,6 +26,8 @@ namespace Poinpy.Editor.Build
         public const string SlimePrefab = PrefabDir + "/Slime.prefab";
         public const string CheckpointPrefab = PrefabDir + "/Checkpoint.prefab";
         public const string PortalPrefab = PrefabDir + "/Portal.prefab";
+        public static readonly string[] HazardBiomes = { "Garden", "Ice", "Lava" };
+        public static string HazardPrefab(string biome, bool moving) => $"{PrefabDir}/{(moving ? "MovingHazard" : "Hazard")}_{biome}.prefab";
 
         public const string TileGroundTop = TileDir + "/Tile_Garden_GroundTop.asset";
         public const string TileGroundFill = TileDir + "/Tile_Garden_GroundFill.asset";
@@ -38,6 +40,8 @@ namespace Poinpy.Editor.Build
         private const float PortalScale = 0.8f;
         private const float PortalTriggerShrink = 0.7f;
         private const float SlimeMass = 5f;
+        private const float HazardTriggerShrink = 0.75f;
+        private const float MovingLavaScale = 0.6f;
 
         public static string FruitPrefab(FruitType type) => $"{PrefabDir}/Fruit_{type}.prefab";
 
@@ -78,8 +82,15 @@ namespace Poinpy.Editor.Build
 
         public static bool AllExist() =>
             File.Exists(WallMaterial) && File.Exists(PlayerPrefab) && File.Exists(FruitCoinPrefab) && File.Exists(SlimePrefab)
-            && File.Exists(CheckpointPrefab) && File.Exists(PortalPrefab) && File.Exists(TileGroundTop) && File.Exists(TileWall)
+            && File.Exists(CheckpointPrefab) && File.Exists(PortalPrefab) && HazardPrefabsExist() && File.Exists(TileGroundTop) && File.Exists(TileWall)
             && Array.TrueForAll((FruitType[])Enum.GetValues(typeof(FruitType)), t => File.Exists(FruitPrefab(t)));
+
+        private static bool HazardPrefabsExist()
+        {
+            foreach (var biome in HazardBiomes)
+                if (!File.Exists(HazardPrefab(biome, false)) || !File.Exists(HazardPrefab(biome, true))) return false;
+            return true;
+        }
 
         public static void BuildAll()
         {
@@ -111,6 +122,7 @@ namespace Poinpy.Editor.Build
             BuildSlime();
             BuildCheckpoint(roles);
             BuildPortal(roles);
+            BuildHazards(roles);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -417,6 +429,54 @@ namespace Poinpy.Editor.Build
                 EditorSerialized.Set(portal, "activeSprite", active);
 
                 PrefabUtility.SaveAsPrefabAsset(root, PortalPrefab);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        // ---------- Bẫy ----------
+
+        /// <summary>
+        /// Bẫy tĩnh + chướng ngại di động cho 3 biome (Q8, GDD #47). Gốc = chân (Surface); trigger layer Hazard, chạm = chết.
+        /// Chướng ngại di động = cùng sprite bẫy của biome (Dung Nham: khối dung nham) + <see cref="MovingHazard"/>.
+        /// </summary>
+        private static void BuildHazards(System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
+        {
+            foreach (var biome in HazardBiomes)
+            {
+                var sprite = SpriteRoles.RequireAt(roles, $"Hazard_{biome}");
+                BuildHazard(HazardPrefab(biome, false), $"Hazard_{biome}", sprite, 1f, moving: false);
+                var movingSprite = biome == "Lava" ? SpriteRoles.RequireAt(roles, "HazardMoving_Lava") : sprite;
+                BuildHazard(HazardPrefab(biome, true), $"MovingHazard_{biome}", movingSprite, biome == "Lava" ? MovingLavaScale : 1f, moving: true);
+            }
+        }
+
+        private static void BuildHazard(string path, string name, Sprite sprite, float scale, bool moving)
+        {
+            var root = new GameObject(name) { layer = LayerSetup.LayerOf(LayerSetup.Hazard) };
+            try
+            {
+                var bounds = sprite.bounds;
+                var visual = new GameObject("Visual");
+                visual.transform.SetParent(root.transform, false);
+                visual.transform.localScale = Vector3.one * scale;
+                visual.transform.localPosition = new Vector3(-bounds.center.x * scale, -bounds.min.y * scale, 0f);
+                var sr = visual.AddComponent<SpriteRenderer>();
+                sr.sprite = sprite;
+                sr.sortingOrder = 5;
+
+                var size = (Vector2)bounds.size * scale;
+                var box = root.AddComponent<BoxCollider2D>();
+                box.isTrigger = true;
+                box.size = size * HazardTriggerShrink;
+                box.offset = new Vector2(0f, size.y * 0.5f);
+
+                root.AddComponent<Hazard>();
+                if (moving) root.AddComponent<MovingHazard>(); // RequireComponent thêm Rigidbody2D (kinematic ở Awake)
+
+                PrefabUtility.SaveAsPrefabAsset(root, path);
             }
             finally
             {

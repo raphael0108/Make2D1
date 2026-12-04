@@ -21,6 +21,12 @@ MonoBehaviour:
   landingNormalThreshold: 0.5
   landingMaxVerticalSpeed: 0.05
   landingSurfaceTolerance: 0.05
+  restLandingMaxSpeed: 0.1
+  restLandingSeconds: 0.1
+  restProbeDistance: 0.08
+  rescueMaxSpeed: 0.15
+  rescueIdleSeconds: 0.75
+  rescueCharges: 1
   wallBounceFactor: 0.6
   stompNormalThreshold: 0.5
   stompBounceVelocity: 6

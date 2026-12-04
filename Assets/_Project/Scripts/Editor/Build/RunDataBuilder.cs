@@ -149,6 +149,12 @@ namespace Poinpy.Editor.Build
             {
                 var asset = LoadOrCreate<BiomeConfig>($"{BiomesDir}/Biome_{spec.Id}.asset", out var created);
                 list.Add(asset);
+                // Bẫy theo biome (Phiên 3a): gán cả khi asset đã có nếu còn trống – không đè lựa chọn tay.
+                if (asset.staticHazardPrefabs == null || asset.staticHazardPrefabs.Length == 0)
+                    asset.staticHazardPrefabs = new[] { AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.HazardPrefab(spec.Id, false)) };
+                if (asset.movingHazardPrefabs == null || asset.movingHazardPrefabs.Length == 0)
+                    asset.movingHazardPrefabs = new[] { AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.HazardPrefab(spec.Id, true)) };
+                EditorUtility.SetDirty(asset);
                 if (!created) continue;
 
                 asset.biomeId = spec.Id;
@@ -171,8 +177,6 @@ namespace Poinpy.Editor.Build
                 asset.portalBoss = SpriteRoles.RequireAt(roles, "Portal_Boss");
                 // Phiên 3 thay bằng quái/bẫy riêng từng biome (GDD #48); tạm dùng Slime để chơi được.
                 asset.enemyPrefabs = new[] { slime };
-                asset.staticHazardPrefabs = Array.Empty<GameObject>();
-                asset.movingHazardPrefabs = Array.Empty<GameObject>();
                 asset.boss = bosses[spec.BossId];
                 EditorUtility.SetDirty(asset);
             }

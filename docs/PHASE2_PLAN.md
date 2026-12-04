@@ -266,10 +266,17 @@ Mỗi phiên: compile 0 lỗi + toàn bộ EditMode test pass (batchmode theo CL
 
 **Lần 3 (mục 4–6 xong, đã push):** UI (`GameUiBuilder`: RunCompletePanel, HeightProgressBar, nhãn ải, ScreenFader; `HudView.stageLabelText/catalog`), `GameSceneBuilder` viết lại (RunDirector + StageBuilder, kiểm tra sinh thử 4 ải), đã chạy batchmode Gameplay Prefabs → Game UI → Game Scene → Hub Scene: không lỗi, không field missing; 342 test pass. Việc còn lại của 2b: **test tay** (checklist ở cuối câu trả lời phiên).
 
+**Test tay 2b (người dùng xác nhận 2026-12-04):** vòng 4 ải, Portal + fade, thưởng thắng/thua, mở biome, lỗi kẹt đã sửa – đều ổn. Phiên 2b ĐÓNG.
+
 ### Phiên 3a – Bẫy tĩnh + chướng ngại di động
 - Gán role sprite bẫy trong `sprite_roles.csv` (Q8), prefab `Hazard` + `MovingHazard` cho 3 biome; chunk có marker bẫy di động; `movingHazardShare`/`hazardSplits`; bất tử 2s sau hồi sinh.
 
 **Xong khi:** Survival/Hybrid có bẫy tĩnh + di động, chạm = chết (`Hazard`, bảng hồi sinh ghi lý do bẫy); test validator vẫn pass với bẫy (luôn còn chỗ đáp).
+#### Tiến độ phiên 3a (2026-12-04) – XONG code, chờ test tay
+**Đã làm:** role sprite `Hazard_Garden/Ice/Lava` (Prop_13/09/22) + `HazardMoving_Lava` (Platforms_Prop_01) trong `sprite_roles.csv` (UNSURE, Q8); `Hazard` (trigger, `DeathCause.Hazard`, OnTriggerStay nên bất tử hết hạn mà còn trong bẫy vẫn chết), `MovingHazard` (kinematic, trigger → không đẩy player) + `MovingHazardPath` (thuần); prefab `Hazard_*`/`MovingHazard_*` × 3 biome (`GameplayPrefabBuilder.BuildHazards`, nằm trong `AllExist`); `RunDataBuilder` gán bẫy vào `BiomeConfig` (chỉ khi mảng còn trống); `StageBuilder` cấu hình biên độ + lệch pha cho bẫy di động; 2 chunk mới `N_Patrol`, `N_Sweep` (marker MovingHazard cố định, stageMask không gồm Speed Rush) → thư viện 19 chunk. Bất tử 2s sau hồi sinh đã có sẵn (`reviveInvulnerableSeconds`). `movingHazardShare`/`hazardSplits` đã có từ phiên 1.
+**Kiểm tra:** compile 0 lỗi; 354 EditMode + 5 PlayMode pass (PlayMode mới: bẫy giết đúng lý do / bất tử xuyên được rồi chết khi hết hạn; bẫy di động đi đúng quãng và giết khi chạm).
+**Thứ tự menu:** `Poinpy/Build/Gameplay Prefabs` → `Poinpy/Build/Starter Chunks` → `Poinpy/Chunks/Bake Chunks` → `Poinpy/Build/Run Data` (đã chạy batchmode, asset đã sinh; không cần chạy lại Game Scene).
+
 **Test tay:** (1) bẫy tĩnh: chạm cạnh/trên đều chết; (2) chướng ngại di động mượt, đúng tốc độ, không đẩy player xuyên tường; (3) bất tử 2s sau hồi sinh đi xuyên bẫy được.
 
 ### Phiên 3b – Speed Rush, quái bay, rơi vực

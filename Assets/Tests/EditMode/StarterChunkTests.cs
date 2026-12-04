@@ -35,12 +35,27 @@ namespace Poinpy.Tests
         }
 
         [Test]
-        public void Library_HasSeventeenValidChunks_UniqueIds()
+        public void Library_HasNineteenValidChunks_UniqueIds()
         {
-            Assert.AreEqual(17, library.Count);
+            Assert.AreEqual(19, library.Count);
             Assert.AreEqual(library.Count, library.Select(c => c.Id).Distinct().Count());
             foreach (var chunk in library)
                 CollectionAssert.IsEmpty(chunk.Validate(-5, 4), chunk.Id);
+        }
+
+        [Test]
+        public void MovingHazardChunks_ExistAndNeverUsedInSpeedRush()
+        {
+            var withMoving = library.Where(c => c.markers.Any(m => m.kind == MarkerKind.MovingHazard)).ToList();
+            Assert.GreaterOrEqual(withMoving.Count, 2);
+            foreach (var c in withMoving) Assert.IsFalse(c.stageMask.Includes(StageType.SpeedRush), c.Id);
+
+            var rules = GenerationRules.FromBalance(balance, StageType.SpeedRush);
+            for (var seed = 0; seed < 50; seed++)
+            {
+                var layout = StageGenerator.Generate(library, StageType.SpeedRush, 0, rules, seed);
+                Assert.IsFalse(layout.Spawns.Any(s => s.Kind == SpawnKind.MovingHazard || s.Kind == SpawnKind.StaticHazard), $"seed {seed}");
+            }
         }
 
         [Test]
@@ -73,7 +88,7 @@ namespace Poinpy.Tests
         {
             var pool = AssetDatabase.LoadAssetAtPath<ChunkPool>(ChunkPool.AssetPath);
             Assert.IsNotNull(pool, "chạy Poinpy/Build/Starter Chunks");
-            Assert.GreaterOrEqual(pool.chunks.Count, 17);
+            Assert.GreaterOrEqual(pool.chunks.Count, 19);
 
             var failures = new List<string>();
             foreach (var stage in AllStages)

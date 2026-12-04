@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Poinpy.Editor.Chunks
 {
     /// <summary>
-    /// Bộ chunk khởi đầu (16) mô tả bằng code, theo các mẫu hàng của builder Phase 1 (hàng so le, hàng nảy tường có tấm chắn,
+    /// Bộ chunk khởi đầu (19) mô tả bằng code, theo các mẫu hàng của builder Phase 1 (hàng so le, hàng nảy tường có tấm chắn,
     /// hàng checkpoint rộng, hàng đỉnh + Portal). Chỉ là điểm xuất phát: <see cref="StarterChunkBuilder"/> ghi thành prefab,
     /// người dùng sửa tay prefab rồi Bake. Lòng màn x −5..4; khe giữa tường/platform cùng hàng phải 0 hoặc ≥ 2 ô (NarrowGapFinder); mặt đáp = y hàng + 1; Slot/Coin ghi theo ô chứa đối tượng.
     /// Hình chunk nảy tường (W_*) cần người dùng chỉnh tay sau khi thử.
@@ -14,6 +14,7 @@ namespace Poinpy.Editor.Chunks
     {
         private const int L = -5;
         private const int R = 4;
+        private const StageMask HazardStages = StageMask.Survival | StageMask.Hybrid | StageMask.Boss;
 
         public static List<ChunkDefinition> Build()
         {
@@ -42,6 +43,12 @@ namespace Poinpy.Editor.Chunks
                 // ---- Normal cao 10 ----
                 new Spec("N_Tall", ChunkRole.Normal, 10, 2).Row(1, L, -2).Row(4, 1, R).Row(8, L, -1)
                     .Slot(-4, 2).Slot(2, 5).Slot(-3, 9).Air(0, 6),
+
+                // ---- Có chướng ngại di động cố định (chỉ ải có bẫy: không dùng cho Speed Rush) ----
+                new Spec("N_Patrol", ChunkRole.Normal, 8, 2, stages: HazardStages).Row(1, L, R).Row(5, -3, 2)
+                    .Marker(MarkerKind.MovingHazard, 0, 2, MarkerAnchor.Surface, new Vector2Int(2, 0)).Slot(-3, 6).Air(3, 4),
+                new Spec("N_Sweep", ChunkRole.Normal, 8, 3, stages: HazardStages).Row(1, L, -2).Row(1, 1, R).Row(5, L, R)
+                    .Marker(MarkerKind.MovingHazard, 0, 3, MarkerAnchor.Air, new Vector2Int(2, 0)).Slot(-4, 2).Slot(3, 6),
 
                 // ---- Nảy tường (cao 10: hàng thấp một bên, tấm chắn ngay phía trên, hàng cao bên đối diện) ----
                 new Spec("W_Right", ChunkRole.Normal, 10, 2, wallBounce: true)
@@ -90,7 +97,7 @@ namespace Poinpy.Editor.Chunks
         {
             public readonly ChunkDefinition Def;
 
-            public Spec(string id, ChunkRole role, int height, int difficulty, bool wallBounce = false)
+            public Spec(string id, ChunkRole role, int height, int difficulty, bool wallBounce = false, StageMask stages = StageMask.All)
             {
                 Def = ScriptableObject.CreateInstance<ChunkDefinition>();
                 Def.name = id;
@@ -99,6 +106,7 @@ namespace Poinpy.Editor.Chunks
                 Def.height = height;
                 Def.difficulty = difficulty;
                 Def.requiresWallBounce = wallBounce;
+                Def.stageMask = stages;
             }
 
             public Spec Row(int y, int x0, int x1, TileKind kind = TileKind.Platform)
@@ -107,9 +115,9 @@ namespace Poinpy.Editor.Chunks
                 return this;
             }
 
-            public Spec Marker(MarkerKind kind, int x, int y, MarkerAnchor anchor = MarkerAnchor.Surface)
+            public Spec Marker(MarkerKind kind, int x, int y, MarkerAnchor anchor = MarkerAnchor.Surface, Vector2Int travel = default)
             {
-                Def.markers.Add(new ChunkMarker(kind, new Vector2Int(x, y), anchor));
+                Def.markers.Add(new ChunkMarker(kind, new Vector2Int(x, y), anchor, travel));
                 return this;
             }
 
