@@ -39,10 +39,12 @@ Tick `[x]` khi xong. Ghi chú ngắn vào `docs/CHANGELOG.md`.
 - [x] Boss: King_Slime, Bat_King, Lava_Golem dùng chung `BossController` + data skill (4a+4b, test tay 4b ổn).
 - [x] `RoguelikeBuff` ScriptableObject + màn chọn 1/3 sau ải 1–3 (Phiên 5a).
 - [x] `RunRewards`: 100 điểm = 1 coin, buff coin của skin, ×2 khi thắng, Huy hiệu, giữ 100% khi thua (+ test).
-- [x] Biome Băng Tuyết & Dung Nham (đổi màu tileset/nền trước), mở khoá tuần tự, random biome cho run sau (Phiên 5b; chờ test tay).
+- [x] Biome Băng Tuyết & Dung Nham (đổi màu tileset/nền trước), mở khoá tuần tự, random biome cho run sau (Phiên 5b).
+- **Phase 2 hoàn thành 2026-12-04** (người dùng xác nhận; kế hoạch lưu ở `docs/archive/PHASE2_PLAN.md`).
 
 ## Phase 3 – Meta: Skin, Gacha, Shop, Tủ đồ, Sảnh đầy đủ
 **Xong khi:** quay Gacha, mua Shop, trang bị skin và thấy skin + buff ở bệ sảnh và trong trận.
+Kế hoạch chi tiết + chia phiên 1a–4b: `docs/PHASE3_PLAN.md` (câu hỏi Q1–Q12 chờ chốt).
 - [ ] `SkinDefinition` SO cho 8 skin (độ hiếm, sprite card, override controller, buff).
 - [ ] `GachaService`: tỷ lệ 70/20/9/1, pity 50, hoàn 50% khi trùng, x1/x10; RNG inject được để test. Test: phân bố 100k lượt, pity, hoàn tiền.
 - [ ] UI Gacha: máy (Idle/Shake/Spin), lật thẻ 1 lượt, lưới 10, thanh pity, bảng tỷ lệ, hiệu ứng sáng theo độ hiếm.

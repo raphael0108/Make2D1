@@ -105,3 +105,6 @@
 ## 2026-12-04 – Sửa lỗi test tay 5b
 - Băng Tuyết: palette swap (thang xám -> gradient xanh-trắng băng) cho tile Ground/Walls + nền parallax qua `TileRecolor` (runtime, cache), thay vì nhân màu; Dung Nham sáng hơn chút. Test màu trung bình tile Ice không ưu thế xanh lá.
 - Màn chọn buff vẽ trên cùng (SetAsLastSibling) + nền 0.96 che HUD; test boss `Boss_TouchingBody` hết chập chờn (đặt đè vào thân, thử lại 5 lần).
+
+## 2026-12-04 – Phase 3 (lập kế hoạch, chưa code)
+- Ghi nhận Phase 2 hoàn thành trong ROADMAP. Thêm `docs/PHASE3_PLAN.md`: kiến trúc Meta (SkinDefinition/SkinCatalog, GachaService có IRandom, ShopService, SkinLoadout, khiên Legendary), luồng Hub/Gacha/Shop/Tủ đồ, danh sách file, chia 8 phiên 1a–4b, 12 câu hỏi chờ chốt (Q1: pity 50 làm tỷ lệ Legendary thực ≈ 2.53%; Q2: art Card/Reveal/Kit có chữ vẽ sẵn).
