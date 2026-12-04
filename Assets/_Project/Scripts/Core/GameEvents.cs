@@ -21,10 +21,6 @@ namespace Poinpy.Core
         public static event Action<Vector3> CoinCollected;
         public static event Action<Vector3> EnemyKilled;
         public static event Action<Vector3> CheckpointActivated;
-        /// <summary>Boss trúng một cú dẫm: số lần còn lại.</summary>
-        public static event Action<int> BossHit;
-        /// <summary>Boss bị hạ (vị trí thế giới).</summary>
-        public static event Action<Vector3> BossDefeated;
 
         // Ải – HUD nghe các event này
         public static event Action<int> ScoreChanged;
@@ -56,8 +52,6 @@ namespace Poinpy.Core
         internal static void RaiseFruitCollected(FruitType type, Vector3 position) => FruitCollected?.Invoke(type, position);
         internal static void RaiseCoinCollected(Vector3 position) => CoinCollected?.Invoke(position);
         internal static void RaiseEnemyKilled(Vector3 position) => EnemyKilled?.Invoke(position);
-        internal static void RaiseBossHit(int remaining) => BossHit?.Invoke(remaining);
-        internal static void RaiseBossDefeated(Vector3 position) => BossDefeated?.Invoke(position);
         internal static void RaiseCheckpointActivated(Vector3 respawnPoint) => CheckpointActivated?.Invoke(respawnPoint);
 
         internal static void RaiseScoreChanged(int score) => ScoreChanged?.Invoke(score);

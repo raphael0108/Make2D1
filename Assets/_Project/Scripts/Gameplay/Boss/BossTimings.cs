@@ -6,14 +6,12 @@ namespace Poinpy.Gameplay
         public readonly float Cooldown;
         public readonly float Telegraph;
         public readonly float Attack;
-        public readonly float Recover;
 
-        public BossTimings(float cooldown, float telegraph, float attack, float recover)
+        public BossTimings(float cooldown, float telegraph, float attack)
         {
             Cooldown = cooldown;
             Telegraph = telegraph;
             Attack = attack;
-            Recover = recover;
         }
     }
 }

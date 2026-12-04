@@ -80,3 +80,7 @@
 ## 2026-12-04 – Phase 2, phiên 4a (King_Slime)
 - `BossHealth`/`BossBrain` (thuần, có EditMode test), `BossController` (neo mép trên camera, đổi bên mỗi chu kỳ), skill `JumpSlamShockwave` (dải cảnh báo khoá theo độ cao player, rồi `BossShockwave`) và `SpawnMinions` (trần 4 slime); Telegraph ≥ `telegraphSeconds`, Recover phát sáng 2s, `BossWeakPoint` ở đầu; `PlayerStomp` xử lý boss (3 lần dẫm = hạ, +500×combo qua `BossDefeated`). Thêm `BossBalance.attackSeconds` (Editor script `RunDataBuilder.MigrateBossBalance` ghi vào `GameBalance.asset`), `BossDefinition.minionPrefab`, prefab `Boss_King_Slime`, `portalBoss` cho ải Boss.
 - Bat_King/Lava_Golem chưa có prefab → ải Boss chạy như Hybrid + `LogWarning` (4b). 377 EditMode + 12 PlayMode pass.
+
+## 2026-12-04 – Đổi thiết kế boss bất tử
+- Boss bất tử: bỏ điểm yếu/dẫm/máu/+500/hồi sức (xoá `BossHealth`, `BossWeakPoint`, event, `bossKill*`); boss treo đỉnh màn dưới HUD, rộng `bossWidthRatio`, đung đưa ngang, trên Portal ở đỉnh ải; camera đặt player thấp ở ải Boss. Skill: dậm tạo sóng quét ngang + slime con, dày dần theo độ cao.
+- Ghi vào GDD §10 #20/#45/#46 + PHASE2_PLAN 4a/4b/Q5/Q6; thêm `BossLayout` + test. 375 EditMode + 11 PlayMode pass.

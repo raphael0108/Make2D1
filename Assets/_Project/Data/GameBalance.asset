@@ -50,8 +50,6 @@ MonoBehaviour:
   comboMaxMultiplier: 2
   fruitPoints: 10
   enemyKillPoints: 25
-  bossKillPoints: 500
-  bossKillAppliesCombo: 1
   fruitCoinPoints: 0
   heightPointsPerUnit: 1
   stagesPerRun: 4
@@ -80,7 +78,13 @@ MonoBehaviour:
   speedRushTimeLimit: 90
   speedRushReviveBonusSeconds: 15
   checkpointSpacing: 50
-  bossWeakPointHits: 3
+  bossWidthRatio: 0.55
+  bossHudReserveRatio: 0.12
+  bossPortalClearance: 4
+  bossPlayerScreenY: 0.38
+  bossSwayRange: 0.8
+  bossSwaySpeed: 0.6
+  bossIntensityBonus: 0.5
   reviveCountdownSeconds: 5
   reviveInvulnerableSeconds: 2
   adRevivesPerStage: 1
@@ -180,35 +184,32 @@ MonoBehaviour:
     telegraphSeconds: 1
     skillCooldownSeconds: 2.5
     attackSeconds: 1
-    vulnerableSeconds: 2
-    hitInvulnerableSeconds: 1
     projectileSpeed: 5
     projectileCount: 5
     columnCount: 3
     minionCount: 2
     shockwaveSpeed: 6
+    shockwaveCount: 1
   - bossId: Bat_King
     telegraphSeconds: 1
     skillCooldownSeconds: 2.5
     attackSeconds: 1
-    vulnerableSeconds: 2
-    hitInvulnerableSeconds: 1
     projectileSpeed: 5
     projectileCount: 5
     columnCount: 3
     minionCount: 2
     shockwaveSpeed: 6
+    shockwaveCount: 1
   - bossId: Lava_Golem
     telegraphSeconds: 1
     skillCooldownSeconds: 2.5
     attackSeconds: 1
-    vulnerableSeconds: 2
-    hitInvulnerableSeconds: 1
     projectileSpeed: 5
     projectileCount: 5
     columnCount: 3
     minionCount: 2
     shockwaveSpeed: 6
+    shockwaveCount: 1
   noRepeatBiomeMinUnlocked: 2
   teamRescueBonusPerSave: 0.1
   teamMultiplierCap: 1.5

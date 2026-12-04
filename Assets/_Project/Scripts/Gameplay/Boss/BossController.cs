@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Poinpy.Core;
@@ -7,17 +6,19 @@ using UnityEngine;
 namespace Poinpy.Gameplay
 {
     /// <summary>
-    /// Boss (King_Slime ở Phiên 4a): kinematic, neo ở mép trên khung camera, đổi bên mỗi chu kỳ.
-    /// Chu kỳ do <see cref="BossBrain"/>: Idle → Telegraph (~1s, vẽ cảnh báo) → Attack → Recover (phát sáng, điểm yếu dẫm được).
-    /// Dẫm điểm yếu lúc lộ: <see cref="Hit"/>; đủ số lần = hạ boss. Mọi số liệu từ <see cref="BossBalance"/>.
+    /// Boss BẤT TỬ (GDD #45): kinematic, treo ở đỉnh khung camera ngay dưới hàng HUD, rộng <c>bossWidthRatio</c> × bề ngang màn,
+    /// đung đưa ngang nhẹ. Không có điểm yếu / máu: qua ải bằng cách né skill và leo tới Portal. Chạm thân = chết.
+    /// Chu kỳ do <see cref="BossBrain"/>: Idle → Telegraph (≥1s, vẽ cảnh báo) → Attack → Idle.
+    /// Số liệu từ <see cref="BossBalance"/> + <see cref="GameBalance"/>.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     [DefaultExecutionOrder(500)]
     public class BossController : MonoBehaviour
     {
-        private const float DefaultClipSeconds = 0.4f;
         private const float StripHeight = 1.2f;
         private const float StripLockProgress = 0.5f;
+        private const int MaxShockwaves = 3;
+        private const float WaveRowGap = 2.6f;
         private const int MinionCap = 4;
         private const float MinionReapBelowCamera = 3f;
 
@@ -25,47 +26,55 @@ namespace Poinpy.Gameplay
         private static readonly int MoveState = Animator.StringToHash("Move");
         private static readonly int TelegraphState = Animator.StringToHash("Telegraph");
         private static readonly int AttackState = Animator.StringToHash("Attack");
-        private static readonly int HurtState = Animator.StringToHash("Hurt");
-        private static readonly int DieState = Animator.StringToHash("Die");
 
         [SerializeField] private Animator animator;
         [SerializeField] private SpriteRenderer spriteRenderer;
         [SerializeField] private Collider2D[] colliders;
-        [SerializeField] private bool spriteFacesRight = true;
-        [Tooltip("Nửa kích thước thân (u) – builder ghi từ collider; Collider2D.bounds chưa đáng tin ngay sau Instantiate.")]
+        [Tooltip("Nửa kích thước thân (u) ở scale 1 – builder ghi từ collider; Collider2D.bounds chưa đáng tin ngay sau Instantiate.")]
         [SerializeField] private Vector2 bodyExtents = new Vector2(1.5f, 1.2f);
-        [Tooltip("Khoảng cách từ mép trên camera tới đỉnh boss (u).")]
-        [SerializeField] private float topMargin = 0.4f;
-        [SerializeField] private float sideMargin = 0.3f;
-        [SerializeField] private float moveSpeed = 4f;
+
+        private sealed class WaveRow
+        {
+            public SpriteRenderer Strip;
+            public float Offset;
+            public float LockedY;
+            public bool Locked;
+        }
 
         private readonly List<GameObject> minions = new List<GameObject>();
         private readonly List<GameObject> warnings = new List<GameObject>();
+        private readonly List<WaveRow> rows = new List<WaveRow>();
         private readonly List<BossShockwave> waves = new List<BossShockwave>();
 
         private Rigidbody2D rb;
         private BossDefinition definition;
         private BossBalance data;
+        private GameBalance balance;
         private PlayerLife life;
         private Collider2D playerCollider;
         private Camera cam;
         private bool initialized;
         private bool isMoving;
-        private int side = 1;
-        private float targetX;
-        private float lockedY;
-        private bool stripLocked;
-        private SpriteRenderer slamStrip;
+        private int waveDirection = 1;
+        private float stageStartY;
+        private float stageTargetHeight;
         private int currentState = -1;
-        private float animLockUntil;
         private Vector2 extents;
+        private float width;
 
         public BossBrain Brain { get; private set; }
-        public BossHealth Health { get; private set; }
-        public bool IsDefeated { get; private set; }
-        public bool IsVulnerable => initialized && !IsDefeated && Brain.IsVulnerable;
-        public bool IsHitInvulnerable => initialized && Health.IsInvulnerable(Time.time);
+        public float Width => width;
+        /// <summary>Nửa kích thước thân sau khi co theo <c>bossWidthRatio</c>.</summary>
+        public Vector2 ScaledExtents => extents;
         public int Minions => minions.Count(m => m != null);
+        /// <summary>0..1 tiến độ leo của player trong ải (độ cao / độ cao Portal) – điều khiển độ dày skill.</summary>
+        public float Progress => life == null || stageTargetHeight <= 0f
+            ? 0f
+            : Mathf.Clamp01((life.transform.position.y - stageStartY) / stageTargetHeight);
+
+        /// <summary>Chiều cao thân sau khi co theo <c>bossWidthRatio</c> – RunDirector tính khoảng trống phía trên Portal từ đây.</summary>
+        public float ScaledHeight(GameBalance b) =>
+            bodyExtents.y * 2f * BossLayout.Scale(bodyExtents.x * 2f, BossLayout.Width(b.levelWidth, b.bossWidthRatio));
 
         private void Awake()
         {
@@ -77,25 +86,27 @@ namespace Poinpy.Gameplay
         }
 
         /// <summary>Gọi ngay sau Instantiate (cùng frame, trước Update đầu).</summary>
-        public void Initialize(BossDefinition boss, BossBalance balance, int hitsRequired, PlayerLife player, Camera camera)
+        public void Initialize(BossDefinition boss, BossBalance bossData, GameBalance gameBalance, PlayerLife player, Camera camera,
+            float startY, float targetHeight)
         {
             definition = boss;
-            data = balance;
+            data = bossData;
+            balance = gameBalance;
             life = player;
             playerCollider = player != null ? player.GetComponent<Collider2D>() : null;
             cam = camera;
-            Health = new BossHealth(hitsRequired, balance.hitInvulnerableSeconds);
-            Brain = new BossBrain(new BossTimings(balance.skillCooldownSeconds, balance.telegraphSeconds,
-                balance.attackSeconds, balance.vulnerableSeconds), boss.skills);
+            stageStartY = startY;
+            stageTargetHeight = targetHeight;
+            Brain = new BossBrain(new BossTimings(bossData.skillCooldownSeconds, bossData.telegraphSeconds, bossData.attackSeconds), boss.skills);
             Brain.PhaseChanged += OnPhaseChanged;
 
-            extents = bodyExtents;
+            width = BossLayout.Width(balance.levelWidth, balance.bossWidthRatio);
+            var scale = BossLayout.Scale(bodyExtents.x * 2f, width);
+            transform.localScale = Vector3.one * scale;
+            extents = bodyExtents * scale;
 
             initialized = true;
-            side = 1;
-            targetX = AnchorX();
-            ApplyPosition(new Vector2(targetX, AnchorY()));
-            Face();
+            ApplyPosition(TargetPosition());
             PlayLoop(IdleState);
         }
 
@@ -111,27 +122,26 @@ namespace Poinpy.Gameplay
 
         private void Update()
         {
-            if (!initialized || IsDefeated || life == null || life.IsDead) return;
+            if (!initialized || life == null || life.IsDead) return;
 
             Brain.Tick(Time.deltaTime);
             UpdateWarnings();
             UpdateTint();
-            UpdateAnimation();
+            if (Brain.Phase == BossPhase.Idle) PlayLoop(isMoving ? MoveState : IdleState);
             ReapMinions();
         }
 
         private void LateUpdate()
         {
-            if (!initialized || IsDefeated) return;
-            var current = (Vector2)transform.position;
-            isMoving = !Mathf.Approximately(current.x, targetX);
-            var x = Mathf.MoveTowards(current.x, targetX, moveSpeed * Time.deltaTime);
-            ApplyPosition(new Vector2(x, AnchorY()));
+            if (!initialized) return;
+            var target = TargetPosition();
+            isMoving = Mathf.Abs(target.x - transform.position.x) > 0.001f;
+            ApplyPosition(target);
         }
 
         private void OnPlayerRespawned()
         {
-            if (!initialized || IsDefeated) return;
+            if (!initialized) return;
             Brain.ResetCycle();
             ClearAttacks();
             PlayLoop(IdleState);
@@ -139,26 +149,14 @@ namespace Poinpy.Gameplay
 
         // ---------- Vị trí ----------
 
-        private float AnchorY() => cam.transform.position.y + cam.orthographicSize - extents.y - topMargin;
-
-        private float AnchorX()
-        {
-            var halfWidth = cam.orthographicSize * cam.aspect;
-            return cam.transform.position.x + side * Mathf.Max(0f, halfWidth - extents.x - sideMargin);
-        }
+        private Vector2 TargetPosition() => new Vector2(
+            BossLayout.SwayX(cam.transform.position.x, balance.levelWidth, width, balance.bossSwayRange, balance.bossSwaySpeed, Time.time),
+            BossLayout.AnchorY(cam.transform.position.y, cam.orthographicSize * 2f, balance.bossHudReserveRatio, extents.y * 2f));
 
         private void ApplyPosition(Vector2 position)
         {
             transform.position = new Vector3(position.x, position.y, 0f);
             rb.position = position;
-        }
-
-        private void Face()
-        {
-            if (spriteRenderer == null) return;
-            // Boss ở bên phải nhìn sang trái và ngược lại.
-            var lookDirection = -side;
-            spriteRenderer.flipX = spriteFacesRight ? lookDirection < 0 : lookDirection > 0;
         }
 
         // ---------- Pha ----------
@@ -168,21 +166,16 @@ namespace Poinpy.Gameplay
             switch (phase)
             {
                 case BossPhase.Idle:
-                    side = -side;
-                    targetX = AnchorX();
-                    Face();
+                    PlayLoop(isMoving ? MoveState : IdleState);
                     break;
                 case BossPhase.Telegraph:
                     BeginTelegraph(skill);
                     PlayLoop(TelegraphState);
                     break;
                 case BossPhase.Attack:
+                    Attack(skill); // dùng hàng cảnh báo đã khoá để sinh sóng, rồi mới xoá
                     ClearWarnings();
-                    Attack(skill);
                     PlayLoop(AttackState);
-                    break;
-                case BossPhase.Recover:
-                    PlayLoop(IdleState);
                     break;
             }
         }
@@ -193,10 +186,15 @@ namespace Poinpy.Gameplay
             switch (skill)
             {
                 case BossSkillKind.JumpSlamShockwave:
-                    stripLocked = false;
-                    slamStrip = BossWarning.CreateBlock("SlamWarning", transform.parent, new Color(1f, 0.2f, 0.15f, 0.3f), 18);
-                    warnings.Add(slamStrip.gameObject);
-                    UpdateSlamStrip();
+                    waveDirection = -waveDirection;
+                    var count = BossLayout.Scale(data.shockwaveCount, Progress, balance.bossIntensityBonus, MaxShockwaves);
+                    foreach (var offset in RowOffsets(count))
+                    {
+                        var strip = BossWarning.CreateBlock("SlamWarning", transform.parent, new Color(1f, 0.2f, 0.15f, 0.3f), 18);
+                        warnings.Add(strip.gameObject);
+                        rows.Add(new WaveRow { Strip = strip, Offset = offset });
+                    }
+                    UpdateSlamStrips();
                     break;
                 case BossSkillKind.SpawnMinions:
                     foreach (var spawn in MinionSpawnPoints())
@@ -218,7 +216,7 @@ namespace Poinpy.Gameplay
             switch (skill)
             {
                 case BossSkillKind.JumpSlamShockwave:
-                    SpawnShockwave();
+                    SpawnShockwaves();
                     break;
                 case BossSkillKind.SpawnMinions:
                     SpawnMinions();
@@ -226,45 +224,65 @@ namespace Poinpy.Gameplay
             }
         }
 
-        // ---------- JumpSlamShockwave ----------
+        // ---------- JumpSlamShockwave: dậm tạo sóng quét ngang vùng đang chơi ----------
 
         private float PlayerBandY() => playerCollider != null ? playerCollider.bounds.center.y : life.transform.position.y;
 
-        private float EdgeX(int direction) => cam.transform.position.x + direction * (cam.orthographicSize * cam.aspect + 1f);
+        private float HalfView() => cam.orthographicSize * cam.aspect + 1f;
 
-        private void UpdateSlamStrip()
+        /// <summary>Hàng sóng quanh độ cao player: 0, +gap, −gap, … (hàng chính trước).</summary>
+        private static IEnumerable<float> RowOffsets(int count)
         {
-            if (slamStrip == null) return;
-            if (!stripLocked)
-            {
-                lockedY = PlayerBandY();
-                if (Brain.PhaseProgress >= StripLockProgress) stripLocked = true;
-            }
-            var from = transform.position.x;
-            var to = EdgeX(-side);
-            slamStrip.transform.position = new Vector3((from + to) * 0.5f, lockedY, 0f);
-            slamStrip.transform.localScale = new Vector3(Mathf.Abs(to - from), StripHeight, 1f);
-            var c = slamStrip.color;
-            c.a = stripLocked ? BossWarning.BlinkAlpha(Time.time, Brain.PhaseProgress, 0.45f, 0.8f)
-                              : BossWarning.BlinkAlpha(Time.time, Brain.PhaseProgress, 0.2f, 0.4f);
-            slamStrip.color = c;
+            for (var i = 0; i < count; i++)
+                yield return i == 0 ? 0f : (i % 2 == 1 ? 1 : -1) * WaveRowGap * ((i + 1) / 2);
         }
 
-        private void SpawnShockwave()
+        private void UpdateSlamStrips()
+        {
+            if (rows.Count == 0) return;
+            var halfView = HalfView();
+            var centerX = cam.transform.position.x;
+            foreach (var row in rows)
+            {
+                if (row.Strip == null) continue;
+                if (!row.Locked)
+                {
+                    row.LockedY = PlayerBandY() + row.Offset;
+                    if (Brain.PhaseProgress >= StripLockProgress) row.Locked = true;
+                }
+                row.Strip.transform.position = new Vector3(centerX, row.LockedY, 0f);
+                row.Strip.transform.localScale = new Vector3(halfView * 2f, StripHeight, 1f);
+                var c = row.Strip.color;
+                c.a = row.Locked ? BossWarning.BlinkAlpha(Time.time, Brain.PhaseProgress, 0.45f, 0.8f)
+                                 : BossWarning.BlinkAlpha(Time.time, Brain.PhaseProgress, 0.2f, 0.4f);
+                row.Strip.color = c;
+            }
+        }
+
+        private void SpawnShockwaves()
         {
             waves.RemoveAll(w => w == null);
-            waves.Add(BossShockwave.Spawn(transform.parent, transform.position.x, EdgeX(-side), lockedY, StripHeight,
-                data.shockwaveSpeed, life, new Color(1f, 0.45f, 0.2f, 0.95f)));
+            var halfView = HalfView();
+            var centerX = cam.transform.position.x;
+            foreach (var row in rows)
+                waves.Add(BossShockwave.Spawn(transform.parent, centerX - waveDirection * halfView, centerX + waveDirection * halfView,
+                    row.LockedY, StripHeight, data.shockwaveSpeed, life, new Color(1f, 0.45f, 0.2f, 0.95f)));
         }
 
         // ---------- SpawnMinions ----------
 
+        /// <summary>Slime con rơi từ đáy boss, rải đều dưới thân (số lượng tăng nhẹ theo tiến độ, trần <see cref="MinionCap"/>).</summary>
         private IEnumerable<Vector3> MinionSpawnPoints()
         {
-            var count = Mathf.Max(0, Mathf.Min(data.minionCount, MinionCap - Minions));
+            var wanted = BossLayout.Scale(data.minionCount, Progress, balance.bossIntensityBonus, MinionCap);
+            var count = Mathf.Max(0, Mathf.Min(wanted, MinionCap - Minions));
             var y = transform.position.y - extents.y - 0.4f;
+            var spread = width * 0.6f;
             for (var i = 0; i < count; i++)
-                yield return new Vector3(transform.position.x - side * (extents.x + 0.6f + 1.2f * i), y, 0f);
+            {
+                var t = count == 1 ? 0f : (float)i / (count - 1) - 0.5f;
+                yield return new Vector3(transform.position.x + t * spread, y, 0f);
+            }
         }
 
         private void SpawnMinions()
@@ -298,10 +316,10 @@ namespace Poinpy.Gameplay
         private void UpdateWarnings()
         {
             if (Brain.Phase != BossPhase.Telegraph) return;
-            UpdateSlamStrip();
+            UpdateSlamStrips();
             foreach (var w in warnings)
             {
-                if (w == null || (slamStrip != null && w == slamStrip.gameObject)) continue;
+                if (w == null || w.name == "SlamWarning") continue;
                 var sr = w.GetComponent<SpriteRenderer>();
                 var c = sr.color;
                 c.a = BossWarning.BlinkAlpha(Time.time, Brain.PhaseProgress, 0.3f, 0.9f);
@@ -313,7 +331,7 @@ namespace Poinpy.Gameplay
         {
             foreach (var w in warnings) if (w != null) Destroy(w);
             warnings.Clear();
-            slamStrip = null;
+            rows.Clear();
         }
 
         private void ClearAttacks()
@@ -331,18 +349,9 @@ namespace Poinpy.Gameplay
         {
             if (spriteRenderer == null) return;
             var color = Color.white;
-            if (Brain.Phase == BossPhase.Recover)
-                color = Color.Lerp(Color.white, new Color(1f, 0.95f, 0.35f), 0.5f + 0.5f * Mathf.Sin(Time.time * 12f));
-            else if (Brain.Phase == BossPhase.Telegraph)
+            if (Brain.Phase == BossPhase.Telegraph)
                 color = Color.Lerp(Color.white, new Color(1f, 0.45f, 0.4f), BossWarning.BlinkAlpha(Time.time, Brain.PhaseProgress, 0f, 0.8f));
             spriteRenderer.color = color;
-        }
-
-        private void UpdateAnimation()
-        {
-            if (Time.time < animLockUntil || animator == null) return;
-            if (Brain.Phase == BossPhase.Idle) PlayLoop(isMoving ? MoveState : IdleState);
-            else if (Brain.Phase == BossPhase.Recover) PlayLoop(IdleState);
         }
 
         private void PlayLoop(int state)
@@ -350,53 +359,6 @@ namespace Poinpy.Gameplay
             if (animator == null || state == currentState) return;
             currentState = state;
             animator.Play(state, 0, 0f);
-        }
-
-        private void PlayOnce(int state, string clipFragment)
-        {
-            if (animator == null) return;
-            currentState = state;
-            animator.Play(state, 0, 0f);
-            animLockUntil = Time.time + ClipLength(clipFragment);
-        }
-
-        private float ClipLength(string fragment)
-        {
-            if (animator == null || animator.runtimeAnimatorController == null) return DefaultClipSeconds;
-            var clip = animator.runtimeAnimatorController.animationClips.FirstOrDefault(c => c != null && c.name.Contains(fragment));
-            return clip != null ? clip.length : DefaultClipSeconds;
-        }
-
-        // ---------- Bị dẫm ----------
-
-        /// <summary>Dẫm điểm yếu. <see cref="PlayerStomp"/> chỉ gọi khi <see cref="IsVulnerable"/>.</summary>
-        /// <returns>true nếu cú dẫm được tính.</returns>
-        public bool Hit()
-        {
-            if (!initialized || IsDefeated || !Health.TryHit(Time.time)) return false;
-            Brain.EndRecoverEarly();
-            ClearAttacks();
-            if (spriteRenderer != null) spriteRenderer.color = Color.white;
-            GameEvents.RaiseBossHit(Health.Remaining);
-            if (Health.IsDefeated) Defeat();
-            else PlayOnce(HurtState, "_Hurt");
-            return true;
-        }
-
-        private void Defeat()
-        {
-            IsDefeated = true;
-            ClearAttacks();
-            foreach (var c in colliders) if (c != null) c.enabled = false;
-            GameEvents.RaiseBossDefeated(transform.position);
-            StartCoroutine(DieRoutine());
-        }
-
-        private IEnumerator DieRoutine()
-        {
-            PlayOnce(DieState, "_Die");
-            yield return new WaitForSeconds(ClipLength("_Die") + 0.3f);
-            Destroy(gameObject);
         }
     }
 }

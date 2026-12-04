@@ -21,6 +21,8 @@ namespace Poinpy.Gameplay
         private Vector3 lastProxyPosition;
         private Vector2Int lastScreen;
         private float highestY;
+        private CinemachineFramingTransposer framing;
+        private float defaultScreenY = -1f;
 
         private void Awake()
         {
@@ -59,6 +61,16 @@ namespace Poinpy.Gameplay
             if (vcam == null || balance == null || Screen.height <= 0) return;
             vcam.m_Lens.OrthographicSize = CameraFraming.OrthoSize(
                 balance.levelWidth, balance.cameraWidthMargin, (float)Screen.width / Screen.height);
+        }
+
+        /// <summary>Đặt vị trí dọc của player trên màn (0..1); <c>null</c> = trả về giá trị mặc định của scene (ải Boss đặt thấp hơn để xa thân boss).</summary>
+        public void SetPlayerScreenY(float? screenY)
+        {
+            if (vcam == null) return;
+            if (framing == null) framing = vcam.GetCinemachineComponent<CinemachineFramingTransposer>();
+            if (framing == null) return;
+            if (defaultScreenY < 0f) defaultScreenY = framing.m_ScreenY;
+            framing.m_ScreenY = screenY ?? defaultScreenY;
         }
 
         /// <summary>Gọi sau khi dịch chuyển player (sang ải mới): camera nhảy tới ngay, không lướt.</summary>

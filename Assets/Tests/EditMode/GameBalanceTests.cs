@@ -50,7 +50,6 @@ namespace Poinpy.Tests
             Assert.AreEqual(2f, balance.comboMaxMultiplier);
             Assert.AreEqual(10, balance.fruitPoints);
             Assert.AreEqual(25, balance.enemyKillPoints);
-            Assert.AreEqual(500, balance.bossKillPoints);
             Assert.AreEqual(0, balance.fruitCoinPoints);
             Assert.AreEqual(1f, balance.heightPointsPerUnit);
         }
@@ -77,7 +76,6 @@ namespace Poinpy.Tests
             Assert.AreEqual(90f, balance.speedRushTimeLimit);
             Assert.AreEqual(15f, balance.speedRushReviveBonusSeconds);
             Assert.AreEqual(50f, balance.checkpointSpacing);
-            Assert.AreEqual(3, balance.bossWeakPointHits);
             Assert.AreEqual(5f, balance.spawnIntervalY);
             Assert.AreEqual(5f, balance.reviveCountdownSeconds);
             Assert.AreEqual(2f, balance.reviveInvulnerableSeconds);
@@ -198,8 +196,12 @@ namespace Poinpy.Tests
         {
             var boss = balance.GetBoss(bossId);
             Assert.AreEqual(1f, boss.telegraphSeconds, "cảnh báo ~1s (#46)");
-            Assert.AreEqual(2f, boss.vulnerableSeconds, "hồi sức ~2s (#45)");
-            Assert.AreEqual(3, balance.bossWeakPointHits);
+            Assert.GreaterOrEqual(boss.shockwaveCount, 1);
+            Assert.Greater(balance.bossWidthRatio, 0.49f, "boss rộng 50–60% bề ngang màn");
+            Assert.Less(balance.bossWidthRatio, 0.61f);
+            Assert.Greater(balance.bossHudReserveRatio, 0f);
+            Assert.Greater(balance.bossPortalClearance, 0f);
+            Assert.GreaterOrEqual(balance.bossIntensityBonus, 0f);
         }
 
         [Test]

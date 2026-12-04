@@ -138,14 +138,18 @@ namespace Poinpy.Run
 #endif
 
             Stage = builder.Build(layout, Biome);
-            Framing = StageFraming.For(Stage);
+            Framing = StageFraming.For(Stage, type == StageType.Boss ? BossTopAbovePortal() : StageFraming.TopAbovePortal);
 
             life.ResetForStage(Stage.PlayerStart);
             launcher.ResetForStage();
             respawn.ResetForStage(Stage.PlayerStart);
             session.BeginStage(Run.CompletedCoins, Run.CompletedScore);
             ApplyFraming();
-            if (cameraRig != null) cameraRig.Warp();
+            if (cameraRig != null)
+            {
+                cameraRig.SetPlayerScreenY(type == StageType.Boss ? balance.bossPlayerScreenY : (float?)null);
+                cameraRig.Warp();
+            }
             if (type == StageType.Boss) SpawnBoss();
 
             bestHeight = 0f;
@@ -154,6 +158,20 @@ namespace Poinpy.Run
             GameEvents.RaiseStageHeightsConfigured(Framing.TargetHeight, CheckpointHeights());
             GameEvents.RaiseHeightProgressChanged(0f, Framing.TargetHeight);
             return true;
+        }
+
+        /// <summary>
+        /// Khoảng từ Portal tới mép trên camera ở ải Boss: HUD + thân boss (đã co theo bossWidthRatio) + khoảng trống Portal–đáy boss,
+        /// để boss treo trên Portal mà không che. Không có prefab boss → khoảng mặc định.
+        /// </summary>
+        private float BossTopAbovePortal()
+        {
+            var prefab = Biome != null && Biome.boss != null ? Biome.boss.prefab : null;
+            var controller = prefab != null ? prefab.GetComponent<BossController>() : null;
+            if (controller == null) return StageFraming.TopAbovePortal;
+            var aspect = Screen.height > 0 ? (float)Screen.width / Screen.height : 9f / 16f;
+            var viewHeight = 2f * CameraFraming.OrthoSize(balance.levelWidth, balance.cameraWidthMargin, aspect);
+            return BossLayout.TopAbovePortal(viewHeight, balance.bossHudReserveRatio, controller.ScaledHeight(balance), balance.bossPortalClearance);
         }
 
         /// <summary>Ải Boss: dựng boss dưới StageRoot (bị huỷ cùng ải). Boss chưa có prefab (Bat_King/Lava_Golem – Phiên 4b) → ải chạy như Hybrid.</summary>
@@ -173,7 +191,7 @@ namespace Poinpy.Run
                 Debug.LogError($"[RunDirector] Prefab boss '{definition.bossId}' thiếu BossController.", this);
                 return;
             }
-            boss.Initialize(definition, data, balance.bossWeakPointHits, life, cam);
+            boss.Initialize(definition, data, balance, life, cam, Stage.PlayerStart.y, Framing.TargetHeight);
         }
 
         private float[] CheckpointHeights()

@@ -32,9 +32,6 @@ namespace Poinpy.Gameplay
 
         public double AddEnemyKill(float comboMultiplier) => AddAction(rules.EnemyKillPoints, comboMultiplier);
 
-        public double AddBossKill(float comboMultiplier) =>
-            AddAction(rules.BossKillPoints, rules.BossKillAppliesCombo ? comboMultiplier : 1f);
-
         /// <summary>Fruit Coin là coin trực tiếp, mặc định 0 điểm (#16) và không nhân combo.</summary>
         public double AddFruitCoin() => AddAction(rules.FruitCoinPoints, 1f);
 

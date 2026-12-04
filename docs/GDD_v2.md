@@ -30,7 +30,7 @@
 | 1 | Speed Rush | Đua thời gian, ăn quả tích điểm (như Poinpy gốc) | 150 units |
 | 2 | Survival | Né bẫy liên tục + chướng ngại di động | 250 units |
 | 3 | Hybrid | 50% thu thập quả + 50% né bẫy | 300 units |
-| 4 | Boss | Như ải 3 + 1 boss lớn ở góc trên, tung skill liên tục | 150 units |
+| 4 | Boss | Như ải 3 + 1 boss **bất tử** treo ở đỉnh màn (dưới hàng HUD), tung skill liên tục; qua ải = né skill và leo tới Portal | 150 units |
 
 - Biome: Khu Vườn (1) → Băng Tuyết (2) → Dung Nham (3) → … mở khoá tuần tự (thắng biome mới nhất thì mở biome kế).
 - Run đầu tiên là Khu Vườn. Sau khi một run kết thúc (thắng hay thua), run tiếp theo **chọn ngẫu nhiên** trong các biome đã mở.
@@ -117,7 +117,7 @@ P2: Bảng xếp hạng, Thành tựu, hạt ở sảnh, vật trang trí.
 | 17 | Điểm độ cao | 1 điểm / 1 unit, tính theo độ cao **cao nhất** đã đạt trong ải (rơi xuống leo lại không tính lại). Không nhân combo. |
 | 18 | Speed Rush | Giới hạn **90 giây**. Hết giờ → bảng hồi sinh: xem quảng cáo = **+15 giây** (hồi sinh tại chỗ – *giả định của Claude*), tính là lần hồi sinh quảng cáo của ải đó; không xem → Game Over. Không thưởng thời gian còn lại. |
 | 19 | Fruit Challenge cũ | **Bỏ hẳn.** Quả rải dọc đường đi. Giữ enum `FruitType`. |
-| 20 | Boss (ải 4) | Thắng ải = tới Portal ở 150 units. Boss là nguồn nguy hiểm. Đáp lên **điểm yếu 3 lần** → boss biến mất, **+500 điểm** (tính như điểm diệt quái → có nhân combo – *giả định của Claude*). |
+| 20 | Boss (ải 4) | Thắng ải = tới Portal ở 150 units. Boss là nguồn nguy hiểm, **bất tử** (không có cách giết, không +500 điểm; *thay quyết định cũ "3 lần dẫm điểm yếu"*). |
 | 21 | Coin cuối run | `coin = floor((coinNhặt + điểm/100) × (1 + buffCoinSkin + buffCoinRoguelike) × (2 nếu thắng cả 4 ải, ngược lại 1))`. `điểm/100` không làm tròn riêng. |
 | 22 | Coin khi thua | `coin = floor((coinNhặt + điểm/100) × (1 + buffCoinSkin))` – không ×2, không buff coin roguelike. |
 | 23 | Hồi sinh bằng quảng cáo | Tối đa **1 lần mỗi ải**. Hồi sinh ở checkpoint gần nhất; chưa chạm checkpoint → điểm bắt đầu ải. Sau hồi sinh: combo reset, điểm giữ nguyên, 2s bất tử. |
@@ -142,8 +142,8 @@ P2: Bảng xếp hạng, Thành tựu, hạt ở sảnh, vật trang trí.
 | 42 | Buff độ cao phóng (Q2, thay #30 phần lực) | Buff phóng tính theo **độ cao đỉnh**, không nhân vào vận tốc: roguelike **+1 unit** `maxLaunchHeight` mỗi lần chọn (cộng dồn); skin Epic **+5% `maxLaunchHeight`** (sửa §6 và #30). Cách kết hợp: `maxLaunchHeightHiệuDụng = (maxLaunchHeight + 1 × số lần chọn) × (1 + buffSkin)`; `minLaunchHeight` không đổi; nội suy theo độ kéo như #31. Trường `SkinRarityBuff.launchForceBonus` đổi tên `launchHeightBonus`. |
 | 43 | Buff +lượt phóng (Q3) | Roguelike +1 `maxLaunches` mỗi lần chọn, cộng dồn **tối đa +2 trong một run** (`roguelikeExtraLaunchesCap`). Cộng với `extraLaunches` skin Legendary. |
 | 44 | Buff coin & hút (Q4) | Pool có buff **+20% coin cuối run**, cộng dồn → đây là `buffCoinRoguelike` trong #21 (không áp khi thua, #22). Trường hút hút **cả quả và Fruit Coin**, bán kính **2.5 units** (thay 2 của #30); chọn trùng không tăng bán kính. |
-| 45 | Boss – nguy hiểm & điểm yếu (Q5, bổ sung #20) | Chạm **thân** boss, đạn, sóng, thiên thạch, cột lửa = chết. Điểm yếu chỉ dẫm được trong **~2 giây hồi sức** sau mỗi đòn (`vulnerableSeconds`; boss **phát sáng** báo hiệu). Dẫm ngoài lúc đó = chạm thân = chết. 3 lần dẫm (`bossWeakPointHits`) = hạ boss, +500 điểm (nhân combo). Hồi sinh **không** reset số lần đã trúng. Mỗi lần trúng: player nảy + `launchRefillOnKill`, boss bất tử ngắn. |
-| 46 | Skill boss (Q6) | Mỗi boss **2 skill**, có **cảnh báo ~1 giây** (`telegraphSeconds`) trước khi gây sát thương (anim Telegraph + vùng/đường báo trước): **King_Slime** = nhảy dậm tạo sóng + đẻ slime con; **Bat_King** = lao xuống + bắn đạn mưa; **Lava_Golem** = mưa thiên thạch + cột lửa. Số liệu (thời gian, tốc độ, số lượng) nằm trong `GameBalance.bosses[]` theo id. |
+| 45 | Boss bất tử (thay Q5 cũ) | **Không có điểm yếu / máu / dẫm boss / phát sáng hồi sức / +500.** Chạm **thân** boss, sóng, slime con (sai hướng) = chết; player thường không với tới thân boss (camera đặt player thấp hơn ở ải Boss, `bossPlayerScreenY`; boss treo ngay dưới hàng HUD). **Vị trí:** luôn ở đỉnh khung camera, ngay dưới hàng HUD (`bossHudReserveRatio`), đung đưa ngang nhẹ (`bossSwayRange`/`bossSwaySpeed`); ở đỉnh ải boss treo trên Portal, đáy boss cách Portal ≥ `bossPortalClearance` nên Portal không bị che và vẫn chạm được. **Kích thước:** rộng `bossWidthRatio` (0.55 = 50–60%) × bề ngang giữa hai tường. |
+| 46 | Skill boss (Q6, sửa) | Mỗi boss **2 skill**, **Telegraph ≥ 1 giây** (`telegraphSeconds`, anim Telegraph + vùng/đường báo) rồi mới gây sát thương; né bằng cách đổi độ cao/vị trí. **King_Slime** = *dậm tạo sóng* (dải ngang quét qua vùng đang chơi tại độ cao player, khoá vị trí sau 50% telegraph) + *đẻ slime con* (rơi từ đáy boss, vẫn dẫm được: +1 lượt). **Bat_King** (lao xuống + đạn mưa) và **Lava_Golem** (mưa thiên thạch + cột lửa) dùng cùng mô hình boss bất tử ở Phiên 4b. Độ dày skill tăng nhẹ theo tiến độ độ cao: số dải/slime × (1 + `bossIntensityBonus` × độ cao/Portal). Số liệu nằm trong `GameBalance.bosses[]` + trường `boss*` của `GameBalance`. |
 | 47 | Art bẫy (Q8) | Dùng prop có sẵn, **UNSURE – người dùng xem lại**: Khu Vườn `ENV_Environment_Prop_13` (bụi gai), Băng Tuyết `ENV_Environment_Prop_09` (băng nhọn), Dung Nham `ENV_Environment_Prop_22..24` (lửa) / `ENV_Platforms_Prop_01` (khối dung nham). Chướng ngại di động = sprite bẫy của biome gắn trên khối trôi. Gán role trong `sprite_roles.csv` ở Phiên 3. |
 | 48 | Mặc định Phase 2 còn lại (Q7, Q9–Q13) | Quái: Vườn = Slime, Snail · Băng = Bat, Ghost · Dung Nham = Mushroom, Cactus. Biome run sau chọn **lúc bấm Play**, hiện tên biome ở màn fade đầu ải 1, không ép biome mới mở. HUD điểm = **tổng run**; sang ải: combo reset, lượt hồi đầy. "Chơi lại" giữa run = chốt coin thua (#22) rồi chơi lại **cả run, cùng biome, seed mới**. Seed run ngẫu nhiên (seed cố định chỉ để debug). Các số "khởi đầu – Claude đặt" của Phase 2 dùng tạm, chỉnh sau test tay. |
 
@@ -163,12 +163,13 @@ Một asset duy nhất `Assets/_Project/Data/GameBalance.asset`. Code không đ�
 | | `stompBounceVelocity` | 6 (khởi đầu) | LEGACY |
 | Combo | `comboStartLaunches` / `comboStartMultiplier` | 5 / 1.5 | §4 |
 | | `comboMaxLaunches` / `comboMaxMultiplier` | 10 / 2.0 | §4 |
-| Điểm | `fruitPoints`, `enemyKillPoints`, `bossKillPoints` | 10 / 25 / 500 | #16, #20 |
+| Điểm | `fruitPoints`, `enemyKillPoints` | 10 / 25 | #16 |
 | | `heightPointsPerUnit` | 1 | §4, #17 |
 | Ải | `stageHeights` (SpeedRush/Survival/Hybrid/Boss) | 150 / 250 / 300 / 150 | §3 |
 | | `speedRushTimeLimit`, `speedRushReviveBonusSeconds` | 90 / 15 | #18 |
 | | `checkpointSpacing` | 50 | #24 |
-| | `bossWeakPointHits` | 3 | #20 |
+| Boss | `bossWidthRatio` / `bossHudReserveRatio` / `bossPortalClearance` / `bossPlayerScreenY` | 0.55 / 0.12 / 4u / 0.38 | #45 |
+| | `bossSwayRange` / `bossSwaySpeed` / `bossIntensityBonus` | 0.8 / 0.6 rad/s / 0.5 | #45, #46 |
 | Spawn (mỗi loại ải) | `fruitRate` / `enemyRate` / `hazardRate` (%) | SpeedRush 100/0/0 · Survival 10/50/40 · Hybrid 50/25/25 · Boss 40/30/30 (khởi đầu, từ LevelConfig cũ) | #30, LEGACY |
 | | `spawnIntervalY` | 5 (khởi đầu) | LEGACY |
 | Hồi sinh | `reviveCountdownSeconds` | 5 | §7 |

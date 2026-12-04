@@ -358,7 +358,7 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
-        // ---------- Boss (Phiên 4a) ----------
+        // ---------- Boss bất tử (Phiên 4a, thiết kế lại) ----------
 
         private BossController SpawnKingSlime(RunDirector director, PlayerLife life)
         {
@@ -367,23 +367,8 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsNotNull(def.prefab, "BossDefinition chưa có prefab – chạy Gameplay Prefabs rồi Run Data.");
             var go = Object.Instantiate(def.prefab, life.transform.position, Quaternion.identity);
             var boss = go.GetComponent<BossController>();
-            boss.Initialize(def, Bootstrap.Balance.GetBoss("King_Slime"), Bootstrap.Balance.bossWeakPointHits, life, Camera.main);
+            boss.Initialize(def, Bootstrap.Balance.GetBoss("King_Slime"), Bootstrap.Balance, life, Camera.main, life.transform.position.y, 150f);
             return boss;
-        }
-
-        private static Vector3 AboveHead(BossController boss)
-        {
-            var head = boss.GetComponentInChildren<BossWeakPoint>().GetComponent<Collider2D>().bounds;
-            return new Vector3(head.center.x, head.max.y + 1.2f, 0f);
-        }
-
-        private static void DropPlayerOnHead(BossController boss, PlayerLife life)
-        {
-            var rb = life.GetComponent<Rigidbody2D>();
-            var p = AboveHead(boss);
-            life.transform.position = p;
-            rb.position = p;
-            rb.velocity = Vector2.zero;
         }
 
         private IEnumerator StartBossScene(System.Action<RunDirector, PlayerLife, BossController> onReady)
@@ -395,6 +380,9 @@ namespace Poinpy.Tests.PlayMode
             // Đóng băng camera: boss neo theo camera, nếu camera đi lên theo player thả trên đầu boss thì boss chạy mất.
             var brain = Camera.main.GetComponent("CinemachineBrain") as Behaviour;
             if (brain != null) brain.enabled = false;
+            // Khung hình test batch có thể nằm ngang (ortho rất nhỏ): ép về tỉ lệ dọc 9:16 như máy thật.
+            Camera.main.orthographicSize = Poinpy.Gameplay.CameraFraming.OrthoSize(
+                Bootstrap.Balance.levelWidth, Bootstrap.Balance.cameraWidthMargin, 1080f / 1920f);
             var boss = SpawnKingSlime(director, life);
             yield return null;
             onReady(director, life, boss);
@@ -422,71 +410,52 @@ namespace Poinpy.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Boss_StompWhileExposed_CostsOneHit_AndRespawnKeepsHits()
+        public IEnumerator Boss_Geometry_WideBelowHudAndInsideWalls()
         {
             RunDirector director = null; PlayerLife life = null; BossController boss = null;
             yield return StartBossScene((d, l, b) => { director = d; life = l; boss = b; });
-            life.SetInvulnerable(120f); // chỉ thử điểm yếu: sóng dậm không được giết giữa chừng
+            var balance = Bootstrap.Balance;
+            var cam = Camera.main;
+            life.SetInvulnerable(120f);
             Time.timeScale = 3f;
 
-            yield return WaitUntil(() => boss.IsVulnerable, "boss không lộ điểm yếu.");
-            DropPlayerOnHead(boss, life);
-            yield return WaitUntil(() => boss.Health.Remaining == Bootstrap.Balance.bossWeakPointHits - 1, "dẫm điểm yếu lúc lộ mà không trừ lần.");
-            Assert.IsFalse(life.IsDead);
-            Assert.IsFalse(boss.Brain.IsVulnerable, "Sau cú trúng boss phải hết lộ.");
-
-            // Hồi sinh: chu kỳ về Idle nhưng giữ số lần đã trúng (Q5).
-            life.SetInvulnerable(0f);
-            Assert.IsTrue(life.Die(DeathCause.Fall));
-            life.RespawnAt(life.transform.position, 0f);
-            Assert.AreEqual(BossPhase.Idle, boss.Brain.Phase);
-            Assert.AreEqual(Bootstrap.Balance.bossWeakPointHits - 1, boss.Health.Remaining);
-            AssertNoErrors();
-        }
-
-        [UnityTest]
-        public IEnumerator Boss_StompWhenNotExposed_KillsPlayer()
-        {
-            RunDirector director = null; PlayerLife life = null; BossController boss = null;
-            yield return StartBossScene((d, l, b) => { director = d; life = l; boss = b; });
-
-            Assert.AreEqual(BossPhase.Idle, boss.Brain.Phase);
-            DropPlayerOnHead(boss, life);
-            yield return WaitUntil(() => life.IsDead, "dẫm đầu boss khi chưa lộ mà không chết.");
-            Assert.AreEqual(DeathCause.Enemy, life.LastCause);
-            Assert.AreEqual(Bootstrap.Balance.bossWeakPointHits, boss.Health.Remaining);
-            AssertNoErrors();
-        }
-
-        [UnityTest]
-        public IEnumerator Boss_ThreeStomps_DefeatBoss_AndAddKillPoints()
-        {
-            RunDirector director = null; PlayerLife life = null; BossController boss = null;
-            yield return StartBossScene((d, l, b) => { director = d; life = l; boss = b; });
-            life.SetInvulnerable(300f);
-            var session = Object.FindObjectOfType<StageSession>();
-            var defeated = 0;
-            System.Action<Vector3> onDefeated = _ => defeated++;
-            GameEvents.BossDefeated += onDefeated;
-            Time.timeScale = 3f;
-
-            var hits = Bootstrap.Balance.bossWeakPointHits;
-            double before = 0d;
-            for (var i = 1; i <= hits; i++)
+            Assert.AreEqual(balance.levelWidth * balance.bossWidthRatio, boss.Width, 0.01f, "bề rộng boss = bossWidthRatio × bề ngang màn.");
+            var viewHeight = cam.orthographicSize * 2f;
+            var minX = float.MaxValue; var maxX = float.MinValue;
+            for (var i = 0; i < 240; i++)
             {
-                yield return WaitUntil(() => boss.IsVulnerable, $"boss không lộ điểm yếu trước cú {i}.");
-                if (i == hits) before = session.Score.Total;
-                var expected = hits - i;
-                DropPlayerOnHead(boss, life);
-                yield return WaitUntil(() => boss.Health.Remaining == expected, $"cú dẫm {i} không được tính.");
+                yield return new WaitForFixedUpdate();
+                var bounds = boss.GetComponentInChildren<Collider2D>().bounds;
+                var top = cam.transform.position.y + cam.orthographicSize;
+                Assert.AreEqual(top - viewHeight * balance.bossHudReserveRatio, bounds.max.y, 0.05f, "đỉnh boss phải ngay dưới hàng HUD.");
+                Assert.LessOrEqual(bounds.max.x, cam.transform.position.x + balance.levelWidth * 0.5f + 0.01f, "boss chạm tường phải.");
+                Assert.GreaterOrEqual(bounds.min.x, cam.transform.position.x - balance.levelWidth * 0.5f - 0.01f, "boss chạm tường trái.");
+                minX = Mathf.Min(minX, boss.transform.position.x); maxX = Mathf.Max(maxX, boss.transform.position.x);
             }
-            GameEvents.BossDefeated -= onDefeated;
-
-            Assert.IsTrue(boss.IsDefeated);
-            Assert.AreEqual(1, defeated);
-            Assert.GreaterOrEqual(session.Score.Total - before, Bootstrap.Balance.bossKillPoints - 0.01d, "Hạ boss phải +bossKillPoints (×combo).");
+            Assert.Greater(maxX - minX, 0.5f, "boss không đung đưa ngang.");
             AssertNoErrors();
         }
+
+        [UnityTest]
+        public IEnumerator Boss_TouchingBody_KillsPlayer_AndBossIsImmortal()
+        {
+            RunDirector director = null; PlayerLife life = null; BossController boss = null;
+            yield return StartBossScene((d, l, b) => { director = d; life = l; boss = b; });
+            var rb = life.GetComponent<Rigidbody2D>();
+            yield return new WaitForFixedUpdate();
+            yield return new WaitForFixedUpdate(); // Collider2D.bounds chỉ đúng sau khi physics đồng bộ vị trí/scale mới
+            var body = boss.GetComponentInChildren<Collider2D>().bounds;
+            var p = new Vector3(body.center.x, body.max.y + 0.3f, 0f); // đáp từ trên đỉnh boss: không còn "dẫm được"
+            Assert.IsFalse(life.IsDead);
+            life.transform.position = p;
+            rb.position = p;
+            rb.velocity = Vector2.zero;
+            yield return WaitUntil(() => life.IsDead, "chạm thân boss mà không chết.");
+            Assert.AreEqual(DeathCause.Enemy, life.LastCause);
+            Assert.IsNotNull(boss, "boss phải còn nguyên sau khi bị dẫm (bất tử).");
+            AssertNoErrors();
+        }
+
 #endif
     }
 }

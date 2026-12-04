@@ -99,9 +99,6 @@ namespace Poinpy.Core
         [Header("Điểm (§4, #16, #17, #20)")]
         public int fruitPoints = 10;
         public int enemyKillPoints = 25;
-        public int bossKillPoints = 500;
-        [Tooltip("Điểm boss có nhân combo (#20 – giả định của Claude).")]
-        public bool bossKillAppliesCombo = true;
         [Tooltip("Fruit Coin nhặt được không cộng điểm (#16).")]
         public int fruitCoinPoints = 0;
         [Tooltip("Điểm / 1 unit độ cao cao nhất mới đạt, không nhân combo (#17).")]
@@ -123,7 +120,22 @@ namespace Poinpy.Core
         [Tooltip("Hết giờ Speed Rush, xem quảng cáo = +N giây (#18).")]
         public float speedRushReviveBonusSeconds = 15f;
         public float checkpointSpacing = 50f;
-        public int bossWeakPointHits = 3;
+
+        [Header("Boss bất tử (§3, #45, #46)")]
+        [Tooltip("Bề rộng boss = tỷ lệ × bề ngang giữa hai tường (levelWidth).")]
+        public float bossWidthRatio = 0.55f;
+        [Tooltip("Phần trên cùng của khung nhìn (tỷ lệ chiều cao) dành cho hàng HUD; boss treo ngay dưới.")]
+        public float bossHudReserveRatio = 0.12f;
+        [Tooltip("Khoảng từ Portal tới đáy boss ở đỉnh ải Boss (u) – Portal không bị che và còn chạm được.")]
+        public float bossPortalClearance = 4f;
+        [Tooltip("Vị trí dọc của player trên màn ở ải Boss (0 = đáy, 1 = đỉnh): thấp hơn mặc định để xa thân boss.")]
+        public float bossPlayerScreenY = 0.38f;
+        [Tooltip("Biên độ đung đưa ngang (0..1 của khoảng trống hai bên boss).")]
+        public float bossSwayRange = 0.8f;
+        [Tooltip("Tốc độ đung đưa (rad/s).")]
+        public float bossSwaySpeed = 0.6f;
+        [Tooltip("Skill dày thêm tối đa +N% (0.5 = +50%) khi player lên tới Portal.")]
+        public float bossIntensityBonus = 0.5f;
 
         [Header("Hồi sinh (§7, #10, #23)")]
         public float reviveCountdownSeconds = 5f;

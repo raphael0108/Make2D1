@@ -100,22 +100,6 @@ namespace Poinpy.Tests
         }
 
         [Test]
-        public void Boss_AppliesCombo_WhenConfigured()
-        {
-            Launch(10); // ×2
-            Assert.AreEqual(1000d, score.AddBossKill(combo.Multiplier), 0.0001);
-        }
-
-        [Test]
-        public void Boss_IgnoresCombo_WhenDisabled()
-        {
-            balance.bossKillAppliesCombo = false;
-            var s = new ScoreCalculator(ScoreRules.FromBalance(balance));
-            Launch(10);
-            Assert.AreEqual(500d, s.AddBossKill(combo.Multiplier), 0.0001);
-        }
-
-        [Test]
         public void Total_MatchesGddFormula()
         {
             // (10×1.0 quả + 25×1.5 quái) + 20 điểm độ cao = 67.5 → hiển thị 67

@@ -130,8 +130,8 @@ namespace Poinpy.Editor.Build
         }
 
         /// <summary>
-        /// Field mới <c>BossBalance.attackSeconds</c>: BossBalance không có ctor mặc định nên Unity nạp asset cũ với giá trị 0.
-        /// Điền giá trị khởi đầu (1s) cho mọi boss còn ≤ 0 – không đè giá trị đã chỉnh tay.
+        /// Field mới <c>BossBalance.attackSeconds</c>/<c>shockwaveCount</c>: BossBalance không có ctor mặc định nên Unity nạp asset cũ với giá trị 0.
+        /// Điền giá trị khởi đầu (1s / 1 dải) cho mọi boss còn ≤ 0 – không đè giá trị đã chỉnh tay.
         /// </summary>
         public static void MigrateBossBalance(GameBalance balance)
         {
@@ -140,15 +140,16 @@ namespace Poinpy.Editor.Build
             var changed = 0;
             for (var i = 0; i < bosses.arraySize; i++)
             {
-                var attack = bosses.GetArrayElementAtIndex(i).FindPropertyRelative("attackSeconds");
-                if (attack == null || attack.floatValue > 0f) continue;
-                attack.floatValue = 1f;
-                changed++;
+                var element = bosses.GetArrayElementAtIndex(i);
+                var attack = element.FindPropertyRelative("attackSeconds");
+                if (attack != null && attack.floatValue <= 0f) { attack.floatValue = 1f; changed++; }
+                var waves = element.FindPropertyRelative("shockwaveCount");
+                if (waves != null && waves.intValue <= 0) { waves.intValue = 1; changed++; }
             }
             if (changed == 0) return;
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(balance);
-            Debug.Log($"[RunDataBuilder] GameBalance.bosses: đặt attackSeconds = 1 cho {changed} boss.");
+            Debug.Log($"[RunDataBuilder] GameBalance.bosses: điền {changed} giá trị mặc định (attackSeconds, shockwaveCount).");
         }
 
         private static BossDefinition Boss(string id, string nameKey, params BossSkillKind[] skills)

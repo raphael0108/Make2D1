@@ -16,10 +16,6 @@ namespace Poinpy.Core
         public float skillCooldownSeconds = 2.5f;
         [UnityEngine.Tooltip("Thời gian đòn đánh thật (Attack) sau Telegraph (giây).")]
         public float attackSeconds = 1f;
-        [UnityEngine.Tooltip("Thời gian hồi sức sau mỗi đòn: điểm yếu dẫm được, boss phát sáng (giây) – #45: ~2.")]
-        public float vulnerableSeconds = 2f;
-        [UnityEngine.Tooltip("Bất tử ngắn sau mỗi lần bị dẫm (giây).")]
-        public float hitInvulnerableSeconds = 1f;
         public float projectileSpeed = 5f;
         public int projectileCount = 5;
         [UnityEngine.Tooltip("Số cột lửa / thiên thạch mỗi đợt.")]
@@ -28,6 +24,8 @@ namespace Poinpy.Core
         public int minionCount = 2;
         [UnityEngine.Tooltip("Tốc độ lan của sóng dậm (u/s).")]
         public float shockwaveSpeed = 6f;
+        [UnityEngine.Tooltip("Số dải sóng dậm mỗi lần ở đầu ải (tăng nhẹ theo độ cao, xem GameBalance.bossIntensityBonus).")]
+        public int shockwaveCount = 1;
 
         public BossBalance(string bossId)
         {

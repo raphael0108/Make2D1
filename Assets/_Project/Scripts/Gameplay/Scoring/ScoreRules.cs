@@ -9,24 +9,20 @@ namespace Poinpy.Gameplay
     {
         public readonly int FruitPoints;
         public readonly int EnemyKillPoints;
-        public readonly int BossKillPoints;
-        public readonly bool BossKillAppliesCombo;
         public readonly int FruitCoinPoints;
         public readonly float HeightPointsPerUnit;
 
-        public ScoreRules(int fruitPoints, int enemyKillPoints, int bossKillPoints, bool bossKillAppliesCombo,
+        public ScoreRules(int fruitPoints, int enemyKillPoints,
             int fruitCoinPoints, float heightPointsPerUnit)
         {
             FruitPoints = fruitPoints;
             EnemyKillPoints = enemyKillPoints;
-            BossKillPoints = bossKillPoints;
-            BossKillAppliesCombo = bossKillAppliesCombo;
             FruitCoinPoints = fruitCoinPoints;
             HeightPointsPerUnit = heightPointsPerUnit;
         }
 
         public static ScoreRules FromBalance(GameBalance b) =>
-            new ScoreRules(b.fruitPoints, b.enemyKillPoints, b.bossKillPoints, b.bossKillAppliesCombo,
+            new ScoreRules(b.fruitPoints, b.enemyKillPoints,
                 b.fruitCoinPoints, b.heightPointsPerUnit);
     }
 }

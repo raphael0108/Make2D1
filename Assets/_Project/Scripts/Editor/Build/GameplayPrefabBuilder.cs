@@ -42,8 +42,6 @@ namespace Poinpy.Editor.Build
         private const float PortalTriggerShrink = 0.7f;
         private const float SlimeMass = 5f;
         private const float BossTargetWidth = 3f;
-        private const float BossBodyShare = 0.65f;
-        private const float BossHeadWidthShare = 0.7f;
         private const float EnemyColliderShrink = 0.85f;
         private const float HazardTriggerShrink = 0.75f;
         private const float MovingLavaScale = 0.6f;
@@ -423,8 +421,8 @@ namespace Poinpy.Editor.Build
         // ---------- Boss ----------
 
         /// <summary>
-        /// King_Slime (Phiên 4a): gốc = tâm thân. Thân (cứng, chết khi chạm) = 65% dưới; đầu (<see cref="BossWeakPoint"/>) = 35% trên,
-        /// hẹp hơn thân. Hai collider không chồng nhau để dẫm từ trên chỉ chạm đầu. Scale để thân rộng <see cref="BossTargetWidth"/> u.
+        /// King_Slime (boss bất tử): gốc = tâm thân, MỘT collider thân (chạm = chết), không điểm yếu. Prefab ở scale gốc rộng
+        /// <see cref="BossTargetWidth"/> u; <c>BossController</c> co/giãn tới <c>GameBalance.bossWidthRatio</c> × bề ngang màn lúc chạy.
         /// </summary>
         private static void BuildKingSlime()
         {
@@ -454,18 +452,9 @@ namespace Poinpy.Editor.Build
                 animator.runtimeAnimatorController =
                     AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(AnimationGenerator.Boss.OverridePath(name));
 
-                var bodyHeight = size.y * BossBodyShare;
                 var body = root.AddComponent<BoxCollider2D>();
-                body.size = new Vector2(size.x, bodyHeight);
-                body.offset = new Vector2(0f, -size.y * 0.5f + bodyHeight * 0.5f);
-
-                var headHeight = size.y - bodyHeight;
-                var head = new GameObject("Head") { layer = root.layer };
-                head.transform.SetParent(root.transform, false);
-                var headBox = head.AddComponent<BoxCollider2D>();
-                headBox.size = new Vector2(size.x * BossHeadWidthShare, headHeight);
-                headBox.offset = new Vector2(0f, size.y * 0.5f - headHeight * 0.5f);
-                head.AddComponent<BossWeakPoint>();
+                body.size = size;
+                body.offset = Vector2.zero;
 
                 var boss = root.AddComponent<BossController>();
                 EditorSerialized.Set(boss, "animator", animator);
@@ -473,9 +462,8 @@ namespace Poinpy.Editor.Build
                 EditorSerialized.SetVector2(boss, "bodyExtents", size * 0.5f);
                 var so = new SerializedObject(boss);
                 var arr = so.FindProperty("colliders");
-                arr.arraySize = 2;
+                arr.arraySize = 1;
                 arr.GetArrayElementAtIndex(0).objectReferenceValue = body;
-                arr.GetArrayElementAtIndex(1).objectReferenceValue = headBox;
                 so.ApplyModifiedPropertiesWithoutUndo();
 
                 PrefabUtility.SaveAsPrefabAsset(root, KingSlimePrefab);

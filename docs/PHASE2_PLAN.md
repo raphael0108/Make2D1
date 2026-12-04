@@ -96,8 +96,8 @@ Dùng ở 3 chỗ: EditMode test (mọi biome × 4 loại ải × 50 seed), menu
 - `BossDefinition` SO: id, prefab/override controller, danh sách skill (`BossSkillDefinition` SO: kiểu `Projectile | ColumnStrike | Dash | Shockwave`, prefab đạn/vùng cảnh báo). **Số liệu** (thời gian Telegraph, cooldown, tốc độ đạn, số đạn, thời gian lộ điểm yếu) nằm trong `GameBalance.bosses[]` theo id (quy tắc 5) – xem **Q6**.
 - `BossBrain` (thuần, test được): vòng `Idle → Telegraph (anim Telegraph + vùng/đường cảnh báo) → Attack → Recover (lộ điểm yếu) → Idle`, chọn skill tuần tự/ngẫu nhiên bằng seed; `Hurt` khi trúng; `Die` sau `bossWeakPointHits`.
 - `BossController` MB: neo vào góc trên khung camera (đổi trái/phải sau mỗi chu kỳ), chạy animator Boss_Base, sinh skill. Đạn/vùng tấn công = `DeathCause.BossProjectile`.
-- `BossWeakPoint`: collider đầu boss; `PlayerStomp` mở rộng nhận diện (đáp từ trên như #15) → `BossHit`, player nảy + `launchRefillOnKill`; boss bất tử ngắn sau mỗi lần trúng. Chạm thân boss: xem **Q5**.
-- Hạ boss: anim Die → huỷ, dừng mọi skill, `+bossKillPoints` qua `StageSession` (nhân combo theo `bossKillAppliesCombo`). Portal không đổi.
+- ~~`BossWeakPoint`~~ **Bỏ (2026-12-04, đổi thiết kế):** boss bất tử – không điểm yếu, không dẫm boss, không máu, không +500; chạm thân = chết. Xem GDD §10 #45/#46 (thay Q5/Q6 cũ).
+- ~~Hạ boss~~ **Bỏ:** không có cách giết boss; qua ải = né skill + leo tới Portal. Boss treo đỉnh khung camera dưới hàng HUD, rộng `bossWidthRatio` × bề ngang màn, đung đưa ngang; ở đỉnh ải treo trên Portal (`BossLayout`, `StageFraming.For(result, topAbovePortal)`).
 - Skill đề xuất mặc định (**Q6**): King_Slime – *Mưa slime* (cảnh báo 3 cột → giọt rơi) + *Bắn 3 đạn toả*; Bat_King – *Lao chéo* (đường cảnh báo → lao qua màn) + *Sóng âm ngang 1 hàng*; Lava_Golem – *Mưa đá dung nham* theo cột + *Phun lửa ngang*. Cả ba dùng chung `BossController`, chỉ khác data.
 
 ### 4.4 Buff roguelike (`Run/Buffs/`)
@@ -293,9 +293,9 @@ Mỗi phiên: compile 0 lỗi + toàn bộ EditMode test pass (batchmode theo CL
 **Test tay 3a + 3b (người dùng xác nhận 2026-12-04):** bẫy, bẫy di động, đồng hồ Speed Rush, hết giờ +15s, quái theo biome, dẫm quái, rơi khỏi đáy camera – đều ổn. Còn 2 lỗi HUD (sửa ngay sau đây, xem mục dưới).
 **Sửa HUD (2026-12-04):** hàng trên cùng dựng bằng `HorizontalLayoutGroup` + 2 spacer: [Xu 260] – [Điểm 380] – [Pause 130], cao 130, khe đều, trong `SafeAreaFitter`; đồng hồ Speed Rush có khung tối bo góc (`TimerPlate`) dưới nhãn ải, đỏ nhấp nháy ≤10s; nhãn ải/đồng hồ/combo xếp dọc dưới hàng trên. `HudLayoutTests` kiểm không chồng + khe đều ở 1080x1920/2340/2400/1600. 364 EditMode + 8 PlayMode pass.
 
-### Phiên 4a – Lõi boss + King_Slime
-- `BossBrain`, `BossHealth`, `BossController`, `BossWeakPoint`, skill telegraph→attack, `BossDefinition` + số liệu `GameBalance.bosses[]`; prefab King_Slime (override controller có sẵn), `PlayerStomp` nhận điểm yếu; +500 điểm × combo; ải 4 dùng chunk tag Boss + `Portal_Boss`.
-- Test `BossBrainTests`, `BossHealthTests`.
+### Phiên 4a – Lõi boss bất tử + King_Slime
+- `BossBrain` (Idle→Telegraph→Attack→Idle), `BossLayout` (thuần), `BossController` (bất tử), skill telegraph→attack, `BossDefinition` + số liệu `GameBalance.bosses[]` và `GameBalance.boss*`; prefab King_Slime; ải 4 dùng `Portal_Boss`. **Đổi thiết kế 2026-12-04:** bỏ `BossHealth`/`BossWeakPoint`/+500.
+- Test `BossBrainTests`, `BossLayoutTests` (thay `BossHealthTests`).
 
 #### Tiến độ phiên 4a (2026-12-04) – XONG code, chờ test tay (377 EditMode + 12 PlayMode pass). Bên dưới là khảo sát/thiết kế gốc
 **Kết quả thực tế (khác thiết kế gốc):** boss neo theo camera (không dùng Cinemachine target); sau mỗi cú trúng boss về Idle (một cú mỗi chu kỳ); đầu boss = collider riêng, thân = collider không chồng với đầu; `Collider2D.bounds` không tin cậy ngay sau Instantiate → builder ghi `bodyExtents`; thân chạm = `DeathCause.Enemy`, sóng = `BossProjectile`. HUD 3 chấm điểm yếu để 4b. **Chưa kiểm tay:** điểm yếu có với tới được (boss neo ở mép trên camera, player phải bay vượt đầu boss rồi dậm xuống).
@@ -307,14 +307,14 @@ Mỗi phiên: compile 0 lỗi + toàn bộ EditMode test pass (batchmode theo CL
 4. Builder: `GameplayPrefabBuilder.BuildBosses` (King_Slime: collider từ pixel đặc frame Idle, `BossController`, child Head + `BossWeakPoint`, Animator = override có sẵn); `RunDataBuilder` gán `BossDefinition.prefab/minionPrefab` (chỉ khi trống); `RunDirector` dựng boss dưới root ải khi `Boss` và `biome.boss.prefab != null` (Bat_King/Lava_Golem chưa có prefab → ải chạy như Hybrid + log cảnh báo, 4b); `StageBuilder` dùng `portalBoss` cho ải Boss; chunk tag Boss: `HazardStages` đã gồm Boss, `StageMask.Boss` chung với các chunk `All`.
 5. Test: `BossHealthTests`, `BossBrainTests` (pha, cooldown, chỉ lộ ở Recover, giữ hit khi reset) + PlayMode (dẫm lúc lộ → -1 hit, 3 lần → +500×combo, dẫm lúc không lộ → chết, hồi sinh giữ số hit). Chạy Gameplay Prefabs → Run Data → Game Scene (batchmode).
 
-**Xong khi:** ải 4 Khu Vườn có King_Slime tung skill Telegraph → Attack liên tục; dẫm 3 lần → boss chết, +500×combo; tới Portal = thắng dù boss còn sống.
+**Xong khi:** ải 4 Khu Vườn có King_Slime bất tử treo đỉnh màn tung skill Telegraph → Attack liên tục; tới Portal = thắng.
 **Test tay:** (1) Telegraph luôn hiện đủ lâu trước Attack để né; (2) trúng đạn/vùng = chết lý do boss; (3) dẫm điểm yếu lúc lộ: boss Hurt, player nảy, +1 lượt; dẫm lúc không lộ/từ cạnh → theo Q5; (4) 3 lần → Die, +500×combo hiện chữ nổi; (5) hồi sinh ở ải boss: boss giữ số lần đã trúng (Q5).
 
 ### Phiên 4b – Đủ 3 boss, skill còn lại, HUD
-- 4 kiểu skill (`BossProjectile`, `BossColumnStrike`, `BossDash`, `BossShockwave`), prefab Bat_King, Lava_Golem dùng chung controller, đạn/vùng cảnh báo, HUD 3 chấm điểm yếu.
+- Bat_King, Lava_Golem **cùng mô hình boss bất tử** (cùng `BossController`/`BossLayout`, chỉ khác data + skill): `DiveStrike`+`ProjectileRain`, `MeteorRain`+`FireColumn`; mỗi skill Telegraph ≥1s, độ dày tăng nhẹ theo độ cao (`bossIntensityBonus`). Không HUD điểm yếu.
 
 **Xong khi:** Bat_King, Lava_Golem chạy được bằng cùng controller (thử qua Preview / debug biome); đủ 4 kiểu skill.
-**Test tay:** (1) mỗi skill có telegraph; (2) boss không che Portal/không kẹt ngoài khung khi xoay màn hình; (3) HUD 3 chấm giảm đúng; (4) điểm yếu với tới được bằng 1–2 cú phóng.
+**Test tay:** (1) mỗi skill có telegraph ≥1s, né được; (2) boss không che Portal/HUD, không kẹt ngoài khung khi xoay màn hình; (3) boss to ~55% bề ngang, không chạm tường; (4) không bao giờ với tới thân boss.
 
 ### Phiên 5a – Buff roguelike
 - `BuffChoicePanel` + `BuffCard` sau ải 1–3, `RunBuffApplier`, `FruitMagnet`, mạng dự phòng trong `GameFlowController` (#11).
@@ -344,8 +344,8 @@ Mỗi phiên: compile 0 lỗi + toàn bộ EditMode test pass (batchmode theo CL
 | Q2 | Buff "tăng maxLaunchHeight" (yêu cầu phiên này) vs GDD #30 "+10% lực phóng" (nhân vào v → đỉnh +21%) | Giữ **#30** (+10% v, dùng `ForceMultiplier` có sẵn). Nếu muốn cộng thẳng độ cao: +1u `maxLaunchHeight`/lần |
 | Q3 | Buff "+lượt phóng" (mới, chưa có trong GDD): +1 `maxLaunches`/lần, cộng dồn tối đa? | +1 / lần, tối đa +2 trong run |
 | Q4 | #21 có `buffCoinRoguelike` nhưng pool không có buff coin. Thêm buff "+% coin" vào pool? Trường hút có hút Fruit Coin không? | Không thêm (= 0). Trường hút hút **cả quả và Fruit Coin** |
-| Q5 | Boss: chạm thân boss (không phải điểm yếu) = chết? Điểm yếu luôn dẫm được hay chỉ trong pha Recover sau Attack? Hồi sinh có reset số lần trúng? | Chạm thân = chết (như #15); điểm yếu chỉ lộ trong Recover (`vulnerableSeconds` 2s); không reset số lần trúng |
-| Q6 | Bộ skill 3 boss (mục 4.3) và việc đặt số liệu boss trong `GameBalance.bosses[]` (thay vì trong SO boss) | Đồng ý như mục 4.3; số trong GameBalance |
+| Q5 | ~~Boss: điểm yếu/3 lần dẫm~~ **Thay (2026-12-04):** boss BẤT TỬ, chạm thân = chết, không điểm yếu/+500/hồi sức phát sáng. | Xem GDD #45 |
+| Q6 | Skill boss: giữ 2 skill/boss, telegraph ≥1s; King_Slime = dậm tạo sóng quét ngang + đẻ slime con (dẫm được); độ dày tăng nhẹ theo độ cao; số liệu trong `GameBalance` (`bosses[]` + `boss*`). | Xem GDD #46 |
 | Q7 | Quái theo biome cho Phase 2 (8 quái đủ ở Phase 7) | Vườn: Slime, Snail · Băng: Bat, Ghost · Dung Nham: Mushroom, Cactus |
 | Q8 | Art bẫy: dùng `ENV_Environment_Prop_13` (bụi gai – Vườn), `_09` (băng nhọn – Băng), `_22..24` lửa / `ENV_Platforms_Prop_01` (Dung Nham)? Chướng ngại di động dùng gì? | Dùng các prop đó; chướng ngại di động = cùng sprite bẫy của biome gắn trên khối platform trôi |
 | Q9 | Biome của run sau: chọn lúc bấm Play hay chọn trước và hiện ở Hub? Sau khi vừa mở biome mới có ép run kế là biome mới? | Chọn lúc bấm Play, hiện tên biome trên màn fade đầu ải 1; không ép (đúng #28) |
@@ -353,3 +353,6 @@ Mỗi phiên: compile 0 lỗi + toàn bộ EditMode test pass (batchmode theo CL
 | Q11 | Nút "Chơi lại" (Pause/Game Over) giữa run: chơi lại cả run cùng biome (seed mới) hay chỉ ải hiện tại? | Chốt coin thua (#22) rồi chơi lại **cả run, cùng biome, seed mới** |
 | Q12 | Seed: mỗi run ngẫu nhiên, hay có chế độ seed cố định theo ngày? | Ngẫu nhiên; seed cố định chỉ dùng debug |
 | Q13 | Các số "khởi đầu – Claude đặt" ở mục 5.1 | Dùng tạm, chỉnh sau test tay |
+
+#### Đổi thiết kế boss (2026-12-04) – XONG
+Boss bất tử (xem GDD #45/#46). Đã xoá `BossHealth`, `BossWeakPoint`, `GameEvents.BossHit/BossDefeated`, `bossKillPoints`, `bossKillAppliesCombo`, `bossWeakPointHits`, `vulnerableSeconds`, `hitInvulnerableSeconds`, `ScoreCalculator.AddBossKill`. Thêm `BossLayout`, `GameBalance.boss*`, `BossBalance.shockwaveCount`, `GameCameraRig.SetPlayerScreenY`. Ải Boss: camera đặt player thấp (`bossPlayerScreenY`), `StageFraming` thêm khoảng trên Portal cho HUD+boss+clearance. 375 EditMode + 11 PlayMode pass. **Chú ý:** hàng HUD thật cao bao nhiêu → chỉnh `bossHudReserveRatio` sau test tay.

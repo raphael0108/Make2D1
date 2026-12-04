@@ -31,7 +31,7 @@ namespace Poinpy.Gameplay
             var boss = collision.collider.GetComponentInParent<BossController>();
             if (boss != null)
             {
-                ResolveBoss(collision, boss);
+                ResolveBoss(boss);
                 return;
             }
             var enemy = collision.collider.GetComponentInParent<EnemyBase>();
@@ -54,33 +54,9 @@ namespace Poinpy.Gameplay
             }
         }
 
-        /// <summary>
-        /// Boss: chỉ dẫm được collider đầu (<see cref="BossWeakPoint"/>) từ trên khi boss đang lộ điểm yếu → trừ một lần, nảy, hồi lượt.
-        /// Trong khoảng bất tử sau cú trúng thì chạm không chết. Mọi chạm khác (thân, cạnh, đầu khi không lộ) = chết.
-        /// </summary>
-        private void ResolveBoss(Collision2D collision, BossController boss)
+        /// <summary>Boss bất tử, không dẫm được: mọi chạm thân = chết (GDD #45). Player thường không với tới (camera/vị trí boss đủ cao).</summary>
+        private void ResolveBoss(BossController boss)
         {
-            if (boss.IsDefeated) return;
-            var balance = GameContext.Balance;
-            var threshold = balance != null ? balance.stompNormalThreshold : 0.5f;
-            var onHead = collision.collider.GetComponent<BossWeakPoint>() != null;
-
-            if (onHead && IsFromAbove(collision, threshold))
-            {
-                if (boss.IsVulnerable && boss.Hit())
-                {
-                    BounceOff();
-                    launcher.ApplyRefill(RefillSource.Stomp);
-                    return;
-                }
-                if (boss.IsHitInvulnerable)
-                {
-                    BounceOff();
-                    return;
-                }
-            }
-
-            if (boss.IsHitInvulnerable) return;
             life.Die(DeathCause.Enemy);
         }
 

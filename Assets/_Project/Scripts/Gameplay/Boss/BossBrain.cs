@@ -3,8 +3,8 @@ using System;
 namespace Poinpy.Gameplay
 {
     /// <summary>
-    /// Máy trạng thái boss (thuần): Idle → Telegraph → Attack → Recover → Idle, skill luân phiên theo danh sách.
-    /// Điểm yếu chỉ lộ ở Recover. <see cref="Tick"/> do <c>BossController</c> gọi mỗi frame.
+    /// Máy trạng thái boss bất tử (thuần): Idle → Telegraph → Attack → Idle, skill luân phiên theo danh sách.
+    /// <see cref="Tick"/> do <c>BossController</c> gọi mỗi frame.
     /// </summary>
     public class BossBrain
     {
@@ -23,7 +23,6 @@ namespace Poinpy.Gameplay
         public BossSkillKind CurrentSkill { get; private set; }
         /// <summary>Giây đã trôi trong pha hiện tại.</summary>
         public float PhaseTime => timer;
-        public bool IsVulnerable => Phase == BossPhase.Recover;
         /// <summary>0..1 tiến độ pha hiện tại.</summary>
         public float PhaseProgress => Duration(Phase) <= 0f ? 1f : Math.Min(1f, timer / Duration(Phase));
 
@@ -43,14 +42,6 @@ namespace Poinpy.Gameplay
             }
         }
 
-        /// <summary>Bị dẫm trúng: kết thúc hồi sức, quay về nghỉ.</summary>
-        public void EndRecoverEarly()
-        {
-            if (Phase != BossPhase.Recover) return;
-            timer = 0f;
-            Enter(BossPhase.Idle);
-        }
-
         /// <summary>Player hồi sinh: về Idle với đủ thời gian nghỉ; giữ vị trí luân phiên skill.</summary>
         public void ResetCycle()
         {
@@ -64,7 +55,6 @@ namespace Poinpy.Gameplay
             {
                 case BossPhase.Idle: return BossPhase.Telegraph;
                 case BossPhase.Telegraph: return BossPhase.Attack;
-                case BossPhase.Attack: return BossPhase.Recover;
                 default: return BossPhase.Idle;
             }
         }
@@ -76,7 +66,7 @@ namespace Poinpy.Gameplay
                 case BossPhase.Idle: return timings.Cooldown;
                 case BossPhase.Telegraph: return timings.Telegraph;
                 case BossPhase.Attack: return timings.Attack;
-                default: return timings.Recover;
+                default: return timings.Attack;
             }
         }
 
