@@ -73,3 +73,6 @@
 
 ## 2026-12-04 – Sửa HUD
 - Hàng trên cùng cố định [Xu]–[Điểm]–[Pause] (layout group, safe area), đồng hồ Speed Rush có khung nền tối, đỏ nhấp nháy ≤10s; thêm `SafeAreaFitter` + `HudLayoutTests`. 364 EditMode + 8 PlayMode pass.
+
+## 2026-12-04 – Phase 2, phiên 4a (khởi động)
+- Chỉ khảo sát + ghi thiết kế chi tiết vào PHASE2_PLAN (chưa có code boss); dừng vì ngữ cảnh.
