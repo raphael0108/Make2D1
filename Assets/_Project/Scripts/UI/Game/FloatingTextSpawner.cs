@@ -41,6 +41,7 @@ namespace Poinpy.UI
             GameEvents.FruitCollected += OnFruit;
             GameEvents.CoinCollected += OnCoin;
             GameEvents.EnemyKilled += OnKill;
+            GameEvents.BossDefeated += OnBossDefeated;
             GameEvents.ComboChanged += OnCombo;
         }
 
@@ -49,6 +50,7 @@ namespace Poinpy.UI
             GameEvents.FruitCollected -= OnFruit;
             GameEvents.CoinCollected -= OnCoin;
             GameEvents.EnemyKilled -= OnKill;
+            GameEvents.BossDefeated -= OnBossDefeated;
             GameEvents.ComboChanged -= OnCombo;
         }
 
@@ -75,6 +77,12 @@ namespace Poinpy.UI
         {
             var balance = GameContext.Balance;
             if (balance != null) SpawnPoints(balance.enemyKillPoints, world);
+        }
+
+        private void OnBossDefeated(Vector3 world)
+        {
+            var balance = GameContext.Balance;
+            if (balance != null) SpawnPoints(balance.bossKillPoints, world);
         }
 
         private void SpawnPoints(int basePoints, Vector3 world)

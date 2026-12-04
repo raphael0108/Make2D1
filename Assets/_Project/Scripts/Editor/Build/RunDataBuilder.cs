@@ -79,6 +79,7 @@ namespace Poinpy.Editor.Build
             foreach (var dir in new[] { StagesDir, BiomesDir, BossesDir, BuffsDir }) AnimationGenerator.EnsureFolder(dir);
 
             BuildStages();
+            MigrateBossBalance(balance);
             var bosses = BuildBosses(balance);
             var biomes = BuildBiomes(roles, bosses);
             BuildCatalog(biomes);
@@ -128,9 +129,38 @@ namespace Poinpy.Editor.Build
             return result;
         }
 
+        /// <summary>
+        /// Field mới <c>BossBalance.attackSeconds</c>: BossBalance không có ctor mặc định nên Unity nạp asset cũ với giá trị 0.
+        /// Điền giá trị khởi đầu (1s) cho mọi boss còn ≤ 0 – không đè giá trị đã chỉnh tay.
+        /// </summary>
+        public static void MigrateBossBalance(GameBalance balance)
+        {
+            var so = new SerializedObject(balance);
+            var bosses = so.FindProperty("bosses");
+            var changed = 0;
+            for (var i = 0; i < bosses.arraySize; i++)
+            {
+                var attack = bosses.GetArrayElementAtIndex(i).FindPropertyRelative("attackSeconds");
+                if (attack == null || attack.floatValue > 0f) continue;
+                attack.floatValue = 1f;
+                changed++;
+            }
+            if (changed == 0) return;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(balance);
+            Debug.Log($"[RunDataBuilder] GameBalance.bosses: đặt attackSeconds = 1 cho {changed} boss.");
+        }
+
         private static BossDefinition Boss(string id, string nameKey, params BossSkillKind[] skills)
         {
             var asset = LoadOrCreate<BossDefinition>($"{BossesDir}/Boss_{id}.asset", out var created);
+            // Prefab boss (Phiên 4a: chỉ King_Slime): gán khi còn trống, không đè lựa chọn tay.
+            if (id == "King_Slime")
+            {
+                if (asset.prefab == null) asset.prefab = AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.KingSlimePrefab);
+                if (asset.minionPrefab == null) asset.minionPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.SlimePrefab);
+                EditorUtility.SetDirty(asset);
+            }
             if (!created) return asset;
             asset.bossId = id;
             asset.nameKey = nameKey;

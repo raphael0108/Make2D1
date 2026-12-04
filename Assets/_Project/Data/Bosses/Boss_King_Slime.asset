@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bossId: King_Slime
   nameKey: boss.king_slime
-  prefab: {fileID: 0}
+  prefab: {fileID: 3881015128038618363, guid: 5bce994426acb3f4d8eef00d4e0d0a70, type: 3}
+  minionPrefab: {fileID: 1193845620952237203, guid: a9bf1bcb13a1b454985d057c7d884c40, type: 3}
   skills: 0000000001000000

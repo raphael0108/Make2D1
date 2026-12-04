@@ -60,7 +60,7 @@ namespace Poinpy.Tests
             var brain = Make();
             var used = new List<BossSkillKind>();
             brain.PhaseChanged += (p, s) => { if (p == BossPhase.Telegraph) used.Add(s); };
-            Run(brain, 2f * (2.5f + 1f + 1f + 2f) + 0.2f);
+            Run(brain, 2f * (2.5f + 1f + 1f + 2f) + 2.5f + 0.2f);
             Assert.GreaterOrEqual(used.Count, 3);
             Assert.AreEqual(BossSkillKind.JumpSlamShockwave, used[0]);
             Assert.AreEqual(BossSkillKind.SpawnMinions, used[1]);

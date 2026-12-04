@@ -159,7 +159,12 @@ namespace Poinpy.Run
                             break;
                         }
                         var portal = Place(prefabs.portal, spawnsRoot, local, "Portal").GetComponent<Portal>();
-                        if (portal != null) portal.Configure(biome.portalIdle, biome.portalActive);
+                        if (portal != null)
+                        {
+                            // Ải Boss dùng Portal_Boss cho cả hai trạng thái (art chỉ có một ảnh).
+                            var isBoss = layout.StageType == Poinpy.Core.StageType.Boss && biome.portalBoss != null;
+                            portal.Configure(isBoss ? biome.portalBoss : biome.portalIdle, isBoss ? biome.portalBoss : biome.portalActive);
+                        }
                         break;
                     case SpawnKind.Checkpoint:
                         result.Checkpoints.Add(world);

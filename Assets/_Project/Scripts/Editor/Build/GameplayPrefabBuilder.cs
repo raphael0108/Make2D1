@@ -24,6 +24,7 @@ namespace Poinpy.Editor.Build
         public static readonly string PlayerPrefab = PlayerPrefabPath(BaseSkin);
         public const string FruitCoinPrefab = PrefabDir + "/FruitCoin.prefab";
         public const string SlimePrefab = PrefabDir + "/Slime.prefab";
+        public const string KingSlimePrefab = PrefabDir + "/Boss_King_Slime.prefab";
         public const string CheckpointPrefab = PrefabDir + "/Checkpoint.prefab";
         public const string PortalPrefab = PrefabDir + "/Portal.prefab";
         public static readonly string[] HazardBiomes = { "Garden", "Ice", "Lava" };
@@ -40,6 +41,9 @@ namespace Poinpy.Editor.Build
         private const float PortalScale = 0.8f;
         private const float PortalTriggerShrink = 0.7f;
         private const float SlimeMass = 5f;
+        private const float BossTargetWidth = 3f;
+        private const float BossBodyShare = 0.65f;
+        private const float BossHeadWidthShare = 0.7f;
         private const float EnemyColliderShrink = 0.85f;
         private const float HazardTriggerShrink = 0.75f;
         private const float MovingLavaScale = 0.6f;
@@ -82,7 +86,7 @@ namespace Poinpy.Editor.Build
         }
 
         public static bool AllExist() =>
-            File.Exists(WallMaterial) && File.Exists(PlayerPrefab) && File.Exists(FruitCoinPrefab) && File.Exists(SlimePrefab) && EnemyPrefabsExist()
+            File.Exists(WallMaterial) && File.Exists(PlayerPrefab) && File.Exists(FruitCoinPrefab) && File.Exists(SlimePrefab) && EnemyPrefabsExist() && File.Exists(KingSlimePrefab)
             && File.Exists(CheckpointPrefab) && File.Exists(PortalPrefab) && HazardPrefabsExist() && File.Exists(TileGroundTop) && File.Exists(TileWall)
             && Array.TrueForAll((FruitType[])Enum.GetValues(typeof(FruitType)), t => File.Exists(FruitPrefab(t)));
 
@@ -121,6 +125,7 @@ namespace Poinpy.Editor.Build
             foreach (FruitType type in Enum.GetValues(typeof(FruitType))) BuildFruit(type, roles);
             BuildCoin();
             BuildEnemies();
+            BuildKingSlime();
             BuildCheckpoint(roles);
             BuildPortal(roles);
             BuildHazards(roles);
@@ -408,6 +413,73 @@ namespace Poinpy.Editor.Build
                 EditorSerialized.Set(enemy, "spriteRenderer", sr);
 
                 PrefabUtility.SaveAsPrefabAsset(root, spec.PrefabPath);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        // ---------- Boss ----------
+
+        /// <summary>
+        /// King_Slime (Phiên 4a): gốc = tâm thân. Thân (cứng, chết khi chạm) = 65% dưới; đầu (<see cref="BossWeakPoint"/>) = 35% trên,
+        /// hẹp hơn thân. Hai collider không chồng nhau để dẫm từ trên chỉ chạm đầu. Scale để thân rộng <see cref="BossTargetWidth"/> u.
+        /// </summary>
+        private static void BuildKingSlime()
+        {
+            const string name = "King_Slime";
+            var idleDir = $"{ArtPaths.StripsRoot}/Bosses/{name}";
+            var idleFiles = Directory.Exists(idleDir) ? Directory.GetFiles(idleDir, $"BOSS_{name}_Idle_Strip_*.png") : Array.Empty<string>();
+            if (idleFiles.Length == 0) throw new InvalidOperationException($"Không thấy dải Idle của boss {name} trong {idleDir}.");
+            var idle = SpriteRoles.RequireStrip($"Bosses/{name}/{Path.GetFileName(idleFiles[0])}")[0];
+            var opaque = OpaqueBounds.ComputeLocalRect(idle);
+            var scale = BossTargetWidth / opaque.width;
+            var size = opaque.size * scale;
+
+            var root = new GameObject($"Boss_{name}") { layer = LayerSetup.LayerOf(LayerSetup.Enemy) };
+            try
+            {
+                var rb = root.AddComponent<Rigidbody2D>();
+                rb.bodyType = RigidbodyType2D.Kinematic;
+
+                var visual = new GameObject("Visual");
+                visual.transform.SetParent(root.transform, false);
+                visual.transform.localScale = Vector3.one * scale;
+                visual.transform.localPosition = new Vector3(-opaque.center.x * scale, -opaque.center.y * scale, 0f);
+                var sr = visual.AddComponent<SpriteRenderer>();
+                sr.sprite = idle;
+                sr.sortingOrder = 9;
+                var animator = visual.AddComponent<Animator>();
+                animator.runtimeAnimatorController =
+                    AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(AnimationGenerator.Boss.OverridePath(name));
+
+                var bodyHeight = size.y * BossBodyShare;
+                var body = root.AddComponent<BoxCollider2D>();
+                body.size = new Vector2(size.x, bodyHeight);
+                body.offset = new Vector2(0f, -size.y * 0.5f + bodyHeight * 0.5f);
+
+                var headHeight = size.y - bodyHeight;
+                var head = new GameObject("Head") { layer = root.layer };
+                head.transform.SetParent(root.transform, false);
+                var headBox = head.AddComponent<BoxCollider2D>();
+                headBox.size = new Vector2(size.x * BossHeadWidthShare, headHeight);
+                headBox.offset = new Vector2(0f, size.y * 0.5f - headHeight * 0.5f);
+                head.AddComponent<BossWeakPoint>();
+
+                var boss = root.AddComponent<BossController>();
+                EditorSerialized.Set(boss, "animator", animator);
+                EditorSerialized.Set(boss, "spriteRenderer", sr);
+                EditorSerialized.SetVector2(boss, "bodyExtents", size * 0.5f);
+                var so = new SerializedObject(boss);
+                var arr = so.FindProperty("colliders");
+                arr.arraySize = 2;
+                arr.GetArrayElementAtIndex(0).objectReferenceValue = body;
+                arr.GetArrayElementAtIndex(1).objectReferenceValue = headBox;
+                so.ApplyModifiedPropertiesWithoutUndo();
+
+                PrefabUtility.SaveAsPrefabAsset(root, KingSlimePrefab);
+                Debug.Log($"[GameplayPrefabBuilder] King_Slime: thân đặc {opaque.size}, scale {scale:0.###}, kích thước {size}.");
             }
             finally
             {

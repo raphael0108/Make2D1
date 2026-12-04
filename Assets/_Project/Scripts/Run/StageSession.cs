@@ -56,6 +56,7 @@ namespace Poinpy.Run
             GameEvents.PlayerRespawned += OnComboBreak;
             GameEvents.FruitCollected += OnFruit;
             GameEvents.EnemyKilled += OnEnemyKilled;
+            GameEvents.BossDefeated += OnBossDefeated;
             GameEvents.CoinCollected += OnCoin;
         }
 
@@ -67,6 +68,7 @@ namespace Poinpy.Run
             GameEvents.PlayerRespawned -= OnComboBreak;
             GameEvents.FruitCollected -= OnFruit;
             GameEvents.EnemyKilled -= OnEnemyKilled;
+            GameEvents.BossDefeated -= OnBossDefeated;
             GameEvents.CoinCollected -= OnCoin;
         }
 
@@ -105,6 +107,12 @@ namespace Poinpy.Run
         private void OnEnemyKilled(Vector3 position)
         {
             Score.AddEnemyKill(Combo.Multiplier);
+            GameEvents.RaiseScoreChanged(RunDisplayScore);
+        }
+
+        private void OnBossDefeated(Vector3 position)
+        {
+            Score.AddBossKill(Combo.Multiplier);
             GameEvents.RaiseScoreChanged(RunDisplayScore);
         }
 

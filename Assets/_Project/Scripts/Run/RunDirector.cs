@@ -146,6 +146,7 @@ namespace Poinpy.Run
             session.BeginStage(Run.CompletedCoins, Run.CompletedScore);
             ApplyFraming();
             if (cameraRig != null) cameraRig.Warp();
+            if (type == StageType.Boss) SpawnBoss();
 
             bestHeight = 0f;
             lastRaisedHeight = 0f;
@@ -153,6 +154,26 @@ namespace Poinpy.Run
             GameEvents.RaiseStageHeightsConfigured(Framing.TargetHeight, CheckpointHeights());
             GameEvents.RaiseHeightProgressChanged(0f, Framing.TargetHeight);
             return true;
+        }
+
+        /// <summary>Ải Boss: dựng boss dưới StageRoot (bị huỷ cùng ải). Boss chưa có prefab (Bat_King/Lava_Golem – Phiên 4b) → ải chạy như Hybrid.</summary>
+        private void SpawnBoss()
+        {
+            var definition = Biome.boss;
+            var data = definition != null ? balance.GetBoss(definition.bossId) : null;
+            if (definition == null || definition.prefab == null || data == null)
+            {
+                Debug.LogWarning($"[RunDirector] Boss '{(definition != null ? definition.bossId : "?")}' chưa có prefab/số liệu (Phiên 4b) – ải Boss chạy như Hybrid.");
+                return;
+            }
+            var cam = Camera.main;
+            var boss = Instantiate(definition.prefab, Stage.PlayerStart, Quaternion.identity, builder.Root).GetComponent<BossController>();
+            if (boss == null)
+            {
+                Debug.LogError($"[RunDirector] Prefab boss '{definition.bossId}' thiếu BossController.", this);
+                return;
+            }
+            boss.Initialize(definition, data, balance.bossWeakPointHits, life, cam);
         }
 
         private float[] CheckpointHeights()

@@ -28,6 +28,12 @@ namespace Poinpy.Gameplay
         private void Resolve(Collision2D collision)
         {
             if (life.IsDead) return;
+            var boss = collision.collider.GetComponentInParent<BossController>();
+            if (boss != null)
+            {
+                ResolveBoss(collision, boss);
+                return;
+            }
             var enemy = collision.collider.GetComponentInParent<EnemyBase>();
             if (enemy == null || enemy.IsDead) return;
 
@@ -38,12 +44,7 @@ namespace Poinpy.Gameplay
             {
                 var enemyPos = enemy.transform.position;
                 enemy.Kill();
-                // Dậm trúng đầu quái = stomp (#40): thoát trạng thái dậm trước khi nảy, nếu không dive sẽ ghi đè vận tốc.
-                var dive = GetComponent<PlayerDive>();
-                if (dive != null) dive.EndDive();
-                var v = rb.velocity;
-                v.y = balance != null ? balance.stompBounceVelocity : 6f;
-                rb.velocity = v;
+                BounceOff();
                 launcher.ApplyRefill(RefillSource.Stomp);
                 GameEvents.RaiseEnemyKilled(enemyPos);
             }
@@ -51,6 +52,47 @@ namespace Poinpy.Gameplay
             {
                 life.Die(DeathCause.Enemy);
             }
+        }
+
+        /// <summary>
+        /// Boss: chỉ dẫm được collider đầu (<see cref="BossWeakPoint"/>) từ trên khi boss đang lộ điểm yếu → trừ một lần, nảy, hồi lượt.
+        /// Trong khoảng bất tử sau cú trúng thì chạm không chết. Mọi chạm khác (thân, cạnh, đầu khi không lộ) = chết.
+        /// </summary>
+        private void ResolveBoss(Collision2D collision, BossController boss)
+        {
+            if (boss.IsDefeated) return;
+            var balance = GameContext.Balance;
+            var threshold = balance != null ? balance.stompNormalThreshold : 0.5f;
+            var onHead = collision.collider.GetComponent<BossWeakPoint>() != null;
+
+            if (onHead && IsFromAbove(collision, threshold))
+            {
+                if (boss.IsVulnerable && boss.Hit())
+                {
+                    BounceOff();
+                    launcher.ApplyRefill(RefillSource.Stomp);
+                    return;
+                }
+                if (boss.IsHitInvulnerable)
+                {
+                    BounceOff();
+                    return;
+                }
+            }
+
+            if (boss.IsHitInvulnerable) return;
+            life.Die(DeathCause.Enemy);
+        }
+
+        /// <summary>Nảy lên sau khi dẫm. Dậm trúng = stomp (#40): thoát trạng thái dậm trước, nếu không dive sẽ ghi đè vận tốc.</summary>
+        private void BounceOff()
+        {
+            var balance = GameContext.Balance;
+            var dive = GetComponent<PlayerDive>();
+            if (dive != null) dive.EndDive();
+            var v = rb.velocity;
+            v.y = balance != null ? balance.stompBounceVelocity : 6f;
+            rb.velocity = v;
         }
 
         /// <summary>

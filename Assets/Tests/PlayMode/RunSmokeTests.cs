@@ -357,6 +357,133 @@ namespace Poinpy.Tests.PlayMode
             Object.Destroy(bat);
             AssertNoErrors();
         }
+
+        // ---------- Boss (Phiên 4a) ----------
+
+        private BossController SpawnKingSlime(RunDirector director, PlayerLife life)
+        {
+            var def = UnityEditor.AssetDatabase.LoadAssetAtPath<BossDefinition>("Assets/_Project/Data/Bosses/Boss_King_Slime.asset");
+            Assert.IsNotNull(def, "Thiếu Boss_King_Slime.asset – chạy Poinpy/Build/Run Data.");
+            Assert.IsNotNull(def.prefab, "BossDefinition chưa có prefab – chạy Gameplay Prefabs rồi Run Data.");
+            var go = Object.Instantiate(def.prefab, life.transform.position, Quaternion.identity);
+            var boss = go.GetComponent<BossController>();
+            boss.Initialize(def, Bootstrap.Balance.GetBoss("King_Slime"), Bootstrap.Balance.bossWeakPointHits, life, Camera.main);
+            return boss;
+        }
+
+        private static Vector3 AboveHead(BossController boss)
+        {
+            var head = boss.GetComponentInChildren<BossWeakPoint>().GetComponent<Collider2D>().bounds;
+            return new Vector3(head.center.x, head.max.y + 1.2f, 0f);
+        }
+
+        private static void DropPlayerOnHead(BossController boss, PlayerLife life)
+        {
+            var rb = life.GetComponent<Rigidbody2D>();
+            var p = AboveHead(boss);
+            life.transform.position = p;
+            rb.position = p;
+            rb.velocity = Vector2.zero;
+        }
+
+        private IEnumerator StartBossScene(System.Action<RunDirector, PlayerLife, BossController> onReady)
+        {
+            yield return EnterGameFromHub();
+            var director = Object.FindObjectOfType<RunDirector>();
+            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            var life = Object.FindObjectOfType<PlayerLife>();
+            var boss = SpawnKingSlime(director, life);
+            yield return null;
+            onReady(director, life, boss);
+        }
+
+        [UnityTest]
+        public IEnumerator Boss_TelegraphLastsOneSecond_ThenShockwaveKillsWithBossCause()
+        {
+            RunDirector director = null; PlayerLife life = null; BossController boss = null;
+            yield return StartBossScene((d, l, b) => { director = d; life = l; boss = b; });
+
+            float telegraphAt = -1f, attackAt = -1f;
+            boss.Brain.PhaseChanged += (phase, skill) =>
+            {
+                if (phase == BossPhase.Telegraph && telegraphAt < 0f) telegraphAt = Time.time;
+                if (phase == BossPhase.Attack && attackAt < 0f) attackAt = Time.time;
+            };
+            Time.timeScale = 3f;
+            yield return WaitUntil(() => life.IsDead, "sóng dậm không giết player đứng yên.");
+            Assert.AreEqual(DeathCause.BossProjectile, life.LastCause);
+            Assert.Greater(telegraphAt, 0f);
+            Assert.GreaterOrEqual(attackAt - telegraphAt, Bootstrap.Balance.GetBoss("King_Slime").telegraphSeconds - 0.1f,
+                "Telegraph ngắn hơn telegraphSeconds.");
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Boss_StompWhileExposed_CostsOneHit_AndRespawnKeepsHits()
+        {
+            RunDirector director = null; PlayerLife life = null; BossController boss = null;
+            yield return StartBossScene((d, l, b) => { director = d; life = l; boss = b; });
+            life.SetInvulnerable(120f); // chỉ thử điểm yếu: sóng dậm không được giết giữa chừng
+            Time.timeScale = 3f;
+
+            yield return WaitUntil(() => boss.IsVulnerable, "boss không lộ điểm yếu.");
+            DropPlayerOnHead(boss, life);
+            yield return WaitUntil(() => boss.Health.Remaining == Bootstrap.Balance.bossWeakPointHits - 1, "dẫm điểm yếu lúc lộ mà không trừ lần.");
+            Assert.IsFalse(life.IsDead);
+            Assert.IsFalse(boss.Brain.IsVulnerable, "Sau cú trúng boss phải hết lộ.");
+
+            // Hồi sinh: chu kỳ về Idle nhưng giữ số lần đã trúng (Q5).
+            life.SetInvulnerable(0f);
+            Assert.IsTrue(life.Die(DeathCause.Fall));
+            life.RespawnAt(life.transform.position, 0f);
+            Assert.AreEqual(BossPhase.Idle, boss.Brain.Phase);
+            Assert.AreEqual(Bootstrap.Balance.bossWeakPointHits - 1, boss.Health.Remaining);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Boss_StompWhenNotExposed_KillsPlayer()
+        {
+            RunDirector director = null; PlayerLife life = null; BossController boss = null;
+            yield return StartBossScene((d, l, b) => { director = d; life = l; boss = b; });
+
+            Assert.AreEqual(BossPhase.Idle, boss.Brain.Phase);
+            DropPlayerOnHead(boss, life);
+            yield return WaitUntil(() => life.IsDead, "dẫm đầu boss khi chưa lộ mà không chết.");
+            Assert.AreEqual(DeathCause.Enemy, life.LastCause);
+            Assert.AreEqual(Bootstrap.Balance.bossWeakPointHits, boss.Health.Remaining);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Boss_ThreeStomps_DefeatBoss_AndAddKillPoints()
+        {
+            RunDirector director = null; PlayerLife life = null; BossController boss = null;
+            yield return StartBossScene((d, l, b) => { director = d; life = l; boss = b; });
+            life.SetInvulnerable(300f);
+            var session = Object.FindObjectOfType<StageSession>();
+            var defeated = 0;
+            System.Action<Vector3> onDefeated = _ => defeated++;
+            GameEvents.BossDefeated += onDefeated;
+            Time.timeScale = 3f;
+
+            var hits = Bootstrap.Balance.bossWeakPointHits;
+            double before = 0d;
+            for (var i = 1; i <= hits; i++)
+            {
+                yield return WaitUntil(() => boss.IsVulnerable, $"boss không lộ điểm yếu trước cú {i}.");
+                if (i == hits) before = session.Score.Total;
+                var expected = hits - i;
+                DropPlayerOnHead(boss, life);
+                yield return WaitUntil(() => boss.Health.Remaining == expected, $"cú dẫm {i} không được tính.");
+            }
+            GameEvents.BossDefeated -= onDefeated;
+
+            Assert.IsTrue(boss.IsDefeated);
+            Assert.AreEqual(1, defeated);
+            Assert.GreaterOrEqual(session.Score.Total - before, Bootstrap.Balance.bossKillPoints - 0.01d, "Hạ boss phải +bossKillPoints (×combo).");
+            AssertNoErrors();
+        }
 #endif
     }
 }

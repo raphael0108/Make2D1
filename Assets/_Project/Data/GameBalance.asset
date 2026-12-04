@@ -179,6 +179,7 @@ MonoBehaviour:
   - bossId: King_Slime
     telegraphSeconds: 1
     skillCooldownSeconds: 2.5
+    attackSeconds: 1
     vulnerableSeconds: 2
     hitInvulnerableSeconds: 1
     projectileSpeed: 5
@@ -189,6 +190,7 @@ MonoBehaviour:
   - bossId: Bat_King
     telegraphSeconds: 1
     skillCooldownSeconds: 2.5
+    attackSeconds: 1
     vulnerableSeconds: 2
     hitInvulnerableSeconds: 1
     projectileSpeed: 5
@@ -199,6 +201,7 @@ MonoBehaviour:
   - bossId: Lava_Golem
     telegraphSeconds: 1
     skillCooldownSeconds: 2.5
+    attackSeconds: 1
     vulnerableSeconds: 2
     hitInvulnerableSeconds: 1
     projectileSpeed: 5
