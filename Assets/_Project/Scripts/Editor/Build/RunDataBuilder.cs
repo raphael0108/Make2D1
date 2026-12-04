@@ -31,6 +31,7 @@ namespace Poinpy.Editor.Build
             public string PortalRolePrefix;
             public Color Sky;
             public Color TileTint;
+            public bool GradientMap;
             public Color FarTint;
             public Color NearTint;
             public string BossId;
@@ -48,14 +49,14 @@ namespace Poinpy.Editor.Build
             new BiomeSpec
             {
                 Id = "Ice", NameKey = "biome.ice", PortalRolePrefix = "Portal_Ice",
-                Sky = new Color(0.45f, 0.62f, 0.85f), TileTint = new Color(0.55f, 0.8f, 1f),
-                FarTint = new Color(0.6f, 0.8f, 1f, 0.6f), NearTint = new Color(0.6f, 0.85f, 1f, 0.85f), BossId = "Bat_King",
+                Sky = new Color(0.45f, 0.62f, 0.85f), TileTint = Color.white, GradientMap = true,
+                FarTint = new Color(1f, 1f, 1f, 0.6f), NearTint = new Color(1f, 1f, 1f, 0.85f), BossId = "Bat_King",
             },
             new BiomeSpec
             {
                 Id = "Lava", NameKey = "biome.lava", PortalRolePrefix = "Portal_Lava",
-                Sky = new Color(0.32f, 0.12f, 0.12f), TileTint = new Color(1f, 0.5f, 0.35f),
-                FarTint = new Color(1f, 0.45f, 0.3f, 0.6f), NearTint = new Color(1f, 0.5f, 0.35f, 0.85f), BossId = "Lava_Golem",
+                Sky = new Color(0.4f, 0.15f, 0.12f), TileTint = new Color(1f, 0.62f, 0.45f),
+                FarTint = new Color(1f, 0.55f, 0.4f, 0.6f), NearTint = new Color(1f, 0.62f, 0.45f, 0.85f), BossId = "Lava_Golem",
             },
         };
 
@@ -191,6 +192,7 @@ namespace Poinpy.Editor.Build
                 {
                     asset.skyColor = spec.Sky;
                     asset.tiles.tint = spec.TileTint;
+                    asset.tiles.gradientMap = spec.GradientMap;
                     asset.parallaxFarTint = spec.FarTint;
                     asset.parallaxNearTint = spec.NearTint;
                 }

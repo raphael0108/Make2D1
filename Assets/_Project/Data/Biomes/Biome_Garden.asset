@@ -21,6 +21,9 @@ MonoBehaviour:
     platformTop: {fileID: 11400000, guid: 3d0ee1b48563a8749875a333cefcdac3, type: 2}
     wall: {fileID: 11400000, guid: 4b9ecde304410f04a9f6ffb2d6dc1433, type: 2}
     tint: {r: 1, g: 1, b: 1, a: 1}
+    gradientMap: 0
+    gradientShadow: {r: 0.3, g: 0.5, b: 0.78, a: 1}
+    gradientLight: {r: 0.95, g: 0.99, b: 1, a: 1}
   parallaxFar:
   - {fileID: 21300000, guid: dc1e950a4b7e135418b51025ca60d634, type: 3}
   - {fileID: 21300000, guid: e9b7cc2b2ca0b0741a2ec3b88455323e, type: 3}

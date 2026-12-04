@@ -17,5 +17,9 @@ namespace Poinpy.Run
         public TileBase wall;
         [Tooltip("Màu nhân vào Tilemap.color (trắng = giữ nguyên).")]
         public Color tint = Color.white;
+        [Tooltip("Palette swap: chuyển tile + nền sang thang xám rồi ánh xạ shadow→light (nhân màu không đổi được xanh lá thành băng).")]
+        public bool gradientMap;
+        public Color gradientShadow = new Color(0.3f, 0.5f, 0.78f);
+        public Color gradientLight = new Color(0.95f, 0.99f, 1f);
     }
 }

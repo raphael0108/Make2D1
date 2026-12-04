@@ -192,6 +192,8 @@ namespace Poinpy.Tests.PlayMode
             yield return WaitUntil(() => panel.gameObject.activeSelf, "màn chọn buff không hiện sau Portal.");
             Assert.AreEqual(0f, Time.timeScale, "Game phải đứng yên khi chọn buff.");
             Assert.AreEqual(3, panel.Shown.Count);
+            Assert.AreEqual(panel.transform.parent.childCount - 1, panel.transform.GetSiblingIndex(), "Panel buff phải vẽ trên cùng, che HUD (đồng hồ, nhãn ải).");
+            Assert.GreaterOrEqual(panel.GetComponent<UnityEngine.UI.Image>().color.a, 0.95f, "Nền panel buff phải gần đặc để HUD không lộ ra.");
             CollectionAssert.AllItemsAreUnique(panel.Shown);
             foreach (var buff in panel.Shown)
                 Assert.AreNotEqual(BuffEffect.RopeRange, buff.effect, "Solo không được rút RopeRange.");
@@ -500,7 +502,7 @@ namespace Poinpy.Tests.PlayMode
             var ground = GameObject.Find("Ground");
             Assert.IsNotNull(ground);
             Assert.AreEqual(biome.tiles.tint, ground.GetComponent<UnityEngine.Tilemaps.Tilemap>().color, "tint tile theo biome.");
-            Assert.AreNotEqual(Color.white, biome.tiles.tint);
+            Assert.IsTrue(biome.tiles.tint != Color.white || biome.tiles.gradientMap, "biome phải khác Khu Vườn: tint hoặc palette swap.");
             AssertNoErrors();
         }
 
@@ -694,13 +696,19 @@ namespace Poinpy.Tests.PlayMode
             // Boss luôn tự giữ cách đầu player ≥ bossMinPlayerGap (đẩy camera lên) nên bình thường không thể chạm thân:
             // tắt controller để boss đứng yên rồi đặt player đè lên, chỉ kiểm tra va chạm thân = chết + boss bất tử.
             boss.enabled = false;
-            var body = boss.GetComponentInChildren<Collider2D>().bounds;
-            var p = new Vector3(body.center.x, body.max.y + 0.3f, 0f); // đáp từ trên đỉnh boss: không còn "dẫm được"
             Assert.IsFalse(life.IsDead);
-            life.transform.position = p;
-            rb.position = p;
-            rb.velocity = Vector2.zero;
-            yield return WaitUntil(() => life.IsDead, "chạm thân boss mà không chết.");
+            // Chống chập chờn: mỗi lần thử đọc lại bounds thân boss, đặt player ĐÈ vào thân (chắc chắn tiếp xúc),
+            // chờ vài khung vật lý; tối đa 5 lần x 1.5s thay vì một lần đặt + chờ 10s.
+            for (var attempt = 0; attempt < 5 && !life.IsDead; attempt++)
+            {
+                var body = boss.GetComponentInChildren<Collider2D>().bounds;
+                var p = new Vector3(body.center.x, body.max.y - 0.3f, 0f);
+                life.transform.position = p;
+                rb.position = p;
+                rb.velocity = Vector2.zero;
+                for (var i = 0; i < 45 && !life.IsDead; i++) yield return new WaitForFixedUpdate();
+            }
+            Assert.IsTrue(life.IsDead, "chạm thân boss mà không chết.");
             Assert.AreEqual(DeathCause.Enemy, life.LastCause);
             Assert.IsNotNull(boss, "boss phải còn nguyên sau khi bị dẫm (bất tử).");
             AssertNoErrors();

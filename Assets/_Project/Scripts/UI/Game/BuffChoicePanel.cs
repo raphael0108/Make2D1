@@ -35,6 +35,8 @@ namespace Poinpy.UI
         public IReadOnlyList<RoguelikeBuff> Shown => shown;
         public int CardCount => cards.Length;
 
+        private void OnEnable() => transform.SetAsLastSibling(); // luôn phủ lên HUD (đồng hồ, nhãn ải)
+
         private void Awake()
         {
             for (var i = 0; i < cards.Length; i++)

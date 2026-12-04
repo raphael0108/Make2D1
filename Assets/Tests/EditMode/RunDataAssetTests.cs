@@ -61,14 +61,59 @@ namespace Poinpy.Tests
                 for (var j = i + 1; j < b.Length; j++)
                 {
                     var n = $"{b[i].biomeId} vs {b[j].biomeId}";
-                    Assert.Greater(Dist(b[i].tiles.tint, b[j].tiles.tint), 0.3f, $"tint tile {n}");
+                    Assert.IsTrue(Dist(b[i].tiles.tint, b[j].tiles.tint) > 0.3f || b[i].tiles.gradientMap != b[j].tiles.gradientMap, $"màu tile {n}");
                     Assert.Greater(Dist(b[i].skyColor, b[j].skyColor), 0.25f, $"màu trời {n}");
-                    Assert.Greater(Dist(b[i].parallaxFarTint, b[j].parallaxFarTint), 0.3f, $"tint nền xa {n}");
+                    Assert.IsTrue(Dist(b[i].parallaxFarTint, b[j].parallaxFarTint) > 0.3f || b[i].tiles.gradientMap != b[j].tiles.gradientMap, $"nền xa {n}");
                     Assert.AreNotEqual(b[i].portalIdle, b[j].portalIdle, $"portal {n}");
                     Assert.AreNotEqual(b[i].boss, b[j].boss, $"boss {n}");
                     CollectionAssert.IsEmpty(b[i].enemyPrefabs.Intersect(b[j].enemyPrefabs), $"quái {n} không được trùng");
                     CollectionAssert.IsEmpty(b[i].staticHazardPrefabs.Intersect(b[j].staticHazardPrefabs), $"bẫy {n} không được trùng");
                 }
+        }
+
+        private static UnityEngine.Color[] SourcePixels(UnityEngine.Sprite sprite)
+        {
+            var tex = new UnityEngine.Texture2D(2, 2);
+            UnityEngine.ImageConversion.LoadImage(tex, File.ReadAllBytes(AssetDatabase.GetAssetPath(sprite.texture)));
+            var r = sprite.textureRect;
+            return tex.GetPixels((int)r.x, (int)r.y, (int)r.width, (int)r.height);
+        }
+
+        private static UnityEngine.Color AverageOpaque(UnityEngine.Color[] px)
+        {
+            var sum = UnityEngine.Color.black;
+            var n = 0;
+            foreach (var c in px)
+            {
+                if (c.a < 0.5f) continue;
+                sum += c;
+                n++;
+            }
+            return n == 0 ? UnityEngine.Color.black : sum / n;
+        }
+
+        /// <summary>Băng Tuyết: sau palette swap, màu trung bình của MỌI tile (đất, platform, tường) và nền không còn ưu thế kênh xanh lá, nghiêng về xanh lam.</summary>
+        [Test]
+        public void IceTiles_AfterRecolor_HaveNoGreenDominance_ButGardenDoes()
+        {
+            var biomes = AssetDatabase.LoadAssetAtPath<BiomeCatalog>(BiomeCatalog.AssetPath).biomes;
+            var garden = biomes.First(b => b.biomeId == "Garden");
+            var ice = biomes.First(b => b.biomeId == "Ice");
+            Assert.IsTrue(ice.tiles.gradientMap, "Ice phải bật gradientMap.");
+
+            var gardenTop = AverageOpaque(SourcePixels(((UnityEngine.Tilemaps.Tile)garden.tiles.groundTop).sprite));
+            Assert.Greater(gardenTop.g, gardenTop.b + 0.05f, "mặt cỏ Khu Vườn phải thiên xanh lá (đối chứng).");
+
+            var tiles = new[] { ice.tiles.groundTop, ice.tiles.groundFill, ice.tiles.platformTop, ice.tiles.wall };
+            var sprites = tiles.Select(t => ((UnityEngine.Tilemaps.Tile)t).sprite)
+                .Concat(ice.parallaxFar).Concat(ice.parallaxNear).ToArray();
+            foreach (var sprite in sprites)
+            {
+                var avg = AverageOpaque(TileRecolor.MapPixels(SourcePixels(sprite), ice.tiles));
+                Assert.LessOrEqual(avg.g, UnityEngine.Mathf.Max(avg.r, avg.b), $"{sprite.name}: kênh xanh lá không được trội ({avg}).");
+                Assert.Greater(avg.b, avg.r, $"{sprite.name}: phải nghiêng xanh lam/băng ({avg}).");
+                Assert.Greater((avg.r + avg.g + avg.b) / 3f, 0.4f, $"{sprite.name}: phải đủ sáng ({avg}).");
+            }
         }
 
         [Test]

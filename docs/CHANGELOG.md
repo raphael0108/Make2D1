@@ -101,3 +101,7 @@
 ## 2026-12-04 – Đổi luật hồi sinh + Phase 2 phiên 5b (đóng Phase 2)
 - Hồi sinh bằng quảng cáo 1 lần cho CẢ run (gồm +15s Speed Rush), không reset theo ải; đã dùng thì bảng không có nút quảng cáo. `adRevivesPerStage` → `adRevivesPerRun`; sửa GDD §7/#18/#23 + test.
 - Biome Băng Tuyết/Dung Nham đổi màu tile + trời + nền rõ hơn, menu debug `Unlock All Biomes`/`Reset Biome Progress`, test biome khác nhau. 409 EditMode + 23 PlayMode pass. Tick Phase 2, chuyển PHASE2_PLAN vào `docs/archive/`.
+
+## 2026-12-04 – Sửa lỗi test tay 5b
+- Băng Tuyết: palette swap (thang xám -> gradient xanh-trắng băng) cho tile Ground/Walls + nền parallax qua `TileRecolor` (runtime, cache), thay vì nhân màu; Dung Nham sáng hơn chút. Test màu trung bình tile Ice không ưu thế xanh lá.
+- Màn chọn buff vẽ trên cùng (SetAsLastSibling) + nền 0.96 che HUD; test boss `Boss_TouchingBody` hết chập chờn (đặt đè vào thân, thử lại 5 lần).

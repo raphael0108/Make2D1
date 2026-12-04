@@ -69,7 +69,7 @@ namespace Poinpy.Run
             grid.transform.SetParent(Root, false);
             grid.AddComponent<Grid>().cellSize = Vector3.one;
 
-            var tiles = biome.tiles;
+            var tiles = ThemedTiles(biome);
             var ground = CreateTilemap(grid.transform, "Ground", GroundLayerName, oneWay: true, tiles.tint);
             var walls = CreateTilemap(grid.transform, "Walls", WallLayerName, oneWay: false, tiles.tint);
             if (wallMaterial != null)
@@ -90,6 +90,28 @@ namespace Poinpy.Run
 
             Bake(ground);
             Bake(walls);
+        }
+
+        /// <summary>Bộ tile đã palette-swap (nếu biome bật gradientMap), cache theo biome.</summary>
+        private static TileTheme ThemedTiles(BiomeConfig biome)
+        {
+            var t = biome.tiles;
+            if (!TileRecolor.IsActive(t)) return t;
+            var id = biome.biomeId;
+            return new TileTheme
+            {
+                groundTop = TileRecolor.Tile(t.groundTop, t, id),
+                groundFill = TileRecolor.Tile(t.groundFill, t, id),
+                platformTop = TileRecolor.Tile(t.platformTop, t, id),
+                wall = TileRecolor.Tile(t.wall, t, id),
+                tint = t.tint,
+            };
+        }
+
+        private static Sprite[] Themed(BiomeConfig biome, Sprite[] sprites)
+        {
+            if (sprites == null || !TileRecolor.IsActive(biome.tiles)) return sprites;
+            return System.Array.ConvertAll(sprites, s => TileRecolor.Sprite(s, biome.tiles, biome.biomeId));
         }
 
         private static TileBase TileFor(TileTheme tiles, TileKind kind)
@@ -231,8 +253,8 @@ namespace Poinpy.Run
         private void BuildParallax(StageLayout layout, BiomeConfig biome, float offsetY)
         {
             var height = layout.TotalHeight + offsetY;
-            BuildParallaxLayer("BG_Far", biome.parallaxFar, 0.8f, -100, 2f, biome.parallaxFarTint, 6f, height);
-            BuildParallaxLayer("BG_Near", biome.parallaxNear, 0.4f, -50, 1.5f, biome.parallaxNearTint, 7f, height);
+            BuildParallaxLayer("BG_Far", Themed(biome, biome.parallaxFar), 0.8f, -100, 2f, biome.parallaxFarTint, 6f, height);
+            BuildParallaxLayer("BG_Near", Themed(biome, biome.parallaxNear), 0.4f, -50, 1.5f, biome.parallaxNearTint, 7f, height);
         }
 
         /// <summary>Lớp nền dịch theo camera × factor nên phải phủ tới (1 − factor) × chiều cao ải.</summary>

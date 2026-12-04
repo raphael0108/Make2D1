@@ -259,7 +259,7 @@ namespace Poinpy.Editor.Build
 
         private static BuffChoicePanel BuildBuffChoice(Transform parent, System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
         {
-            var overlay = UiFactory.Panel(parent, "BuffChoicePanel", new Color(0f, 0f, 0f, 0.8f), false);
+            var overlay = UiFactory.Panel(parent, "BuffChoicePanel", new Color(0f, 0f, 0f, 0.96f), false); // gần đặc: che hẳn HUD phía sau
             UiFactory.Stretch(overlay.rectTransform);
             var panel = overlay.gameObject.AddComponent<BuffChoicePanel>();
 
