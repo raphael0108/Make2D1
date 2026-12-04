@@ -84,3 +84,8 @@
 ## 2026-12-04 – Đổi thiết kế boss bất tử
 - Boss bất tử: bỏ điểm yếu/dẫm/máu/+500/hồi sức (xoá `BossHealth`, `BossWeakPoint`, event, `bossKill*`); boss treo đỉnh màn dưới HUD, rộng `bossWidthRatio`, đung đưa ngang, trên Portal ở đỉnh ải; camera đặt player thấp ở ải Boss. Skill: dậm tạo sóng quét ngang + slime con, dày dần theo độ cao.
 - Ghi vào GDD §10 #20/#45/#46 + PHASE2_PLAN 4a/4b/Q5/Q6; thêm `BossLayout` + test. 375 EditMode + 11 PlayMode pass.
+
+## 2026-12-04 – Cô lập save khi chạy test + boss bám camera + giảm độ khó boss + HUD coin
+- Lỗi coin 9,7 triệu: test PlayMode gọi `AddCoins(9_700_000)` qua `SaveSystem` ghi thẳng `persistentDataPath/save.json` (save thật); thêm `SavePaths` (chạy test → `temporaryCachePath/PoinpyTestSave`, không bao giờ đụng save thật) + `TestRunSaveGuard` (Editor Test Runner) + test; hiển thị coin rút gọn bằng `CoinFormat` (12.5K, 1.2M).
+- Boss: neo cứng theo camera, `KeepAbovePlayer` đẩy camera khi player leo nhanh (đáy boss ≥ `bossMinPlayerGap` trên đầu player, chặn ≤ nửa khung để player không rơi khỏi màn). Giảm khó: `bossWidthRatio` 0.42, `bossHudReserveRatio` 0.08, `bossPlayerScreenY` 0.3, `bossIntensityBonus` 0.25, tối đa 2 hàng sóng / 2 slime con, telegraph 1.4s, cooldown 3.5s.
+- Menu `Poinpy/Debug/Reset Save` và `Set Coins…`. PlayMode test boss không dùng `WaitForEndOfFrame` (không chạy ở batch). 396 EditMode + 13 PlayMode pass; save thật không đổi (hash trước/sau).

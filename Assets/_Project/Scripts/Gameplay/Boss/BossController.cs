@@ -191,6 +191,8 @@ namespace Poinpy.Gameplay
             if (!life.IsDead)
                 y = Mathf.Max(y, BossLayout.MinCameraYForGap(PlayerHeadY, balance.bossMinPlayerGap, cam.orthographicSize * 2f,
                     balance.bossHudReserveRatio, extents.y * 2f));
+            // Khung quá thấp (cửa sổ ngang/thiết bị lạ) thì không đẩy camera quá nửa khung kẻo player rơi khỏi màn (chết Fall).
+            y = Mathf.Max(p.y, Mathf.Min(y, life.transform.position.y + cam.orthographicSize * 0.5f));
             cameraFloorY = y;
             if (y > p.y) cam.transform.position = new Vector3(p.x, y, p.z);
         }

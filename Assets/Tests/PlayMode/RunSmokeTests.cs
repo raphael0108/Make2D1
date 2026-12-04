@@ -538,9 +538,9 @@ namespace Poinpy.Tests.PlayMode
             var minGap = float.MaxValue;
             for (var i = 0; i < 240; i++)
             {
-                var step = i % 40 == 39 ? 8f : 30f * Time.deltaTime;
+                var step = i % 40 == 39 ? 8f : 0.5f; // 30u/s ở 60fps, không phụ thuộc tốc độ frame của batch
                 life.transform.position += Vector3.up * step;
-                yield return new WaitForEndOfFrame();
+                yield return null; // LateUpdate của frame trước đã chạy (WaitForEndOfFrame không chạy trong batch)
                 var gap = boss.BottomY - (life.transform.position.y + headOffset);
                 minGap = Mathf.Min(minGap, gap);
                 Assert.GreaterOrEqual(gap, balance.bossMinPlayerGap - 0.01f,
