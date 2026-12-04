@@ -191,7 +191,7 @@ Home ─┬─ [Gacha]  ─► GachaScreen ──x1──► máy Shake→Spin �
 - Dưới: nút **x1 (500)** và **x10 (4.500)**: không đủ coin → `interactable=false` + giá đỏ (mờ).
 - Bấm → khoá nút + Back, `TryGachaPull` (save đã ghi) → `GachaPresenter` chạy chuỗi. Nút **Bỏ qua** nhảy thẳng kết quả.
 - Hiệu ứng sáng: glow sau thẻ, alpha/scale/tốc độ pulse tăng theo độ hiếm (`RarityTheme`); thẻ úp rung nhẹ trước khi lật với Epic+. **Legendary riêng:** chớp trắng toàn màn, tia sáng xoay sau thẻ, rung khung, sao vàng bay (UI image tween), chữ "HUYỀN THOẠI!".
-- Lưới x10 (2×5): ô = `GachaCardView` (Card_Back loop → Reveal) + `RarityFrame`; ô có độ hiếm cao nhất lật cuối cùng? → **không**, giữ thứ tự lượt (Q6). Mỗi ô có nhãn "MỚI" hoặc "+225".
+- Lưới x10 (2×5): ô = `GachaCardView` (Card_Back loop → Reveal) + `RarityFrame`; lật theo thứ tự lượt, riêng ô Legendary (nếu có) lật **cuối cùng** (Q6). Mỗi ô có nhãn "MỚI" hoặc "+225".
 
 ### 6.3 Shop
 Lưới 2 cột × 4 hàng (8 skin, cuộn dọc nếu thiếu chỗ), mỗi `SkinCardView`: `RarityFrame`, pose, tên, độ hiếm, giá (icon xu) / "Đã sở hữu" (thẻ mờ nhẹ, nút ẩn) / giá đỏ khi thiếu. Mua → Confirm → `TryBuySkin` → Toast "Đã mua!" + nút "Trang bị ngay".
@@ -275,21 +275,21 @@ Mỗi phiên: kết thúc bằng chạy EditMode + PlayMode (CLAUDE.md), tick RO
 - Test tay (đóng phase): coin 10.000 → x10 → lưới lật đúng thứ tự, nhãn MỚI/+225 đúng, tổng khớp chênh lệch coin; skin mới xuất hiện sở hữu trong Tủ đồ; trang bị → bệ Hub + vào trận đúng skin + buff (Golden_King: 3 lượt, khiên; Rare: coin cuối run +5%); tắt app giữa animation → mở lại kết quả vẫn được lưu đúng một lần.
 
 ---
-## 9. Câu hỏi cần chốt (mặc định in đậm – dùng nếu không trả lời)
+## 9. Câu hỏi đã chốt (2026-12-04 – ghi vào GDD_v2 §10 #49–#60)
 
-| # | Câu hỏi | Mặc định |
-|---|---|---|
-| Q1 | Pity 50 + 1% làm tỷ lệ Legendary thực tế ≈ **2.53%** (~60% Legendary từ pity). Giữ không? Bảng tỷ lệ ghi gì? | **Giữ**; bảng ghi 70/20/9/1 gốc + "Bảo đảm Huyền thoại ở lượt 50" |
-| Q2 | Thẻ `Cards/`, frame cuối `Reveal/`, nút `Kit/Draw_*` có **chữ vẽ sẵn** (trái quy tắc TMP). Dùng thế nào? | **Shop/Tủ đồ/lưới dùng `Large_Poses` + khung `RarityFrame` + TMP**; Reveal vẫn chạy 10 frame nhưng đè **tấm tên TMP** che dải chữ đáy; không dùng `Cards/` và nút `Kit` (chờ art sạch chữ) |
-| Q3 | Trong một độ hiếm có ≥ 2 skin, chọn thế nào? | **Đều nhau** (không ưu tiên skin chưa có) |
-| Q4 | Khiên vỡ: quái chạm vào có chết không? Player nảy lên? Bất tử bao lâu? | **Quái không chết, player nảy 6, bất tử 1s**; khiên không chặn rơi vực/hết giờ; thứ tự khiên → mạng dự phòng → hồi sinh quảng cáo |
-| Q5 | Bottom bar: Bảng xếp hạng và Thành tựu là 2 nút riêng hay gộp? | **Gộp 1 ô "Xếp hạng"** (5 ô đối xứng quanh Play), Toast "Sắp ra mắt" |
-| Q6 | Lưới x10: lật theo thứ tự lượt hay để thẻ hiếm nhất cuối? | **Theo thứ tự lượt**; có nút "Lật hết" |
-| Q7 | Art khiên: dùng `ITM_R2_C7` (blue badge) làm icon + vòng tròn sinh bằng code làm bong bóng? | **Có**, thay ở Phase 7 |
-| Q8 | Mua/quay ra skin mới có tự trang bị không? | **Không**; hiện nút "Trang bị ngay" |
-| Q9 | Tên skin có dịch tiếng Việt không? | **Giữ tên tiếng Anh** cả vi/en (Classic Cat, Golden King…); độ hiếm dịch: Thường / Hiếm / Sử thi / Huyền thoại |
-| Q10 | ROADMAP ghi "UI kit nút 3 trạng thái (Sprite Swap), popup 9-slice" – bạn bảo giữ style hiện tại. Làm ở Phase 3 hay dời? | **Dời sang phase làm đẹp** (Phase 7): Phase 3 chỉ có nút 3 trạng thái bằng ColorTint + popup animation; sửa dòng ROADMAP tương ứng |
-| Q11 | Khi không đủ xu ở Shop: nút mờ không bấm được, hay bấm được để báo thiếu? | **Mờ + giá đỏ nhưng vẫn bấm được → Toast "Thiếu N xu"** (Gacha: x1/x10 mờ và **không** bấm được, theo yêu cầu) |
-| Q12 | Màu khung độ hiếm | **Xám / Xanh dương / Tím / Vàng** (`RarityTheme`, chỉnh trong asset) |
+| # | Quyết định |
+|---|---|
+| Q1 | **Giữ** pity 50 + 1%. Bảng tỷ lệ ghi: "**Legendary 1% – Bảo đảm ở lượt 50**" (70/20/9/1) |
+| Q2 | Như mặc định: `Large_Poses` + `RarityFrame` + TMP; Reveal đè tấm tên TMP; không dùng `Cards/`, `Kit/` |
+| Q3 | Đều nhau |
+| Q4 | Quái không chết, nảy 6, bất tử 1s. **Bổ sung:** khiên chỉ chặn chết do trúng đòn (quái, bẫy, skill boss); **KHÔNG** cứu khi rơi vực (`Fall`) hay hết giờ (`TimeUp`). Thứ tự khiên → mạng dự phòng → hồi sinh QC |
+| Q5 | Gộp 1 ô "Xếp hạng" |
+| Q6 | Lật theo thứ tự lượt, **nhưng nếu có Legendary thì Legendary lật cuối cùng**; có "Lật hết" |
+| Q7 | Có (`ITM_R2_C7` + bong bóng bằng code) |
+| Q8 | Không tự trang bị; **màn kết quả có nút "Trang bị ngay"** cho skin mới |
+| Q9 | Tên qua `strings.csv`: vi = Mèo Cổ Điển, Mèo Anh Đào, Mèo Thiên Hà, Vua Vàng, Gấu Trúc, Khủng Long, Mèo Quỷ, Mèo Thiên Thần; en = tên gốc |
+| Q10 | Dời sang Phase 7 |
+| Q11 | Shop mờ + bấm được → Toast; Gacha mờ + không bấm được |
+| Q12 | Xám / Xanh dương / Tím / Vàng |
 
 Lưu ý thêm (không cần trả lời ngay): giá Gacha/Shop so với tốc độ kiếm coin để Phase 8 cân bằng; Portraits chỉ có 4/8 skin nên không dùng ở Phase 3; Huy hiệu chỉ hiển thị số (#7).

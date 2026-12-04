@@ -147,6 +147,22 @@ P2: Bảng xếp hạng, Thành tựu, hạt ở sảnh, vật trang trí.
 | 47 | Art bẫy (Q8) | Dùng prop có sẵn, **UNSURE – người dùng xem lại**: Khu Vườn `ENV_Environment_Prop_13` (bụi gai), Băng Tuyết `ENV_Environment_Prop_09` (băng nhọn), Dung Nham `ENV_Environment_Prop_22..24` (lửa) / `ENV_Platforms_Prop_01` (khối dung nham). Chướng ngại di động = sprite bẫy của biome gắn trên khối trôi. Gán role trong `sprite_roles.csv` ở Phiên 3. |
 | 48 | Mặc định Phase 2 còn lại (Q7, Q9–Q13) | Quái: Vườn = Slime, Snail · Băng = Bat, Ghost · Dung Nham = Mushroom, Cactus. Biome run sau chọn **lúc bấm Play**, hiện tên biome ở màn fade đầu ải 1, không ép biome mới mở. HUD điểm = **tổng run**; sang ải: combo reset, lượt hồi đầy. "Chơi lại" giữa run = chốt coin thua (#22) rồi chơi lại **cả run, cùng biome, seed mới**. Seed run ngẫu nhiên (seed cố định chỉ để debug). Các số "khởi đầu – Claude đặt" của Phase 2 dùng tạm, chỉnh sau test tay. |
 
+### Đã chốt 2026-12-04 (Phase 3 – trả lời `docs/PHASE3_PLAN.md` §9)
+| # | Chủ đề | Quyết định |
+|---|---|---|
+| 49 | Pity & bảng tỷ lệ (Q1) | Giữ pity 50 + 1% gốc (Legendary thực tế ≈ 2.53%). Bảng tỷ lệ hiển thị: Common 70% · Rare 20% · Epic 9% · **"Legendary 1% – Bảo đảm ở lượt 50"**. |
+| 50 | Art có chữ vẽ sẵn (Q2) | Shop/Tủ đồ/lưới dùng `Large_Poses` + `RarityFrame` + TMP. Reveal chạy 10 frame, đè tấm tên TMP che dải chữ đáy. Không dùng `Cards/` và nút `Kit/Draw_*`. |
+| 51 | Chọn skin trong độ hiếm (Q3) | Đều nhau, không ưu tiên skin chưa có. |
+| 52 | Khiên vỡ (Q4, bổ sung #10) | Quái không chết, player nảy (`shieldBreakBounceVelocity` 6) + bất tử 1s (`shieldBreakInvulnerableSeconds`). **Khiên chỉ chặn chết do trúng đòn (quái, bẫy, skill/đạn boss); KHÔNG cứu khi rơi vực (`Fall`) hay hết giờ (`TimeUp`).** Thứ tự: khiên → mạng dự phòng (#11) → bảng hồi sinh quảng cáo. |
+| 53 | Bottom bar Hub (Q5) | Gộp "Xếp hạng & Thành tựu" thành 1 ô; 5 ô đối xứng quanh Play; Toast "Sắp ra mắt". |
+| 54 | Thứ tự lật lưới x10 (Q6) | Lật theo thứ tự lượt; nếu có Legendary thì **Legendary lật cuối cùng**. Có nút "Lật hết". |
+| 55 | Art khiên (Q7) | Icon `ITM_R2_C7` + bong bóng sinh bằng code; thay art ở Phase 7. |
+| 56 | Tự trang bị (Q8) | Mua/quay ra skin mới **không** tự trang bị; màn kết quả (Shop/Gacha) có nút **"Trang bị ngay"** cho skin mới. |
+| 57 | Tên skin (Q9) | Qua `strings.csv`: vi = tên Việt (Mèo Cổ Điển, Mèo Anh Đào, Mèo Thiên Hà, Vua Vàng, Gấu Trúc, Khủng Long, Mèo Quỷ, Mèo Thiên Thần); en = tên gốc. Độ hiếm: Thường / Hiếm / Sử thi / Huyền thoại. |
+| 58 | UI kit (Q10) | Nút 3 trạng thái Sprite Swap + popup 9-slice dời sang Phase 7; Phase 3 dùng ColorTint + `PopupAnimator`. |
+| 59 | Thiếu xu (Q11) | Shop: thẻ mờ + giá đỏ nhưng vẫn bấm được → Toast "Thiếu N xu". Gacha: x1/x10 mờ và không bấm được. |
+| 60 | Màu khung độ hiếm (Q12) | Xám / Xanh dương / Tím / Vàng, chỉnh trong `RarityTheme`. |
+
 ## 11. Đặc tả `GameBalance` (ScriptableObject)
 Một asset duy nhất `Assets/_Project/Data/GameBalance.asset`. Code không được hard-code các số dưới đây. "Khởi đầu" = giá trị ban đầu, chỉnh tự do.
 
