@@ -244,6 +244,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   balance: {fileID: 11400000, guid: a96a7188e91dbf141bf3b88a2a0cb8f7, type: 2}
+  skinCatalog: {fileID: 11400000, guid: a372d0cc01cd7a14db0680c089a02d5b, type: 2}
   firstScene: 1
 --- !u!4 &1264648616
 Transform:

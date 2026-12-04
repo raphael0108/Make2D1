@@ -106,12 +106,33 @@ namespace Poinpy.Core
             Commit();
         }
 
+        /// <summary>
+        /// Giao dịch nguyên tử: <paramref name="change"/> chạy trên BẢN SAO sâu của <see cref="Data"/>.
+        /// Trả true → thay <see cref="Data"/> bằng bản sao + một lần Commit; trả false (hoặc ném lỗi) → bỏ, Data không đổi.
+        /// </summary>
+        public bool Transact(Func<SaveData, bool> change)
+        {
+            var copy = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(Data));
+            bool ok;
+            try { ok = change(copy); }
+            catch (Exception e)
+            {
+                Debug.LogError($"[SaveSystem] Giao dịch lỗi, đã huỷ: {e}");
+                return false;
+            }
+            if (!ok) return false;
+            Data = copy;
+            Commit();
+            return true;
+        }
+
         /// <summary>Gọi sau khi sửa trực tiếp <see cref="Data"/>.</summary>
         public void Commit()
         {
             try
             {
-                store.Save(Data);            }
+                store.Save(Data);
+            }
             catch (Exception e)
             {
                 Debug.LogError($"[SaveSystem] Ghi save thất bại: {e}");

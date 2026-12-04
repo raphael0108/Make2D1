@@ -62,6 +62,15 @@ namespace Poinpy.Editor.Build
             return SpriteRoles.RequireStrip($"Player/{skinId}/{Path.GetFileName(files[0])}")[0];
         }
 
+        /// <summary>Mọi frame Idle của skin (theo thứ tự frame).</summary>
+        public static Sprite[] IdleFrames(string skinId)
+        {
+            var dir = $"{ArtPaths.StripsRoot}/Player/{skinId}";
+            var files = Directory.Exists(dir) ? Directory.GetFiles(dir, $"PLR_{skinId}_Idle_Strip_*.png") : Array.Empty<string>();
+            if (files.Length == 0) throw new InvalidOperationException($"Không thấy dải Idle của skin {skinId} trong {dir}.");
+            return SpriteRoles.RequireStrip($"Player/{skinId}/{Path.GetFileName(files[0])}");
+        }
+
         /// <summary>
         /// Hình collider player (units, gốc = chân/pivot): vùng pixel đặc của frame Idle 0 skin gốc.
         /// Đáy = đáy pixel đặc, tâm = giữa thân.

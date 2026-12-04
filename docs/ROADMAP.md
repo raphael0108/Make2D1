@@ -44,13 +44,13 @@ Tick `[x]` khi xong. Ghi chú ngắn vào `docs/CHANGELOG.md`.
 
 ## Phase 3 – Meta: Skin, Gacha, Shop, Tủ đồ, Sảnh đầy đủ
 **Xong khi:** quay Gacha, mua Shop, trang bị skin và thấy skin + buff ở bệ sảnh và trong trận.
-Kế hoạch chi tiết + chia phiên 1a–4b: `docs/PHASE3_PLAN.md` (câu hỏi Q1–Q12 chờ chốt).
-- [ ] `SkinDefinition` SO cho 8 skin (độ hiếm, sprite card, override controller, buff).
+Kế hoạch chi tiết + chia phiên 1a–4b: `docs/PHASE3_PLAN.md` (Q1–Q12 đã chốt: GDD_v2 §10 #49–#60).
+- [x] `SkinDefinition` SO cho 8 skin + `SkinCatalog` + `RarityTheme` (độ hiếm, pose/reveal/idle, override controller; buff tra từ `GameBalance`) – Phiên 1a.
 - [ ] `GachaService`: tỷ lệ 70/20/9/1, pity 50, hoàn 50% khi trùng, x1/x10; RNG inject được để test. Test: phân bố 100k lượt, pity, hoàn tiền.
 - [ ] UI Gacha: máy (Idle/Shake/Spin), lật thẻ 1 lượt, lưới 10, thanh pity, bảng tỷ lệ, hiệu ứng sáng theo độ hiếm.
 - [ ] Shop (giá theo độ hiếm, đã sở hữu, thiếu coin), Tủ đồ (preview, nhãn đang mặc, Trang bị, hiển thị buff).
 - [ ] Áp buff skin vào gameplay: lực phóng, số lần phóng, khiên, % coin.
-- [ ] Hub hoàn chỉnh: bệ Poinpy, khung buff, bottom bar đủ nút, UI kit nút 3 trạng thái (Sprite Swap), popup 9-slice, animation popup.
+- [ ] Hub hoàn chỉnh: bệ Poinpy, khung buff, bottom bar đủ nút, nút 3 trạng thái bằng ColorTint, animation popup. (UI kit Sprite Swap + popup 9-slice dời sang Phase 7 – GDD §10 #58.)
 
 ## Phase 4 – FTUE / Tutorial
 **Xong khi:** cài mới → vào Intro Stage 9 bước → hoàn thành lưu `FTUE_Completed` → lần sau vào thẳng Hub; Tutorial Hub mở lại từng bài.
@@ -78,6 +78,7 @@ Kế hoạch chi tiết + chia phiên 1a–4b: `docs/PHASE3_PLAN.md` (câu hỏi
 - [ ] Cài đặt (âm lượng, ngôn ngữ vi/en, chất lượng); AudioManager + SFX.
 - [ ] Bảng xếp hạng (cục bộ) & Thành tựu + popup nhận thưởng.
 - [ ] AdMob Rewarded thật thay FakeRewardedAd (người dùng tự import plugin + ID).
+- [ ] UI kit nút 3 trạng thái (Sprite Swap) + popup 9-slice (dời từ Phase 3, #58).
 - [ ] Hạt ở sảnh theo độ hiếm, Rope Trail theo skin, props trang trí.
 - [ ] Làm sạch viền pixel lẻ của frame boss Bat_King, Lava_Golem (art tự động bị lem).
 

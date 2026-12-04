@@ -293,3 +293,9 @@ Mỗi phiên: kết thúc bằng chạy EditMode + PlayMode (CLAUDE.md), tick RO
 | Q12 | Xám / Xanh dương / Tím / Vàng |
 
 Lưu ý thêm (không cần trả lời ngay): giá Gacha/Shop so với tốc độ kiếm coin để Phase 8 cân bằng; Portraits chỉ có 4/8 skin nên không dùng ở Phase 3; Huy hiệu chỉ hiển thị số (#7).
+
+---
+## Tiến độ
+- [x] **Phiên 1a** (2026-12-04): `IRandom`, Skin{Definition,Catalog,Loadout,Inventory,BuffLine}, `RarityTheme`/`RarityStyle`, `SaveSystem.Transact`, `Bootstrap`/`GameContext` giữ catalog, `SkinDataBuilder` (menu `Poinpy/Build/Skin Data`), strings.csv. 439 EditMode + 23 PlayMode pass.
+  - Ghi chú: sanitize skin chạy ở `Bootstrap.Awake` (cần catalog) chứ không ở `SaveMigrator`; `PlayerLauncher`/`RunState` chưa đổi (Phiên 2a).
+- [ ] Phiên 1b – Gacha + Shop (logic)

@@ -108,3 +108,7 @@
 
 ## 2026-12-04 – Phase 3 (lập kế hoạch, chưa code)
 - Ghi nhận Phase 2 hoàn thành trong ROADMAP. Thêm `docs/PHASE3_PLAN.md`: kiến trúc Meta (SkinDefinition/SkinCatalog, GachaService có IRandom, ShopService, SkinLoadout, khiên Legendary), luồng Hub/Gacha/Shop/Tủ đồ, danh sách file, chia 8 phiên 1a–4b, 12 câu hỏi chờ chốt (Q1: pity 50 làm tỷ lệ Legendary thực ≈ 2.53%; Q2: art Card/Reveal/Kit có chữ vẽ sẵn).
+
+## 2026-12-04 – Phase 3 Phiên 1a (dữ liệu skin + save)
+- Chốt Q1–Q12 vào GDD_v2 §10 #49–#60. Thêm `IRandom`, `SkinDefinition`/`SkinCatalog`/`SkinLoadout`/`SkinInventory`, `RarityTheme`, `SaveSystem.Transact` (giao dịch trên bản sao), menu `Poinpy/Build/Skin Data` (8 skin + catalog + theme, gán catalog vào Boot/Game), key strings.csv vi/en.
+- 4 bộ test mới (Loadout, Inventory, Transact, SkinDataAsset). 439 EditMode + 23 PlayMode pass.

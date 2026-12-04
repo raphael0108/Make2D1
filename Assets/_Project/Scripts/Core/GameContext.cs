@@ -1,3 +1,4 @@
+using Poinpy.Meta;
 using UnityEngine;
 
 namespace Poinpy.Core
@@ -10,6 +11,7 @@ namespace Poinpy.Core
     public class GameContext : MonoBehaviour
     {
         [SerializeField] private GameBalance balance;
+        [SerializeField] private SkinCatalog skinCatalog;
 
         private static GameContext instance;
 
@@ -19,6 +21,16 @@ namespace Poinpy.Core
             {
                 if (Bootstrap.Balance != null) return Bootstrap.Balance;
                 return instance != null ? instance.balance : null;
+            }
+        }
+
+        /// <summary>Ưu tiên bản của Bootstrap; Play thẳng scene thì dùng bản gán ở đây.</summary>
+        public static SkinCatalog SkinCatalog
+        {
+            get
+            {
+                if (Bootstrap.SkinCatalog != null) return Bootstrap.SkinCatalog;
+                return instance != null ? instance.skinCatalog : null;
             }
         }
 

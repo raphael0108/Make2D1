@@ -1,3 +1,4 @@
+using Poinpy.Meta;
 using UnityEngine;
 
 namespace Poinpy.Core
@@ -9,10 +10,12 @@ namespace Poinpy.Core
     public class Bootstrap : MonoBehaviour
     {
         [SerializeField] private GameBalance balance;
+        [SerializeField] private SkinCatalog skinCatalog;
         [SerializeField] private SceneId firstScene = SceneId.Hub;
 
         public static Bootstrap Instance { get; private set; }
         public static GameBalance Balance => Instance != null ? Instance.balance : null;
+        public static SkinCatalog SkinCatalog => Instance != null ? Instance.skinCatalog : null;
 
         private void Awake()
         {
@@ -29,6 +32,8 @@ namespace Poinpy.Core
             DontDestroyOnLoad(gameObject);
 
             var save = SaveSystem.Create(gameObject, balance != null ? balance.defaultSkinId : SaveData.DefaultSkinId);
+            if (skinCatalog != null && balance != null && SkinInventory.Sanitize(save.Data, skinCatalog, balance.defaultSkinId))
+                save.Commit();
             Localization.SetLanguage(save.Data.settings.language);
         }
 

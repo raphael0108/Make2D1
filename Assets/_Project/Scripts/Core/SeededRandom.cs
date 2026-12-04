@@ -8,7 +8,7 @@ namespace Poinpy.Core
     /// (không dùng <c>UnityEngine.Random</c> / <c>System.Random</c>). Dùng cho sinh màn, chọn buff, chọn biome;
     /// Co-op Photon (Phase 6) đồng bộ chỉ cần seed.
     /// </summary>
-    public sealed class SeededRandom
+    public sealed class SeededRandom : IRandom
     {
         private const ulong Multiplier = 6364136223846793005UL;
         private const ulong Stream = 1442695040888963407UL;

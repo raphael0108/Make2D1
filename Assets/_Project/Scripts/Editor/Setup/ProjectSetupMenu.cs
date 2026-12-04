@@ -58,6 +58,8 @@ namespace Poinpy.Editor.Setup
             var bootstrap = new GameObject("Bootstrap").AddComponent<Bootstrap>();
             var so = new SerializedObject(bootstrap);
             so.FindProperty("balance").objectReferenceValue = balance;
+            var skinCatalog = AssetDatabase.LoadAssetAtPath<Poinpy.Meta.SkinCatalog>(Poinpy.Meta.SkinCatalog.AssetPath);
+            if (skinCatalog != null) so.FindProperty("skinCatalog").objectReferenceValue = skinCatalog;
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorSceneManager.SaveScene(boot, SceneLoader.GetScenePath(SceneId.Boot));
 

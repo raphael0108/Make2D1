@@ -69,7 +69,10 @@ namespace Poinpy.Editor.Build
             pool = AssetDatabase.LoadAssetAtPath<ChunkPool>(ChunkPool.AssetPath);
 
             var contextGo = new GameObject("GameContext");
-            EditorSerialized.Set(contextGo.AddComponent<GameContext>(), "balance", balance);
+            var gameContext = contextGo.AddComponent<GameContext>();
+            EditorSerialized.Set(gameContext, "balance", balance);
+            var skinCatalog = AssetDatabase.LoadAssetAtPath<Poinpy.Meta.SkinCatalog>(Poinpy.Meta.SkinCatalog.AssetPath);
+            if (skinCatalog != null) EditorSerialized.Set(gameContext, "skinCatalog", skinCatalog);
 
             var cam = ProjectSetupMenu.CreateCamera(SkyColor, CameraFraming.OrthoSize(balance.levelWidth, balance.cameraWidthMargin, 1080f / 1920f));
             cam.gameObject.AddComponent<CinemachineBrain>();
