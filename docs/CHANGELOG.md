@@ -76,3 +76,7 @@
 
 ## 2026-12-04 – Phase 2, phiên 4a (khởi động)
 - Chỉ khảo sát + ghi thiết kế chi tiết vào PHASE2_PLAN (chưa có code boss); dừng vì ngữ cảnh.
+
+## 2026-12-04 – Phase 2, phiên 4a (King_Slime)
+- `BossHealth`/`BossBrain` (thuần, có EditMode test), `BossController` (neo mép trên camera, đổi bên mỗi chu kỳ), skill `JumpSlamShockwave` (dải cảnh báo khoá theo độ cao player, rồi `BossShockwave`) và `SpawnMinions` (trần 4 slime); Telegraph ≥ `telegraphSeconds`, Recover phát sáng 2s, `BossWeakPoint` ở đầu; `PlayerStomp` xử lý boss (3 lần dẫm = hạ, +500×combo qua `BossDefeated`). Thêm `BossBalance.attackSeconds` (Editor script `RunDataBuilder.MigrateBossBalance` ghi vào `GameBalance.asset`), `BossDefinition.minionPrefab`, prefab `Boss_King_Slime`, `portalBoss` cho ải Boss.
+- Bat_King/Lava_Golem chưa có prefab → ải Boss chạy như Hybrid + `LogWarning` (4b). 377 EditMode + 12 PlayMode pass.

@@ -392,6 +392,9 @@ namespace Poinpy.Tests.PlayMode
             var director = Object.FindObjectOfType<RunDirector>();
             yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
             var life = Object.FindObjectOfType<PlayerLife>();
+            // Đóng băng camera: boss neo theo camera, nếu camera đi lên theo player thả trên đầu boss thì boss chạy mất.
+            var brain = Camera.main.GetComponent("CinemachineBrain") as Behaviour;
+            if (brain != null) brain.enabled = false;
             var boss = SpawnKingSlime(director, life);
             yield return null;
             onReady(director, life, boss);
