@@ -318,6 +318,9 @@ Mỗi phiên: compile 0 lỗi + toàn bộ EditMode test pass (batchmode theo CL
 **Xong khi:** Bat_King, Lava_Golem chạy được bằng cùng controller (thử qua Preview / debug biome); đủ 4 kiểu skill.
 **Test tay:** (1) mỗi skill có telegraph ≥1s, né được; (2) boss không che Portal/HUD, không kẹt ngoài khung khi xoay màn hình; (3) boss to ~55% bề ngang, không chạm tường; (4) không bao giờ với tới thân boss.
 
+#### Tiến độ phiên 4b (2026-12-04) – XONG code, chờ test tay (402 EditMode + 17 PlayMode pass)
+Bat_King/Lava_Golem dùng chung `BossController` (+ partial `Strikes`), skill theo GDD #46, telegraph 1.4s, ≥2 làn trống mỗi đợt, số làn tăng nhẹ theo `bossIntensityBonus`. Số riêng: Bat_King projectileCount 3 / speed 5; Lava_Golem projectileCount 3 (thiên thạch) / speed 8 / columnCount 2. Art đạn/thiên thạch/cột lửa tạm là khối màu (Phase 7). Chưa kiểm tay: độ khó tương đương King_Slime, Lava_Golem cao hơn có làm đẩy Portal quá xa không.
+
 ### Phiên 5a – Buff roguelike
 - `BuffChoicePanel` + `BuffCard` sau ải 1–3, `RunBuffApplier`, `FruitMagnet`, mạng dự phòng trong `GameFlowController` (#11).
 

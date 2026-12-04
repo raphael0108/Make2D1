@@ -155,13 +155,10 @@ namespace Poinpy.Editor.Build
         private static BossDefinition Boss(string id, string nameKey, params BossSkillKind[] skills)
         {
             var asset = LoadOrCreate<BossDefinition>($"{BossesDir}/Boss_{id}.asset", out var created);
-            // Prefab boss (Phiên 4a: chỉ King_Slime): gán khi còn trống, không đè lựa chọn tay.
-            if (id == "King_Slime")
-            {
-                if (asset.prefab == null) asset.prefab = AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.KingSlimePrefab);
-                if (asset.minionPrefab == null) asset.minionPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.SlimePrefab);
-                EditorUtility.SetDirty(asset);
-            }
+            // Prefab boss: gán khi còn trống, không đè lựa chọn tay. Slime con chỉ cho King_Slime.
+            if (asset.prefab == null) asset.prefab = AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.BossPrefab(id));
+            if (id == "King_Slime" && asset.minionPrefab == null) asset.minionPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.SlimePrefab);
+            EditorUtility.SetDirty(asset);
             if (!created) return asset;
             asset.bossId = id;
             asset.nameKey = nameKey;

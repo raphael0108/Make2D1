@@ -46,12 +46,7 @@ namespace Poinpy.Gameplay
                 return;
             }
             if (life == null || life.IsDead || playerCollider == null) return;
-            var box = new Bounds(p, new Vector3(width, height, 1f));
-            var pb = playerCollider.bounds;
-            // Bounds.Intersects tính cả trục z: ép z trùng nhau.
-            pb.center = new Vector3(pb.center.x, pb.center.y, p.z);
-            pb.size = new Vector3(pb.size.x, pb.size.y, 1f);
-            if (box.Intersects(pb)) life.Die(DeathCause.BossProjectile);
+            if (BossStrike.TouchesPlayer(playerCollider, p, new Vector2(width, height))) life.Die(DeathCause.BossProjectile);
         }
     }
 }

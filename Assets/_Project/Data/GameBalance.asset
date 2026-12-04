@@ -89,6 +89,10 @@ MonoBehaviour:
   bossMaxMinions: 2
   bossMinPlayerGap: 6
   bossWallMargin: 0.5
+  bossLaneWidth: 1.6
+  bossMaxProjectiles: 4
+  bossMaxColumns: 3
+  bossDiveSpeed: 14
   reviveCountdownSeconds: 5
   reviveInvulnerableSeconds: 2
   adRevivesPerStage: 1
@@ -199,8 +203,8 @@ MonoBehaviour:
     skillCooldownSeconds: 3.5
     attackSeconds: 1
     projectileSpeed: 5
-    projectileCount: 5
-    columnCount: 3
+    projectileCount: 3
+    columnCount: 1
     minionCount: 2
     shockwaveSpeed: 6
     shockwaveCount: 1
@@ -208,9 +212,9 @@ MonoBehaviour:
     telegraphSeconds: 1.4
     skillCooldownSeconds: 3.5
     attackSeconds: 1
-    projectileSpeed: 5
-    projectileCount: 5
-    columnCount: 3
+    projectileSpeed: 8
+    projectileCount: 3
+    columnCount: 2
     minionCount: 2
     shockwaveSpeed: 6
     shockwaveCount: 1

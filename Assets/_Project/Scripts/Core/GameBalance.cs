@@ -144,6 +144,14 @@ namespace Poinpy.Core
         public float bossMinPlayerGap = 6f;
         [Tooltip("Khi đung đưa, mép boss cách mép trong tường ít nhất N units.")]
         public float bossWallMargin = 0.5f;
+        [Tooltip("Bề rộng một làn dọc của skill Bat_King/Lava_Golem (u); lòng màn chia thành các làn này, luôn chừa ≥ 2 làn trống.")]
+        public float bossLaneWidth = 1.6f;
+        [Tooltip("Trần số làn đạn mưa / thiên thạch mỗi đợt (kể cả khi đã cộng bossIntensityBonus).")]
+        public int bossMaxProjectiles = 4;
+        [Tooltip("Trần số cột lửa mỗi đợt.")]
+        public int bossMaxColumns = 3;
+        [Tooltip("Tốc độ cú lao xuống của Bat_King (u/s).")]
+        public float bossDiveSpeed = 14f;
 
         [Header("Hồi sinh (§7, #10, #23)")]
         public float reviveCountdownSeconds = 5f;

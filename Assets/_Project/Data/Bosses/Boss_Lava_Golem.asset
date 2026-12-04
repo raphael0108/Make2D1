@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bossId: Lava_Golem
   nameKey: boss.lava_golem
-  prefab: {fileID: 0}
+  prefab: {fileID: 2514785689277138896, guid: deea41c7452f7d0499f974346ed2fc92, type: 3}
+  minionPrefab: {fileID: 0}
   skills: 0400000005000000

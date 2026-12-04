@@ -23,7 +23,6 @@ namespace Poinpy.Tests.PlayMode
         private readonly List<string> errors = new List<string>();
         private string realSavePath;
         private byte[] realSaveSnapshot;
-        private System.DateTime realSaveWriteTime;
 
         /// <summary>
         /// Test KHÔNG sao lưu/khôi phục save thật nữa (cách cũ để lọt coin test vào save thật): SaveSystem tự dùng thư mục
@@ -34,7 +33,6 @@ namespace Poinpy.Tests.PlayMode
         {
             realSavePath = Path.Combine(SavePaths.RealDirectory, SaveStore.FileName);
             realSaveSnapshot = File.Exists(realSavePath) ? File.ReadAllBytes(realSavePath) : null;
-            realSaveWriteTime = File.Exists(realSavePath) ? File.GetLastWriteTimeUtc(realSavePath) : default;
         }
 
         [OneTimeTearDown]
@@ -45,7 +43,7 @@ namespace Poinpy.Tests.PlayMode
             var exists = File.Exists(realSavePath);
             Assert.AreEqual(realSaveSnapshot != null, exists, $"Test đã tạo/xoá save thật {realSavePath}.");
             if (!exists) return;
-            Assert.AreEqual(realSaveWriteTime, File.GetLastWriteTimeUtc(realSavePath), $"Test đã ghi vào save thật {realSavePath}.");
+            // Không so mtime: editor (thoát Play Mode, mất focus…) có thể ghi lại đúng nội dung cũ; ý định là dữ liệu không đổi.
             CollectionAssert.AreEqual(realSaveSnapshot, File.ReadAllBytes(realSavePath), $"Nội dung save thật bị đổi: {realSavePath}.");
         }
 
@@ -412,18 +410,26 @@ namespace Poinpy.Tests.PlayMode
 
         // ---------- Boss bất tử (Phiên 4a, thiết kế lại) ----------
 
-        private BossController SpawnKingSlime(RunDirector director, PlayerLife life)
+        /// <summary>Dựng boss thật; <paramref name="onlySkill"/> != null → bản sao BossDefinition chỉ có đúng skill đó (test từng skill).</summary>
+        private BossController SpawnBoss(PlayerLife life, string bossId, BossSkillKind? onlySkill)
         {
-            var def = UnityEditor.AssetDatabase.LoadAssetAtPath<BossDefinition>("Assets/_Project/Data/Bosses/Boss_King_Slime.asset");
-            Assert.IsNotNull(def, "Thiếu Boss_King_Slime.asset – chạy Poinpy/Build/Run Data.");
+            var def = UnityEditor.AssetDatabase.LoadAssetAtPath<BossDefinition>($"Assets/_Project/Data/Bosses/Boss_{bossId}.asset");
+            Assert.IsNotNull(def, $"Thiếu Boss_{bossId}.asset – chạy Poinpy/Build/Run Data.");
             Assert.IsNotNull(def.prefab, "BossDefinition chưa có prefab – chạy Gameplay Prefabs rồi Run Data.");
+            if (onlySkill.HasValue)
+            {
+                var clone = Object.Instantiate(def);
+                clone.skills = new[] { onlySkill.Value };
+                def = clone;
+            }
             var go = Object.Instantiate(def.prefab, life.transform.position, Quaternion.identity);
             var boss = go.GetComponent<BossController>();
-            boss.Initialize(def, Bootstrap.Balance.GetBoss("King_Slime"), Bootstrap.Balance, life, Camera.main, life.transform.position.y, 150f);
+            boss.Initialize(def, Bootstrap.Balance.GetBoss(bossId), Bootstrap.Balance, life, Camera.main, life.transform.position.y, 150f);
             return boss;
         }
 
-        private IEnumerator StartBossScene(System.Action<RunDirector, PlayerLife, BossController> onReady)
+        private IEnumerator StartBossScene(System.Action<RunDirector, PlayerLife, BossController> onReady,
+            string bossId = "King_Slime", BossSkillKind? onlySkill = null)
         {
             yield return EnterGameFromHub();
             var director = Object.FindObjectOfType<RunDirector>();
@@ -435,10 +441,39 @@ namespace Poinpy.Tests.PlayMode
             // Khung hình test batch có thể nằm ngang (ortho rất nhỏ): ép về tỉ lệ dọc 9:16 như máy thật.
             Camera.main.orthographicSize = Poinpy.Gameplay.CameraFraming.OrthoSize(
                 Bootstrap.Balance.levelWidth, Bootstrap.Balance.cameraWidthMargin, 1080f / 1920f);
-            var boss = SpawnKingSlime(director, life);
+            var boss = SpawnBoss(life, bossId, onlySkill);
             yield return null;
             onReady(director, life, boss);
         }
+
+        private IEnumerator SkillSpawnsStrikesThatKill(string bossId, BossSkillKind skill)
+        {
+            RunDirector director = null; PlayerLife life = null; BossController boss = null;
+            yield return StartBossScene((d, l, b) => { director = d; life = l; boss = b; }, bossId, skill);
+
+            float telegraphAt = -1f, attackAt = -1f;
+            boss.Brain.PhaseChanged += (phase, kind) =>
+            {
+                if (phase == BossPhase.Telegraph && telegraphAt < 0f) telegraphAt = Time.time;
+                if (phase == BossPhase.Attack && attackAt < 0f) attackAt = Time.time;
+            };
+            BossStrike strike = null;
+            yield return WaitUntil(() => (strike = Object.FindObjectOfType<BossStrike>()) != null, $"skill {skill} không sinh BossStrike.");
+            Assert.GreaterOrEqual(attackAt - telegraphAt, Bootstrap.Balance.GetBoss(bossId).telegraphSeconds - 0.1f,
+                $"Telegraph của {skill} ngắn hơn telegraphSeconds.");
+
+            // Đặt player vào đúng vật sát thương: phải chết với lý do boss.
+            life.transform.position = strike.transform.position;
+            Physics2D.SyncTransforms();
+            yield return WaitUntil(() => life.IsDead, $"chạm vật sát thương của {skill} mà player không chết.");
+            Assert.AreEqual(DeathCause.BossProjectile, life.LastCause);
+            AssertNoErrors();
+        }
+
+        [UnityTest] public IEnumerator Boss_BatKing_DiveStrike() => SkillSpawnsStrikesThatKill("Bat_King", BossSkillKind.DiveStrike);
+        [UnityTest] public IEnumerator Boss_BatKing_ProjectileRain() => SkillSpawnsStrikesThatKill("Bat_King", BossSkillKind.ProjectileRain);
+        [UnityTest] public IEnumerator Boss_LavaGolem_MeteorRain() => SkillSpawnsStrikesThatKill("Lava_Golem", BossSkillKind.MeteorRain);
+        [UnityTest] public IEnumerator Boss_LavaGolem_FireColumn() => SkillSpawnsStrikesThatKill("Lava_Golem", BossSkillKind.FireColumn);
 
         [UnityTest]
         public IEnumerator Boss_TelegraphLastsOneSecond_ThenShockwaveKillsWithBossCause()
@@ -528,7 +563,7 @@ namespace Poinpy.Tests.PlayMode
             Object.FindObjectOfType<GameCameraRig>().SetAspectOverride(1080f / 1920f); // batch có thể là cửa sổ ngang
             yield return null;
             life.SetInvulnerable(60f);
-            var boss = SpawnKingSlime(director, life);
+            var boss = SpawnBoss(life, "King_Slime", null);
             var balance = Bootstrap.Balance;
 
             Physics2D.SyncTransforms();

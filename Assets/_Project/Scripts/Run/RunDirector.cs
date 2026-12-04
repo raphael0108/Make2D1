@@ -174,14 +174,14 @@ namespace Poinpy.Run
             return BossLayout.TopAbovePortal(viewHeight, balance.bossHudReserveRatio, controller.ScaledHeight(balance), balance.bossPortalClearance);
         }
 
-        /// <summary>Ải Boss: dựng boss dưới StageRoot (bị huỷ cùng ải). Boss chưa có prefab (Bat_King/Lava_Golem – Phiên 4b) → ải chạy như Hybrid.</summary>
+        /// <summary>Ải Boss: dựng boss dưới StageRoot (bị huỷ cùng ải). Boss chưa có prefab → ải chạy như Hybrid.</summary>
         private void SpawnBoss()
         {
             var definition = Biome.boss;
             var data = definition != null ? balance.GetBoss(definition.bossId) : null;
             if (definition == null || definition.prefab == null || data == null)
             {
-                Debug.LogWarning($"[RunDirector] Boss '{(definition != null ? definition.bossId : "?")}' chưa có prefab/số liệu (Phiên 4b) – ải Boss chạy như Hybrid.");
+                Debug.LogWarning($"[RunDirector] Boss '{(definition != null ? definition.bossId : "?")}' chưa có prefab/số liệu – ải Boss chạy như Hybrid.");
                 return;
             }
             var cam = Camera.main;

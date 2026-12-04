@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bossId: Bat_King
   nameKey: boss.bat_king
-  prefab: {fileID: 0}
+  prefab: {fileID: 2892302562082916205, guid: 539484a9a5da72944b62ba1918bd8f5f, type: 3}
+  minionPrefab: {fileID: 0}
   skills: 0200000003000000

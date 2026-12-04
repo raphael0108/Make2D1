@@ -15,7 +15,7 @@ namespace Poinpy.Gameplay
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     [DefaultExecutionOrder(500)] // sau CinemachineBrain (0): đọc/sửa vị trí camera cuối cùng của frame, trước khi render
-    public class BossController : MonoBehaviour
+    public partial class BossController : MonoBehaviour
     {
         private const float StripHeight = 1.2f;
         private const float StripLockProgress = 0.5f;
@@ -250,7 +250,8 @@ namespace Poinpy.Gameplay
                     }
                     break;
                 default:
-                    Debug.LogWarning($"[BossController] Skill {skill} chưa hỗ trợ (Phiên 4b) – bỏ qua.");
+                    if (IsStrikeSkill(skill)) BeginStrikeTelegraph(skill);
+                    else Debug.LogWarning($"[BossController] Skill {skill} chưa hỗ trợ – bỏ qua.");
                     break;
             }
         }
@@ -264,6 +265,9 @@ namespace Poinpy.Gameplay
                     break;
                 case BossSkillKind.SpawnMinions:
                     SpawnMinions();
+                    break;
+                default:
+                    if (IsStrikeSkill(skill)) StrikeAttack(skill);
                     break;
             }
         }
@@ -362,9 +366,10 @@ namespace Poinpy.Gameplay
         {
             if (Brain.Phase != BossPhase.Telegraph) return;
             UpdateSlamStrips();
+            UpdateStrikeWarnings();
             foreach (var w in warnings)
             {
-                if (w == null || w.name == "SlamWarning") continue;
+                if (w == null || w.name == "SlamWarning" || w.name == "StrikeWarning") continue;
                 var sr = w.GetComponent<SpriteRenderer>();
                 var c = sr.color;
                 c.a = BossWarning.BlinkAlpha(Time.time, Brain.PhaseProgress, 0.3f, 0.9f);
@@ -377,6 +382,7 @@ namespace Poinpy.Gameplay
             foreach (var w in warnings) if (w != null) Destroy(w);
             warnings.Clear();
             rows.Clear();
+            strikeWarnings.Clear();
         }
 
         private void ClearAttacks()
@@ -384,6 +390,7 @@ namespace Poinpy.Gameplay
             ClearWarnings();
             foreach (var w in waves) if (w != null) Destroy(w.gameObject);
             waves.Clear();
+            ClearStrikes();
             foreach (var m in minions) if (m != null) Destroy(m);
             minions.Clear();
         }

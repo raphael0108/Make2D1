@@ -25,6 +25,8 @@ namespace Poinpy.Editor.Build
         public const string FruitCoinPrefab = PrefabDir + "/FruitCoin.prefab";
         public const string SlimePrefab = PrefabDir + "/Slime.prefab";
         public const string KingSlimePrefab = PrefabDir + "/Boss_King_Slime.prefab";
+        public static readonly string[] BossNames = { "King_Slime", "Bat_King", "Lava_Golem" };
+        public static string BossPrefab(string bossId) => $"{PrefabDir}/Boss_{bossId}.prefab";
         public const string CheckpointPrefab = PrefabDir + "/Checkpoint.prefab";
         public const string PortalPrefab = PrefabDir + "/Portal.prefab";
         public static readonly string[] HazardBiomes = { "Garden", "Ice", "Lava" };
@@ -84,7 +86,7 @@ namespace Poinpy.Editor.Build
         }
 
         public static bool AllExist() =>
-            File.Exists(WallMaterial) && File.Exists(PlayerPrefab) && File.Exists(FruitCoinPrefab) && File.Exists(SlimePrefab) && EnemyPrefabsExist() && File.Exists(KingSlimePrefab)
+            File.Exists(WallMaterial) && File.Exists(PlayerPrefab) && File.Exists(FruitCoinPrefab) && File.Exists(SlimePrefab) && EnemyPrefabsExist() && Array.TrueForAll(BossNames, n => File.Exists(BossPrefab(n)))
             && File.Exists(CheckpointPrefab) && File.Exists(PortalPrefab) && HazardPrefabsExist() && File.Exists(TileGroundTop) && File.Exists(TileWall)
             && Array.TrueForAll((FruitType[])Enum.GetValues(typeof(FruitType)), t => File.Exists(FruitPrefab(t)));
 
@@ -123,7 +125,7 @@ namespace Poinpy.Editor.Build
             foreach (FruitType type in Enum.GetValues(typeof(FruitType))) BuildFruit(type, roles);
             BuildCoin();
             BuildEnemies();
-            BuildKingSlime();
+            foreach (var boss in BossNames) BuildBoss(boss);
             BuildCheckpoint(roles);
             BuildPortal(roles);
             BuildHazards(roles);
@@ -421,12 +423,11 @@ namespace Poinpy.Editor.Build
         // ---------- Boss ----------
 
         /// <summary>
-        /// King_Slime (boss bất tử): gốc = tâm thân, MỘT collider thân (chạm = chết), không điểm yếu. Prefab ở scale gốc rộng
+        /// Boss bất tử (King_Slime/Bat_King/Lava_Golem – cùng một khuôn): gốc = tâm thân, MỘT collider thân (chạm = chết), không điểm yếu. Prefab ở scale gốc rộng
         /// <see cref="BossTargetWidth"/> u; <c>BossController</c> co/giãn tới <c>GameBalance.bossWidthRatio</c> × bề ngang màn lúc chạy.
         /// </summary>
-        private static void BuildKingSlime()
+        private static void BuildBoss(string name)
         {
-            const string name = "King_Slime";
             var idleDir = $"{ArtPaths.StripsRoot}/Bosses/{name}";
             var idleFiles = Directory.Exists(idleDir) ? Directory.GetFiles(idleDir, $"BOSS_{name}_Idle_Strip_*.png") : Array.Empty<string>();
             if (idleFiles.Length == 0) throw new InvalidOperationException($"Không thấy dải Idle của boss {name} trong {idleDir}.");
@@ -466,8 +467,8 @@ namespace Poinpy.Editor.Build
                 arr.GetArrayElementAtIndex(0).objectReferenceValue = body;
                 so.ApplyModifiedPropertiesWithoutUndo();
 
-                PrefabUtility.SaveAsPrefabAsset(root, KingSlimePrefab);
-                Debug.Log($"[GameplayPrefabBuilder] King_Slime: thân đặc {opaque.size}, scale {scale:0.###}, kích thước {size}.");
+                PrefabUtility.SaveAsPrefabAsset(root, BossPrefab(name));
+                Debug.Log($"[GameplayPrefabBuilder] {name}: thân đặc {opaque.size}, scale {scale:0.###}, kích thước {size}.");
             }
             finally
             {
