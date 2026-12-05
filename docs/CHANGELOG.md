@@ -137,3 +137,8 @@
 ## 2026-12-05 – Phase 3 (phiên 4a: Gacha x1 + sửa UI nhỏ)
 - Gacha x1: máy Idle/Shake/Spin, thẻ úp → lật Reveal 10 frame + tấm tên TMP, glow/rung theo độ hiếm, Legendary riêng (tia xoay, chớp trắng, rung màn, sao bay, chữ), thanh pity "x/50", bảng tỷ lệ, nút x1/x10 mờ khi thiếu xu, "+250 xu" khi trùng, "Trang bị ngay" cho skin mới, Bỏ qua; Back khoá khi đang quay. `strings.csv`: `gacha.tap_to_flip`, `gacha.rates_refund` có {0}%.
 - Sửa UI: ô chưa sở hữu ở Tủ đồ = hình tối 35% + khoá nhỏ góc trên phải; preview Tủ đồ 380→460px; `ConfirmPopup` luôn có overlay tối (0.8) chặn bấm xuyên; `CoinFormat` in đủ có dấu chấm tới 99.999, rút gọn từ 100K; HUD dùng `CoinFormat`.
+
+## 2026-12-05 – Phase 3 (phiên 4a sửa + 4b: Gacha x10, đóng Phase 3)
+- Sửa Gacha x1 sau test tay: nút quay 2 dòng không chồng, pity không lộ trước khi lật, quầng sáng tròn (`RadialGlow`), máy 1.5×, nút Tỷ lệ dưới máy, pity full ngang.
+- Gacha x10: lưới 10 ô lật theo thứ tự (Legendary cuối), nút Lật hết, nhãn MỚI!/+225, tổng hoàn, Trang bị ngay, hiệu ứng theo độ hiếm. `GachaLayoutTests` (4 tỉ lệ), 3 PlayMode x10. 535 EditMode + 44 PlayMode pass. Phase 3 hoàn thành; `PHASE3_PLAN.md` → `docs/archive/`.
+

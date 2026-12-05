@@ -147,7 +147,7 @@ P2: Bảng xếp hạng, Thành tựu, hạt ở sảnh, vật trang trí.
 | 47 | Art bẫy (Q8) | Dùng prop có sẵn, **UNSURE – người dùng xem lại**: Khu Vườn `ENV_Environment_Prop_13` (bụi gai), Băng Tuyết `ENV_Environment_Prop_09` (băng nhọn), Dung Nham `ENV_Environment_Prop_22..24` (lửa) / `ENV_Platforms_Prop_01` (khối dung nham). Chướng ngại di động = sprite bẫy của biome gắn trên khối trôi. Gán role trong `sprite_roles.csv` ở Phiên 3. |
 | 48 | Mặc định Phase 2 còn lại (Q7, Q9–Q13) | Quái: Vườn = Slime, Snail · Băng = Bat, Ghost · Dung Nham = Mushroom, Cactus. Biome run sau chọn **lúc bấm Play**, hiện tên biome ở màn fade đầu ải 1, không ép biome mới mở. HUD điểm = **tổng run**; sang ải: combo reset, lượt hồi đầy. "Chơi lại" giữa run = chốt coin thua (#22) rồi chơi lại **cả run, cùng biome, seed mới**. Seed run ngẫu nhiên (seed cố định chỉ để debug). Các số "khởi đầu – Claude đặt" của Phase 2 dùng tạm, chỉnh sau test tay. |
 
-### Đã chốt 2026-12-04 (Phase 3 – trả lời `docs/PHASE3_PLAN.md` §9)
+### Đã chốt 2026-12-04 (Phase 3 – trả lời `docs/archive/PHASE3_PLAN.md` §9)
 | # | Chủ đề | Quyết định |
 |---|---|---|
 | 49 | Pity & bảng tỷ lệ (Q1) | Giữ pity 50 + 1% gốc (Legendary thực tế ≈ 2.53%). Bảng tỷ lệ hiển thị: Common 70% · Rare 20% · Epic 9% · **"Legendary 1% – Bảo đảm ở lượt 50"**. |

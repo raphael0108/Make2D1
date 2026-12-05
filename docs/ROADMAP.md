@@ -44,13 +44,14 @@ Tick `[x]` khi xong. Ghi chú ngắn vào `docs/CHANGELOG.md`.
 
 ## Phase 3 – Meta: Skin, Gacha, Shop, Tủ đồ, Sảnh đầy đủ
 **Xong khi:** quay Gacha, mua Shop, trang bị skin và thấy skin + buff ở bệ sảnh và trong trận.
-Kế hoạch chi tiết + chia phiên 1a–4b: `docs/PHASE3_PLAN.md` (Q1–Q12 đã chốt: GDD_v2 §10 #49–#60).
+Kế hoạch chi tiết + chia phiên 1a–4b (đã lưu): `docs/archive/PHASE3_PLAN.md` (Q1–Q12 đã chốt: GDD_v2 §10 #49–#60).
 - [x] `SkinDefinition` SO cho 8 skin + `SkinCatalog` + `RarityTheme` (độ hiếm, pose/reveal/idle, override controller; buff tra từ `GameBalance`) – Phiên 1a.
 - [x] `GachaService` (Phiên 1b): tỷ lệ 70/20/9/1, pity 50, hoàn 50% khi trùng, x1/x10; RNG inject được để test. Test: phân bố 100k lượt, pity, hoàn tiền.
-- [ ] UI Gacha: máy (Idle/Shake/Spin), lật thẻ 1 lượt, lưới 10, thanh pity, bảng tỷ lệ, hiệu ứng sáng theo độ hiếm.
-- [ ] Shop (giá theo độ hiếm, đã sở hữu, thiếu coin), Tủ đồ (preview, nhãn đang mặc, Trang bị, hiển thị buff).
+- [x] UI Gacha (Phiên 4a + 4b): máy (Idle/Shake/Spin), lật thẻ 1 lượt, lưới 10, thanh pity, bảng tỷ lệ, hiệu ứng sáng theo độ hiếm.
+- [x] Shop + Tủ đồ (Phiên 3b) (giá theo độ hiếm, đã sở hữu, thiếu coin), Tủ đồ (preview, nhãn đang mặc, Trang bị, hiển thị buff).
 - [x] Áp buff skin vào gameplay: lực phóng, số lần phóng, khiên, % coin.
 - [x] Hub hoàn chỉnh (Phiên 3a): bệ Poinpy, khung buff, bottom bar đủ nút, nút 3 trạng thái bằng ColorTint, animation popup. (UI kit Sprite Swap + popup 9-slice dời sang Phase 7 – GDD §10 #58.)
+- **Phase 3 hoàn thành 2026-12-05** (tự động: 535 EditMode + 44 PlayMode pass; checklist test tay 4b chờ người dùng xác nhận; kế hoạch lưu ở `docs/archive/PHASE3_PLAN.md`).
 
 ## Phase 4 – FTUE / Tutorial
 **Xong khi:** cài mới → vào Intro Stage 9 bước → hoàn thành lưu `FTUE_Completed` → lần sau vào thẳng Hub; Tutorial Hub mở lại từng bài.
