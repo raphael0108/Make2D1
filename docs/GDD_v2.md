@@ -162,6 +162,12 @@ P2: Bảng xếp hạng, Thành tựu, hạt ở sảnh, vật trang trí.
 | 58 | UI kit (Q10) | Nút 3 trạng thái Sprite Swap + popup 9-slice dời sang Phase 7; Phase 3 dùng ColorTint + `PopupAnimator`. |
 | 59 | Thiếu xu (Q11) | Shop: thẻ mờ + giá đỏ nhưng vẫn bấm được → Toast "Thiếu N xu". Gacha: x1/x10 mờ và không bấm được. |
 | 60 | Màu khung độ hiếm (Q12) | Xám / Xanh dương / Tím / Vàng, chỉnh trong `RarityTheme`. |
+| 61 | FTUE: số bước & độ dài (P4-Q1) | 13 bước (không phải 9 của README). Mỗi bước chữ tối đa 1–2 dòng ngắn; toàn bộ FTUE mục tiêu ~2–3 phút. |
+| 62 | Panel/Hub tutorial (P4-Q2, Q3) | Dựng bằng `UiFactory` + TMP (không dùng PNG có chữ vẽ sẵn). Gợi ý Tap/Drag dùng vòng tròn + mũi tên (gói không có bàn tay). |
+| 63 | Khi nào chạy FTUE (P4-Q4, Q10) | Ngay lần mở game đầu (Boot → Tutorial), có nút Bỏ qua ở mọi bước (có xác nhận). |
+| 64 | Người chơi cũ (P4-Q5) | Save đã có tiến trình (từng chơi run / coin > 0 / sở hữu skin ngoài Classic / có huy hiệu) → tự đánh dấu `ftueCompleted`, không ép tutorial. |
+| 65 | Bước Combo (P4-Q11) | Yêu cầu combo ≥ 2 khi ăn quả, kèm dòng giải thích "Liên tục 5 lần không chạm đất → x1.5". |
+| 66 | Phase 4 còn lại (P4-Q6–Q9, Q12, Q13) | Theo mặc định trong PHASE4_PLAN §9: skin chỉ ngoại hình (không buff); HUD hiện coin nhưng không lưu, quả đã ăn không hồi; Tutorial Hub không lưu ✓; buff chọn có tác dụng trong tutorial; chất lượng đồ hoạ + Cài đặt trong Pause để Phase 7. |
 
 ## 11. Đặc tả `GameBalance` (ScriptableObject)
 Một asset duy nhất `Assets/_Project/Data/GameBalance.asset`. Code không được hard-code các số dưới đây. "Khởi đầu" = giá trị ban đầu, chỉnh tự do.

@@ -228,3 +228,9 @@ EditMode test: mọi khoá `tut.*`/`settings.*` mà `TutorialCatalog` + builder 
 | Q11 | Combo: game thật chỉ ×1.5 từ 5 lần phóng – tutorial không thể đạt (2 lượt + 1 lượt dẫm). Bước Combo yêu cầu gì? | (a) combo ≥ 2 khi ăn quả (chỉ thấy số combo tăng); (b) thêm quái để đạt 5 lần (dài hơn, khó hơn) | **(a)** |
 | Q12 | Cài đặt: nút "Chất lượng đồ hoạ" (GDD §8) | (a) để Phase 7; (b) làm luôn (Thấp/Vừa/Cao → QualitySettings) | **(a)** |
 | Q13 | Menu Tạm dừng trong run thật có thêm "Cài đặt" (GDD §8)? | (a) để Phase 7; (b) làm luôn ở 4d | **(a)** |
+
+### Đã chốt (2026-12-05) – ghi vào GDD_v2 §10 #61–#66
+- **Q1** (a) 13 bước; mỗi bước chữ tối đa 1–2 dòng ngắn; toàn bộ FTUE ~2–3 phút. **Q2** (a). **Q3** (a). **Q4** (a) + nút Bỏ qua.
+- **Q5** đổi: save đã có tiến trình (từng chơi run / coin > 0 / sở hữu skin ngoài Classic / có huy hiệu) → tự đặt `ftueCompleted = true` (không chạy tutorial). Logic nằm trong `FtueRouter`.
+- **Q11** (a) combo ≥ 2 + dòng giải thích "Liên tục 5 lần không chạm đất → x1.5".
+- Q6–Q10, Q12, Q13: theo mặc định.
