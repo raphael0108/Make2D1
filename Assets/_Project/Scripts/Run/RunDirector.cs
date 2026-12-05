@@ -48,6 +48,8 @@ namespace Poinpy.Run
         private readonly List<RoguelikeBuff> pickedBuffs = new List<RoguelikeBuff>();
 
         public RunState Run { get; private set; }
+        /// <summary>Khiên của player (skin Legendary); luôn có sau Awake, 0 khiên với skin khác.</summary>
+        public PlayerShield Shield { get; private set; }
         public BiomeConfig Biome { get; private set; }
         public StageBuildResult Stage { get; private set; }
         public StageFraming Framing { get; private set; }
@@ -67,6 +69,7 @@ namespace Poinpy.Run
             var skin = ResolveSkin(request.SkinId);
             Run = new RunState(request.BiomeIndex, seed, balance != null ? balance.stagesPerRun : 4, buffRules, skin);
             if (launcher != null) PlayerSkinApplier.Apply(launcher.gameObject, GameContext.SkinCatalog, skin.SkinId);
+            Shield = life != null ? life.GetComponent<PlayerShield>() ?? life.gameObject.AddComponent<PlayerShield>() : null;
             if (balance != null && launcher != null) buffApplier = new RunBuffApplier(launcher, balance, skin);
             Biome = catalog != null ? catalog.Get(Run.BiomeIndex) : null;
             Debug.Log($"[RunDirector] Run mới: biome {Run.BiomeIndex} ({(Biome != null ? Biome.biomeId : "?")}), seed {Run.Seed}.");
@@ -210,6 +213,7 @@ namespace Poinpy.Run
             Framing = StageFraming.For(Stage, type == StageType.Boss ? BossTopAbovePortal() : StageFraming.TopAbovePortal);
 
             life.ResetForStage(Stage.PlayerStart);
+            Shield?.ResetForStage(Run.Skin.ShieldsPerStage); // hồi khiên khi sang ải (#10); hồi sinh trong cùng ải không đi qua đây
             buffApplier?.Apply(Run.Buffs); // trước ResetForStage để hồi đầy theo số lượt tối đa mới
             launcher.ResetForStage();
             respawn.ResetForStage(Stage.PlayerStart);

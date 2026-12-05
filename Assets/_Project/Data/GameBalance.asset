@@ -100,6 +100,8 @@ MonoBehaviour:
   reviveOverlayAlphaMin: 0.5
   reviveOverlayAlphaMax: 0.7
   shieldBlocksFall: 0
+  shieldBreakInvulnerableSeconds: 1
+  shieldBreakBounceVelocity: 6
   pointsPerFruitCoin: 100
   fullRunCoinMultiplier: 2
   badgesPerFullRun: 1

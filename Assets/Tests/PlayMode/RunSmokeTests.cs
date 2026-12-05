@@ -362,6 +362,154 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
+        /// <summary>Chữ của con "Count" (TMP_Text; asmdef test không tham chiếu TMPro nên đọc qua reflection).</summary>
+        private static string ChipCount(Transform chip)
+        {
+            var text = chip.Find("Count").GetComponent("TMP_Text");
+            return (string)text.GetType().GetProperty("text").GetValue(text);
+        }
+
+        private IEnumerator EnterGameWithSkin(string skinId)
+        {
+            if (Bootstrap.Instance == null) SceneManager.LoadScene(SceneId.Boot.ToString());
+            yield return WaitUntil(() => Bootstrap.Instance != null && SaveSystem.Instance != null, "Boot chưa xong.");
+            EquipForTest(skinId);
+            yield return EnterGameReady();
+        }
+
+#if UNITY_EDITOR
+        [UnityTest]
+        public IEnumerator Shield_GoldenKing_BlocksOneHit_BouncesAndBlinks_ThenSecondHitKills()
+        {
+            yield return EnterGameWithSkin("Golden_King");
+            var balance = Bootstrap.Balance;
+            var life = Object.FindObjectOfType<PlayerLife>();
+            var rb = life.GetComponent<Rigidbody2D>();
+            var flow = Object.FindObjectOfType<GameFlowController>();
+            var shield = Director.Shield;
+            Assert.AreEqual(1, shield.Charges.Remaining, "Golden_King: 1 khiên mỗi ải.");
+
+            var broken = 0;
+            System.Action<Vector3> onBroken = _ => broken++;
+            GameEvents.ShieldBroken += onBroken;
+
+            // Bẫy thật chồng lên player: khiên chặn, không chết, không mở bảng hồi sinh.
+            var hazard = SpawnHazard("Garden", false, life.transform.position + Vector3.up * 0.3f);
+            yield return WaitUntil(() => shield.Charges.Remaining == 0, "khiên không chặn bẫy.");
+            Assert.AreEqual(1, broken);
+            Assert.IsFalse(life.IsDead, "khiên chặn nhưng player vẫn chết.");
+            Assert.IsTrue(life.IsInvulnerable, "sau khi khiên vỡ phải bất tử nhấp nháy.");
+            Assert.AreEqual(GameFlowState.Playing, flow.State, "khiên chặn thì không được mở bảng hồi sinh.");
+            Assert.AreEqual(balance.shieldBreakBounceVelocity, rb.velocity.y, 0.5f, "phải nảy lên khi khiên vỡ.");
+            Object.Destroy(hazard);
+
+            // Còn bất tử: đòn tiếp theo không trừ gì thêm.
+            Assert.IsFalse(life.Die(DeathCause.Enemy));
+            Assert.AreEqual(1, broken);
+
+            // Hết bất tử, hết khiên: chết thật.
+            life.SetInvulnerable(0f);
+            Assert.IsTrue(life.Die(DeathCause.Enemy));
+            GameEvents.ShieldBroken -= onBroken;
+            AssertNoErrors();
+        }
+
+#endif
+
+        [UnityTest]
+        public IEnumerator Shield_BlocksEnemyAndBossProjectile_ButNotFallOrTimeUp()
+        {
+            yield return EnterGameWithSkin("Golden_King");
+            var life = Object.FindObjectOfType<PlayerLife>();
+            var shield = Director.Shield;
+
+            Assert.IsFalse(life.Die(DeathCause.Enemy), "quái chạm khi còn khiên: không chết.");
+            Assert.AreEqual(0, shield.Charges.Remaining);
+
+            shield.ResetForStage(1);
+            life.SetInvulnerable(0f);
+            Assert.IsFalse(life.Die(DeathCause.BossProjectile), "skill boss: khiên chặn.");
+            Assert.AreEqual(0, shield.Charges.Remaining);
+
+            shield.ResetForStage(1);
+            life.SetInvulnerable(0f);
+            Assert.IsTrue(life.Die(DeathCause.TimeUp), "hết giờ: khiên không cứu.");
+            Assert.AreEqual(1, shield.Charges.Remaining, "chết do hết giờ không được tốn khiên.");
+
+            life.ResetForStage(life.transform.position);
+            Assert.IsTrue(life.Die(DeathCause.Fall), "rơi vực: khiên không cứu (shieldBlocksFall = false).");
+            Assert.AreEqual(1, shield.Charges.Remaining, "rơi vực không được tốn khiên.");
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Shield_Order_ShieldThenExtraLifeThenRevivePanel_NoRefillOnRevive()
+        {
+            yield return EnterGameWithSkin("Golden_King");
+            var life = Object.FindObjectOfType<PlayerLife>();
+            var flow = Object.FindObjectOfType<GameFlowController>();
+            var shield = Director.Shield;
+            Director.Run.Buffs.Add(BuffEffect.ExtraLife);
+
+            // 1) khiên
+            Assert.IsFalse(life.Die(DeathCause.Hazard));
+            Assert.AreEqual(1, Director.Run.Buffs.ExtraLivesRemaining, "khiên dùng trước: mạng dự phòng còn nguyên.");
+
+            // 2) mạng dự phòng
+            life.SetInvulnerable(0f);
+            Assert.IsTrue(life.Die(DeathCause.Hazard));
+            yield return WaitUntil(() => !life.IsDead, "mạng dự phòng không tự hồi sinh.");
+            Assert.AreEqual(0, Director.Run.Buffs.ExtraLivesRemaining);
+            Assert.AreEqual(GameFlowState.Playing, flow.State);
+            Assert.AreEqual(0, shield.Charges.Remaining, "hồi sinh trong cùng ải không hồi khiên.");
+
+            // 3) bảng hồi sinh
+            life.SetInvulnerable(0f);
+            Assert.IsTrue(life.Die(DeathCause.Hazard));
+            yield return null;
+            Assert.AreEqual(GameFlowState.Reviving, flow.State);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Shield_RefillsNextStage_AndHudChipFollowsCount()
+        {
+            yield return EnterGameWithSkin("Golden_King");
+            var life = Object.FindObjectOfType<PlayerLife>();
+            var shield = Director.Shield;
+            var hud = Object.FindObjectOfType<Poinpy.UI.HudView>();
+            var chip = hud.transform.Find("SafeArea/ShieldChip");
+            Assert.IsNotNull(chip, "HUD thiếu ShieldChip – chạy Poinpy/Build/Game UI.");
+            Assert.IsTrue(chip.gameObject.activeSelf, "có khiên thì HUD phải hiện icon.");
+            StringAssert.Contains("1", ChipCount(chip));
+
+            Assert.IsFalse(life.Die(DeathCause.Hazard));
+            Assert.AreEqual(0, shield.Charges.Remaining);
+            StringAssert.Contains("0", ChipCount(chip));
+
+            GameEvents.RaisePortalReached();
+            yield return PickBuff();
+            yield return WaitUntil(() => !Director.Transitioning && Director.Run.StageIndex == 1, "chưa sang ải 2.");
+            Assert.AreEqual(1, shield.Charges.Remaining, "sang ải mới phải hồi khiên.");
+            Assert.IsTrue(chip.gameObject.activeSelf);
+            StringAssert.Contains("1", ChipCount(chip));
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Shield_NonLegendarySkin_HasNoShield_AndHudChipHidden()
+        {
+            yield return EnterGameReady();
+            var life = Object.FindObjectOfType<PlayerLife>();
+            Assert.AreEqual(0, Director.Shield.Charges.Max);
+            var hud = Object.FindObjectOfType<Poinpy.UI.HudView>();
+            var chip = hud.transform.Find("SafeArea/ShieldChip");
+            Assert.IsNotNull(chip);
+            Assert.IsFalse(chip.gameObject.activeSelf, "không có khiên thì ẩn icon.");
+            Assert.IsTrue(life.Die(DeathCause.Hazard), "skin thường: trúng đòn là chết.");
+            AssertNoErrors();
+        }
+
         /// <summary>Lỗi coin 9,7 triệu: mọi lần ghi save trong lúc test phải vào thư mục test, save thật không đổi một byte.</summary>
         [UnityTest]
         public IEnumerator Save_DuringTests_WritesOnlyToTestFolder_RealSaveUntouched()

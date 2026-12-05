@@ -49,7 +49,7 @@ Kế hoạch chi tiết + chia phiên 1a–4b: `docs/PHASE3_PLAN.md` (Q1–Q12 �
 - [x] `GachaService` (Phiên 1b): tỷ lệ 70/20/9/1, pity 50, hoàn 50% khi trùng, x1/x10; RNG inject được để test. Test: phân bố 100k lượt, pity, hoàn tiền.
 - [ ] UI Gacha: máy (Idle/Shake/Spin), lật thẻ 1 lượt, lưới 10, thanh pity, bảng tỷ lệ, hiệu ứng sáng theo độ hiếm.
 - [ ] Shop (giá theo độ hiếm, đã sở hữu, thiếu coin), Tủ đồ (preview, nhãn đang mặc, Trang bị, hiển thị buff).
-- [ ] Áp buff skin vào gameplay: lực phóng, số lần phóng, khiên, % coin.
+- [x] Áp buff skin vào gameplay: lực phóng, số lần phóng, khiên, % coin.
 - [ ] Hub hoàn chỉnh: bệ Poinpy, khung buff, bottom bar đủ nút, nút 3 trạng thái bằng ColorTint, animation popup. (UI kit Sprite Swap + popup 9-slice dời sang Phase 7 – GDD §10 #58.)
 
 ## Phase 4 – FTUE / Tutorial

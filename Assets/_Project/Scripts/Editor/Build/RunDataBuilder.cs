@@ -81,6 +81,7 @@ namespace Poinpy.Editor.Build
 
             BuildStages();
             MigrateBossBalance(balance);
+            MigrateShieldBalance(balance);
             var bosses = BuildBosses(balance);
             var biomes = BuildBiomes(roles, bosses);
             BuildCatalog(biomes);
@@ -134,6 +135,21 @@ namespace Poinpy.Editor.Build
         /// Field mới <c>BossBalance.attackSeconds</c>/<c>shockwaveCount</c>: BossBalance không có ctor mặc định nên Unity nạp asset cũ với giá trị 0.
         /// Điền giá trị khởi đầu (1s / 1 dải) cho mọi boss còn ≤ 0 – không đè giá trị đã chỉnh tay.
         /// </summary>
+        /// <summary>Khiên Legendary (Phase 3, 2b): điền giá trị khởi đầu (1s bất tử, nảy 6) khi asset cũ còn ≤ 0; không đè giá trị đã chỉnh.</summary>
+        public static void MigrateShieldBalance(GameBalance balance)
+        {
+            var so = new SerializedObject(balance);
+            var changed = 0;
+            var invulnerable = so.FindProperty("shieldBreakInvulnerableSeconds");
+            if (invulnerable != null && invulnerable.floatValue <= 0f) { invulnerable.floatValue = 1f; changed++; }
+            var bounce = so.FindProperty("shieldBreakBounceVelocity");
+            if (bounce != null && bounce.floatValue <= 0f) { bounce.floatValue = 6f; changed++; }
+            if (changed == 0) return;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(balance);
+            Debug.Log($"[RunDataBuilder] GameBalance: điền {changed} giá trị khiên mặc định.");
+        }
+
         public static void MigrateBossBalance(GameBalance balance)
         {
             var so = new SerializedObject(balance);

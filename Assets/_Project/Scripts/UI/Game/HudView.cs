@@ -29,6 +29,8 @@ namespace Poinpy.UI
         [SerializeField] private RectTransform buffRow;
         [Tooltip("Mẫu icon buff: gốc = Image nền, con 'Icon' (Image) và 'Count' (TMP_Text). Tắt sẵn trong scene.")]
         [SerializeField] private GameObject buffChipTemplate;
+        [Tooltip("Icon khiên Legendary: gốc = Image nền, con 'Count' (TMP_Text). Chỉ hiện khi skin có khiên.")]
+        [SerializeField] private GameObject shieldChip;
 
         private const float WarningBlinkHz = 3f;
         private const float SpentChipAlpha = 0.35f;
@@ -67,6 +69,18 @@ namespace Poinpy.UI
             GameEvents.StageStarted += OnStageStarted;
             GameEvents.StageTimerChanged += OnTimer;
             GameEvents.BuffsChanged += OnBuffs;
+            GameEvents.ShieldsChanged += OnShields;
+        }
+
+        private void OnShields(int remaining, int max)
+        {
+            if (shieldChip == null) return;
+            shieldChip.SetActive(max > 0);
+            var count = shieldChip.transform.Find("Count");
+            if (count != null) count.GetComponent<TMP_Text>().text = "x" + remaining;
+            var spent = remaining <= 0;
+            foreach (var graphic in shieldChip.GetComponentsInChildren<Image>(true))
+                graphic.color = WithAlpha(graphic.color, spent ? SpentChipAlpha : 1f);
         }
 
         private void OnBuffs(System.Collections.Generic.IReadOnlyList<BuffChip> chips)
@@ -111,6 +125,7 @@ namespace Poinpy.UI
             GameEvents.StageStarted -= OnStageStarted;
             GameEvents.StageTimerChanged -= OnTimer;
             GameEvents.BuffsChanged -= OnBuffs;
+            GameEvents.ShieldsChanged -= OnShields;
         }
 
         public void SetInteractable(bool value)

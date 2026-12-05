@@ -165,6 +165,10 @@ namespace Poinpy.Core
         [Range(0f, 1f)] public float reviveOverlayAlphaMax = 0.7f;
         [Tooltip("Khiên chặn được rơi vực? (#10 – giả định của Claude: không).")]
         public bool shieldBlocksFall = false;
+        [Tooltip("Bất tử (nhấp nháy) sau khi khiên vỡ, giây (Q4).")]
+        public float shieldBreakInvulnerableSeconds = 1f;
+        [Tooltip("Vận tốc dọc nảy lên khi khiên vỡ, u/s (Q4).")]
+        public float shieldBreakBounceVelocity = 6f;
 
         [Header("Kinh tế (§5, #21, #22, #29)")]
         public int pointsPerFruitCoin = 100;

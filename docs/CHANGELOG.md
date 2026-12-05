@@ -120,3 +120,7 @@
 ## 2026-12-05 – Phase 3 Phiên 2a (skin trong trận)
 - `RunRequest.SkinId` + `RunState.Skin` (loadout chụp lúc `RunLauncher.Begin`), `PlayerSkinApplier` (đổi override controller + sprite), `PlayerLauncher.SkinLaunchHeightBonus` (#42), `RunBuffApplier` cộng `extraLaunches` skin, coin bonus lúc chốt đọc từ loadout run.
 - 2 EditMode + 2 PlayMode test mới (Golden_King: controller, 3 lượt, 5 với 2 buff +lượt; Galaxy_Cat: đỉnh 7.35u). 470 EditMode + 25 PlayMode pass.
+
+## 2026-12-05 – Phase 3, phiên 2b (khiên Legendary)
+- `ShieldRules`/`ShieldCharges`/`IDeathGuard`/`PlayerShield`/`ShieldBubbleView`: khiên chặn chết do trúng đòn (quái, bẫy, skill boss), không cứu rơi vực/hết giờ; khiên −1 + bất tử 1s + nảy 6 + bong bóng vỡ; hồi mỗi ải, không hồi khi hồi sinh. Thứ tự khiên → mạng dự phòng → bảng hồi sinh.
+- `GameBalance.shieldBreakInvulnerableSeconds/shieldBreakBounceVelocity`, `GameEvents.ShieldBroken/ShieldsChanged`, icon khiên HUD (`GameUiBuilder`, đã dựng lại Game.unity). 480 EditMode + 30 PlayMode pass.

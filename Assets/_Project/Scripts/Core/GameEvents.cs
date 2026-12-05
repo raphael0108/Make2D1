@@ -15,6 +15,10 @@ namespace Poinpy.Core
         public static event Action PlayerLanded;
         public static event Action<DeathCause> PlayerDied;
         public static event Action PlayerRespawned;
+        /// <summary>Khiên vừa chặn một đòn chết người; tham số: vị trí player.</summary>
+        public static event Action<Vector3> ShieldBroken;
+        /// <summary>Số khiên còn lại, tối đa (đầu ải, sau khi vỡ).</summary>
+        public static event Action<int, int> ShieldsChanged;
 
         // Gameplay – thu thập / chiến đấu (vị trí thế giới dùng cho thông báo nổi)
         public static event Action<FruitType, Vector3> FruitCollected;
@@ -52,6 +56,8 @@ namespace Poinpy.Core
         internal static void RaisePlayerLanded() => PlayerLanded?.Invoke();
         internal static void RaisePlayerDied(DeathCause cause) => PlayerDied?.Invoke(cause);
         internal static void RaisePlayerRespawned() => PlayerRespawned?.Invoke();
+        internal static void RaiseShieldBroken(Vector3 position) => ShieldBroken?.Invoke(position);
+        internal static void RaiseShieldsChanged(int remaining, int max) => ShieldsChanged?.Invoke(remaining, max);
 
         internal static void RaiseFruitCollected(FruitType type, Vector3 position) => FruitCollected?.Invoke(type, position);
         internal static void RaiseCoinCollected(Vector3 position) => CoinCollected?.Invoke(position);

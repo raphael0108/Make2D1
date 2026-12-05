@@ -211,6 +211,7 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(hud, "timerPlate", timerPlate);
 
             BuildBuffRow(rt, hud);
+            BuildShieldChip(rt, hud);
 
             EditorSerialized.Set(hud, "stageLabelText", stageLabel);
             EditorSerialized.Set(hud, "catalog", AssetDatabase.LoadAssetAtPath<BiomeCatalog>(BiomeCatalog.AssetPath));
@@ -249,6 +250,25 @@ namespace Poinpy.Editor.Build
 
             EditorSerialized.Set(hud, "buffRow", row);
             EditorSerialized.Set(hud, "buffChipTemplate", chip.gameObject);
+        }
+
+        private const string ShieldIconPath = "Assets/Art/Poinpy/Items_Fruits/ITM_R2_C7.png";
+
+        /// <summary>Icon khiên Legendary (Q7: tạm dùng ITM_R2_C7) + số khiên còn lại, ngay trên hàng buff; tắt sẵn tới khi có khiên.</summary>
+        private static void BuildShieldChip(RectTransform safeArea, HudView hud)
+        {
+            var chip = UiFactory.Panel(safeArea, "ShieldChip", HudPlate, true);
+            chip.raycastTarget = false;
+            UiFactory.Place(chip.rectTransform, new Vector2(0f, 0f), new Vector2(30f, 30f + 110f + 14f + BuffChipSize + 12f), Vector2.one * BuffChipSize);
+            var icon = UiFactory.Panel(chip.transform, "Icon", Color.white, false);
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            icon.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ShieldIconPath);
+            UiFactory.Place(icon.rectTransform, Center, Vector2.zero, Vector2.one * (BuffChipSize - 16f));
+            var count = UiFactory.Text(chip.transform, "Count", null, 32, Color.white, TextAlignmentOptions.BottomRight);
+            UiFactory.Place(count.rectTransform, new Vector2(1f, 0f), new Vector2(-6f, 4f), new Vector2(BuffChipSize, 40f));
+            chip.gameObject.SetActive(false);
+            EditorSerialized.Set(hud, "shieldChip", chip.gameObject);
         }
 
         // ---------- Chọn buff (sau ải 1–3) ----------
