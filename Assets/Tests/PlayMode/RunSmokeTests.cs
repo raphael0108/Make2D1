@@ -17,7 +17,6 @@ namespace Poinpy.Tests.PlayMode
     /// </summary>
     public class RunSmokeTests
     {
-        private const float SceneTimeout = 10f;
         private const float RunSeconds = 3f;
 
         private readonly List<string> errors = new List<string>();
@@ -77,18 +76,20 @@ namespace Poinpy.Tests.PlayMode
         private void AssertNoErrors() =>
             Assert.IsEmpty(errors, "Log lỗi trong lúc chạy:\n" + string.Join("\n---\n", errors));
 
+        // Giới hạn chờ KHÔNG dựa riêng thời gian thật (máy/batch chậm → chập chờn): fail chỉ khi vượt CẢ số frame lẫn
+        // thời gian tối thiểu. Máy chậm (ít fps) → số frame quyết định; máy nhanh → thời gian tối thiểu đủ cho fade/quảng cáo.
+        private const int MaxWaitFrames = 1800;
+        private const float MinWaitSeconds = 5f;
+
+        /// <summary>Scene Game đã dựng ải đầu (do <see cref="EnterGameReady"/> gán).</summary>
+        private RunDirector Director;
+
         private static IEnumerator WaitForScene(string name)
         {
-            var t = 0f;
-            while (SceneManager.GetActiveScene().name != name)
-            {
-                t += Time.unscaledDeltaTime;
-                Assert.Less(t, SceneTimeout, $"Quá {SceneTimeout}s mà chưa vào scene {name} (đang ở {SceneManager.GetActiveScene().name}).");
-                yield return null;
-            }
+            yield return WaitUntil(() => SceneManager.GetActiveScene().name == name,
+                $"chưa vào scene {name} (đang ở {SceneManager.GetActiveScene().name}).");
             yield return null; // để Start() của scene chạy xong
         }
-
         /// <summary>Boot → Hub → Game đúng như nút Play ở Hub (RunLauncher.Begin rồi SceneLoader.Load).</summary>
         private static IEnumerator EnterGameFromHub()
         {
@@ -105,23 +106,49 @@ namespace Poinpy.Tests.PlayMode
             yield return WaitForScene(SceneId.Game.ToString());
         }
 
-        private static IEnumerator WaitUntil(System.Func<bool> condition, string what)
+        private static IEnumerator WaitUntil(System.Func<bool> condition, string what) =>
+            WaitUntil(condition, () => what);
+
+        private static IEnumerator WaitUntil(System.Func<bool> condition, System.Func<string> what)
         {
+            var frames = 0;
             var t = 0f;
             while (!condition())
             {
+                frames++;
                 t += Time.unscaledDeltaTime;
-                Assert.Less(t, SceneTimeout, $"Quá {SceneTimeout}s: {what}");
+                Assert.IsFalse(frames >= MaxWaitFrames && t >= MinWaitSeconds, $"Quá {frames} frame / {t:0.0}s: {what()}");
                 yield return null;
             }
         }
 
+        /// <summary>Chờ đúng <paramref name="frames"/> frame (thay WaitForSeconds thời gian thật).</summary>
+        private static IEnumerator WaitFrames(int frames)
+        {
+            for (var i = 0; i < frames; i++) yield return null;
+        }
+
+        /// <summary>Vào Game từ Hub, rút ngắn quảng cáo giả (1.5s thời gian thật → 0.05s) và chờ ải đầu dựng xong.</summary>
+        private IEnumerator EnterGameReady()
+        {
+            yield return EnterGameFromHub();
+            Director = Object.FindObjectOfType<RunDirector>();
+            Assert.IsNotNull(Director, "Scene Game không có RunDirector.");
+            var ad = Object.FindObjectOfType<FakeRewardedAd>();
+            if (ad != null)
+                typeof(FakeRewardedAd).GetField("watchSeconds", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                    ?.SetValue(ad, 0.05f);
+            var director = Director;
+            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+        }
         /// <summary>Sau Portal ải 1–3 game dừng ở màn chọn buff: chờ panel hiện rồi chạm thẻ <paramref name="index"/>.</summary>
         private static IEnumerator PickBuff(int index = 0)
         {
             var panel = Object.FindObjectOfType<Poinpy.UI.BuffChoicePanel>(true);
             Assert.IsNotNull(panel, "Scene Game không có BuffChoicePanel – chạy Poinpy/Build/Game UI.");
             yield return WaitUntil(() => panel.gameObject.activeSelf, "màn chọn buff không hiện sau Portal.");
+            // Buff được rút ngẫu nhiên theo seed run: tránh ExtraLife (tự hồi sinh) kẻo test chết-ở-ải-sau chập chờn.
+            for (var i = 0; i < panel.Shown.Count && panel.Shown[index].effect == BuffEffect.ExtraLife; i++) index = (index + 1) % panel.Shown.Count;
             panel.Pick(index);
         }
 
@@ -148,11 +175,8 @@ namespace Poinpy.Tests.PlayMode
         [UnityTest]
         public IEnumerator ForcedPortals_FourTimes_ReachRunComplete_NoErrors()
         {
-            yield return EnterGameFromHub();
-
-            var director = Object.FindObjectOfType<RunDirector>();
-            Assert.IsNotNull(director, "Scene Game không có RunDirector.");
-            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            yield return EnterGameReady();
+            var director = Director;
 
             var stages = director.Run.StageCount;
             for (var i = 1; i <= stages; i++)
@@ -181,9 +205,8 @@ namespace Poinpy.Tests.PlayMode
         [UnityTest]
         public IEnumerator BuffChoice_ThreeDistinctSoloBuffs_FreezesGame_PickAppliesAndShowsOnHud()
         {
-            yield return EnterGameFromHub();
-            var director = Object.FindObjectOfType<RunDirector>();
-            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            yield return EnterGameReady();
+            var director = Director;
             var panel = Object.FindObjectOfType<Poinpy.UI.BuffChoicePanel>(true);
             Assert.IsNotNull(panel);
             Assert.IsFalse(panel.gameObject.activeSelf, "Panel chọn buff hiện khi chưa qua ải.");
@@ -218,9 +241,8 @@ namespace Poinpy.Tests.PlayMode
         [UnityTest]
         public IEnumerator ExtraLife_AutoRevivesAtCheckpoint_NoPanel_SecondDeathOpensPanel()
         {
-            yield return EnterGameFromHub();
-            var director = Object.FindObjectOfType<RunDirector>();
-            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            yield return EnterGameReady();
+            var director = Director;
             var life = Object.FindObjectOfType<PlayerLife>();
             var flow = Object.FindObjectOfType<GameFlowController>();
             director.Run.Buffs.Add(BuffEffect.ExtraLife);
@@ -241,9 +263,8 @@ namespace Poinpy.Tests.PlayMode
         [UnityTest]
         public IEnumerator BuffApplier_AppliesBalanceMagnitudes_AndMagnetPullsCoinIn()
         {
-            yield return EnterGameFromHub();
-            var director = Object.FindObjectOfType<RunDirector>();
-            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            yield return EnterGameReady();
+            var director = Director;
             var launcher = Object.FindObjectOfType<PlayerLauncher>();
             var balance = Bootstrap.Balance;
             var buffs = new RunBuffs(BuffRules.FromBalance(balance));
@@ -317,10 +338,8 @@ namespace Poinpy.Tests.PlayMode
         [UnityTest]
         public IEnumerator StuckInSteepWedge_ZeroCharges_RecoversAndEscapes()
         {
-            yield return EnterGameFromHub();
-
-            var director = Object.FindObjectOfType<RunDirector>();
-            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            yield return EnterGameReady();
+            var director = Director;
 
             var launcher = Object.FindObjectOfType<PlayerLauncher>();
             var sensor = launcher.GetComponent<PlayerGroundSensor>();
@@ -351,7 +370,7 @@ namespace Poinpy.Tests.PlayMode
             Assert.Less(restY, origin.y + 4f, "Player không nằm trong khe.");
 
             Assert.IsTrue(launcher.TryLaunch(new Vector2(0f, 3f)), "Có lượt nhưng không phóng được.");
-            yield return new WaitForSeconds(0.6f);
+            yield return WaitUntil(() => rb.position.y > restY + 1.5f, "phóng xong vẫn không thoát khỏi khe.");
             Assert.Greater(rb.position.y, restY + 1.5f, "Phóng xong vẫn không thoát khỏi khe.");
 
             Object.Destroy(pit);
@@ -370,9 +389,8 @@ namespace Poinpy.Tests.PlayMode
         [UnityTest]
         public IEnumerator Hazard_KillsPlayer_WithHazardCause_ButNotWhileInvulnerable()
         {
-            yield return EnterGameFromHub();
-            var director = Object.FindObjectOfType<RunDirector>();
-            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            yield return EnterGameReady();
+            var director = Director;
             var life = Object.FindObjectOfType<PlayerLife>();
             Assert.IsNotNull(life);
 
@@ -392,9 +410,8 @@ namespace Poinpy.Tests.PlayMode
         [UnityTest]
         public IEnumerator MovingHazard_MovesBetweenEnds_AndKillsOnTouch()
         {
-            yield return EnterGameFromHub();
-            var director = Object.FindObjectOfType<RunDirector>();
-            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            yield return EnterGameReady();
+            var director = Director;
             var life = Object.FindObjectOfType<PlayerLife>();
 
             var far = life.transform.position + new Vector3(0f, 6f, 0f);
@@ -422,13 +439,12 @@ namespace Poinpy.Tests.PlayMode
         [UnityTest]
         public IEnumerator FallLine_UsesCameraBottomPlusMargin_AndCameraOnlyRises()
         {
-            yield return EnterGameFromHub();
-            var director = Object.FindObjectOfType<RunDirector>();
-            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            yield return EnterGameReady();
+            var director = Director;
             var life = Object.FindObjectOfType<PlayerLife>();
             var cam = Camera.main;
             var margin = Bootstrap.Balance.cameraFallMargin;
-            yield return new WaitForSeconds(0.2f);
+            yield return WaitFrames(12);
 
             // Đưa player lên cao, đứng yên (tắt vật lý) để camera đi lên theo.
             var rb = life.GetComponent<Rigidbody2D>();
@@ -452,9 +468,8 @@ namespace Poinpy.Tests.PlayMode
         [UnityTest]
         public IEnumerator SpeedRush_TimeUp_AdReviveExtendsInPlace_SecondTimeUpHasNoAd()
         {
-            yield return EnterGameFromHub();
-            var director = Object.FindObjectOfType<RunDirector>();
-            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            yield return EnterGameReady();
+            var director = Director;
             var life = Object.FindObjectOfType<PlayerLife>();
             var clock = Object.FindObjectOfType<SpeedRushClock>();
             var flow = Object.FindObjectOfType<GameFlowController>();
@@ -509,9 +524,8 @@ namespace Poinpy.Tests.PlayMode
         [UnityTest]
         public IEnumerator AdRevive_UsedInStage1_NotOfferedAgainInStage2OfSameRun()
         {
-            yield return EnterGameFromHub();
-            var director = Object.FindObjectOfType<RunDirector>();
-            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            yield return EnterGameReady();
+            var director = Director;
             var life = Object.FindObjectOfType<PlayerLife>();
             var flow = Object.FindObjectOfType<GameFlowController>();
             var revive = Object.FindObjectOfType<Poinpy.UI.RevivePanel>(true);
@@ -529,7 +543,7 @@ namespace Poinpy.Tests.PlayMode
             yield return WaitUntil(() => director.Stage != null && !director.Transitioning && director.Run.StageIndex == 1, "chưa sang ải 2.");
 
             Assert.IsTrue(life.Die(DeathCause.Hazard));
-            yield return WaitUntil(() => flow.State == GameFlowState.Reviving, "bảng hồi sinh không mở ở ải 2.");
+            yield return WaitUntil(() => flow.State == GameFlowState.Reviving, () => $"bảng hồi sinh không mở ở ải 2. state={flow.State} dead={life.IsDead} invuln={life.IsInvulnerable} transitioning={director.Transitioning} stage={director.Run.StageIndex} timeScale={Time.timeScale} adUsed={reviveButton.gameObject.activeSelf}");
             Assert.IsFalse(reviveButton.gameObject.activeSelf, "Đã dùng quảng cáo ở ải 1 → ải 2 không còn nút quảng cáo (#23).");
             AssertNoErrors();
         }
@@ -537,9 +551,8 @@ namespace Poinpy.Tests.PlayMode
         [UnityTest]
         public IEnumerator FlyingEnemy_PatrolsAndWaves_AndTouchKillsPlayer()
         {
-            yield return EnterGameFromHub();
-            var director = Object.FindObjectOfType<RunDirector>();
-            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            yield return EnterGameReady();
+            var director = Director;
             var life = Object.FindObjectOfType<PlayerLife>();
 
             var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Gameplay/Bat.prefab");
@@ -591,9 +604,8 @@ namespace Poinpy.Tests.PlayMode
         private IEnumerator StartBossScene(System.Action<RunDirector, PlayerLife, BossController> onReady,
             string bossId = "King_Slime", BossSkillKind? onlySkill = null)
         {
-            yield return EnterGameFromHub();
-            var director = Object.FindObjectOfType<RunDirector>();
-            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            yield return EnterGameReady();
+            var director = Director;
             var life = Object.FindObjectOfType<PlayerLife>();
             // Đóng băng camera: boss neo theo camera, nếu camera đi lên theo player thả trên đầu boss thì boss chạy mất.
             var brain = Camera.main.GetComponent("CinemachineBrain") as Behaviour;
@@ -697,18 +709,25 @@ namespace Poinpy.Tests.PlayMode
             // tắt controller để boss đứng yên rồi đặt player đè lên, chỉ kiểm tra va chạm thân = chết + boss bất tử.
             boss.enabled = false;
             Assert.IsFalse(life.IsDead);
-            // Chống chập chờn: mỗi lần thử đọc lại bounds thân boss, đặt player ĐÈ vào thân (chắc chắn tiếp xúc),
-            // chờ vài khung vật lý; tối đa 5 lần x 1.5s thay vì một lần đặt + chờ 10s.
+            // Chống chập chờn: đặt player ĐÈ đúng tâm thân boss (gốc prefab = tâm thân), đồng bộ physics rồi chờ vài khung vật lý;
+            // thử lại tối đa 5 lần x 45 bước (đếm bước vật lý, không phụ thuộc thời gian thật).
+            var bodyCollider = boss.GetComponentInChildren<Collider2D>();
+            var bossRb = boss.GetComponent<Rigidbody2D>();
             for (var attempt = 0; attempt < 5 && !life.IsDead; attempt++)
             {
-                var body = boss.GetComponentInChildren<Collider2D>().bounds;
-                var p = new Vector3(body.center.x, body.max.y - 0.3f, 0f);
+                bossRb.position = boss.transform.position;
+                var p = boss.transform.position;
                 life.transform.position = p;
                 rb.position = p;
                 rb.velocity = Vector2.zero;
+                rb.WakeUp();
+                Physics2D.SyncTransforms();
                 for (var i = 0; i < 45 && !life.IsDead; i++) yield return new WaitForFixedUpdate();
             }
-            Assert.IsTrue(life.IsDead, "chạm thân boss mà không chết.");
+            Assert.IsTrue(life.IsDead,
+                $"chạm thân boss mà không chết. playerPos={rb.position} simulated={rb.simulated} invulnerable={life.IsInvulnerable} " +
+                $"bossPos={boss.transform.position} bodyBounds={bodyCollider.bounds} trigger={bodyCollider.isTrigger} enabled={bodyCollider.enabled} " +
+                $"bossRbSim={bossRb.simulated} bossRbType={bossRb.bodyType} overlap={bodyCollider.OverlapPoint(rb.position)}");
             Assert.AreEqual(DeathCause.Enemy, life.LastCause);
             Assert.IsNotNull(boss, "boss phải còn nguyên sau khi bị dẫm (bất tử).");
             AssertNoErrors();
@@ -722,9 +741,8 @@ namespace Poinpy.Tests.PlayMode
         [UnityTest]
         public IEnumerator Boss_PlayerRisingFasterThanCamera_StaysAtLeastMinGapBelowBoss()
         {
-            yield return EnterGameFromHub();
-            var director = Object.FindObjectOfType<RunDirector>();
-            yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");
+            yield return EnterGameReady();
+            var director = Director;
             var life = Object.FindObjectOfType<PlayerLife>();
             Object.FindObjectOfType<GameCameraRig>().SetAspectOverride(1080f / 1920f); // batch có thể là cửa sổ ngang
             yield return null;
