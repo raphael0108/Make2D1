@@ -12,7 +12,7 @@ using UnityEngine.TestTools;
 namespace Poinpy.Tests.PlayMode
 {
     /// <summary>
-    /// Luồng FTUE thật (Phiên 4a): save trống → Boot vào Tutorial (placeholder) → Hoàn thành → Hub; boot lần 2 → thẳng Hub;
+    /// Luồng FTUE thật (Phiên 4a): save trống → Boot vào Tutorial → Bỏ qua → Hub; boot lần 2 → thẳng Hub;
     /// save cũ có tiến trình → tự đánh dấu xong. Mỗi test dùng thư mục save tạm riêng (không wipe giữa các lần Boot).
     /// </summary>
     public class FtueFlowTests
@@ -100,12 +100,12 @@ namespace Poinpy.Tests.PlayMode
             yield return Reboot();
             yield return WaitForScene(SceneId.Tutorial);
 
-            var placeholder = Object.FindObjectOfType<TutorialPlaceholder>();
-            Assert.IsNotNull(placeholder, "Tutorial không có TutorialPlaceholder.");
-            Assert.AreEqual(TutorialMode.Ftue, placeholder.Mode);
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            Assert.IsNotNull(director, "Tutorial không có TutorialDirector.");
+            Assert.AreEqual(TutorialMode.Ftue, director.Mode);
             Assert.IsFalse(SaveSystem.Instance.Data.ftueCompleted);
 
-            placeholder.Finish();
+            director.Skip();
             yield return WaitForScene(SceneId.Hub);
             Assert.IsTrue(SaveSystem.Instance.Data.ftueCompleted, "Hoàn thành FTUE phải ghi ftueCompleted.");
             StringAssert.Contains("\"ftueCompleted\":true", SaveText().Replace(" ", ""), "save.json phải có ftueCompleted = true.");
@@ -142,10 +142,10 @@ namespace Poinpy.Tests.PlayMode
             SceneManager.LoadScene(SceneId.Tutorial.ToString());
             yield return null;
             yield return null;
-            var placeholder = Object.FindObjectOfType<TutorialPlaceholder>();
-            Assert.AreEqual(TutorialMode.Lesson, placeholder.Mode);
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            Assert.AreEqual(TutorialMode.Lesson, director.Mode);
 
-            placeholder.Finish();
+            director.Skip();
             yield return WaitForScene(SceneId.Hub);
             Assert.IsFalse(SaveSystem.Instance.Data.ftueCompleted, "Bài luyện tập không được ghi FTUE.");
             Assert.IsTrue(HubLaunchIntent.ConsumeTutorialHub(), "Quay về Hub phải báo mở Tutorial Hub.");

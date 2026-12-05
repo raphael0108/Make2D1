@@ -126,6 +126,12 @@ namespace Poinpy.UI
             GameEvents.ShieldsChanged -= OnShields;
         }
 
+        /// <summary>Tutorial không có menu Tạm dừng: ẩn nút.</summary>
+        public void SetPauseVisible(bool visible)
+        {
+            if (pauseButton != null) pauseButton.gameObject.SetActive(visible);
+        }
+
         public void SetInteractable(bool value)
         {
             if (pauseButton != null) pauseButton.interactable = value;

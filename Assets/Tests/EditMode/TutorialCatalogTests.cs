@@ -82,7 +82,7 @@ namespace Poinpy.Tests
             var keys = new List<string>
             {
                 "tut.skip", "tut.skip_confirm", "tut.exit_lesson_confirm", "tut.start", "tut.continue",
-                "tut.to_hub", "tut.to_tutorial_hub", "tut.placeholder", "tut.placeholder_done", "tut.hub.title", "tut.hub.subtitle",
+                "tut.to_hub", "tut.to_tutorial_hub", "tut.hub.title", "tut.hub.subtitle",
                 "tut.hub.play_all", "tut.hint.pass_through", "tut.hint.enemy_side", "settings.replay_tutorial", "settings.music",
                 "settings.sfx", "settings.language", "settings.lang_vi", "settings.lang_en"
             };

@@ -116,7 +116,7 @@ namespace Poinpy.Editor.Chunks
             {
                 var local = root.transform.InverseTransformPoint(marker.transform.position);
                 var cell = new Vector2Int(Mathf.FloorToInt(local.x), Mathf.FloorToInt(local.y));
-                target.markers.Add(new ChunkMarker(marker.kind, cell, marker.anchor, marker.travel));
+                target.markers.Add(new ChunkMarker(marker.kind, cell, marker.anchor, marker.travel, marker.tag));
             }
             return errors;
         }

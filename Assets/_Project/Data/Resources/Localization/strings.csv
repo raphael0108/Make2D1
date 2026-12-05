@@ -133,8 +133,6 @@ tut.start,Bắt đầu,Start
 tut.continue,Tiếp tục,Continue
 tut.to_hub,Vào sảnh,Go to Hub
 tut.to_tutorial_hub,Về Tutorial Hub,Back to Tutorial Hub
-tut.placeholder,Hướng dẫn (bản tạm),Tutorial (placeholder)
-tut.placeholder_done,Hoàn thành,Done
 tut.step.welcome.title,Chào mừng!,Welcome!
 tut.step.welcome.body,Leo thật cao và tới Cổng dịch chuyển.,Climb high and reach the Portal.
 tut.step.aim.title,Ngắm,Aim

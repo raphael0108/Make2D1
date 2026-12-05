@@ -204,6 +204,9 @@ namespace Poinpy.Run
                     case SpawnKind.StaticHazard:
                         Place(Pick(biome.staticHazardPrefabs, spawn), spawnsRoot, local, "StaticHazard");
                         break;
+                    case SpawnKind.TutorialZone:
+                        TutorialZone.Create(spawnsRoot, local, spawn.Tag, spawn.Travel);
+                        break;
                     case SpawnKind.MovingHazard:
                         var moving = Place(Pick(biome.movingHazardPrefabs, spawn), spawnsRoot, local, "MovingHazard");
                         if (moving != null)
@@ -220,6 +223,7 @@ namespace Poinpy.Run
         private static GameObject Pick(GameObject[] options, LayoutSpawn spawn)
         {
             if (options == null || options.Length == 0) return null;
+            if (spawn.Tag > 0) return options[(spawn.Tag - 1) % options.Length];
             var index = ((spawn.Cell.x * 31 + spawn.Cell.y) % options.Length + options.Length) % options.Length;
             return options[index];
         }

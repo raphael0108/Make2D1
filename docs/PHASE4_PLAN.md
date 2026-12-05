@@ -238,5 +238,6 @@ EditMode test: mọi khoá `tut.*`/`settings.*` mà `TutorialCatalog` + builder 
 ---
 ## Tiến độ
 - **Phiên 4a – xong 2026-12-05** (573 EditMode + 47 PlayMode pass). Còn lại cho 4b: `TutorialDirector` + Intro Stage + chunk/zone, `ScriptedPointerSource` + bot, `demoDrag` từng bước (hiện để 0), `TutorialCatalog`/`TutorialStage` SO (hiện dữ liệu bước nằm trong `TutorialSteps.CreateDefault`). `SaveSystem.SetVolumes/SetLanguage` để 4d.
-- Phiên 4b / 4c / 4d – chưa làm.
+- **Phiên 4b – xong 2026-12-05** (587 EditMode + 49 PlayMode pass). Khác kế hoạch: chunk Intro Stage mô tả bằng code (`TutorialChunkLibrary`, không prefab/SO `TutorialStage`/`TutorialCatalog`); zone dựng bằng code (không prefab); mọi mặt đáp cách ≤5u nên Intro Stage ~46u (trong 40–60); bước Bẫy yêu cầu `Landed Z9`; nút Bỏ qua tạm bỏ qua ngay (xác nhận ở 4c). `demoDrag` tính lúc chạy bằng `TutorialLaunchPlanner`. Bot chơi hết FTUE ~40–60s (đôi lúc Slime cần vài lần thử).
+- Phiên 4c / 4d – chưa làm.
 

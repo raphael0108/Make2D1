@@ -24,7 +24,7 @@ namespace Poinpy.Run
 
     /// <summary>
     /// 13 bước mặc định + 5 bài (PHASE4_PLAN §4). Chữ tối đa 1–2 dòng ngắn (GDD §10 #61). Zone hạ cánh dùng
-    /// <c>zoneId = số bước</c> (Z02..Z08, Z09 = bục cuối đoạn bẫy). Số tinh chỉnh lấy từ <see cref="GameBalance"/>.
+    /// <c>zoneId = số bước</c> (Z02..Z09, xem <see cref="TutorialChunkLibrary"/>). Số tinh chỉnh lấy từ <see cref="GameBalance"/>.
     /// </summary>
     public static class TutorialSteps
     {
@@ -83,10 +83,10 @@ namespace Poinpy.Run
                         Req(TutorialSignalKind.Landed, 1, 7))
                     .WithHint(TutorialHintKind.None, TutorialHighlight.HudCombo),
                 Step(TutorialStepId.Stomp, all, minShow,
-                        Req(TutorialSignalKind.EnemyKilled),
+                        TutorialRequirement.Of(TutorialSignalKind.EnemyKilled, keepOnReset: true), // quái đã chết không hồi lại
                         Req(TutorialSignalKind.Landed, 1, 8))
                     .WithHint(TutorialHintKind.None, TutorialHighlight.WorldZone).Ordered().WithHintKey("tut.hint.enemy_side"),
-                Step(TutorialStepId.Hazard, all, minShow, Req(TutorialSignalKind.ZoneEntered, 1, 9))
+                Step(TutorialStepId.Hazard, all, minShow, Req(TutorialSignalKind.Landed, 1, 9))
                     .WithHint(TutorialHintKind.None, TutorialHighlight.WorldZone),
                 Step(TutorialStepId.Buff, none, minShow, Req(TutorialSignalKind.BuffPicked))
                     .WithHint(TutorialHintKind.None, TutorialHighlight.BuffCards),
@@ -110,9 +110,23 @@ namespace Poinpy.Run
                 bodyKey = $"tut.step.{key}.body",
                 gate = gate,
                 minShowSeconds = minShow,
-                respawnZoneId = id == TutorialStepId.Welcome || id == TutorialStepId.Complete ? -1 : (int)id - 1,
+                respawnZoneId = RespawnZone(id),
                 requirements = rules,
             };
+        }
+
+        /// <summary>Zone đặt lại khi chết: bục đích của bước trước (Aim/Launch → sàn xuất phát; Portal → bục bẫy, vì bước Buff không đáp).</summary>
+        private static int RespawnZone(TutorialStepId id)
+        {
+            switch (id)
+            {
+                case TutorialStepId.Welcome:
+                case TutorialStepId.Complete: return -1;
+                case TutorialStepId.Aim:
+                case TutorialStepId.Launch: return TutorialChunkLibrary.ZoneStart;
+                case TutorialStepId.Portal: return TutorialChunkLibrary.ZoneHazard;
+                default: return (int)id - 1;
+            }
         }
 
         private static TutorialStepSpec WithHint(this TutorialStepSpec s, TutorialHintKind kind, TutorialHighlight highlight)

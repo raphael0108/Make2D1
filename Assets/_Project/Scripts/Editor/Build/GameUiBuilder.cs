@@ -110,6 +110,38 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(flow, "ads", ad);
         }
 
+        /// <summary>Các phần UI của Game dùng lại cho scene Tutorial (không có Pause/Hồi sinh/Game Over/FlowController).</summary>
+        internal readonly struct TutorialUiParts
+        {
+            public readonly Transform Root;
+            public readonly HudView Hud;
+            public readonly BuffChoicePanel BuffChoice;
+            public readonly ScreenFader Fader;
+
+            public TutorialUiParts(Transform root, HudView hud, BuffChoicePanel buffChoice, ScreenFader fader)
+            {
+                Root = root;
+                Hud = hud;
+                BuffChoice = buffChoice;
+                Fader = fader;
+            }
+        }
+
+        /// <summary>HUD + lớp chữ nổi + màn chọn buff + fader trong canvas riêng (đúng cùng bố cục HUD của scene Game).</summary>
+        internal static TutorialUiParts BuildTutorialBase(StageSession session)
+        {
+            var roles = SpriteRoles.LoadPaths();
+            UiFactory.EnsureEventSystem();
+            var canvas = UiFactory.CreateCanvas("TutorialUI", HudSortingOrder);
+            var root = canvas.transform;
+            var hud = BuildHud(root, roles);
+            BuildFloatingLayer(root, session);
+            var buff = BuildBuffChoice(root, roles);
+            var fader = BuildFader(root);
+            hud.transform.SetAsFirstSibling();
+            return new TutorialUiParts(root, hud, buff, fader);
+        }
+
         // ---------- HUD ----------
 
         private static HudView BuildHud(Transform parent, System.Collections.Generic.IReadOnlyDictionary<string, string> roles)

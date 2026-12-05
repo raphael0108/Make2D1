@@ -151,3 +151,7 @@
 - `TutorialFlow` thuần + 13 `TutorialStepSpec`/5 bài (`TutorialSteps`), `InputGate` + `IPointerSource`/`LegacyPointerSource` trong `PlayerLauncher` (hành vi mặc định không đổi), `PlayerWallBounce.Bounced`, chuỗi `tut.*`/`settings.*`, menu `Poinpy/Debug/Reset FTUE` + `Skip FTUE`.
 - 573 EditMode + 47 PlayMode pass (`FtueFlowTests`: Boot→Tutorial→Hub, boot 2→Hub, save cũ, bài luyện tập không ghi save).
 
+
+## 2026-12-05 – Phase 4 (phiên 4b: Intro Stage + TutorialDirector)
+- Intro Stage ~46u dựng từ chunk cố định mô tả bằng code (`TutorialChunkLibrary`, không RNG/prefab) + marker/zone mới `TutorialZone` (`MarkerKind/SpawnKind.TutorialZone`, `tag` = zoneId hoặc chỉ số prefab quái/bẫy), `TutorialStageLayout`; `TutorialDirector` nối tín hiệu gameplay vào `TutorialFlow`, áp `InputGate` theo bước, đặt lại tại điểm của bước khi chết (không bảng hồi sinh/Game Over, không coin), kết thúc → `ftueCompleted` → Hub. Scene Tutorial thật (`TutorialSceneBuilder`) thay placeholder; chữ tạm bằng `TutorialHud`.
+- `TutorialLaunchPlanner` (mô phỏng đạn đạo thuần → hướng kéo mẫu `demoDrag` + dữ liệu cho bot), `ScriptedPointerSource` + `TutorialBot` (test) chơi hết FTUE bằng input giả lập. Đổi bước Bẫy sang `Landed Z9` (bục bẫy), Stomp giữ đếm `EnemyKilled` khi chết.

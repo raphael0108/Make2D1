@@ -11,5 +11,7 @@ namespace Poinpy.Run
         Enemy = 5,
         StaticHazard = 6,
         MovingHazard = 7,
+        /// <summary>Vùng của Intro Stage; <see cref="LayoutSpawn.Tag"/> = zoneId.</summary>
+        TutorialZone = 8,
     }
 }

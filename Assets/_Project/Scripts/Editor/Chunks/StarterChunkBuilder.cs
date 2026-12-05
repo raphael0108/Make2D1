@@ -81,6 +81,7 @@ namespace Poinpy.Editor.Chunks
                 m.kind = marker.kind;
                 m.anchor = marker.anchor;
                 m.travel = marker.travel;
+                m.tag = marker.tag;
             }
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);

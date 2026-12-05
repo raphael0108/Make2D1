@@ -64,15 +64,18 @@ namespace Poinpy.Run
                         break;
                     case MarkerKind.Enemy:
                         occupied.Add(cell);
-                        layout.Spawns.Add(new LayoutSpawn(SpawnKind.Enemy, cell, MarkerAnchor.Surface));
+                        layout.Spawns.Add(new LayoutSpawn(SpawnKind.Enemy, cell, MarkerAnchor.Surface) { Tag = marker.tag });
                         break;
                     case MarkerKind.StaticHazard:
                         occupied.Add(cell);
-                        layout.Spawns.Add(new LayoutSpawn(SpawnKind.StaticHazard, cell, MarkerAnchor.Surface));
+                        layout.Spawns.Add(new LayoutSpawn(SpawnKind.StaticHazard, cell, MarkerAnchor.Surface) { Tag = marker.tag });
                         break;
                     case MarkerKind.MovingHazard:
                         if (marker.anchor == MarkerAnchor.Surface) occupied.Add(cell);
-                        layout.Spawns.Add(new LayoutSpawn(SpawnKind.MovingHazard, cell, marker.anchor) { Travel = marker.travel });
+                        layout.Spawns.Add(new LayoutSpawn(SpawnKind.MovingHazard, cell, marker.anchor) { Travel = marker.travel, Tag = marker.tag });
+                        break;
+                    case MarkerKind.TutorialZone:
+                        layout.Spawns.Add(new LayoutSpawn(SpawnKind.TutorialZone, cell, MarkerAnchor.Surface) { Travel = marker.travel, Tag = marker.tag });
                         break;
                 }
             }

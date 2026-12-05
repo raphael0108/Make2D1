@@ -16,6 +16,8 @@ namespace Poinpy.Run
         /// <summary>Biên độ di chuyển (ô, mỗi phía) – chỉ MovingHazard.</summary>
         public Vector2Int Travel;
         public FruitType Fruit;
+        /// <summary>TutorialZone = zoneId; quái/bẫy = chỉ số prefab biome + 1 (0 = tự chọn).</summary>
+        public int Tag;
 
         public LayoutSpawn(SpawnKind kind, Vector2Int cell, MarkerAnchor anchor)
         {

@@ -11,6 +11,8 @@ namespace Poinpy.Run
         public MarkerKind kind = MarkerKind.Slot;
         public MarkerAnchor anchor = MarkerAnchor.Surface;
         public Vector2Int travel;
+        [Tooltip("TutorialZone: zoneId. Enemy/Hazard: chỉ số prefab biome + 1 (0 = tự chọn).")]
+        public int tag;
 
         public Vector2Int Cell => new Vector2Int(Mathf.FloorToInt(transform.localPosition.x), Mathf.FloorToInt(transform.localPosition.y));
 
@@ -35,6 +37,7 @@ namespace Poinpy.Run
                 case MarkerKind.MovingHazard: return Color.red;
                 case MarkerKind.Checkpoint: return Color.cyan;
                 case MarkerKind.Portal: return new Color(0.6f, 0.3f, 1f);
+                case MarkerKind.TutorialZone: return new Color(0.2f, 1f, 0.4f);
                 default: return Color.green;
             }
         }

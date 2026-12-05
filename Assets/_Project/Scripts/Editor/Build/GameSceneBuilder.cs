@@ -21,7 +21,7 @@ namespace Poinpy.Editor.Build
     /// </summary>
     public static class GameSceneBuilder
     {
-        private static readonly Color SkyColor = new Color(0.62f, 0.85f, 0.98f);
+        internal static readonly Color SkyColor = new Color(0.62f, 0.85f, 0.98f);
 
         private const int WallLeftX = -6;
         private const int WallRightX = 5;
@@ -30,7 +30,7 @@ namespace Poinpy.Editor.Build
         private const float InitialBoundsTop = 66f;
         private const float KillZoneY = -6f;
         private const int ValidationSeed = 123;
-        private static readonly Vector3 PlayerStart = new Vector3(-3f, 0f, 0f);
+        internal static readonly Vector3 PlayerStart = new Vector3(-3f, 0f, 0f);
 
         [MenuItem("Poinpy/Build/Game Scene", priority = 21)]
         private static void Menu()
@@ -308,7 +308,7 @@ namespace Poinpy.Editor.Build
 
         // ---------- Camera ----------
 
-        private static CinemachineVirtualCamera BuildVirtualCamera(Transform target, GameBalance balance,
+        internal static CinemachineVirtualCamera BuildVirtualCamera(Transform target, GameBalance balance,
             out CinemachineConfiner2D confiner, out PolygonCollider2D bounds)
         {
             var go = new GameObject("VCam");
@@ -343,7 +343,7 @@ namespace Poinpy.Editor.Build
 
         // ---------- Đối tượng ----------
 
-        private static Transform BuildKillZone()
+        internal static Transform BuildKillZone()
         {
             var go = new GameObject("KillZone") { layer = LayerSetup.LayerOf(LayerSetup.Hazard) };
             go.transform.position = new Vector3(0f, KillZoneY, 0f);
