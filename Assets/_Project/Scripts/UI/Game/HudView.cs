@@ -29,7 +29,7 @@ namespace Poinpy.UI
         [SerializeField] private RectTransform buffRow;
         [Tooltip("Mẫu icon buff: gốc = Image nền, con 'Icon' (Image) và 'Count' (TMP_Text). Tắt sẵn trong scene.")]
         [SerializeField] private GameObject buffChipTemplate;
-        [Tooltip("Icon khiên Legendary: gốc = Image nền, con 'Count' (TMP_Text). Chỉ hiện khi skin có khiên.")]
+        [Tooltip("Mục khiên Legendary, con ĐẦU của buffRow (cùng kiểu icon + xN). Chỉ hiện khi còn khiên.")]
         [SerializeField] private GameObject shieldChip;
 
         private const float WarningBlinkHz = 3f;
@@ -75,12 +75,10 @@ namespace Poinpy.UI
         private void OnShields(int remaining, int max)
         {
             if (shieldChip == null) return;
-            shieldChip.SetActive(max > 0);
+            // Hết khiên (hoặc skin không có khiên) → ẩn hẳn; layout của buffRow tự dồn lại.
+            shieldChip.SetActive(max > 0 && remaining > 0);
             var count = shieldChip.transform.Find("Count");
             if (count != null) count.GetComponent<TMP_Text>().text = "x" + remaining;
-            var spent = remaining <= 0;
-            foreach (var graphic in shieldChip.GetComponentsInChildren<Image>(true))
-                graphic.color = WithAlpha(graphic.color, spent ? SpentChipAlpha : 1f);
         }
 
         private void OnBuffs(System.Collections.Generic.IReadOnlyList<BuffChip> chips)
@@ -89,7 +87,7 @@ namespace Poinpy.UI
             for (var i = buffRow.childCount - 1; i >= 0; i--)
             {
                 var child = buffRow.GetChild(i).gameObject;
-                if (child != buffChipTemplate) Destroy(child);
+                if (child != buffChipTemplate && child != shieldChip) Destroy(child);
             }
             foreach (var chip in chips)
             {

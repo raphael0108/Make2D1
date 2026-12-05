@@ -480,14 +480,15 @@ namespace Poinpy.Tests.PlayMode
             var life = Object.FindObjectOfType<PlayerLife>();
             var shield = Director.Shield;
             var hud = Object.FindObjectOfType<Poinpy.UI.HudView>();
-            var chip = hud.transform.Find("SafeArea/ShieldChip");
-            Assert.IsNotNull(chip, "HUD thiếu ShieldChip – chạy Poinpy/Build/Game UI.");
+            var chip = hud.transform.Find("SafeArea/BuffRow/ShieldChip");
+            Assert.IsNotNull(chip, "HUD thiếu ShieldChip trong BuffRow – chạy Poinpy/Build/Game UI.");
+            Assert.AreEqual(0, chip.GetSiblingIndex(), "khiên phải đứng đầu hàng buff.");
             Assert.IsTrue(chip.gameObject.activeSelf, "có khiên thì HUD phải hiện icon.");
             StringAssert.Contains("1", ChipCount(chip));
 
             Assert.IsFalse(life.Die(DeathCause.Hazard));
             Assert.AreEqual(0, shield.Charges.Remaining);
-            StringAssert.Contains("0", ChipCount(chip));
+            Assert.IsFalse(chip.gameObject.activeSelf, "hết khiên (x0) phải ẩn hẳn.");
 
             GameEvents.RaisePortalReached();
             yield return PickBuff();
@@ -505,7 +506,7 @@ namespace Poinpy.Tests.PlayMode
             var life = Object.FindObjectOfType<PlayerLife>();
             Assert.AreEqual(0, Director.Shield.Charges.Max);
             var hud = Object.FindObjectOfType<Poinpy.UI.HudView>();
-            var chip = hud.transform.Find("SafeArea/ShieldChip");
+            var chip = hud.transform.Find("SafeArea/BuffRow/ShieldChip");
             Assert.IsNotNull(chip);
             Assert.IsFalse(chip.gameObject.activeSelf, "không có khiên thì ẩn icon.");
             Assert.IsTrue(life.Die(DeathCause.Hazard), "skin thường: trúng đòn là chết.");

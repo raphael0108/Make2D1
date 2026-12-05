@@ -73,30 +73,37 @@ namespace Poinpy.Tests
         [TestCase(1080, 1920)]
         [TestCase(1080, 2340)]
         [TestCase(1080, 2400)]
-        public void GameHud_ShieldChip_SitsRightOfLaunchBox_SameHeight(int screenWidth, int screenHeight)
+        public void GameHud_ShieldChip_IsFirstItemOfBuffRow_AboveLaunchBox(int screenWidth, int screenHeight)
         {
             var scene = EditorSceneManager.OpenScene(SceneLoader.GetScenePath(SceneId.Game), OpenSceneMode.Additive);
             try
             {
                 var hud = Find(scene, "Hud");
                 Assert.IsNotNull(hud, "Game.unity chưa có Hud – chạy Poinpy/Build/Game UI.");
-                var size = Prepare(hud, screenWidth, screenHeight, out var canvasRt);
+                Prepare(hud, screenWidth, screenHeight, out var canvasRt);
 
+                var row = FindChild(hud, "BuffRow");
                 var chip = FindChild(hud, "ShieldChip");
+                var template = FindChild(hud, "BuffChipTemplate");
                 var launch = FindChild(hud, "LaunchBox");
-                var wall = FindChild(hud, "BuffRow");
+                Assert.IsNotNull(row, "Thiếu BuffRow.");
                 Assert.IsNotNull(chip, "Thiếu ShieldChip.");
                 Assert.IsNotNull(launch, "Thiếu LaunchBox.");
+                Assert.AreSame(row, chip.parent, "Khiên phải nằm trong hàng buff.");
+                Assert.AreEqual(0, chip.GetSiblingIndex(), "Khiên phải đứng đầu hàng buff.");
+                Assert.AreEqual(((RectTransform)template).sizeDelta, ((RectTransform)chip).sizeDelta, "Khiên cùng kích thước icon buff.");
+                Assert.IsNotNull(chip.GetComponent<Image>(), "Khiên phải có nền như icon buff.");
+
+                // Bật tạm để layout xếp chỗ rồi kiểm tra icon không đè số đếm và khiên nằm trên ô Lượt phóng.
+                var wasActive = chip.gameObject.activeSelf;
+                chip.gameObject.SetActive(true);
+                LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)row);
                 var chipRect = WorldRect((RectTransform)chip);
                 var launchRect = WorldRect((RectTransform)launch);
-
-                Assert.AreEqual(launchRect.height, chipRect.height, 0.5f, "Icon khiên phải cùng chiều cao ô Lượt phóng.");
-                Assert.AreEqual(launchRect.yMin, chipRect.yMin, 0.5f, "Icon khiên phải cùng hàng với ô Lượt phóng.");
-                Assert.Greater(chipRect.xMin, launchRect.xMax, $"Icon khiên phải nằm bên phải ô Lượt phóng ({size}).");
+                Assert.GreaterOrEqual(chipRect.yMin, launchRect.yMax, "Khiên phải nằm phía trên ô Lượt phóng.");
                 Assert.IsFalse(chipRect.Overlaps(launchRect));
-                Assert.LessOrEqual(chipRect.xMax, canvasRt.rect.xMax - 100f, "Icon khiên không được chạm mép/thanh độ cao bên phải.");
-                Assert.IsNotNull(chip.GetComponent<Image>(), "Icon khiên phải có nền như các ô HUD.");
-                Assert.IsFalse(chipRect.Overlaps(WorldRect((RectTransform)wall)), "Icon khiên không được đè hàng buff.");
+                Assert.LessOrEqual(chipRect.xMax, canvasRt.rect.xMax - 100f, "Khiên không được chạm mép/thanh độ cao bên phải.");
+                chip.gameObject.SetActive(wasActive);
             }
             finally
             {
