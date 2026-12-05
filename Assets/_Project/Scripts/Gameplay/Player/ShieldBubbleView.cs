@@ -9,17 +9,22 @@ namespace Poinpy.Gameplay
     public class ShieldBubbleView : MonoBehaviour
     {
         private const int TextureSize = 128;
-        private const float BaseScale = 2.2f;
-        private const float PulseAmount = 0.05f;
+        private const float FitMargin = 1.1f; // đường kính = đường chéo collider thân × hệ số này (ôm cả 4 góc)
+        private const float PulseAmount = 0.04f;
+        private const float AlphaPulseAmount = 0.1f;
+        private const float CoreAlpha = 0.25f;
+        private const float RimAlpha = 0.8f;
         private const float PulseHz = 1.6f;
         private const float BreakSeconds = 0.3f;
         private const float BreakScale = 1.6f;
-        private const float BubbleAlpha = 0.5f;
+        private const float BubbleAlpha = 1f; // độ trong suốt đã nằm trong texture (lõi ~0.25, viền ~0.8)
         private static readonly Color BubbleColor = new Color(0.45f, 0.8f, 1f, 1f);
 
         private static Sprite sprite;
 
         private SpriteRenderer bubbleRenderer;
+        private Collider2D body;
+        private float baseScale = 1f;
         private bool active;
         private float breakTimer = -1f;
 
@@ -39,6 +44,8 @@ namespace Poinpy.Gameplay
                 view.bubbleRenderer.sortingLayerID = body.sortingLayerID;
                 view.bubbleRenderer.sortingOrder = body.sortingOrder + 1;
             }
+            view.body = player.GetComponent<Collider2D>();
+            view.Fit();
             view.Apply(BubbleAlpha, 1f);
             view.bubbleRenderer.enabled = false;
             return view;
@@ -49,6 +56,7 @@ namespace Poinpy.Gameplay
             active = value;
             if (value)
             {
+                Fit();
                 breakTimer = -1f;
                 bubbleRenderer.enabled = true;
             }
@@ -80,8 +88,21 @@ namespace Poinpy.Gameplay
                 return;
             }
             if (!active) return;
-            var pulse = 1f + PulseAmount * Mathf.Sin(Time.unscaledTime * PulseHz * Mathf.PI * 2f);
-            Apply(BubbleAlpha, pulse);
+            var wave = Mathf.Sin(Time.unscaledTime * PulseHz * Mathf.PI * 2f);
+            Apply(BubbleAlpha * (1f - AlphaPulseAmount * 0.5f * (1f - wave)), 1f + PulseAmount * wave);
+        }
+
+        /// <summary>Đặt tâm bong bóng ở tâm collider thân (pivot sprite ở chân nên không dùng gốc player) và cỡ vừa ôm thân.</summary>
+        private void Fit()
+        {
+            var parent = transform.parent;
+            if (parent == null || body == null) return;
+            var b = body.bounds;
+            transform.localPosition = parent.InverseTransformPoint(b.center);
+            var diameter = new Vector2(b.size.x, b.size.y).magnitude * FitMargin; // sprite 1 đơn vị = 1 đường kính
+            var lossy = parent.lossyScale;
+            var parentScale = Mathf.Max(0.0001f, Mathf.Max(Mathf.Abs(lossy.x), Mathf.Abs(lossy.y)));
+            baseScale = diameter / parentScale;
         }
 
         private void Apply(float alpha, float scale)
@@ -89,10 +110,10 @@ namespace Poinpy.Gameplay
             var c = BubbleColor;
             c.a = alpha;
             bubbleRenderer.color = c;
-            transform.localScale = Vector3.one * (BaseScale * scale);
+            transform.localScale = Vector3.one * (baseScale * scale);
         }
 
-        /// <summary>Vòng tròn: lõi gần trong suốt, viền sáng dần ra mép.</summary>
+        /// <summary>Vòng tròn: lõi mờ (CoreAlpha), viền rõ (RimAlpha) ở mép.</summary>
         private static Sprite GetSprite()
         {
             if (sprite != null) return sprite;
@@ -109,7 +130,7 @@ namespace Poinpy.Gameplay
                 {
                     var d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(half, half)) / half;
                     var edge = Mathf.Clamp01((1f - d) * half / 2f); // mép mịn ~2px
-                    var a = d < 1f ? Mathf.Lerp(0.12f, 0.9f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.6f, 1f, d))) * edge : 0f;
+                    var a = d < 1f ? Mathf.Lerp(CoreAlpha, RimAlpha, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.7f, 0.97f, d))) * edge : 0f;
                     pixels[y * TextureSize + x] = new Color(1f, 1f, 1f, a);
                 }
             }
