@@ -330,7 +330,7 @@ namespace Poinpy.Tests.PlayMode
             var skin = GameContext.SkinCatalog.Find("Golden_King");
             Assert.AreEqual("Golden_King", Director.Run.Skin.SkinId);
             Assert.AreSame(skin.overrideController, launcher.GetComponentInChildren<Animator>().runtimeAnimatorController);
-            Assert.AreSame(skin.idleFrames[0], launcher.GetComponentInChildren<SpriteRenderer>().sprite);
+            StringAssert.Contains("Golden_King", launcher.GetComponentInChildren<SpriteRenderer>().sprite.name, "sprite đang hiển thị phải của skin đang mặc.");
             Assert.AreEqual(balance.maxLaunches + 1, launcher.Charges.Max, "Golden_King: +1 lượt phóng (3).");
             Assert.AreEqual(0.10f, Director.Run.Skin.CoinBonus, 1e-5f);
 

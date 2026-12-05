@@ -116,3 +116,7 @@
 ## 2026-12-05 – Phase 3 Phiên 1b (Gacha + Shop logic) + ổn định PlayMode
 - `GachaService` (IRandom, pity 50, hoàn 250/225, x10 trừ 4500), `ShopService`, helper `SaveSystem.TryGachaPull/TryBuySkin/TryEquipSkin`, `MetaDebugMenu`. 468 EditMode test pass.
 - PlayMode hết chập chờn (5/5 lượt liên tiếp pass): chờ theo số frame (+ thời gian tối thiểu) thay vì 10s thật, quảng cáo giả rút còn 0.05s, gom setup `EnterGameReady`, bỏ `WaitForSeconds`. Nguyên nhân thật: `AdRevive…Stage2` chọn buff ngẫu nhiên có thể là ExtraLife (tự hồi sinh → không mở bảng) → `PickBuff` tránh ExtraLife; `Boss_TouchingBody` đặt player đúng tâm thân boss + SyncTransforms.
+
+## 2026-12-05 – Phase 3 Phiên 2a (skin trong trận)
+- `RunRequest.SkinId` + `RunState.Skin` (loadout chụp lúc `RunLauncher.Begin`), `PlayerSkinApplier` (đổi override controller + sprite), `PlayerLauncher.SkinLaunchHeightBonus` (#42), `RunBuffApplier` cộng `extraLaunches` skin, coin bonus lúc chốt đọc từ loadout run.
+- 2 EditMode + 2 PlayMode test mới (Golden_King: controller, 3 lượt, 5 với 2 buff +lượt; Galaxy_Cat: đỉnh 7.35u). 470 EditMode + 25 PlayMode pass.
