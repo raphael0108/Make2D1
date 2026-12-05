@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace Poinpy.Editor.Build
 {
     /// <summary>
-    /// UI của Hub (canvas 1080×1920, match 0.5): top bar, màn Home (tên skin + khung buff), 3 màn con (khung rỗng + Back),
+    /// UI của Hub (canvas 1080×1920, match 0.5): top bar, màn Home (tên skin + khung buff), 3 màn con (Gacha, Shop, Tủ đồ),
     /// bottom bar 5 ô, popup (chế độ, cài đặt, xác nhận) và Toast. Mọi khối xếp bằng LayoutGroup/anchor, không toạ độ chồng nhau.
     /// </summary>
     internal static class HubUiBuilder
@@ -34,7 +34,7 @@ namespace Poinpy.Editor.Build
             var hub = root.gameObject.AddComponent<HubController>();
 
             // Nền 3 màn con (đặc, phủ cả tai thỏ); nội dung bên trong vùng an toàn. Home không có nền (thấy bệ 3D phía sau).
-            var gacha = BuildSubScreen(root, "GachaScreen", "hub.gacha", out var gachaBack);
+            var gacha = HubGachaUiBuilder.Build(root, roles, catalog, theme, balance, out var gachaBack);
             var shop = HubCollectionUiBuilder.BuildShop(root, roles, catalog, theme, balance, out var shopBack);
             var wardrobe = HubCollectionUiBuilder.BuildWardrobe(root, roles, catalog, theme, balance, out var wardrobeBack);
 
@@ -48,6 +48,8 @@ namespace Poinpy.Editor.Build
 
             var mode = BuildModePopup(root, out var solo, out var coop, out var modeClose);
             var settings = BuildSettingsPopup(root, out var settingsClose);
+            var rateTable = HubGachaUiBuilder.BuildRateTable(root);
+            EditorSerialized.Set(gacha.GetComponent<GachaScreen>(), "rateTable", rateTable);
             var confirm = BuildConfirmPopup(root);
             var toast = BuildToast(root);
 
@@ -68,6 +70,7 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(hub, "settingsPopup", settings);
             EditorSerialized.Set(hub, "settingsCloseButton", settingsClose);
             EditorSerialized.Set(hub, "confirmPopup", confirm);
+            EditorSerialized.Set(hub, "rateTablePopup", rateTable);
             EditorSerialized.Set(hub, "toast", toast);
 
             home.gameObject.SetActive(true);
@@ -241,29 +244,6 @@ namespace Poinpy.Editor.Build
             return component;
         }
 
-        // ---------- Màn con (khung rỗng, Phiên 3b/4a điền) ----------
-
-        private static GameObject BuildSubScreen(Transform parent, string name, string titleKey, out Button back)
-        {
-            var screen = UiFactory.Panel(parent, name, ScreenBackground, false);
-            UiFactory.Stretch(screen.rectTransform);
-
-            var content = UiFactory.Rect(screen.transform, "Content");
-            UiFactory.Stretch(content);
-            content.gameObject.AddComponent<SafeAreaFitter>();
-
-            // Dưới top bar (24 + 120 + 24).
-            var backSize = new Vector2(260f, 110f);
-            back = UiFactory.Button(content, "BackButton", "common.back", UiFactory.Blue, backSize);
-            UiFactory.Place((RectTransform)back.transform, new Vector2(0f, 1f), new Vector2(SideMargin, -(24f + TopBarHeight + 24f)), backSize);
-
-            var title = UiFactory.Text(content, "Title", titleKey, 90, Color.white);
-            UiFactory.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -(24f + TopBarHeight + 24f + backSize.y + 60f)), new Vector2(800f, 120f));
-            var soon = UiFactory.Text(content, "ComingSoon", "hub.coming_soon", 48, new Color(1f, 1f, 1f, 0.7f));
-            UiFactory.Place(soon.rectTransform, Center, Vector2.zero, new Vector2(800f, 70f));
-            return screen.gameObject;
-        }
-
         // ---------- Bottom bar ----------
 
         private static RectTransform BuildBottomBar(RectTransform safe, out Button[] tabs)
@@ -350,7 +330,7 @@ namespace Poinpy.Editor.Build
 
         private static ConfirmPopup BuildConfirmPopup(Transform parent)
         {
-            var overlay = UiFactory.Panel(parent, "ConfirmPopup", new Color(0f, 0f, 0f, 0.65f), false);
+            var overlay = UiFactory.Panel(parent, "ConfirmPopup", new Color(0f, 0f, 0f, ConfirmPopup.OverlayAlpha), false);
             UiFactory.Stretch(overlay.rectTransform);
             overlay.gameObject.AddComponent<CanvasGroup>();
             var card = UiFactory.Panel(overlay.transform, "Card", UiFactory.Card, true);

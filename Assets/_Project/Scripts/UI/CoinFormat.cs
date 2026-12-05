@@ -3,12 +3,14 @@ using System.Globalization;
 namespace Poinpy.UI
 {
     /// <summary>
-    /// Số coin hiển thị gọn: dưới <see cref="ShortThreshold"/> in đủ (9999); lớn hơn rút gọn 1 chữ số thập phân,
-    /// làm tròn XUỐNG để không hiện nhiều hơn số đang có (12 599 → 12.5K, 1 250 000 → 1.2M), bỏ ".0" (10K).
+    /// Số coin hiển thị: dưới <see cref="ShortThreshold"/> in đủ, ngăn nghìn bằng dấu chấm (10.000, 99.999); từ ngưỡng trở lên
+    /// rút gọn 1 chữ số thập phân, làm tròn XUỐNG để không hiện nhiều hơn số đang có (125 999 → 125.9K; 1 250 000 → 1.2M), bỏ ".0" (100K).
     /// </summary>
     public static class CoinFormat
     {
-        public const int ShortThreshold = 10000;
+        public const int ShortThreshold = 100000;
+
+        private static readonly NumberFormatInfo GroupFormat = new NumberFormatInfo { NumberGroupSeparator = ".", NumberGroupSizes = new[] { 3 } };
 
         private static readonly (long Unit, string Suffix)[] Units =
         {
@@ -20,7 +22,7 @@ namespace Poinpy.UI
         public static string Short(long value)
         {
             if (value < 0) return "-" + Short(-value);
-            if (value < ShortThreshold) return value.ToString(CultureInfo.InvariantCulture);
+            if (value < ShortThreshold) return Grouped(value);
 
             foreach (var (unit, suffix) in Units)
             {
@@ -31,7 +33,10 @@ namespace Poinpy.UI
                     : (tenths / 10).ToString(CultureInfo.InvariantCulture) + "." + (tenths % 10).ToString(CultureInfo.InvariantCulture);
                 return text + suffix;
             }
-            return value.ToString(CultureInfo.InvariantCulture);
+            return Grouped(value);
         }
+
+        /// <summary>Số đầy đủ, ngăn nghìn bằng dấu chấm (12345 → "12.345").</summary>
+        private static string Grouped(long value) => value.ToString("N0", GroupFormat);
     }
 }

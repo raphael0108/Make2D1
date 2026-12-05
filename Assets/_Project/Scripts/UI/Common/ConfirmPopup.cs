@@ -13,6 +13,9 @@ namespace Poinpy.UI
         [SerializeField] private Button yesButton;
         [SerializeField] private Button noButton;
 
+        /// <summary>Nền tối phủ toàn màn, chặn bấm xuyên xuống màn dưới. Đảm bảo bằng code cho mọi ConfirmPopup.</summary>
+        public const float OverlayAlpha = 0.8f;
+
         private PopupAnimator animator;
         private Action onYes;
         private bool wired;
@@ -24,8 +27,22 @@ namespace Poinpy.UI
             if (wired) return;
             wired = true;
             animator = GetComponent<PopupAnimator>();
+            EnsureOverlay();
             yesButton.onClick.AddListener(Yes);
             noButton.onClick.AddListener(Close);
+        }
+
+        private void EnsureOverlay()
+        {
+            var rt = (RectTransform)transform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            var overlay = GetComponent<Image>();
+            if (overlay == null) overlay = gameObject.AddComponent<Image>();
+            var c = overlay.color;
+            overlay.color = new Color(0f, 0f, 0f, Mathf.Max(c.a, OverlayAlpha));
+            overlay.raycastTarget = true; // bấm ra ngoài thẻ không lọt xuống Shop
         }
 
         public void Show(string text, Action yes)

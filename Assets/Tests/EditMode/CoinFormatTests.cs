@@ -7,17 +7,20 @@ namespace Poinpy.Tests
     {
         [TestCase(0, "0")]
         [TestCase(85, "85")]
-        [TestCase(1200, "1200")]
-        [TestCase(9999, "9999")]
-        [TestCase(10000, "10K")]
-        [TestCase(12500, "12.5K")]
-        [TestCase(12599, "12.5K")]
+        [TestCase(1200, "1.200")]
+        [TestCase(9999, "9.999")]
+        [TestCase(10000, "10.000")]
+        [TestCase(12500, "12.500")]
+        [TestCase(99999, "99.999")]
+        [TestCase(100000, "100K")]
+        [TestCase(125999, "125.9K")]
         [TestCase(999999, "999.9K")]
         [TestCase(1000000, "1M")]
         [TestCase(1250000, "1.2M")]
         [TestCase(9708444, "9.7M")]
         [TestCase(2147483647, "2.1B")]
-        [TestCase(-12500, "-12.5K")]
+        [TestCase(-12500, "-12.500")]
+        [TestCase(-125000, "-125K")]
         public void Short_FormatsLargeNumbersCompactly(long value, string expected)
         {
             Assert.AreEqual(expected, CoinFormat.Short(value));

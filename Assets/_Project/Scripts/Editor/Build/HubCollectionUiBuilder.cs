@@ -19,11 +19,11 @@ namespace Poinpy.Editor.Build
         public const float RowHeight = 110f;
         public const float BackWidth = 260f;
         public const float HeaderGap = 20f;
-        public const float WardrobeHeaderHeight = 460f;
-        public const float WardrobePreviewSize = 380f;
+        public const float WardrobeHeaderHeight = 540f;
+        public const float WardrobePreviewSize = 460f;
 
         public static readonly Vector2 ShopCell = new Vector2(400f, 470f);
-        public static readonly Vector2 WardrobeCell = new Vector2(270f, 330f);
+        public static readonly Vector2 WardrobeCell = new Vector2(270f, 310f);
         public const float ShopSpacing = 24f;
         public const float WardrobeSpacing = 16f;
         public const int GridSidePadding = 12;
@@ -154,7 +154,7 @@ namespace Poinpy.Editor.Build
         // ---------- Khung màn, lưới cuộn ----------
 
         /// <summary>Nền đặc + vùng an toàn + hàng [Back][Tiêu đề]. Tiêu đề chừa lề đối xứng bằng bề rộng Back nên luôn ở giữa, không đè Back.</summary>
-        private static GameObject BuildFrameScreen(Transform parent, string name, string titleKey, out RectTransform content, out Button back)
+        internal static GameObject BuildFrameScreen(Transform parent, string name, string titleKey, out RectTransform content, out Button back)
         {
             var screen = UiFactory.Panel(parent, name, ScreenBackground, false);
             UiFactory.Stretch(screen.rectTransform);
@@ -246,7 +246,7 @@ namespace Poinpy.Editor.Build
 
             var w = size.x - 12f; // inner = ô trừ viền 6px mỗi cạnh
             var h = size.y - 12f;
-            var poseH = shop ? 220f : 150f;
+            var poseH = shop ? 220f : 136f;
             var poseTop = shop ? 12f : 10f;
             var nameH = shop ? 58f : 44f;
             var rarityH = shop ? 44f : 34f;
@@ -265,7 +265,7 @@ namespace Poinpy.Editor.Build
             var dim = UiFactory.Panel(inner, "Dim", new Color(0f, 0f, 0f, 0.6f), true);
             dim.raycastTarget = false;
             UiFactory.Place(dim.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -poseTop), new Vector2(w - 24f, poseH));
-            var lockIcon = BuildLock(inner, -(poseTop + poseH * 0.5f - 36f));
+            var lockIcon = BuildLock(inner);
 
             var nameText = UiFactory.Text(inner, "Name", null, shop ? 44 : 34, Color.white);
             nameText.enableAutoSizing = true;
@@ -332,17 +332,22 @@ namespace Poinpy.Editor.Build
             return view;
         }
 
-        /// <summary>Ổ khoá vẽ bằng 4 khối (không có sprite khoá trong bộ art).</summary>
-        private static GameObject BuildLock(Transform parent, float topY)
+        /// <summary>Icon khoá nhỏ ở góc trên phải ô: đĩa tối bo tròn + ổ khoá vẽ bằng 4 khối (bộ art không có sprite khoá).</summary>
+        private static GameObject BuildLock(Transform parent)
         {
-            var root = UiFactory.Rect(parent, "Lock");
-            UiFactory.Place(root, new Vector2(0.5f, 1f), new Vector2(0f, topY), new Vector2(64f, 72f));
+            var plate = UiFactory.Panel(parent, "Lock", new Color(0f, 0f, 0f, 0.7f), true);
+            plate.raycastTarget = false;
+            UiFactory.Place(plate.rectTransform, new Vector2(1f, 1f), new Vector2(-10f, -10f), new Vector2(56f, 56f));
+
+            var glyph = UiFactory.Rect(plate.transform, "Glyph");
+            UiFactory.Place(glyph, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(64f, 72f));
+            glyph.localScale = Vector3.one * 0.5f;
             var bottom = new Vector2(0.5f, 0f);
-            Block(root, "Body", true, Gold, bottom, new Vector2(0f, 0f), new Vector2(60f, 42f));
-            Block(root, "ShackleL", false, DarkGold, bottom, new Vector2(-16f, 38f), new Vector2(8f, 28f));
-            Block(root, "ShackleR", false, DarkGold, bottom, new Vector2(16f, 38f), new Vector2(8f, 28f));
-            Block(root, "ShackleTop", false, DarkGold, bottom, new Vector2(0f, 60f), new Vector2(40f, 8f));
-            return root.gameObject;
+            Block(glyph, "Body", true, Gold, bottom, new Vector2(0f, 0f), new Vector2(60f, 42f));
+            Block(glyph, "ShackleL", false, DarkGold, bottom, new Vector2(-16f, 38f), new Vector2(8f, 28f));
+            Block(glyph, "ShackleR", false, DarkGold, bottom, new Vector2(16f, 38f), new Vector2(8f, 28f));
+            Block(glyph, "ShackleTop", false, DarkGold, bottom, new Vector2(0f, 60f), new Vector2(40f, 8f));
+            return plate.gameObject;
         }
 
         private static void Block(Transform parent, string name, bool rounded, Color color, Vector2 anchor, Vector2 position, Vector2 size)

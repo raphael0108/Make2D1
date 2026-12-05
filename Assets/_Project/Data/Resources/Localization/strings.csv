@@ -101,7 +101,8 @@ gacha.pity,Bảo đảm: {0}/{1},Pity: {0}/{1}
 gacha.pity_next,Lượt sau chắc chắn Huyền thoại,Next pull is a guaranteed Legendary
 gacha.rates,Tỷ lệ,Rates
 gacha.rates_guarantee,Legendary {0}% – Bảo đảm ở lượt {1},Legendary {0}% – Guaranteed at pull {1}
-gacha.rates_refund,Trùng skin hoàn 50% giá lượt,Duplicates refund 50% of the pull price
+gacha.rates_refund,Trùng skin hoàn {0}% giá lượt,Duplicates refund {0}% of the pull price
+gacha.tap_to_flip,Chạm để lật,Tap to flip
 gacha.new,MỚI!,NEW!
 gacha.dup_refund,Trùng +{0} xu,Duplicate +{0} coins
 gacha.skip,Bỏ qua,Skip

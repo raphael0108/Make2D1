@@ -189,7 +189,7 @@ namespace Poinpy.Tests.PlayMode
             var panda = CardOf(shop.Cards, "Panda_Poinpy");
             Assert.AreEqual(8, shop.Cards.Length);
             Assert.IsTrue(panda.PriceVisible, "Chưa sở hữu phải hiện giá.");
-            Assert.AreEqual("2000", panda.PriceLabel);
+            Assert.AreEqual("2.000", panda.PriceLabel);
             Assert.Greater(panda.PriceColor.g, 0.9f, "Đủ xu thì giá không đỏ.");
             var classic = CardOf(shop.Cards, SaveData.DefaultSkinId);
             Assert.IsTrue(classic.StatusVisible);
@@ -297,6 +297,157 @@ namespace Poinpy.Tests.PlayMode
             yield return null;
             Assert.AreEqual(HubScreen.Home, hub.CurrentScreen);
             Assert.AreEqual("Panda_Poinpy", preview.AppliedSkinId, "Bệ Hub phải đổi theo skin vừa trang bị.");
+            AssertNoErrors();
+        }
+
+        // ---------- Gacha x1 ----------
+
+        private static Button GachaButton(GachaScreen screen, string name)
+        {
+            foreach (var b in screen.GetComponentsInChildren<Button>(true))
+                if (b.name == name) return b;
+            Assert.Fail($"Màn Gacha không có nút {name}.");
+            return null;
+        }
+
+        private IEnumerator OpenGacha(int coins, int pity, System.Action<GachaScreen, SaveSystem> then)
+        {
+            yield return EnterHub();
+            var save = PrepareSave(coins);
+            Assert.IsTrue(save.Transact(d => { d.gachaPity = pity; return true; }));
+            ButtonNamed("GachaButton").onClick.Invoke();
+            yield return null;
+            var screen = Object.FindObjectOfType<GachaScreen>(true);
+            Assert.IsNotNull(screen, "Hub thiếu GachaScreen.");
+            Assert.AreEqual(HubScreen.Gacha, hub.CurrentScreen);
+            then(screen, save);
+        }
+
+        private IEnumerator WaitUntilResult(GachaScreen screen)
+        {
+            for (var i = 0; screen.Current != GachaScreen.Phase.Result; i++)
+            {
+                Assert.Less(i, MaxWaitFrames, $"Gacha kẹt ở pha {screen.Current}.");
+                yield return null;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Gacha_X1_Skip_FinishesSavesOnceAndUnlocks()
+        {
+            GachaScreen screen = null;
+            SaveSystem save = null;
+            yield return OpenGacha(500, 0, (g, s) => { screen = g; save = s; });
+            Assert.IsTrue(screen.Pull1.Affordable);
+            Assert.IsTrue(screen.Pull1.Button.interactable);
+            Assert.AreEqual("0/50", screen.Pity.LabelText);
+
+            GachaButton(screen, "Pull1Button").onClick.Invoke();
+            yield return null;
+            Assert.IsTrue(screen.IsBusy);
+            var pull = screen.LastReport.Pulls[0];
+            var expectedCoins = pull.IsNew ? 0 : 250;
+            Assert.AreEqual(expectedCoins, save.Data.coins, "Save phải ghi ngay khi bấm quay (trước animation).");
+            Assert.AreEqual("500", CoinsLabel(), "Top bar giữ số cũ trong lúc quay (không lộ kết quả).");
+            Assert.IsTrue(hub.BackLocked);
+            Assert.IsFalse(GachaButton(screen, "BackButton").interactable, "Back phải khoá khi đang quay.");
+            Assert.IsTrue(hub.HandleBack(), "Back khi đang quay: nuốt phím, không làm gì.");
+            Assert.AreEqual(HubScreen.Gacha, hub.CurrentScreen);
+
+            // Bấm liên tục: các lượt thêm bị bỏ qua, không trừ thêm.
+            Assert.IsFalse(screen.TryStart(GachaKind.Single));
+            GachaButton(screen, "Pull1Button").onClick.Invoke();
+            Assert.AreEqual(expectedCoins, save.Data.coins);
+
+            GachaButton(screen, "SkipButton").onClick.Invoke();
+            yield return WaitUntilResult(screen);
+            Assert.IsTrue(screen.Card.IsRevealed);
+            Assert.IsTrue(screen.Card.PlateVisible);
+            Assert.AreEqual(Localization.Get(Bootstrap.SkinCatalog.Find(pull.SkinId).nameKey), screen.Card.PlateName);
+            Assert.AreEqual(pull.IsNew ? Localization.Get("gacha.new") : Localization.Format("gacha.dup_refund", 250), screen.ResultLabel);
+            Assert.AreEqual(pull.IsNew, screen.EquipNowVisible, "\"Trang bị ngay\" chỉ cho skin mới.");
+            Assert.AreEqual(pull.Rarity == Rarity.Legendary ? "0/50" : "1/50", screen.Pity.LabelText);
+            Assert.AreEqual(expectedCoins == 0 ? "0" : "250", CoinsLabel(), "Mở khoá top bar khi có kết quả.");
+
+            GachaButton(screen, "OkButton").onClick.Invoke();
+            yield return null;
+            Assert.IsFalse(screen.IsBusy);
+            Assert.IsFalse(hub.BackLocked);
+            Assert.IsTrue(GachaButton(screen, "BackButton").interactable);
+            Assert.IsFalse(screen.Pull1.Button.interactable, "Coin còn lại < 500 thì nút x1 phải mờ.");
+            Assert.IsTrue(hub.HandleBack());
+            Assert.AreEqual(HubScreen.Home, hub.CurrentScreen);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Gacha_NotEnoughCoins_ButtonsDimAndNothingSpent()
+        {
+            GachaScreen screen = null;
+            SaveSystem save = null;
+            yield return OpenGacha(499, 7, (g, s) => { screen = g; save = s; });
+            Assert.IsFalse(screen.Pull1.Affordable);
+            Assert.IsFalse(screen.Pull1.Button.interactable, "Thiếu xu: x1 không bấm được.");
+            Assert.IsFalse(screen.Pull10.Affordable);
+            Assert.Less(screen.Pull1.PriceColor.g, 0.5f, "Giá phải đỏ khi thiếu xu.");
+            Assert.IsFalse(screen.TryStart(GachaKind.Single));
+            Assert.IsFalse(screen.IsBusy);
+            Assert.AreEqual(499, save.Data.coins);
+            Assert.AreEqual(7, save.Data.gachaPity);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Gacha_Pity49_GivesLegendaryWithFxAndEquipNow()
+        {
+            GachaScreen screen = null;
+            SaveSystem save = null;
+            yield return OpenGacha(500, 49, (g, s) => { screen = g; save = s; });
+            Assert.AreEqual("49/50", screen.Pity.LabelText);
+            Assert.IsTrue(screen.Pity.NextLabelVisible, "Còn 1 lượt: phải báo lượt sau chắc chắn Huyền thoại.");
+
+            GachaButton(screen, "Pull1Button").onClick.Invoke();
+            yield return null;
+            var pull = screen.LastReport.Pulls[0];
+            Assert.AreEqual(Rarity.Legendary, pull.Rarity);
+            Assert.IsTrue(pull.ByPity);
+            Assert.AreEqual(0, save.Data.gachaPity);
+
+            GachaButton(screen, "SkipButton").onClick.Invoke();
+            yield return WaitUntilResult(screen);
+            Assert.IsTrue(screen.LegendaryFxTitleVisible, "Legendary phải có chữ HUYỀN THOẠI!.");
+            Assert.AreEqual("0/50", screen.Pity.LabelText);
+            Assert.IsFalse(screen.Pity.NextLabelVisible);
+
+            if (pull.IsNew)
+            {
+                GachaButton(screen, "GachaEquipNowButton").onClick.Invoke();
+                yield return null;
+                Assert.AreEqual(pull.SkinId, save.Data.equippedSkin, "Trang bị ngay phải mặc skin vừa ra.");
+                Assert.IsFalse(screen.EquipNowVisible);
+            }
+            GachaButton(screen, "OkButton").onClick.Invoke();
+            yield return null;
+            Assert.IsFalse(screen.IsBusy);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Gacha_RateTable_OpensShowsRatesAndClosesBeforeBack()
+        {
+            GachaScreen screen = null;
+            yield return OpenGacha(0, 0, (g, s) => screen = g);
+            GachaButton(screen, "RateButton").onClick.Invoke();
+            yield return null;
+            var popup = Object.FindObjectOfType<RateTablePopup>(true);
+            Assert.IsTrue(popup.IsOpen);
+            CollectionAssert.AreEqual(new[] { "70%", "20%", "9%", "1%" }, popup.RateLabels);
+            StringAssert.Contains("1%", popup.GuaranteeLabel);
+            StringAssert.Contains("50", popup.GuaranteeLabel);
+
+            Assert.IsTrue(hub.HandleBack());
+            Assert.IsFalse(popup.IsOpen, "Back đầu tiên đóng bảng tỷ lệ.");
+            Assert.AreEqual(HubScreen.Gacha, hub.CurrentScreen);
             AssertNoErrors();
         }
 

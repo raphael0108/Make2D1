@@ -133,7 +133,7 @@ namespace Poinpy.UI
 
         private void OnScore(int score) => scoreText.text = score.ToString();
 
-        private void OnCoins(int coins) => coinsText.text = coins.ToString();
+        private void OnCoins(int coins) => coinsText.text = CoinFormat.Short(coins);
 
         private void OnCombo(int count, float multiplier) => SetCombo(multiplier);
 

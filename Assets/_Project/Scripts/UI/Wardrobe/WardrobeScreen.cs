@@ -28,7 +28,7 @@ namespace Poinpy.UI
         [SerializeField] private RarityTheme theme;
 
         private static readonly Color EquippedColor = new Color(0.25f, 0.65f, 0.35f, 1f);
-        private static readonly Color LockedPreview = new Color(0f, 0f, 0f, 0.6f);
+        private static readonly Color LockedPreview = new Color(SkinCardView.LockedBrightness, SkinCardView.LockedBrightness, SkinCardView.LockedBrightness, 1f);
 
         private string selectedId;
         private bool wired;

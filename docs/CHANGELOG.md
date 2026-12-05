@@ -133,3 +133,7 @@
 ## 2026-12-05 – Phase 3 (phiên 3b: Tủ đồ + Shop)
 - `UiSpriteFlipbook` (preview Idle), `SkinCardView` (RarityFrame + pose + tên + độ hiếm, khoá/mờ, giá, nhãn), `WardrobeScreen` (preview + buff + Trang bị/Đang mặc/Chưa sở hữu, lưới 3 cột), `ShopScreen` (lưới 2 cột cuộn, giá theo độ hiếm, Đã sở hữu, giá đỏ + Toast khi thiếu xu, xác nhận trước khi mua, Toast "Đã mua!" + "Trang bị ngay"). Builder `HubCollectionUiBuilder`; `BuildBuffPanel` dùng chung với Home.
 - Test: `UiSpriteFlipbookTests`, `HubCollectionLayoutTests` (4 tỉ lệ màn), 3 PlayMode trong `HubFlowTests` (mua Panda 2000 xu, thiếu xu, Tủ đồ trang bị). 505 EditMode + 37 PlayMode pass.
+
+## 2026-12-05 – Phase 3 (phiên 4a: Gacha x1 + sửa UI nhỏ)
+- Gacha x1: máy Idle/Shake/Spin, thẻ úp → lật Reveal 10 frame + tấm tên TMP, glow/rung theo độ hiếm, Legendary riêng (tia xoay, chớp trắng, rung màn, sao bay, chữ), thanh pity "x/50", bảng tỷ lệ, nút x1/x10 mờ khi thiếu xu, "+250 xu" khi trùng, "Trang bị ngay" cho skin mới, Bỏ qua; Back khoá khi đang quay. `strings.csv`: `gacha.tap_to_flip`, `gacha.rates_refund` có {0}%.
+- Sửa UI: ô chưa sở hữu ở Tủ đồ = hình tối 35% + khoá nhỏ góc trên phải; preview Tủ đồ 380→460px; `ConfirmPopup` luôn có overlay tối (0.8) chặn bấm xuyên; `CoinFormat` in đủ có dấu chấm tới 99.999, rút gọn từ 100K; HUD dùng `CoinFormat`.

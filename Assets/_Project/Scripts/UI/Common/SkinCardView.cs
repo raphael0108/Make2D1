@@ -27,13 +27,18 @@ namespace Poinpy.UI
         [SerializeField] private Image statusBackground;
         [SerializeField] private TMP_Text statusText;
 
+        /// <summary>Độ sáng pose khi chưa sở hữu (Tủ đồ): tối nhưng vẫn nhận ra skin.</summary>
+        public const float LockedBrightness = 0.35f;
+
+        private static readonly Color LockedTint = new Color(LockedBrightness, LockedBrightness, LockedBrightness, 1f);
         private static readonly Color PriceOk = Color.white;
         private static readonly Color PriceShort = new Color(1f, 0.35f, 0.35f, 1f);
 
         public SkinDefinition Skin { get; private set; }
         public UnityEvent OnClick => button.onClick;
         public bool IsLocked => lockIcon != null && lockIcon.activeSelf;
-        public bool IsDimmed => dim != null && dim.gameObject.activeSelf;
+        public bool IsDimmed => (dim != null && dim.gameObject.activeSelf) || (pose != null && pose.color.r < 0.99f);
+        public float PoseBrightness => pose != null ? pose.color.r : 1f;
         public bool PriceVisible => priceRoot != null && priceRoot.activeSelf;
         public string PriceLabel => priceText != null ? priceText.text : string.Empty;
         public Color PriceColor => priceText != null ? priceText.color : Color.clear;
@@ -57,16 +62,18 @@ namespace Poinpy.UI
             }
         }
 
-        /// <summary>Chưa sở hữu ở Tủ đồ: pose tối + khoá.</summary>
+        /// <summary>Chưa sở hữu ở Tủ đồ: hình skin tối (~35% sáng) + icon khoá nhỏ ở góc trên phải ô.</summary>
         public void SetLocked(bool locked)
         {
-            dim.gameObject.SetActive(locked);
+            pose.color = locked ? LockedTint : Color.white;
+            dim.gameObject.SetActive(false);
             lockIcon.SetActive(locked);
         }
 
         /// <summary>Làm mờ nhẹ (Shop: đã sở hữu), không khoá.</summary>
         public void SetOwnedDim(bool owned)
         {
+            pose.color = Color.white;
             dim.gameObject.SetActive(owned);
             lockIcon.SetActive(false);
         }

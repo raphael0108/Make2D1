@@ -33,12 +33,16 @@ namespace Poinpy.UI
         [SerializeField] private PopupAnimator settingsPopup;
         [SerializeField] private Button settingsCloseButton;
         [SerializeField] private ConfirmPopup confirmPopup;
+        [SerializeField] private RateTablePopup rateTablePopup;
         [SerializeField] private Toast toast;
 
         public static HubController Current { get; private set; }
 
         public HubScreen CurrentScreen { get; private set; } = HubScreen.Home;
         public ConfirmPopup Confirm => confirmPopup;
+        public HubTopBar TopBar => topBar;
+        /// <summary>Khoá Back/Esc/đổi màn (Gacha đang chạy hoạt cảnh): HandleBack không làm gì.</summary>
+        public bool BackLocked { get; set; }
         public Toast Toast => toast;
         public bool IsModePopupOpen => modePopup.IsOpen;
         public bool IsSettingsOpen => settingsPopup.IsOpen;
@@ -61,6 +65,7 @@ namespace Poinpy.UI
             modePopup.Close();
             settingsPopup.Close();
             confirmPopup.Close();
+            if (rateTablePopup != null) rateTablePopup.Close();
             toast.gameObject.SetActive(false);
             Show(HubScreen.Home);
         }
@@ -77,6 +82,7 @@ namespace Poinpy.UI
 
         public void Show(HubScreen screen)
         {
+            if (BackLocked && screen != CurrentScreen) return;
             CurrentScreen = screen;
             for (var i = 0; i < screens.Length; i++) screens[i].SetActive(i == (int)screen);
             var home = screen == HubScreen.Home;
@@ -87,7 +93,9 @@ namespace Poinpy.UI
         /// <summary>Back/Esc: đóng lớp trên cùng; không còn lớp nào thì từ màn con về Home. Trả về true nếu đã làm gì đó.</summary>
         public bool HandleBack()
         {
+            if (BackLocked) return true; // đang chạy hoạt cảnh Gacha
             if (confirmPopup.IsOpen) { confirmPopup.Close(); return true; }
+            if (rateTablePopup != null && rateTablePopup.IsOpen) { rateTablePopup.Close(); return true; }
             if (settingsPopup.IsOpen) { settingsPopup.Close(); return true; }
             if (modePopup.IsOpen) { modePopup.Close(); return true; }
             if (CurrentScreen != HubScreen.Home) { Show(HubScreen.Home); return true; }
