@@ -16,6 +16,9 @@ namespace Poinpy.Gameplay
         private Rigidbody2D rb;
         private Vector2 preVelocity;
 
+        /// <summary>Phát khi player thật sự nảy khỏi tường – tín hiệu cho tutorial.</summary>
+        public event System.Action Bounced;
+
         private void Awake() => rb = GetComponent<Rigidbody2D>();
 
         private void FixedUpdate() => preVelocity = rb.velocity;
@@ -36,7 +39,10 @@ namespace Poinpy.Gameplay
                 if (Mathf.Abs(n.x) < MinHorizontalNormal) continue;
 
                 if (WallBounce.TryReflect(preVelocity, n.x, rb.velocity.y, factor, out var result))
+                {
                     rb.velocity = result;
+                    Bounced?.Invoke();
+                }
                 return;
             }
         }

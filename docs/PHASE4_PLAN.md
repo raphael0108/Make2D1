@@ -234,3 +234,9 @@ EditMode test: mọi khoá `tut.*`/`settings.*` mà `TutorialCatalog` + builder 
 - **Q5** đổi: save đã có tiến trình (từng chơi run / coin > 0 / sở hữu skin ngoài Classic / có huy hiệu) → tự đặt `ftueCompleted = true` (không chạy tutorial). Logic nằm trong `FtueRouter`.
 - **Q11** (a) combo ≥ 2 + dòng giải thích "Liên tục 5 lần không chạm đất → x1.5".
 - Q6–Q10, Q12, Q13: theo mặc định.
+
+---
+## Tiến độ
+- **Phiên 4a – xong 2026-12-05** (573 EditMode + 47 PlayMode pass). Còn lại cho 4b: `TutorialDirector` + Intro Stage + chunk/zone, `ScriptedPointerSource` + bot, `demoDrag` từng bước (hiện để 0), `TutorialCatalog`/`TutorialStage` SO (hiện dữ liệu bước nằm trong `TutorialSteps.CreateDefault`). `SaveSystem.SetVolumes/SetLanguage` để 4d.
+- Phiên 4b / 4c / 4d – chưa làm.
+

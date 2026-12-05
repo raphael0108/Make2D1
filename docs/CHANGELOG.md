@@ -145,3 +145,9 @@
 
 ## 2026-12-05 – Phase 4 (lập kế hoạch)
 - Thêm `docs/PHASE4_PLAN.md`: scene `Tutorial` riêng + `TutorialFlow` thuần, Intro Stage ~52u từ chunk cố định, 13 bước có điều kiện hoàn thành, seam input `IPointerSource` + `InputGate`, Cài đặt tối thiểu + Tutorial Hub 5 bài, chia phiên 4a–4d, 13 câu hỏi Q1–Q13 chờ chốt. Chưa có code.
+
+## 2026-12-05 – Phase 4 (phiên 4a: lõi logic, định tuyến FTUE, seam input)
+- Chốt Q1–Q13 (GDD_v2 §10 #61–#66). `FtueRouter` (save mới → Tutorial; save có tiến trình → tự `ftueCompleted`), `SceneId.Tutorial` + scene tạm `TutorialPlaceholder` (menu `Poinpy/Build/Tutorial Scene`), `TutorialLauncher`, `HubLaunchIntent`, nhóm Tutorial trong `GameBalance`.
+- `TutorialFlow` thuần + 13 `TutorialStepSpec`/5 bài (`TutorialSteps`), `InputGate` + `IPointerSource`/`LegacyPointerSource` trong `PlayerLauncher` (hành vi mặc định không đổi), `PlayerWallBounce.Bounced`, chuỗi `tut.*`/`settings.*`, menu `Poinpy/Debug/Reset FTUE` + `Skip FTUE`.
+- 573 EditMode + 47 PlayMode pass (`FtueFlowTests`: Boot→Tutorial→Hub, boot 2→Hub, save cũ, bài luyện tập không ghi save).
+

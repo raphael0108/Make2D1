@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Poinpy.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -15,7 +16,7 @@ namespace Poinpy.Gameplay
     [RequireComponent(typeof(Rigidbody2D), typeof(PlayerGroundSensor), typeof(PlayerLife))]
     public class PlayerLauncher : MonoBehaviour
     {
-        private const int MouseId = -1;
+        private const int MouseId = LegacyPointerSource.MouseId;
         private const int NoPointer = int.MinValue;
 
         [SerializeField] private AimTrajectoryView aimView;
@@ -43,6 +44,21 @@ namespace Poinpy.Gameplay
         /// <summary>Hệ số lực từ buff (skin Epic +5%, roguelike +10%/lần – #30). Phase 1 = 1.</summary>
         public float ForceMultiplier { get; set; } = 1f;
         public bool InputEnabled { get; set; } = true;
+        /// <summary>Nguồn input (mặc định Input Manager). Test/tutorial bot gán nguồn giả lập.</summary>
+        public IPointerSource PointerSource { get; set; } = new LegacyPointerSource();
+
+        private InputGate gate = InputGate.All;
+        /// <summary>Cổng input của tutorial; mặc định <see cref="InputGate.All"/> = hành vi run thật. Đổi cổng huỷ lần ngắm đang có.</summary>
+        public InputGate Gate
+        {
+            get => gate;
+            set
+            {
+                gate = value;
+                CancelAim();
+            }
+        }
+        private readonly List<PointerSample> samples = new List<PointerSample>();
         /// <summary>+units vào <c>maxLaunchHeight</c> từ buff roguelike (#42); 0 = không buff. Đặt bởi <c>RunBuffApplier</c>.</summary>
         public float MaxLaunchHeightBonus { get; set; }
         /// <summary>Buff skin (tỉ lệ, 0.05 = +5%) nhân lên độ cao đỉnh tối đa (#42).</summary>
@@ -157,14 +173,11 @@ namespace Poinpy.Gameplay
                 return;
             }
 
-            if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow) || Input.GetMouseButtonDown(1))
-                RequestDive();
-
-            if (Input.touchCount > 0 || (IsPressing && pointerId != MouseId)) HandleTouches();
-            else HandleMouse();
+            if (PointerSource.DivePressed) RequestDive();
+            HandleSamples();
 
             if (!IsPressing) return;
-            if (!aiming && CanLaunch && PointerGesture.ShouldShowAim(HeldSeconds, DragVector().magnitude,
+            if (!aiming && Gate.AllowsAimView && CanLaunch && PointerGesture.ShouldShowAim(HeldSeconds, DragVector().magnitude,
                     balance.tapMaxDuration, balance.minDragDistance))
                 BeginAim();
             if (aiming) UpdateAimView();
@@ -172,51 +185,37 @@ namespace Poinpy.Gameplay
 
         private float HeldSeconds => Time.unscaledTime - pressStartRealtime;
 
-        private void HandleTouches()
+        private void HandleSamples()
         {
-            for (var i = 0; i < Input.touchCount; i++)
+            samples.Clear();
+            PointerSource.GetSamples(samples);
+
+            var seenPressed = false;
+            foreach (var sample in samples)
             {
-                var t = Input.GetTouch(i);
-                if (!IsPressing && t.phase == TouchPhase.Began)
+                if (!IsPressing && sample.Phase == PointerPhase.Began)
                 {
-                    TryBeginPress(t.fingerId, t.position);
+                    TryBeginPress(sample.Id, sample.ScreenPos);
+                    seenPressed |= IsPressing && sample.Id == pointerId;
                 }
-                else if (IsPressing && t.fingerId == pointerId)
+                else if (IsPressing && sample.Id == pointerId)
                 {
-                    currentScreen = t.position;
-                    if (t.phase == TouchPhase.Ended) Release();
-                    else if (t.phase == TouchPhase.Canceled) CancelAim();
+                    seenPressed = true;
+                    currentScreen = sample.ScreenPos;
+                    if (sample.Phase == PointerPhase.Ended) Release();
+                    else if (sample.Phase == PointerPhase.Canceled) CancelAim();
                 }
             }
 
-            // Ngón đang nhấn biến mất mà không có Ended (mất focus…) → huỷ.
-            if (IsPressing && pointerId != MouseId && !TouchStillDown(pointerId)) CancelAim();
-        }
-
-        private static bool TouchStillDown(int fingerId)
-        {
-            for (var i = 0; i < Input.touchCount; i++)
-                if (Input.GetTouch(i).fingerId == fingerId) return true;
-            return false;
-        }
-
-        private void HandleMouse()
-        {
-            if (!IsPressing && Input.GetMouseButtonDown(0))
-            {
-                TryBeginPress(MouseId, Input.mousePosition);
-            }
-            else if (IsPressing && pointerId == MouseId)
-            {
-                currentScreen = Input.mousePosition;
-                if (Input.GetMouseButtonUp(0) || !Input.GetMouseButton(0)) Release();
-            }
+            // Con trỏ đang nhấn biến mất mà không có Ended (mất focus…) → huỷ. Nguồn phải phát mẫu mỗi frame khi còn giữ.
+            if (IsPressing && !seenPressed) CancelAim();
         }
 
         /// <summary>Bắt đầu theo dõi một lần nhấn; chưa hiện đường ngắm (có thể chỉ là chạm nhanh để dậm).</summary>
         private void TryBeginPress(int id, Vector2 screenPos)
         {
             if (IsPointerOverUi(id)) return;
+            if (!Gate.AllowsPress(screenPos, new Vector2(Screen.width, Screen.height))) return;
             pointerId = id;
             aiming = false;
             pressStartRealtime = Time.unscaledTime;
@@ -279,7 +278,7 @@ namespace Poinpy.Gameplay
             switch (gesture)
             {
                 case GestureKind.Launch:
-                    if (CanLaunch) Launch(drag);
+                    if (CanLaunch && Gate.AllowsLaunch) Launch(drag);
                     break;
                 case GestureKind.Tap:
                     // Đã hiện đường ngắm rồi kéo về tâm = huỷ ngắm, không phải chạm nhanh.
@@ -291,7 +290,7 @@ namespace Poinpy.Gameplay
         /// <summary>Dậm xuống: chỉ trên không, không tốn lượt; huỷ ngắm/slow-mo đang có.</summary>
         private void RequestDive()
         {
-            if (dive == null || ground.IsGrounded) return;
+            if (dive == null || ground.IsGrounded || !Gate.AllowsDive) return;
             CancelAim();
             dive.TryDive();
         }

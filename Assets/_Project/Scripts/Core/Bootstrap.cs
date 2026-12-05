@@ -34,6 +34,12 @@ namespace Poinpy.Core
             var save = SaveSystem.Create(gameObject, balance != null ? balance.defaultSkinId : SaveData.DefaultSkinId);
             if (skinCatalog != null && balance != null && SkinInventory.Sanitize(save.Data, skinCatalog, balance.defaultSkinId))
                 save.Commit();
+#if UNITY_EDITOR
+            FtueRouter.ForceFtue = UnityEditor.SessionState.GetBool(FtueRouter.EditorForceKey, false);
+            UnityEditor.SessionState.EraseBool(FtueRouter.EditorForceKey);
+#endif
+            var defaultSkin = balance != null ? balance.defaultSkinId : SaveData.DefaultSkinId;
+            if (FtueRouter.ShouldAutoComplete(save.Data, defaultSkin)) save.SetFtueCompleted(true); // người chơi cũ (#64)
             Localization.SetLanguage(save.Data.settings.language);
         }
 
@@ -43,7 +49,9 @@ namespace Poinpy.Core
 #if UNITY_EDITOR
             if (TryLoadEditorReturnScene()) return;
 #endif
-            SceneLoader.Load(firstScene);
+            var save = SaveSystem.Instance;
+            var skin = balance != null ? balance.defaultSkinId : SaveData.DefaultSkinId;
+            SceneLoader.Load(FtueRouter.FirstScene(save != null ? save.Data : null, skin, firstScene));
         }
 
 #if UNITY_EDITOR

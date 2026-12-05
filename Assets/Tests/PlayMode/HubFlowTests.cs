@@ -24,6 +24,7 @@ namespace Poinpy.Tests.PlayMode
         public void SetUp()
         {
             errors.Clear();
+            FtueRouter.TestOverride = SceneId.Hub; // save test mới có ftueCompleted = false → Boot sẽ vào Tutorial
             LogAssert.ignoreFailingMessages = true;
             Application.logMessageReceived += OnLog;
 #if UNITY_EDITOR
@@ -41,6 +42,7 @@ namespace Poinpy.Tests.PlayMode
             }
             saveSnapshot = null;
             Application.logMessageReceived -= OnLog;
+            FtueRouter.TestOverride = null;
             LogAssert.ignoreFailingMessages = false;
             Time.timeScale = 1f;
         }

@@ -278,6 +278,21 @@ namespace Poinpy.Core
         [Tooltip("Không chọn lại biome của run liền trước khi đã mở ≥ N biome.")]
         public int noRepeatBiomeMinUnlocked = 2;
 
+        [Header("Tutorial / FTUE (PHASE4_PLAN §5 – tham số UX, chỉnh sau test tay)")]
+        [Tooltip("Bước Aim: giữ đường ngắm hợp lệ bao lâu (giây thật).")]
+        public float tutorialAimHoldSeconds = 0.6f;
+        [Tooltip("Thời gian tối thiểu hiện chữ trước khi bước được hoàn thành.")]
+        public float tutorialMinStepSeconds = 1f;
+        [Tooltip("Slow-mo khi khung dừng hướng dẫn.")]
+        public float tutorialPromptTimeScale = 0.05f;
+        public float tutorialRespawnFadeSeconds = 0.3f;
+        public float tutorialRespawnInvulnerableSeconds = 1f;
+        [Tooltip("Khung dừng cảnh báo bẫy (bước Né bẫy).")]
+        public float tutorialHazardWarnSeconds = 1f;
+        public int tutorialFruitsRequired = 3;
+        public int tutorialCoinsRequired = 1;
+        public int tutorialComboRequired = 2;
+
         [Header("Co-op (§2, #3)")]
         public float teamRescueBonusPerSave = 0.1f;
         public float teamMultiplierCap = 1.5f;

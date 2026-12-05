@@ -124,3 +124,61 @@ common.no,Không,No
 common.ok,OK,OK
 common.back,Quay lại,Back
 gacha.new_count,Skin mới: {0},New skins: {0}
+
+# Tutorial / FTUE (Phase 4)
+tut.skip,Bỏ qua,Skip
+tut.skip_confirm,Bỏ qua hướng dẫn? Bạn có thể xem lại trong Cài đặt.,Skip the tutorial? You can replay it in Settings.
+tut.exit_lesson_confirm,Thoát bài luyện tập?,Leave this practice?
+tut.start,Bắt đầu,Start
+tut.continue,Tiếp tục,Continue
+tut.to_hub,Vào sảnh,Go to Hub
+tut.to_tutorial_hub,Về Tutorial Hub,Back to Tutorial Hub
+tut.placeholder,Hướng dẫn (bản tạm),Tutorial (placeholder)
+tut.placeholder_done,Hoàn thành,Done
+tut.step.welcome.title,Chào mừng!,Welcome!
+tut.step.welcome.body,Leo thật cao và tới Cổng dịch chuyển.,Climb high and reach the Portal.
+tut.step.aim.title,Ngắm,Aim
+tut.step.aim.body,Chạm giữ rồi KÉO ngược hướng muốn bay.,Hold and DRAG away from where you want to go.
+tut.step.launch.title,Phóng,Launch
+tut.step.launch.body,Thả tay để phóng! Đáp lên bục sáng.,Release to launch! Land on the glowing ledge.
+tut.step.charges.title,Lượt phóng,Launches
+tut.step.charges.body,Bạn có 2 lượt. Phóng tiếp trên không rồi ĐÁP xuống bục để hồi lượt.,You have 2 launches. Launch again in the air then LAND to refill.
+tut.hint.pass_through,Bay xuyên bục không hồi lượt!,Flying through a ledge does not refill!
+tut.step.wall.title,Nảy tường,Wall bounce
+tut.step.wall.body,Va vào tường để nảy sang bên kia.,Hit the wall to bounce across.
+tut.step.dive.title,Dậm xuống,Dive
+tut.step.dive.body,Đang bay: CHẠM NHANH để dậm xuống. Không tốn lượt.,While airborne: TAP to dive. Costs no launch.
+tut.step.fruit.title,Trái cây,Fruit
+tut.step.fruit.body,Ăn trái cây để ghi điểm. Fruit Coin là tiền mua skin.,Collect fruit for points. Fruit Coins buy skins.
+tut.step.combo.title,Combo,Combo
+tut.step.combo.body,Phóng liên tiếp không chạm đất để tăng Combo. Liên tục 5 lần không chạm đất: x1.5,Launch again without landing to build Combo. 5 in a row without landing: x1.5
+tut.step.stomp.title,Dẫm quái,Stomp
+tut.step.stomp.body,Đáp lên ĐẦU quái để hạ nó và được +1 lượt.,Land on an enemy's HEAD to defeat it and get +1 launch.
+tut.hint.enemy_side,Chạm cạnh quái là thua! Hãy đáp từ trên xuống.,Touching the side is fatal! Land from above.
+tut.step.hazard.title,Né bẫy,Hazards
+tut.step.hazard.body,Bẫy chạm vào là thua. Canh thời điểm rồi né qua.,Hazards are fatal. Time it and slip past.
+tut.step.buff.title,Chọn buff,Pick a buff
+tut.step.buff.body,Sau mỗi ải chọn 1 trong 3 phần thưởng.,After each stage pick 1 of 3 rewards.
+tut.step.portal.title,Cổng dịch chuyển,Portal
+tut.step.portal.body,Chạm Cổng dịch chuyển để qua ải!,Touch the Portal to clear the stage!
+tut.step.complete.title,Tuyệt vời!,Great job!
+tut.step.complete.body,Bạn đã sẵn sàng.,You are ready.
+tut.hub.title,Hướng dẫn,Tutorial
+tut.hub.subtitle,Chọn một bài để luyện tập,Pick a lesson to practice
+tut.hub.play_all,Chơi toàn bộ,Play all
+tut.lesson.1.title,Di chuyển,Movement
+tut.lesson.1.desc,Chạm kéo thả để phóng,Touch drag release to launch
+tut.lesson.2.title,Phóng nhảy,Jumping
+tut.lesson.2.desc,Lượt phóng nảy tường dậm xuống,Launches wall bounce and dive
+tut.lesson.3.title,Thu thập,Collecting
+tut.lesson.3.desc,Trái cây Fruit Coin và combo,Fruit Fruit Coins and combo
+tut.lesson.4.title,Tránh bẫy,Dangers
+tut.lesson.4.desc,Dẫm quái và né bẫy,Stomp enemies and dodge hazards
+tut.lesson.5.title,Buff và Portal,Buffs and Portal
+tut.lesson.5.desc,Chọn buff và qua cổng,Pick a buff and enter the portal
+settings.replay_tutorial,Xem lại hướng dẫn,Replay tutorial
+settings.music,Nhạc,Music
+settings.sfx,Hiệu ứng,Effects
+settings.language,Ngôn ngữ,Language
+settings.lang_vi,Tiếng Việt,Tiếng Việt
+settings.lang_en,English,English

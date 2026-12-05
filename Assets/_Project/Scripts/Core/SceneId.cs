@@ -5,6 +5,7 @@ namespace Poinpy.Core
     {
         Boot = 0,
         Hub = 1,
-        Game = 2
+        Game = 2,
+        Tutorial = 3
     }
 }

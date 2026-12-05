@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Poinpy.Editor.Setup
 {
-    /// <summary>Tạo GameBalance.asset, scene Boot/Hub/Game và Build Settings Boot → Hub → Game.</summary>
+    /// <summary>Tạo GameBalance.asset, scene Boot/Hub/Game/Tutorial và Build Settings Boot → Hub → Game.</summary>
     public static class ProjectSetupMenu
     {
         private static readonly Color BootColor = new Color(0.05f, 0.05f, 0.08f);
@@ -40,7 +40,7 @@ namespace Poinpy.Editor.Setup
 
             var exists = SceneLoader.BuildOrder.Any(id => System.IO.File.Exists(SceneLoader.GetScenePath(id)));
             if (exists && !EditorUtility.DisplayDialog("Poinpy – Build Scenes",
-                    "Scene Boot/Hub/Game đã tồn tại. Tạo lại sẽ ghi đè nội dung của chúng.", "Ghi đè", "Huỷ"))
+                    "Scene Boot/Hub/Game/Tutorial đã tồn tại. Tạo lại sẽ ghi đè nội dung của chúng.", "Ghi đè", "Huỷ"))
                 return;
 
             BuildScenes();
@@ -70,11 +70,14 @@ namespace Poinpy.Editor.Setup
                 EditorSceneManager.SaveScene(scene, SceneLoader.GetScenePath(id));
             }
 
+            // Tutorial: bản tạm có nút Hoàn thành (Poinpy.Editor.Build.TutorialSceneBuilder; Phase 4).
+            Poinpy.Editor.Build.TutorialSceneBuilder.Build();
+
             EditorBuildSettings.scenes = SceneLoader.BuildOrder
                 .Select(id => new EditorBuildSettingsScene(SceneLoader.GetScenePath(id), true))
                 .ToArray();
             AssetDatabase.SaveAssets();
-            Debug.Log("[Poinpy] Đã tạo scene Boot/Hub/Game và Build Settings: " +
+            Debug.Log("[Poinpy] Đã tạo scene Boot/Hub/Game/Tutorial và Build Settings: " +
                       string.Join(" → ", SceneLoader.BuildOrder));
         }
 

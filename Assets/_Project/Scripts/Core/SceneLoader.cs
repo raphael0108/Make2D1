@@ -7,7 +7,7 @@ namespace Poinpy.Core
     public static class SceneLoader
     {
         /// <summary>Thứ tự scene trong Build Settings.</summary>
-        public static readonly SceneId[] BuildOrder = { SceneId.Boot, SceneId.Hub, SceneId.Game };
+        public static readonly SceneId[] BuildOrder = { SceneId.Boot, SceneId.Hub, SceneId.Game, SceneId.Tutorial };
 
         public const string ScenesFolder = "Assets/_Project/Scenes";
 

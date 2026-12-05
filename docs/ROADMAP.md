@@ -56,7 +56,7 @@ Kế hoạch chi tiết + chia phiên 1a–4b (đã lưu): `docs/archive/PHASE3_
 ## Phase 4 – FTUE / Tutorial
 **Xong khi:** cài mới → vào Intro Stage 13 bước (~2–3 phút) → hoàn thành lưu `FTUE_Completed` → lần sau vào thẳng Hub; Tutorial Hub mở lại từng bài.
 Kế hoạch chi tiết + chia phiên 4a–4d: `docs/PHASE4_PLAN.md` (13 bước; Q1–Q13 đã chốt 2026-12-05, GDD_v2 §10 #61–#66).
-- [ ] State machine 13 bước: 00 Welcome → 01 Aim → 02 Launch → 03 Lượt/hồi lượt → 04 Nảy tường → 05 Dậm → 06 Quả/Coin → 07 Combo → 08 Dẫm quái → 09 Bẫy → 10 Buff → 11 Portal → 12 Complete.
+- [ ] (4a xong: `TutorialFlow` + dữ liệu 13 bước + định tuyến FTUE; 4b–4c: Intro Stage, overlay) State machine 13 bước: 00 Welcome → 01 Aim → 02 Launch → 03 Lượt/hồi lượt → 04 Nảy tường → 05 Dậm → 06 Quả/Coin → 07 Combo → 08 Dẫm quái → 09 Bẫy → 10 Buff → 11 Portal → 12 Complete.
 - [ ] Tay hướng dẫn Tap/Drag, highlight vùng, khoá input ngoài vùng, nút Bỏ qua.
 - [ ] Tutorial Hub 5 bài; nút "Xem lại hướng dẫn" trong Cài đặt.
 

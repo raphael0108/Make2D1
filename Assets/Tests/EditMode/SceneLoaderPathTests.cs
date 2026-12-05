@@ -9,6 +9,7 @@ namespace Poinpy.Tests
         [TestCase("Assets/_Project/Scenes/Boot.unity", SceneId.Boot)]
         [TestCase("Assets/_Project/Scenes/Hub.unity", SceneId.Hub)]
         [TestCase("Assets/_Project/Scenes/Game.unity", SceneId.Game)]
+        [TestCase("Assets/_Project/Scenes/Tutorial.unity", SceneId.Tutorial)]
         [TestCase("Assets\\_Project\\Scenes\\Game.unity", SceneId.Game)]
         public void KnownScenes_Map(string path, SceneId expected)
         {
