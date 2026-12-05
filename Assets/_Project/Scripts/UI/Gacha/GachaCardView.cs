@@ -39,7 +39,12 @@ namespace Poinpy.UI
 
         public event Action Tapped;
 
-        private void Awake() => tapButton.onClick.AddListener(() => Tapped?.Invoke());
+        private void Awake()
+        {
+            tapButton.onClick.AddListener(() => Tapped?.Invoke());
+            glow.sprite = RadialGlow.Sprite; // quầng tròn mờ dần, không phải ô vuông
+            glow.type = Image.Type.Simple;
+        }
 
         /// <summary>Số frame tại thời điểm t của lần lật (không lặp, kẹp frame cuối).</summary>
         public static int RevealFrameAt(float time, float fps, int count)
@@ -161,7 +166,7 @@ namespace Poinpy.UI
             c.a = Mathf.Clamp01(style.glowAlpha * glowLevel * Mathf.Lerp(0.7f, 1f, pulse));
             glow.color = c;
             glow.enabled = glowLevel > 0.001f;
-            var pad = glowLevel * (40f + 120f * Mathf.Max(0f, style.glowScale - 1f) + 60f) * Mathf.Lerp(0.85f, 1f, pulse);
+            var pad = glowLevel * (120f + 120f * Mathf.Max(0f, style.glowScale - 1f)) * Mathf.Lerp(0.85f, 1f, pulse);
             var rt = glow.rectTransform;
             rt.offsetMin = new Vector2(-pad, -pad);
             rt.offsetMax = new Vector2(pad, pad);

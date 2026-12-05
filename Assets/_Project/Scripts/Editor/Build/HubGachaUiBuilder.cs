@@ -18,8 +18,12 @@ namespace Poinpy.Editor.Build
     {
         public const float BottomRowHeight = 150f;
         public const float PityHeight = 90f;
-        public const float RateWidth = 240f;
-        public const float MachineSize = 600f;
+        public const float RateWidth = 340f;          // nhỏ hơn nút Quay (mỗi nút ~500)
+        public const float RateHeight = 100f;
+        public const float MachineSize = 900f;        // 1.5× bản x1 đầu (600)
+        public const float MachineRateGap = 28f;
+        public const float GridFooterHeight = 100f;
+        public const float GridCellPadding = 8f;
         public const float CardSize = 640f;
         public const float StageCenterOffset = 50f;   // thẻ/máy nằm cao hơn tâm sân khấu một chút để chừa chỗ nhãn kết quả phía dưới
         public const int RayCount = 12;
@@ -38,12 +42,8 @@ namespace Poinpy.Editor.Build
             var screen = HubCollectionUiBuilder.BuildFrameScreen(root, "GachaScreen", "hub.gacha", out var content, out back);
             var pityTop = HubCollectionUiBuilder.RowTop + HubCollectionUiBuilder.RowHeight + HubCollectionUiBuilder.HeaderGap;
 
-            // --- Hàng pity + Tỷ lệ ---
+            // --- Hàng pity (chiếm hết chiều ngang) ---
             var pity = BuildPityBar(content, pityTop);
-            var rate = UiFactory.Button(content, "RateButton", "gacha.rates", UiFactory.Blue, new Vector2(RateWidth, PityHeight));
-            UiFactory.Place((RectTransform)rate.transform, new Vector2(1f, 1f), new Vector2(-HubUiBuilder.SideMargin, -pityTop),
-                new Vector2(RateWidth, PityHeight));
-            ((RectTransform)rate.transform).pivot = new Vector2(1f, 1f);
 
             // --- Hàng nút đáy: 3 nhóm cùng chỗ ---
             var coin = UiFactory.Role(roles, "UI_Icon_Coin");
@@ -54,6 +54,8 @@ namespace Poinpy.Editor.Build
             var skipGroup = BottomGroup(content, "SkipGroup");
             var skip = UiFactory.Button(skipGroup, "SkipButton", "gacha.skip", UiFactory.Blue, new Vector2(400f, BottomRowHeight));
             Flexible(skip.gameObject);
+            var flipAll = UiFactory.Button(skipGroup, "FlipAllButton", "gacha.flip_all", UiFactory.Orange, new Vector2(400f, BottomRowHeight));
+            Flexible(flipAll.gameObject);
             var resultGroup = BottomGroup(content, "ResultGroup");
             var equipNow = UiFactory.Button(resultGroup, "GachaEquipNowButton", "wardrobe.equip_now", UiFactory.Orange, new Vector2(400f, BottomRowHeight));
             Flexible(equipNow.gameObject);
@@ -65,9 +67,11 @@ namespace Poinpy.Editor.Build
             stage.anchorMin = Vector2.zero;
             stage.anchorMax = Vector2.one;
             stage.offsetMin = new Vector2(0f, 24f + BottomRowHeight + 24f);
-            stage.offsetMax = new Vector2(0f, -(pityTop + PityHeight + 56f));
+            stage.offsetMax = new Vector2(0f, -(pityTop + PityHeight + 24f));
 
             var machine = BuildMachine(stage);
+            var rate = BuildRateButton(stage);
+            var grid = BuildGrid(stage, roles);
             var rays = BuildRays(stage, out var raysRoot, out var rayGroup);
             var card = BuildCard(stage, out var shaker);
             var title = UiFactory.Text(stage, "LegendaryTitle", "gacha.legendary", 104, Gold);
@@ -116,6 +120,8 @@ namespace Poinpy.Editor.Build
             var component = screen.AddComponent<GachaScreen>();
             EditorSerialized.Set(component, "machine", machine);
             EditorSerialized.Set(component, "card", card);
+            EditorSerialized.Set(component, "grid", grid);
+            EditorSerialized.Set(component, "flipAllButton", flipAll);
             EditorSerialized.Set(component, "legendaryFx", fx);
             EditorSerialized.Set(component, "pityBar", pity);
             EditorSerialized.Set(component, "pull1", pull1);
@@ -135,7 +141,9 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(component, "theme", theme);
             // rateTable gán sau (popup dựng ở Hub root).
             card.gameObject.SetActive(false);
+            grid.gameObject.SetActive(false);
             prompt.gameObject.SetActive(false);
+            flipAll.gameObject.SetActive(false);
             skipGroup.gameObject.SetActive(false);
             resultGroup.gameObject.SetActive(false);
             return screen;
@@ -152,7 +160,7 @@ namespace Poinpy.Editor.Build
             rt.anchorMax = new Vector2(1f, 1f);
             rt.pivot = new Vector2(0.5f, 1f);
             rt.offsetMin = new Vector2(HubUiBuilder.SideMargin, -(top + PityHeight));
-            rt.offsetMax = new Vector2(-(HubUiBuilder.SideMargin + RateWidth + 16f), -top);
+            rt.offsetMax = new Vector2(-HubUiBuilder.SideMargin, -top);
 
             var fill = UiFactory.Panel(root.transform, "Fill", new Color(1f, 0.58f, 0.12f, 1f), true);
             fill.raycastTarget = false;
@@ -219,28 +227,46 @@ namespace Poinpy.Editor.Build
             Flexible(image.gameObject);
             image.gameObject.AddComponent<CanvasGroup>();
 
+            // Hai dòng xếp bằng VerticalLayoutGroup (tên co giãn ở trên, hàng giá cao cố định ở dưới) nên không chồng nhau ở mọi tỉ lệ.
+            var column = image.gameObject.AddComponent<VerticalLayoutGroup>();
+            column.padding = new RectOffset(12, 12, 8, 10);
+            column.spacing = 4f;
+            column.childAlignment = TextAnchor.MiddleCenter;
+            column.childControlWidth = column.childControlHeight = true;
+            column.childForceExpandWidth = column.childForceExpandHeight = true;
+
             var label = UiFactory.Text(image.transform, "Label", key, 60, Color.white);
             label.fontStyle = FontStyles.Bold;
             label.enableAutoSizing = true;
             label.fontSizeMax = 60;
-            label.fontSizeMin = 32;
-            var lrt = label.rectTransform;
-            lrt.anchorMin = new Vector2(0f, 1f);
-            lrt.anchorMax = new Vector2(1f, 1f);
-            lrt.pivot = new Vector2(0.5f, 1f);
-            lrt.anchoredPosition = new Vector2(0f, -10f);
-            lrt.sizeDelta = new Vector2(0f, 74f);
-            label.margin = new Vector4(12f, 0f, 12f, 0f);
+            label.fontSizeMin = 28;
+            var labelLayout = label.gameObject.AddComponent<LayoutElement>();
+            labelLayout.flexibleHeight = 1f;
+            labelLayout.minHeight = 40f;
 
-            var icon = UiFactory.Panel(image.transform, "Icon", Color.white, false);
+            // Hàng giá: tấm tối bo góc (để giá đỏ lúc thiếu xu vẫn đọc được khi nút mờ) chứa [icon xu][giá], căn giữa.
+            var row = UiFactory.Panel(image.transform, "PriceRow", new Color(0f, 0f, 0f, 0.4f), true);
+            row.raycastTarget = false;
+            var rowLayoutElement = row.gameObject.AddComponent<LayoutElement>();
+            rowLayoutElement.minHeight = rowLayoutElement.preferredHeight = 64f;
+            rowLayoutElement.flexibleHeight = 0f;
+            var rowGroup = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            rowGroup.padding = new RectOffset(18, 18, 4, 4);
+            rowGroup.spacing = 10f;
+            rowGroup.childAlignment = TextAnchor.MiddleCenter;
+            rowGroup.childControlWidth = rowGroup.childControlHeight = true;
+            rowGroup.childForceExpandWidth = false;
+            rowGroup.childForceExpandHeight = true;
+
+            var icon = UiFactory.Panel(row.transform, "Icon", Color.white, false);
             icon.sprite = coinIcon;
             icon.preserveAspect = true;
             icon.raycastTarget = false;
-            UiFactory.Place(icon.rectTransform, new Vector2(0.5f, 0f), new Vector2(-72f, 38f), Vector2.one * 52f);
-            var price = UiFactory.Text(image.transform, "Price", null, 52, Color.white);
+            var iconLayout = icon.gameObject.AddComponent<LayoutElement>();
+            iconLayout.preferredWidth = iconLayout.preferredHeight = 48f;
+            var price = UiFactory.Text(row.transform, "Price", null, 46, Color.white);
             price.fontStyle = FontStyles.Bold;
-            price.alignment = TextAlignmentOptions.Left;
-            UiFactory.Place(price.rectTransform, new Vector2(0.5f, 0f), new Vector2(38f, 38f), new Vector2(190f, 62f));
+            price.alignment = TextAlignmentOptions.Center;
 
             var component = image.gameObject.AddComponent<GachaPullButton>();
             EditorSerialized.Set(component, "button", button);
@@ -253,9 +279,10 @@ namespace Poinpy.Editor.Build
         private static GachaMachineView BuildMachine(Transform stage)
         {
             var frame = UiFactory.Rect(stage, "Machine");
-            UiFactory.Place(frame, Center, new Vector2(0f, StageCenterOffset - CardSize * 0.5f + MachineSize * 0.5f),
-                new Vector2(MachineSize, MachineSize));
-            // Đáy khung = đáy thẻ; sprite máy neo đáy giữa trong khung (xem GachaMachineView).
+            // Cụm [máy + khe + nút Tỷ lệ] căn giữa sân khấu (= giữa thanh pity và hàng nút); máy ở nửa trên của cụm.
+            var group = MachineSize + MachineRateGap + RateHeight;
+            UiFactory.Place(frame, Center, new Vector2(0f, group * 0.5f - MachineSize * 0.5f), new Vector2(MachineSize, MachineSize));
+            // Sprite máy neo đáy giữa trong khung (xem GachaMachineView).
             var body = UiFactory.Panel(frame, "Body", Color.white, false);
             body.raycastTarget = false;
             body.preserveAspect = true;
@@ -266,6 +293,158 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(view, "shakeSprite", LoadSprite(MachineFolder + "GACHA_Machine_Shake.png"));
             EditorSerialized.Set(view, "spinSprite", LoadSprite(MachineFolder + "GACHA_Machine_Spin.png"));
             return view;
+        }
+
+        /// <summary>Nút "Tỷ lệ" ngay dưới máy, căn giữa, cỡ vừa.</summary>
+        private static Button BuildRateButton(Transform stage)
+        {
+            var group = MachineSize + MachineRateGap + RateHeight;
+            var size = new Vector2(RateWidth, RateHeight);
+            var rate = UiFactory.Button(stage, "RateButton", "gacha.rates", UiFactory.Blue, size);
+            UiFactory.Place((RectTransform)rate.transform, Center, new Vector2(0f, -group * 0.5f + RateHeight * 0.5f), size);
+            return rate;
+        }
+
+        // ---------- Lưới kết quả x10 (2 cột × 5 hàng) ----------
+
+        private static GachaResultGrid BuildGrid(Transform stage, IReadOnlyDictionary<string, string> roles)
+        {
+            var root = UiFactory.Rect(stage, "ResultGrid");
+            UiFactory.Stretch(root);
+            root.offsetMin = new Vector2(HubUiBuilder.SideMargin, 0f);
+            root.offsetMax = new Vector2(-HubUiBuilder.SideMargin, 0f);
+
+            var area = UiFactory.Rect(root, "Cells");
+            UiFactory.Stretch(area);
+            area.offsetMin = new Vector2(0f, GridFooterHeight);
+            area.offsetMax = new Vector2(0f, -8f);
+
+            var coin = UiFactory.Role(roles, "UI_Icon_Coin");
+            var cells = new GachaGridCell[GachaResultGrid.CellCount];
+            for (var i = 0; i < cells.Length; i++) cells[i] = BuildGridCell(area, i, coin);
+
+            var footer = UiFactory.Text(root, "Footer", null, 52, Color.white);
+            footer.fontStyle = FontStyles.Bold;
+            footer.enableAutoSizing = true;
+            footer.fontSizeMax = 52;
+            footer.fontSizeMin = 28;
+            var frt = footer.rectTransform;
+            frt.anchorMin = new Vector2(0f, 0f);
+            frt.anchorMax = new Vector2(1f, 0f);
+            frt.pivot = new Vector2(0.5f, 0f);
+            frt.offsetMin = new Vector2(0f, 0f);
+            frt.offsetMax = new Vector2(0f, GridFooterHeight - 8f);
+
+            var grid = root.gameObject.AddComponent<GachaResultGrid>();
+            EditorSerialized.SetObjects(grid, "cells", cells);
+            EditorSerialized.Set(grid, "footer", footer);
+            return grid;
+        }
+
+        /// <summary>Ô: nền bo góc, mặt thẻ vuông bên trái (tấm tên đè chữ vẽ sẵn), bên phải độ hiếm + nhãn MỚI!/[xu]+hoàn. Neo theo tỉ lệ nên co theo sân khấu.</summary>
+        private static GachaGridCell BuildGridCell(RectTransform area, int index, Sprite coinIcon)
+        {
+            var col = index % 2;
+            var row = index / 2;
+            var root = UiFactory.Rect(area, "Cell" + index);
+            root.anchorMin = new Vector2(col * 0.5f, 1f - (row + 1) / 5f);
+            root.anchorMax = new Vector2((col + 1) * 0.5f, 1f - row / 5f);
+            root.offsetMin = new Vector2(GridCellPadding, GridCellPadding);
+            root.offsetMax = new Vector2(-GridCellPadding, -GridCellPadding);
+
+            var body = UiFactory.Rect(root, "Body");
+            UiFactory.Stretch(body);
+            var background = UiFactory.Panel(body, "Background", new Color(0f, 0f, 0f, 0.35f), true);
+            UiFactory.Stretch(background.rectTransform);
+            var tap = background.gameObject.AddComponent<Button>();
+            tap.targetGraphic = background;
+            tap.transition = Selectable.Transition.None;
+
+            // Vùng thẻ (nửa trái) chứa một hình vuông vừa khít (AspectRatioFitter) → tấm tên bám đúng đáy hình.
+            var faceArea = UiFactory.Rect(body, "FaceArea");
+            faceArea.anchorMin = Vector2.zero;
+            faceArea.anchorMax = new Vector2(0.46f, 1f);
+            faceArea.offsetMin = new Vector2(6f, 6f);
+            faceArea.offsetMax = new Vector2(0f, -6f);
+            var square = UiFactory.Rect(faceArea, "Square");
+            UiFactory.Stretch(square);
+            var fitter = square.gameObject.AddComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            fitter.aspectRatio = 1f;
+
+            var glow = UiFactory.Panel(square, "Glow", Color.clear, false);
+            glow.raycastTarget = false;
+            UiFactory.Stretch(glow.rectTransform);
+            var face = UiFactory.Panel(square, "Face", Color.white, false);
+            face.raycastTarget = false;
+            face.preserveAspect = true;
+            UiFactory.Stretch(face.rectTransform);
+
+            var plate = UiFactory.Panel(square, "NamePlate", new Color(0.12f, 0.08f, 0.25f, 1f), true);
+            plate.raycastTarget = false;
+            var prt = plate.rectTransform;
+            prt.anchorMin = new Vector2(0.02f, 0f);
+            prt.anchorMax = new Vector2(0.98f, 0.28f);
+            prt.offsetMin = prt.offsetMax = Vector2.zero;
+            var name = UiFactory.Text(plate.transform, "Name", null, 30, Color.white);
+            name.fontStyle = FontStyles.Bold;
+            name.enableAutoSizing = true;
+            name.fontSizeMax = 30;
+            name.fontSizeMin = 14;
+            UiFactory.Stretch(name.rectTransform);
+            name.margin = new Vector4(6f, 0f, 6f, 0f);
+
+            // Cột chữ bên phải.
+            var rarity = UiFactory.Text(body, "Rarity", null, 40, Color.white);
+            rarity.fontStyle = FontStyles.Bold;
+            rarity.enableAutoSizing = true;
+            rarity.fontSizeMax = 40;
+            rarity.fontSizeMin = 20;
+            var rrt = rarity.rectTransform;
+            rrt.anchorMin = new Vector2(0.48f, 0.55f);
+            rrt.anchorMax = new Vector2(0.98f, 0.95f);
+            rrt.offsetMin = rrt.offsetMax = Vector2.zero;
+
+            var badgeRow = UiFactory.Rect(body, "BadgeRow");
+            badgeRow.anchorMin = new Vector2(0.48f, 0.05f);
+            badgeRow.anchorMax = new Vector2(0.98f, 0.52f);
+            badgeRow.offsetMin = badgeRow.offsetMax = Vector2.zero;
+            var rowGroup = badgeRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            rowGroup.spacing = 8f;
+            rowGroup.childAlignment = TextAnchor.MiddleCenter;
+            rowGroup.childControlWidth = rowGroup.childControlHeight = true;
+            rowGroup.childForceExpandWidth = false;
+            rowGroup.childForceExpandHeight = true;
+            var icon = UiFactory.Panel(badgeRow, "CoinIcon", Color.white, false);
+            icon.sprite = coinIcon;
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            var iconLayout = icon.gameObject.AddComponent<LayoutElement>();
+            iconLayout.preferredWidth = iconLayout.preferredHeight = 44f;
+            var badge = UiFactory.Text(badgeRow, "Badge", null, 56, Color.white);
+            badge.fontStyle = FontStyles.Bold;
+            badge.enableAutoSizing = true;
+            badge.fontSizeMax = 56;
+            badge.fontSizeMin = 24;
+            badge.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+
+            var cell = root.gameObject.AddComponent<GachaGridCell>();
+            EditorSerialized.Set(cell, "body", body);
+            EditorSerialized.Set(cell, "background", background);
+            EditorSerialized.Set(cell, "glow", glow);
+            EditorSerialized.Set(cell, "face", face);
+            EditorSerialized.Set(cell, "plate", plate.gameObject);
+            EditorSerialized.Set(cell, "plateName", name);
+            EditorSerialized.Set(cell, "rarityText", rarity);
+            EditorSerialized.Set(cell, "badgeText", badge);
+            EditorSerialized.Set(cell, "coinIcon", icon.gameObject);
+            EditorSerialized.Set(cell, "tapButton", tap);
+            var back = new Sprite[3];
+            for (var i = 0; i < back.Length; i++) back[i] = LoadSprite(CardBackFolder + $"GACHA_Card_Back_F0{i}.png");
+            EditorSerialized.SetSprites(cell, "backFrames", back);
+            plate.gameObject.SetActive(false);
+            icon.gameObject.SetActive(false);
+            return cell;
         }
 
         private static RectTransform BuildRays(Transform stage, out RectTransform raysRoot, out CanvasGroup group)

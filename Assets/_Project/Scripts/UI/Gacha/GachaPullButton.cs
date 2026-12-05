@@ -9,7 +9,7 @@ namespace Poinpy.UI
     [RequireComponent(typeof(CanvasGroup))]
     public class GachaPullButton : MonoBehaviour
     {
-        private const float DisabledAlpha = 0.45f;
+        private const float DisabledAlpha = 0.6f; // vẫn đọc được tên + giá (giá nằm trên tấm tối)
         private static readonly Color PriceOk = Color.white;
         private static readonly Color PriceShort = new Color(1f, 0.35f, 0.35f, 1f);
 

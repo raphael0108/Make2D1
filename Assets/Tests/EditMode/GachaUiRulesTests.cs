@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using Poinpy.Core;
 using Poinpy.Meta;
 using Poinpy.UI;
 using UnityEngine;
@@ -65,6 +66,60 @@ namespace Poinpy.Tests
             Assert.AreEqual(idle.x / 122f, shake.x / 154f, 1e-5f);
             Assert.AreEqual(idle.y / 147f, shake.y / 153f, 1e-5f);
             Assert.Less(idle.y, shake.y, "Idle thấp hơn Shake thì phải thấp hơn thật, không bị kéo giãn.");
+        }
+
+        private static GachaPull P(Rarity rarity, bool isNew = true) => new GachaPull("s", rarity, isNew, isNew ? 0 : 225, false);
+
+        [Test]
+        public void FlipOrder_KeepsPullOrder_LegendaryLast()
+        {
+            var pulls = new[]
+            {
+                P(Rarity.Common), P(Rarity.Legendary), P(Rarity.Rare), P(Rarity.Common), P(Rarity.Legendary),
+                P(Rarity.Epic), P(Rarity.Common), P(Rarity.Common), P(Rarity.Rare), P(Rarity.Common)
+            };
+            CollectionAssert.AreEqual(new[] { 0, 2, 3, 5, 6, 7, 8, 9, 1, 4 }, GachaResultGrid.FlipOrder(pulls));
+        }
+
+        [Test]
+        public void FlipOrder_NoLegendary_IsIdentity() =>
+            CollectionAssert.AreEqual(new[] { 0, 1, 2 }, GachaResultGrid.FlipOrder(new[] { P(Rarity.Common), P(Rarity.Epic), P(Rarity.Rare) }));
+
+        [Test]
+        public void BestNewIndex_HighestRarityNew_FirstOnTies()
+        {
+            var pulls = new[] { P(Rarity.Common), P(Rarity.Epic, false), P(Rarity.Rare), P(Rarity.Rare), P(Rarity.Legendary, false) };
+            Assert.AreEqual(2, GachaResultGrid.BestNewIndex(pulls));
+            Assert.AreEqual(-1, GachaResultGrid.BestNewIndex(new[] { P(Rarity.Rare, false), P(Rarity.Epic, false) }));
+            Assert.AreEqual(3, GachaResultGrid.CountNew(pulls));
+        }
+
+        [Test]
+        public void RadialGlow_FadesSmoothlyFromCenterToZeroAtEdge()
+        {
+            Assert.AreEqual(1f, RadialGlow.AlphaAt(0f), 1e-5f);
+            Assert.AreEqual(0f, RadialGlow.AlphaAt(1f), 1e-5f);
+            Assert.AreEqual(0f, RadialGlow.AlphaAt(1.7f), 1e-5f);
+            var prev = 1f;
+            for (var r = 0.05f; r < 1f; r += 0.05f)
+            {
+                var a = RadialGlow.AlphaAt(r);
+                Assert.LessOrEqual(a, prev + 1e-6f, $"Alpha phải giảm dần theo bán kính (r={r})");
+                prev = a;
+            }
+            Assert.Greater(RadialGlow.AlphaAt(0.5f), 0.3f);
+            Assert.Less(RadialGlow.AlphaAt(0.5f), 0.7f);
+        }
+
+        [Test]
+        public void RadialGlow_Texture_IsCircularAndTransparentAtCorners()
+        {
+            var tex = RadialGlow.Sprite.texture;
+            var n = tex.width;
+            Assert.Greater(tex.GetPixel(n / 2, n / 2).a, 0.95f);
+            Assert.AreEqual(0f, tex.GetPixel(0, 0).a, 1e-3f);
+            Assert.AreEqual(0f, tex.GetPixel(n - 1, n - 1).a, 1e-3f);
+            Assert.AreEqual(0f, tex.GetPixel(0, n / 2).a, 0.02f);
         }
 
         [TestCase(0f, 12f, 10, 0)]

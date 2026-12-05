@@ -60,6 +60,17 @@ namespace Poinpy.UI
             running = StartCoroutine(BurstRoutine());
         }
 
+        /// <summary>Lưới x10: tắt chữ/sao/chớp sau cú nổ để không che lưới (tia sáng không bật trong lưới).</summary>
+        public void Settle()
+        {
+            if (running != null) StopCoroutine(running);
+            running = null;
+            flash.gameObject.SetActive(false);
+            title.gameObject.SetActive(false);
+            foreach (var star in stars) star.gameObject.SetActive(false);
+            if (shakeTarget != null) shakeTarget.anchoredPosition = Vector2.zero;
+        }
+
         public void Stop()
         {
             if (running != null) StopCoroutine(running);

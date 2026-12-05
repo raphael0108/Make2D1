@@ -11,7 +11,8 @@ namespace Poinpy.UI
     /// <summary>
     /// Màn Gacha (x1): bấm quay → save ghi NGAY (TryGachaPull) → máy Shake → Spin → thẻ úp dâng sáng theo độ hiếm → chạm lật
     /// (Reveal 10 frame + tấm tên) → "MỚI!" / "Trùng +250 xu" → OK (hoặc "Trang bị ngay" cho skin mới). Bỏ qua nhảy thẳng tới kết quả.
-    /// Trong lúc chạy: nút quay ẩn, Back bị khoá. x10 làm ở Phiên 4b (hiện Toast "Sắp ra mắt").
+    /// Trong lúc chạy: nút quay ẩn, Back bị khoá. x10: máy → lưới 10 thẻ úp → chạm lật lần lượt (Legendary lật cuối) hoặc "Lật hết"
+    /// → mỗi ô hiện MỚI!/+hoàn, chân lưới hiện tổng kết. Số xu trên top bar và thanh pity chỉ cập nhật SAU khi lật (kể cả Bỏ qua).
     /// </summary>
     public class GachaScreen : MonoBehaviour
     {
@@ -23,6 +24,8 @@ namespace Poinpy.UI
 
         [SerializeField] private GachaMachineView machine;
         [SerializeField] private GachaCardView card;
+        [SerializeField] private GachaResultGrid grid;
+        [SerializeField] private Button flipAllButton;
         [SerializeField] private LegendaryFx legendaryFx;
         [SerializeField] private PityBar pityBar;
         [SerializeField] private GachaPullButton pull1;
@@ -51,6 +54,10 @@ namespace Poinpy.UI
         private bool wired;
         private bool skipRequested;
         private bool tapped;
+        private bool gridTapped;
+        private bool flipAllRequested;
+        private bool committing;      // đang ghi save: SaveSystem.Changed bắn ra nhưng chưa được lộ pity mới
+        private string equipSkinId;   // skin mà nút "Trang bị ngay" sẽ mặc (null = không có skin mới)
         private Coroutine running;
 
         public Phase Current { get; private set; } = Phase.Idle;
@@ -59,6 +66,10 @@ namespace Poinpy.UI
         public bool ResultVisible => resultGroup.activeSelf;
         public bool EquipNowVisible => equipNowButton.gameObject.activeSelf;
         public string ResultLabel => resultLabel.text;
+        public string SummaryLabel => grid.FooterText;
+        public GachaResultGrid Grid => grid;
+        public bool FlipAllVisible => flipAllButton.gameObject.activeInHierarchy;
+        public bool RateButtonVisible => rateButton.gameObject.activeSelf;
         public bool LegendaryFxTitleVisible => legendaryFx.TitleVisible;
         public GachaMachineView Machine => machine;
         public GachaCardView Card => card;
@@ -81,6 +92,8 @@ namespace Poinpy.UI
             rateButton.onClick.AddListener(OpenRates);
             skipButton.onClick.AddListener(() => skipRequested = true);
             card.Tapped += () => tapped = true;
+            flipAllButton.onClick.AddListener(() => flipAllRequested = true);
+            foreach (var cell in grid.Cells) cell.Tapped += () => gridTapped = true;
             okButton.onClick.AddListener(Close);
             equipNowButton.onClick.AddListener(EquipNow);
         }
@@ -116,7 +129,7 @@ namespace Poinpy.UI
             pull10.SetCost(cfg.Cost(GachaKind.Ten), data.coins >= cfg.Cost(GachaKind.Ten));
             pull1.SetInteractable(!IsBusy);
             pull10.SetInteractable(!IsBusy);
-            if (!IsBusy) pityBar.Refresh(data.gachaPity, cfg.PityPulls);
+            if (!IsBusy && !committing) pityBar.Refresh(data.gachaPity, cfg.PityPulls);
         }
 
         private GachaConfig Config(GameBalance b) => config ?? (config = GachaConfig.FromBalance(b));
@@ -124,7 +137,7 @@ namespace Poinpy.UI
         private void OnPull10()
         {
             if (IsBusy) return;
-            HubController.Current?.Toast.ShowKey("hub.coming_soon"); // x10: Phiên 4b
+            TryStart(GachaKind.Ten);
         }
 
         private void OpenRates()
@@ -156,14 +169,19 @@ namespace Poinpy.UI
             }
 
             SetTopBarFrozen(true); // giữ số xu trên top bar tới lúc lật, tránh lộ kết quả qua tiền hoàn
-            if (!save.TryGachaPull(svc, kind, out var report))
+            committing = true;     // SaveSystem.Changed bắn trong lúc ghi: không cho thanh pity đọc giá trị mới
+            GachaReport report;
+            bool ok;
+            try { ok = save.TryGachaPull(svc, kind, out report); }
+            finally { committing = false; }
+            if (!ok)
             {
                 SetTopBarFrozen(false);
                 return false;
             }
             LastReport = report;
             SetBusy(Phase.Machine);
-            running = StartCoroutine(Run(report));
+            running = StartCoroutine(kind == GachaKind.Ten ? RunTen(report) : Run(report));
             return true;
         }
 
@@ -177,8 +195,8 @@ namespace Poinpy.UI
         private void EquipNow()
         {
             var save = SaveSystem.Instance;
-            if (save == null || LastReport == null || LastReport.Pulls.Count == 0) return;
-            if (save.TryEquipSkin(Catalog, LastReport.Pulls[0].SkinId))
+            if (save == null || string.IsNullOrEmpty(equipSkinId)) return;
+            if (save.TryEquipSkin(Catalog, equipSkinId))
             {
                 equipNowButton.gameObject.SetActive(false);
                 HubController.Current?.Toast.ShowKey("wardrobe.equipped");
@@ -196,13 +214,7 @@ namespace Poinpy.UI
             tapped = false;
 
             // 1) Máy: Shake → Spin.
-            machine.SetState(GachaMachineView.State.Shake);
-            yield return WaitOrSkip(theme != null ? theme.machineShakeSeconds : 0.6f);
-            if (!skipRequested)
-            {
-                machine.SetState(GachaMachineView.State.Spin);
-                yield return WaitOrSkip(theme != null ? theme.machineSpinSeconds : 0.8f);
-            }
+            yield return RunMachine();
 
             // 2) Thẻ úp hiện ra, dâng sáng theo độ hiếm.
             machine.gameObject.SetActive(false);
@@ -252,10 +264,115 @@ namespace Poinpy.UI
             resultLabel.color = pull.IsNew ? NewColor : DuplicateColor;
             var data = SaveSystem.Instance != null ? SaveSystem.Instance.Data : null;
             if (data != null) pityBar.Refresh(data.gachaPity, Config(Balance).PityPulls);
+            equipSkinId = pull.IsNew ? pull.SkinId : null;
             equipNowButton.gameObject.SetActive(pull.IsNew);
             Current = Phase.Result;
             resultGroup.SetActive(true);
             running = null;
+        }
+
+        private IEnumerator RunMachine()
+        {
+            machine.SetState(GachaMachineView.State.Shake);
+            yield return WaitOrSkip(theme != null ? theme.machineShakeSeconds : 0.6f);
+            if (!skipRequested)
+            {
+                machine.SetState(GachaMachineView.State.Spin);
+                yield return WaitOrSkip(theme != null ? theme.machineSpinSeconds : 0.8f);
+            }
+        }
+
+        /// <summary>x10: máy → lưới 10 thẻ úp → lật theo thứ tự (Legendary cuối) → tổng kết.</summary>
+        private IEnumerator RunTen(GachaReport report)
+        {
+            var pulls = report.Pulls;
+            skipRequested = false;
+            flipAllRequested = false;
+            gridTapped = false;
+            yield return RunMachine();
+
+            machine.gameObject.SetActive(false);
+            Current = Phase.Glow;
+            grid.Show(report, theme);
+            yield return grid.PopIn(skipRequested);
+
+            var order = GachaResultGrid.FlipOrder(pulls);
+            var next = 0;
+            if (!skipRequested)
+            {
+                Current = Phase.WaitTap;
+                skipButton.gameObject.SetActive(false);
+                flipAllButton.gameObject.SetActive(true);
+                grid.SetFooter(Localization.Get("gacha.tap_to_flip"));
+                grid.SetTapEnabled(true);
+                grid.Highlight(order.Length > 0 ? order[0] : -1);
+                while (next < order.Length && !skipRequested && !flipAllRequested)
+                {
+                    if (gridTapped)
+                    {
+                        gridTapped = false;
+                        FlipCell(report, order[next++], false);
+                        grid.Highlight(next < order.Length ? order[next] : -1);
+                    }
+                    yield return null;
+                }
+            }
+
+            Current = Phase.Revealing;
+            skipGroup.SetActive(false);
+            grid.SetTapEnabled(false);
+            grid.Highlight(-1);
+            grid.SetFooter(string.Empty);
+            var instant = skipRequested;
+            var interval = theme != null ? theme.gridFlipInterval : 0.12f;
+            for (; next < order.Length; next++)
+            {
+                FlipCell(report, order[next], instant);
+                if (!instant) yield return WaitOrSkip(interval);
+            }
+            while (!grid.AllRevealed) yield return null;
+            if (!instant && HasLegendary(pulls)) yield return WaitOrSkip(1.3f); // cho cú nổ Legendary diễn hết
+            legendaryFx.Settle();
+
+            // Kết quả: tổng kết ở chân lưới, pity/xu cập nhật sau lật.
+            SetTopBarFrozen(false);
+            resultLabel.text = string.Empty;
+            grid.SetFooter(SummaryText(report));
+            var data = SaveSystem.Instance != null ? SaveSystem.Instance.Data : null;
+            if (data != null) pityBar.Refresh(data.gachaPity, Config(Balance).PityPulls);
+            var best = GachaResultGrid.BestNewIndex(pulls);
+            equipSkinId = best >= 0 ? pulls[best].SkinId : null;
+            equipNowButton.gameObject.SetActive(best >= 0);
+            Current = Phase.Result;
+            resultGroup.SetActive(true);
+            running = null;
+        }
+
+        private void FlipCell(GachaReport report, int index, bool instant)
+        {
+            var pull = report.Pulls[index];
+            var skin = Catalog.Find(pull.SkinId);
+            var style = theme != null ? theme.Get(pull.Rarity) : null;
+            var rarityName = Localization.Get(style != null ? style.nameKey : "rarity." + pull.Rarity.ToString().ToLowerInvariant());
+            if (pull.Rarity == Rarity.Legendary && !instant) legendaryFx.Burst(false);
+            StartCoroutine(grid.Cells[index].Flip(skin != null ? skin.revealFrames : null, skin != null ? skin.revealFps : 12f,
+                skin != null ? Localization.Get(skin.nameKey) : pull.SkinId, rarityName, instant));
+        }
+
+        private static bool HasLegendary(System.Collections.Generic.IReadOnlyList<GachaPull> pulls)
+        {
+            for (var i = 0; i < pulls.Count; i++)
+                if (pulls[i].Rarity == Rarity.Legendary) return true;
+            return false;
+        }
+
+        private static string SummaryText(GachaReport report)
+        {
+            var parts = new System.Collections.Generic.List<string>(2);
+            var fresh = GachaResultGrid.CountNew(report.Pulls);
+            if (fresh > 0) parts.Add(Localization.Format("gacha.new_count", fresh));
+            if (report.TotalRefund > 0) parts.Add(Localization.Format("gacha.total_refund", report.TotalRefund));
+            return string.Join("  ·  ", parts);
         }
 
         private IEnumerator WaitOrSkip(float seconds)
@@ -277,11 +394,16 @@ namespace Poinpy.UI
             pullGroup.SetActive(false);
             resultGroup.SetActive(false);
             skipGroup.SetActive(true);
+            skipButton.gameObject.SetActive(true);
+            flipAllButton.gameObject.SetActive(false);
+            rateButton.gameObject.SetActive(false);
             machine.gameObject.SetActive(true);
             card.Hide();
+            grid.Hide();
             legendaryFx.Stop();
             SetTapPrompt(false);
             resultLabel.text = string.Empty;
+            equipSkinId = null;
             pull1.SetInteractable(false);
             pull10.SetInteractable(false);
         }
@@ -293,8 +415,12 @@ namespace Poinpy.UI
             Current = Phase.Idle;
             skipRequested = false;
             tapped = false;
+            gridTapped = false;
+            flipAllRequested = false;
             card.Hide();
+            grid.Hide();
             legendaryFx.Stop();
+            rateButton.gameObject.SetActive(true);
             machine.gameObject.SetActive(true);
             machine.SetState(GachaMachineView.State.Idle);
             pullGroup.SetActive(true);

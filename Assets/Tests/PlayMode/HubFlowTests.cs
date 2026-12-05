@@ -350,6 +350,8 @@ namespace Poinpy.Tests.PlayMode
             Assert.AreEqual(expectedCoins, save.Data.coins, "Save phải ghi ngay khi bấm quay (trước animation).");
             Assert.AreEqual("500", CoinsLabel(), "Top bar giữ số cũ trong lúc quay (không lộ kết quả).");
             Assert.IsTrue(hub.BackLocked);
+            Assert.AreEqual("0/50", screen.Pity.LabelText, "Pity chỉ cập nhật sau khi lật (không lộ kết quả khi thẻ còn úp).");
+            Assert.IsFalse(screen.RateButtonVisible, "Nút Tỷ lệ ẩn trong lúc quay.");
             Assert.IsFalse(GachaButton(screen, "BackButton").interactable, "Back phải khoá khi đang quay.");
             Assert.IsTrue(hub.HandleBack(), "Back khi đang quay: nuốt phím, không làm gì.");
             Assert.AreEqual(HubScreen.Gacha, hub.CurrentScreen);
@@ -412,6 +414,8 @@ namespace Poinpy.Tests.PlayMode
             Assert.AreEqual(Rarity.Legendary, pull.Rarity);
             Assert.IsTrue(pull.ByPity);
             Assert.AreEqual(0, save.Data.gachaPity);
+            Assert.AreEqual("49/50", screen.Pity.LabelText, "Thanh pity không được về 0 khi thẻ Legendary còn úp.");
+            Assert.IsTrue(screen.Pity.NextLabelVisible, "Nhãn 'lượt sau chắc chắn' không được đổi khi thẻ còn úp.");
 
             GachaButton(screen, "SkipButton").onClick.Invoke();
             yield return WaitUntilResult(screen);
@@ -448,6 +452,162 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsTrue(hub.HandleBack());
             Assert.IsFalse(popup.IsOpen, "Back đầu tiên đóng bảng tỷ lệ.");
             Assert.AreEqual(HubScreen.Gacha, hub.CurrentScreen);
+            AssertNoErrors();
+        }
+
+        // ---------- Gacha x10 ----------
+
+        private static string Short(int coins) => CoinFormat.Short(coins);
+
+        [UnityTest]
+        public IEnumerator Gacha_X10_Skip_ChargesOnceRevealsAllAndSummarizes()
+        {
+            GachaScreen screen = null;
+            SaveSystem save = null;
+            yield return OpenGacha(10000, 0, (g, s) => { screen = g; save = s; });
+            Assert.IsTrue(screen.Pull10.Affordable);
+
+            GachaButton(screen, "Pull10Button").onClick.Invoke();
+            yield return null;
+            Assert.IsTrue(screen.IsBusy);
+            var report = screen.LastReport;
+            Assert.AreEqual(GachaKind.Ten, report.Kind);
+            Assert.AreEqual(10, report.Pulls.Count);
+            Assert.AreEqual(10000 - 4500 + report.TotalRefund, save.Data.coins, "x10 trừ đúng 4.500 rồi cộng hoàn; save ghi ngay.");
+            Assert.AreEqual(Short(10000), CoinsLabel(), "Top bar giữ số cũ tới khi lật.");
+            Assert.AreEqual("0/50", screen.Pity.LabelText, "Pity chưa đổi khi các thẻ còn úp.");
+            Assert.IsFalse(screen.TryStart(GachaKind.Ten), "Đang quay: không nhận lượt thứ hai.");
+            Assert.AreEqual(10000 - 4500 + report.TotalRefund, save.Data.coins);
+
+            GachaButton(screen, "SkipButton").onClick.Invoke();
+            yield return WaitUntilResult(screen);
+            Assert.AreEqual(10, screen.Grid.Cells.Count);
+            var refund = 0;
+            for (var i = 0; i < 10; i++)
+            {
+                var cell = screen.Grid.Cells[i];
+                var pull = report.Pulls[i];
+                Assert.IsTrue(cell.IsRevealed, $"Ô {i} chưa lật.");
+                Assert.AreEqual(pull.IsNew ? Localization.Get("gacha.new") : "+" + pull.Refund, cell.BadgeLabel, $"Nhãn ô {i}.");
+                if (!pull.IsNew) Assert.AreEqual(225, pull.Refund);
+                Assert.AreEqual(Localization.Get(Bootstrap.SkinCatalog.Find(pull.SkinId).nameKey), cell.PlateName);
+                refund += pull.Refund;
+            }
+            Assert.AreEqual(report.TotalRefund, refund, "Tổng hoàn = tổng nhãn +225.");
+            if (report.TotalRefund > 0)
+                StringAssert.Contains(Localization.Format("gacha.total_refund", report.TotalRefund), screen.SummaryLabel);
+            var anyNew = GachaResultGrid.BestNewIndex(report.Pulls) >= 0;
+            Assert.AreEqual(anyNew, screen.EquipNowVisible, "\"Trang bị ngay\" chỉ khi có skin mới.");
+            Assert.AreEqual(Short(save.Data.coins), CoinsLabel(), "Mở khoá top bar khi có kết quả.");
+            Assert.AreEqual(save.Data.gachaPity + "/50", screen.Pity.LabelText);
+
+            if (anyNew)
+            {
+                var best = report.Pulls[GachaResultGrid.BestNewIndex(report.Pulls)].SkinId;
+                GachaButton(screen, "GachaEquipNowButton").onClick.Invoke();
+                yield return null;
+                Assert.AreEqual(best, save.Data.equippedSkin, "Trang bị ngay mặc skin mới hiếm nhất.");
+            }
+            GachaButton(screen, "OkButton").onClick.Invoke();
+            yield return null;
+            Assert.IsFalse(screen.IsBusy);
+            Assert.IsFalse(hub.BackLocked);
+            Assert.IsTrue(screen.RateButtonVisible);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Gacha_X10_TapsFlipInOrder_FlipAllLeavesLegendaryLast()
+        {
+            GachaScreen screen = null;
+            SaveSystem save = null;
+            yield return OpenGacha(4500, 45, (g, s) => { screen = g; save = s; }); // pity 45 → lượt thứ 5 chắc chắn Legendary
+            // Chọn seed mà bốn lượt đầu không tự ra Legendary (tránh test chập chờn), rồi tiêm RNG cố định đó.
+            var config = GachaConfig.FromBalance(Bootstrap.Balance);
+            var ids = Bootstrap.SkinCatalog.IdsByRarity();
+            var seed = 0;
+            for (var candidate = 1; candidate < 500 && seed == 0; candidate++)
+            {
+                var probe = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(save.Data));
+                Assert.IsTrue(new GachaService(config, ids, new SeededRandom(candidate)).TryPull(probe, GachaKind.Ten, out var trial));
+                var early = false;
+                for (var i = 0; i < 4; i++) early |= trial.Pulls[i].Rarity == Rarity.Legendary;
+                if (!early) seed = candidate;
+            }
+            Assert.AreNotEqual(0, seed, "Không tìm được seed phù hợp.");
+            screen.UseService(new GachaService(config, ids, new SeededRandom(seed)));
+            GachaButton(screen, "Pull10Button").onClick.Invoke();
+            yield return null;
+            var report = screen.LastReport;
+            Assert.AreEqual(0, save.Data.coins - report.TotalRefund, "x10 trừ đủ 4.500.");
+            Assert.AreEqual(Rarity.Legendary, report.Pulls[4].Rarity);
+            var order = GachaResultGrid.FlipOrder(report.Pulls);
+
+            var deadline = Time.realtimeSinceStartup + 20f; // theo giờ thật: batchmode chạy hàng nghìn frame/giây nên không đếm frame
+            while (screen.Current != GachaScreen.Phase.WaitTap)
+            {
+                Assert.Less(Time.realtimeSinceStartup, deadline, $"Gacha x10 kẹt ở pha {screen.Current}.");
+                yield return null;
+            }
+            Assert.IsTrue(screen.FlipAllVisible, "Phải có nút Lật hết.");
+            Assert.AreEqual(Localization.Get("gacha.tap_to_flip"), screen.SummaryLabel);
+            for (var i = 0; i < 10; i++) Assert.IsFalse(screen.Grid.Cells[i].IsRevealed);
+
+            // Chạm 3 lần (ô nào cũng được): đúng 3 ô đầu theo thứ tự được lật.
+            for (var tap = 0; tap < 3; tap++)
+            {
+                screen.Grid.Cells[9].TapButton.onClick.Invoke();
+                yield return null;
+            }
+            for (var k = 0; k < order.Length; k++)
+            {
+                var started = screen.Grid.Cells[order[k]].IsFlipping || screen.Grid.Cells[order[k]].IsRevealed;
+                Assert.AreEqual(k < 3, started, $"Thứ tự lật sai ở vị trí {k} (ô {order[k]}).");
+            }
+
+            // Lật hết: ghi frame bắt đầu lật của từng ô; Legendary phải sau tất cả.
+            GachaButton(screen, "FlipAllButton").onClick.Invoke();
+            var startFrame = new int[10];
+            for (var i = 0; i < 10; i++) startFrame[i] = -1;
+            deadline = Time.realtimeSinceStartup + 20f;
+            for (var frame = 0; screen.Current != GachaScreen.Phase.Result; frame++)
+            {
+                Assert.Less(Time.realtimeSinceStartup, deadline, $"Gacha x10 kẹt ở pha {screen.Current}.");
+                for (var i = 0; i < 10; i++)
+                {
+                    var c = screen.Grid.Cells[i];
+                    if (startFrame[i] < 0 && (c.IsFlipping || c.IsRevealed)) startFrame[i] = frame;
+                }
+                yield return null;
+            }
+            for (var i = 0; i < 10; i++)
+            {
+                Assert.IsTrue(screen.Grid.Cells[i].IsRevealed);
+                if (i != 4 && startFrame[i] >= 0) Assert.LessOrEqual(startFrame[i], startFrame[4], $"Ô {i} lật sau Legendary.");
+            }
+            Assert.AreEqual(report.PityAfter, save.Data.gachaPity);
+            Assert.Less(report.PityAfter, 45, "Legendary ở lượt 5 reset pity (rồi 5 lượt sau cộng lại).");
+            Assert.AreEqual(report.PityAfter + "/50", screen.Pity.LabelText, "Pity hiện sau khi lật hết.");
+            Assert.IsFalse(screen.LegendaryFxTitleVisible, "Chữ HUYỀN THOẠI! phải tắt sau cú nổ để không che lưới.");
+            GachaButton(screen, "OkButton").onClick.Invoke();
+            yield return null;
+            Assert.IsFalse(screen.IsBusy);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Gacha_X10_NotEnoughCoins_NothingSpent()
+        {
+            GachaScreen screen = null;
+            SaveSystem save = null;
+            yield return OpenGacha(4499, 3, (g, s) => { screen = g; save = s; });
+            Assert.IsTrue(screen.Pull1.Affordable);
+            Assert.IsFalse(screen.Pull10.Affordable);
+            Assert.IsFalse(screen.Pull10.Button.interactable);
+            Assert.IsFalse(screen.TryStart(GachaKind.Ten));
+            Assert.IsFalse(screen.IsBusy);
+            Assert.AreEqual(4499, save.Data.coins);
+            Assert.AreEqual(3, save.Data.gachaPity);
             AssertNoErrors();
         }
 
