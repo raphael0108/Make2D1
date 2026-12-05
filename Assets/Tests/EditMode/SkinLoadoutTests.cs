@@ -109,5 +109,22 @@ namespace Poinpy.Tests
             foreach (var entry in balance.skinRarities)
                 Assert.DoesNotThrow(() => SkinLoadout.From(balance, entry.skinId), entry.skinId);
         }
+
+        [Test]
+        public void RunState_KeepsSkinSnapshot()
+        {
+            var skin = SkinLoadout.From(balance, "Golden_King");
+            var run = new Poinpy.Run.RunState(0, 1, 4, default, skin);
+            Assert.AreEqual("Golden_King", run.Skin.SkinId);
+            Assert.AreEqual(skin.CoinBonus, run.Skin.CoinBonus);
+            Assert.IsNull(new Poinpy.Run.RunState(0, 1, 4, default).Skin.SkinId, "không truyền loadout → không buff");
+        }
+
+        [Test]
+        public void RunRequest_CarriesSkinId()
+        {
+            Assert.AreEqual("Panda_Poinpy", new Poinpy.Run.RunRequest(1, 2, "Panda_Poinpy").SkinId);
+            Assert.IsNull(new Poinpy.Run.RunRequest(1, 2).SkinId);
+        }
     }
 }

@@ -8,11 +8,14 @@ namespace Poinpy.Run
     {
         public readonly int BiomeIndex;
         public readonly int Seed;
+        /// <summary>Skin đang mặc chụp lúc bắt đầu run; null/rỗng = đọc save lúc vào Game.</summary>
+        public readonly string SkinId;
 
-        public RunRequest(int biomeIndex, int seed)
+        public RunRequest(int biomeIndex, int seed, string skinId = null)
         {
             BiomeIndex = biomeIndex;
             Seed = seed;
+            SkinId = skinId;
         }
     }
 
@@ -49,6 +52,7 @@ namespace Poinpy.Run
                     save != null ? save.Data.lastBiomeIndex : -1,
                     balance != null ? balance.noRepeatBiomeMinUnlocked : 2,
                     seed);
+            request = new RunRequest(request.BiomeIndex, request.Seed, save != null ? save.Data.equippedSkin : null);
             pending = request;
             if (save != null) save.SetLastBiome(request.BiomeIndex);
             return request;

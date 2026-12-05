@@ -296,6 +296,72 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
+        /// <summary>Cấp + mặc skin trong save test (SaveSystem đang trỏ thư mục test) trước khi vào Game.</summary>
+        private static void EquipForTest(string skinId)
+        {
+            var save = SaveSystem.Instance;
+            Assert.IsNotNull(save, "Boot chưa tạo SaveSystem.");
+            Assert.IsTrue(save.Transact(d =>
+            {
+                Poinpy.Meta.SkinInventory.Grant(d, skinId);
+                d.equippedSkin = skinId;
+                return true;
+            }));
+        }
+
+        [TearDown]
+        public void RestoreDefaultSkin()
+        {
+            var save = SaveSystem.Instance;
+            if (save != null && Bootstrap.Balance != null && save.Data.equippedSkin != Bootstrap.Balance.defaultSkinId)
+                save.Transact(d => { d.equippedSkin = Bootstrap.Balance.defaultSkinId; return true; });
+        }
+
+        [UnityTest]
+        public IEnumerator Skin_GoldenKing_OverridesController_AndAddsLaunches()
+        {
+            if (Bootstrap.Instance == null) SceneManager.LoadScene(SceneId.Boot.ToString());
+            yield return WaitUntil(() => Bootstrap.Instance != null && SaveSystem.Instance != null, "Boot chưa xong.");
+            EquipForTest("Golden_King");
+            yield return EnterGameReady();
+
+            var balance = Bootstrap.Balance;
+            var launcher = Object.FindObjectOfType<PlayerLauncher>();
+            var skin = GameContext.SkinCatalog.Find("Golden_King");
+            Assert.AreEqual("Golden_King", Director.Run.Skin.SkinId);
+            Assert.AreSame(skin.overrideController, launcher.GetComponentInChildren<Animator>().runtimeAnimatorController);
+            Assert.AreSame(skin.idleFrames[0], launcher.GetComponentInChildren<SpriteRenderer>().sprite);
+            Assert.AreEqual(balance.maxLaunches + 1, launcher.Charges.Max, "Golden_King: +1 lượt phóng (3).");
+            Assert.AreEqual(0.10f, Director.Run.Skin.CoinBonus, 1e-5f);
+
+            var buffs = new RunBuffs(BuffRules.FromBalance(balance));
+            buffs.Add(BuffEffect.ExtraLaunch);
+            buffs.Add(BuffEffect.ExtraLaunch);
+            new RunBuffApplier(launcher, balance, Director.Run.Skin).Apply(buffs);
+            Assert.AreEqual(balance.maxLaunches + 1 + buffs.ExtraLaunches, launcher.Charges.Max, "skin + buff +lượt cộng dồn.");
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Skin_GalaxyCat_StraightUpApexIs735()
+        {
+            if (Bootstrap.Instance == null) SceneManager.LoadScene(SceneId.Boot.ToString());
+            yield return WaitUntil(() => Bootstrap.Instance != null && SaveSystem.Instance != null, "Boot chưa xong.");
+            EquipForTest("Galaxy_Cat");
+            yield return EnterGameReady();
+
+            var balance = Bootstrap.Balance;
+            var launcher = Object.FindObjectOfType<PlayerLauncher>();
+            Assert.AreEqual(0.05f, launcher.SkinLaunchHeightBonus, 1e-5f);
+            Assert.AreEqual(balance.maxLaunches, launcher.Charges.Max, "Epic không có +lượt.");
+
+            var method = typeof(PlayerLauncher).GetMethod("LaunchVelocity", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var v = (Vector2)method.Invoke(launcher, new object[] { Vector2.up * balance.maxDragDistance });
+            var g = Mathf.Abs(Physics2D.gravity.y) * launcher.GetComponent<Rigidbody2D>().gravityScale;
+            Assert.AreEqual(balance.maxLaunchHeight * 1.05f, v.y * v.y / (2f * g), 0.02f, "đỉnh phóng thẳng đứng của Galaxy_Cat.");
+            AssertNoErrors();
+        }
+
         /// <summary>Lỗi coin 9,7 triệu: mọi lần ghi save trong lúc test phải vào thư mục test, save thật không đổi một byte.</summary>
         [UnityTest]
         public IEnumerator Save_DuringTests_WritesOnlyToTestFolder_RealSaveUntouched()

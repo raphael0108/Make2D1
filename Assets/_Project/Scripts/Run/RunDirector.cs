@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Cinemachine;
 using Poinpy.Core;
 using Poinpy.Gameplay;
+using Poinpy.Meta;
 using Poinpy.UI;
 using UnityEngine;
 
@@ -63,10 +64,22 @@ namespace Poinpy.Run
             var request = RunLauncher.TryConsume(out var pending) ? pending : new RunRequest(0, RunLauncher.NewSeed());
             var seed = debugSeed >= 0 ? debugSeed : request.Seed;
             buffRules = balance != null ? BuffRules.FromBalance(balance) : default;
-            Run = new RunState(request.BiomeIndex, seed, balance != null ? balance.stagesPerRun : 4, buffRules);
-            if (balance != null && launcher != null) buffApplier = new RunBuffApplier(launcher, balance);
+            var skin = ResolveSkin(request.SkinId);
+            Run = new RunState(request.BiomeIndex, seed, balance != null ? balance.stagesPerRun : 4, buffRules, skin);
+            if (launcher != null) PlayerSkinApplier.Apply(launcher.gameObject, GameContext.SkinCatalog, skin.SkinId);
+            if (balance != null && launcher != null) buffApplier = new RunBuffApplier(launcher, balance, skin);
             Biome = catalog != null ? catalog.Get(Run.BiomeIndex) : null;
             Debug.Log($"[RunDirector] Run mới: biome {Run.BiomeIndex} ({(Biome != null ? Biome.biomeId : "?")}), seed {Run.Seed}.");
+        }
+
+        /// <summary>Skin của run: chụp từ Hub; mở thẳng scene Game thì đọc save, không có save → skin mặc định.</summary>
+        private SkinLoadout ResolveSkin(string requestedId)
+        {
+            if (balance == null) return SkinLoadout.None(requestedId);
+            var id = requestedId;
+            if (string.IsNullOrEmpty(id) && SaveSystem.Instance != null) id = SaveSystem.Instance.Data.equippedSkin;
+            if (string.IsNullOrEmpty(id)) id = balance.defaultSkinId;
+            return SkinLoadout.From(balance, id);
         }
 
         private void OnEnable() => GameEvents.PortalReached += OnPortalReached;

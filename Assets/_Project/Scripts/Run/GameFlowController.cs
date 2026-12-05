@@ -319,6 +319,8 @@ namespace Poinpy.Run
         /// <summary>Buff coin theo độ hiếm skin đang mặc; không có save/balance (Play thẳng scene Game) → 0.</summary>
         private float EquippedSkinCoinBonus()
         {
+            // Có run: dùng loadout chụp lúc bắt đầu (không đọc lại save lúc chốt).
+            if (director != null && director.Run != null && director.Run.Skin.SkinId != null) return director.Run.Skin.CoinBonus;
             var save = SaveSystem.Instance;
             if (balance == null || save == null) return 0f;
             return balance.TryGetSkinRarity(save.Data.equippedSkin, out var rarity)

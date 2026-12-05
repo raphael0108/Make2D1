@@ -1,4 +1,5 @@
 using Poinpy.Core;
+using Poinpy.Meta;
 
 namespace Poinpy.Run
 {
@@ -12,6 +13,8 @@ namespace Poinpy.Run
         public int Seed { get; }
         public int StageCount { get; }
         public RunBuffs Buffs { get; }
+        /// <summary>Buff skin chụp lúc bắt đầu run (đổi skin giữa run không ảnh hưởng).</summary>
+        public SkinLoadout Skin { get; }
 
         public int StageIndex { get; private set; }
         public int CompletedCoins { get; private set; }
@@ -19,12 +22,13 @@ namespace Poinpy.Run
         public bool Finished { get; private set; }
         public bool Won { get; private set; }
 
-        public RunState(int biomeIndex, int seed, int stageCount, BuffRules buffRules)
+        public RunState(int biomeIndex, int seed, int stageCount, BuffRules buffRules, SkinLoadout skin = default)
         {
             BiomeIndex = biomeIndex;
             Seed = seed;
             StageCount = stageCount;
             Buffs = new RunBuffs(buffRules);
+            Skin = skin;
         }
 
         public StageType CurrentStageType => (StageType)StageIndex;

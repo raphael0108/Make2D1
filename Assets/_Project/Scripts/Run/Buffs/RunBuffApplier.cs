@@ -1,5 +1,6 @@
 using Poinpy.Core;
 using Poinpy.Gameplay;
+using Poinpy.Meta;
 
 namespace Poinpy.Run
 {
@@ -11,17 +12,20 @@ namespace Poinpy.Run
     {
         private readonly PlayerLauncher launcher;
         private readonly GameBalance balance;
+        private readonly SkinLoadout skin;
 
-        public RunBuffApplier(PlayerLauncher launcher, GameBalance balance)
+        public RunBuffApplier(PlayerLauncher launcher, GameBalance balance, SkinLoadout skin = default)
         {
             this.launcher = launcher;
             this.balance = balance;
+            this.skin = skin;
         }
 
         public void Apply(RunBuffs buffs)
         {
             launcher.MaxLaunchHeightBonus = buffs.LaunchHeightBonus;
-            launcher.Charges.SetMax(buffs.MaxLaunches(balance.maxLaunches));
+            launcher.SkinLaunchHeightBonus = skin.LaunchHeightBonus;
+            launcher.Charges.SetMax(buffs.MaxLaunches(balance.maxLaunches + skin.ExtraLaunches));
 
             var magnet = launcher.GetComponent<FruitMagnet>();
             if (buffs.MagnetRadius > 0f)
