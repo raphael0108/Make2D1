@@ -55,6 +55,7 @@ Kế hoạch chi tiết + chia phiên 1a–4b (đã lưu): `docs/archive/PHASE3_
 
 ## Phase 4 – FTUE / Tutorial
 **Xong khi:** cài mới → vào Intro Stage 9 bước → hoàn thành lưu `FTUE_Completed` → lần sau vào thẳng Hub; Tutorial Hub mở lại từng bài.
+Kế hoạch chi tiết + chia phiên 4a–4d: `docs/PHASE4_PLAN.md` (đề xuất 13 bước; Q1–Q13 chờ chốt).
 - [ ] State machine 00 Welcome → 01 Aim → 02 Drag → 03 Fruit → 04 Combo → 05 Hazard → 06 Buff → 07 Portal → 08 Complete (theo README Tutorial pack).
 - [ ] Tay hướng dẫn Tap/Drag, highlight vùng, khoá input ngoài vùng, nút Bỏ qua.
 - [ ] Tutorial Hub 5 bài; nút "Xem lại hướng dẫn" trong Cài đặt.

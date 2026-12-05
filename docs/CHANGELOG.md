@@ -142,3 +142,6 @@
 - Sửa Gacha x1 sau test tay: nút quay 2 dòng không chồng, pity không lộ trước khi lật, quầng sáng tròn (`RadialGlow`), máy 1.5×, nút Tỷ lệ dưới máy, pity full ngang.
 - Gacha x10: lưới 10 ô lật theo thứ tự (Legendary cuối), nút Lật hết, nhãn MỚI!/+225, tổng hoàn, Trang bị ngay, hiệu ứng theo độ hiếm. `GachaLayoutTests` (4 tỉ lệ), 3 PlayMode x10. 535 EditMode + 44 PlayMode pass. Phase 3 hoàn thành; `PHASE3_PLAN.md` → `docs/archive/`.
 
+
+## 2026-12-05 – Phase 4 (lập kế hoạch)
+- Thêm `docs/PHASE4_PLAN.md`: scene `Tutorial` riêng + `TutorialFlow` thuần, Intro Stage ~52u từ chunk cố định, 13 bước có điều kiện hoàn thành, seam input `IPointerSource` + `InputGate`, Cài đặt tối thiểu + Tutorial Hub 5 bài, chia phiên 4a–4d, 13 câu hỏi Q1–Q13 chờ chốt. Chưa có code.
