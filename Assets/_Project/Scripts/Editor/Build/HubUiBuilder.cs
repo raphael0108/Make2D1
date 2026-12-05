@@ -35,8 +35,8 @@ namespace Poinpy.Editor.Build
 
             // Nền 3 màn con (đặc, phủ cả tai thỏ); nội dung bên trong vùng an toàn. Home không có nền (thấy bệ 3D phía sau).
             var gacha = BuildSubScreen(root, "GachaScreen", "hub.gacha", out var gachaBack);
-            var shop = BuildSubScreen(root, "ShopScreen", "hub.shop", out var shopBack);
-            var wardrobe = BuildSubScreen(root, "WardrobeScreen", "hub.wardrobe", out var wardrobeBack);
+            var shop = HubCollectionUiBuilder.BuildShop(root, roles, catalog, theme, balance, out var shopBack);
+            var wardrobe = HubCollectionUiBuilder.BuildWardrobe(root, roles, catalog, theme, balance, out var wardrobeBack);
 
             var safe = UiFactory.Rect(root, "SafeArea");
             UiFactory.Stretch(safe);
@@ -168,26 +168,8 @@ namespace Poinpy.Editor.Build
             var rarityText = UiFactory.Text(inner, "Rarity", null, 38, Color.white);
             UiFactory.Place(rarityText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 10f), new Vector2(580f, 48f));
 
-            var buffBox = UiFactory.Panel(home, "BuffPanel", Plate, true);
-            UiFactory.Place(buffBox.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, buffBottom), new Vector2(640f, buffHeight));
-            var layout = buffBox.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(30, 30, 24, 24);
-            layout.spacing = 10f;
-            layout.childAlignment = TextAnchor.UpperCenter;
-            layout.childControlWidth = layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = false;
-            var lines = new TMP_Text[4]; // đủ cho 4 loại buff (Coin, Height, Launch, Shield)
-            for (var i = 0; i < lines.Length; i++)
-            {
-                lines[i] = BuffLine(buffBox.transform, "Line" + i);
-                lines[i].gameObject.SetActive(false);
-            }
-            var none = BuffLine(buffBox.transform, "None");
-            none.color = new Color(1f, 1f, 1f, 0.6f);
-            var panel = buffBox.gameObject.AddComponent<SkinBuffPanel>();
-            EditorSerialized.SetObjects(panel, "lines", lines);
-            EditorSerialized.Set(panel, "noneLine", none);
+            var panel = BuildBuffPanel(home, "BuffPanel", 44, 64f, new RectOffset(30, 30, 24, 24), 10f);
+            UiFactory.Place((RectTransform)panel.transform, new Vector2(0.5f, 0f), new Vector2(0f, buffBottom), new Vector2(640f, buffHeight));
 
             var info = home.gameObject.AddComponent<HubSkinInfo>();
             EditorSerialized.Set(info, "nameText", nameText);
@@ -200,14 +182,39 @@ namespace Poinpy.Editor.Build
             return home;
         }
 
-        private static TMP_Text BuffLine(Transform parent, string name)
+        /// <summary>Khung buff: nền tối + cột dòng chữ (tối đa 4 loại buff) + dòng "Không có buff". Dùng ở Home và Tủ đồ.</summary>
+        public static SkinBuffPanel BuildBuffPanel(Transform parent, string name, int fontSize, float lineHeight, RectOffset padding, float spacing)
         {
-            var text = UiFactory.Text(parent, name, null, 44, Color.white);
+            var buffBox = UiFactory.Panel(parent, name, Plate, true);
+            var layout = buffBox.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = padding;
+            layout.spacing = spacing;
+            layout.childAlignment = TextAnchor.UpperCenter;
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            var lines = new TMP_Text[4]; // đủ cho 4 loại buff (Coin, Height, Launch, Shield)
+            for (var i = 0; i < lines.Length; i++)
+            {
+                lines[i] = BuffLine(buffBox.transform, "Line" + i, fontSize, lineHeight);
+                lines[i].gameObject.SetActive(false);
+            }
+            var none = BuffLine(buffBox.transform, "None", fontSize, lineHeight);
+            none.color = new Color(1f, 1f, 1f, 0.6f);
+            var panel = buffBox.gameObject.AddComponent<SkinBuffPanel>();
+            EditorSerialized.SetObjects(panel, "lines", lines);
+            EditorSerialized.Set(panel, "noneLine", none);
+            return panel;
+        }
+
+        private static TMP_Text BuffLine(Transform parent, string name, int fontSize, float lineHeight)
+        {
+            var text = UiFactory.Text(parent, name, null, fontSize, Color.white);
             text.enableAutoSizing = true;
-            text.fontSizeMax = 44;
-            text.fontSizeMin = 28;
+            text.fontSizeMax = fontSize;
+            text.fontSizeMin = Mathf.RoundToInt(fontSize * 0.64f);
             var element = text.gameObject.AddComponent<LayoutElement>();
-            element.minHeight = element.preferredHeight = 64f;
+            element.minHeight = element.preferredHeight = lineHeight;
             return text;
         }
 

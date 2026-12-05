@@ -13,6 +13,7 @@ namespace Poinpy.UI
         [SerializeField] private Button settingsButton;
 
         public Button SettingsButton => settingsButton;
+        public string CoinsLabel => coinsText.text;
 
         private void OnEnable()
         {

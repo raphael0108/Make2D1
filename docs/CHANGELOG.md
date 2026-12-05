@@ -129,3 +129,7 @@
 - Khiên: bong bóng đặt ở tâm collider thân, cỡ ôm thân (lõi alpha 0.25, viền 0.8, nhịp đập nhẹ); icon khiên HUD chuyển sang ngay phải ô "Lượt phóng", cùng cao + có nền (đã dựng lại Game UI).
 - Hub: router `HubController` (Home/Gacha/Shop/Wardrobe, Back/Esc đóng lớp trên trước), top bar Xu + Huy hiệu + Cài đặt, bottom bar 5 ô (Play to nhất giữa), `HubSkinInfo` (tên + `RarityFrame` + `SkinBuffPanel`), `HubSkinPreview` đọc `SkinCatalog`, `PopupAnimator`/`ConfirmPopup`/`Toast`, Cài đặt trống; Gacha/Shop/Tủ đồ là khung rỗng + Back. Viết lại `HubSceneBuilder` (+ `HubUiBuilder`).
 - Test: `HubLayoutTests` (4 tỉ lệ màn + chip khiên), `HubFlowTests` (PlayMode); `RunSmokeTests.WaitForScene` chờ thêm `!SceneLoader.IsLoading`. 487 EditMode + 34 PlayMode pass.
+
+## 2026-12-05 – Phase 3 (phiên 3b: Tủ đồ + Shop)
+- `UiSpriteFlipbook` (preview Idle), `SkinCardView` (RarityFrame + pose + tên + độ hiếm, khoá/mờ, giá, nhãn), `WardrobeScreen` (preview + buff + Trang bị/Đang mặc/Chưa sở hữu, lưới 3 cột), `ShopScreen` (lưới 2 cột cuộn, giá theo độ hiếm, Đã sở hữu, giá đỏ + Toast khi thiếu xu, xác nhận trước khi mua, Toast "Đã mua!" + "Trang bị ngay"). Builder `HubCollectionUiBuilder`; `BuildBuffPanel` dùng chung với Home.
+- Test: `UiSpriteFlipbookTests`, `HubCollectionLayoutTests` (4 tỉ lệ màn), 3 PlayMode trong `HubFlowTests` (mua Panda 2000 xu, thiếu xu, Tủ đồ trang bị). 505 EditMode + 37 PlayMode pass.
