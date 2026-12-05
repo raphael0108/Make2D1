@@ -52,7 +52,7 @@ namespace Poinpy.Editor.DebugTools
         }
 
         /// <summary>Sửa save thật (đang Play: qua SaveSystem sống, không thì sửa file).</summary>
-        private static void EditSave(System.Action<SaveData> edit)
+        internal static void EditSave(System.Action<SaveData> edit)
         {
             var live = LiveSave();
             if (live != null)
@@ -108,7 +108,7 @@ namespace Poinpy.Editor.DebugTools
         }
 
         /// <summary>SaveSystem đang chạy và đúng là save thật (không phải save của lượt test).</summary>
-        private static SaveSystem LiveSave()
+        internal static SaveSystem LiveSave()
         {
             var live = EditorApplication.isPlaying ? SaveSystem.Instance : null;
             return live != null && SavePaths.SamePath(Path.GetDirectoryName(live.FilePath), SavePaths.RealDirectory) ? live : null;
@@ -120,9 +120,9 @@ namespace Poinpy.Editor.DebugTools
             if (live != null) live.Reload();
         }
 
-        private static SaveStore RealStore() => new SaveStore(SavePaths.RealDirectory, new UnityPrefs(), DefaultSkinId());
+        internal static SaveStore RealStore() => new SaveStore(SavePaths.RealDirectory, new UnityPrefs(), DefaultSkinId());
 
-        private static string DefaultSkinId()
+        internal static string DefaultSkinId()
         {
             var balance = AssetDatabase.LoadAssetAtPath<GameBalance>(GameBalance.AssetPath);
             return balance != null ? balance.defaultSkinId : SaveData.DefaultSkinId;

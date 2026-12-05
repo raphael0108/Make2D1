@@ -112,3 +112,7 @@
 ## 2026-12-04 – Phase 3 Phiên 1a (dữ liệu skin + save)
 - Chốt Q1–Q12 vào GDD_v2 §10 #49–#60. Thêm `IRandom`, `SkinDefinition`/`SkinCatalog`/`SkinLoadout`/`SkinInventory`, `RarityTheme`, `SaveSystem.Transact` (giao dịch trên bản sao), menu `Poinpy/Build/Skin Data` (8 skin + catalog + theme, gán catalog vào Boot/Game), key strings.csv vi/en.
 - 4 bộ test mới (Loadout, Inventory, Transact, SkinDataAsset). 439 EditMode + 23 PlayMode pass.
+
+## 2026-12-05 – Phase 3 Phiên 1b (Gacha + Shop logic) + ổn định PlayMode
+- `GachaService` (IRandom, pity 50, hoàn 250/225, x10 trừ 4500), `ShopService`, helper `SaveSystem.TryGachaPull/TryBuySkin/TryEquipSkin`, `MetaDebugMenu`. 468 EditMode test pass.
+- PlayMode hết chập chờn (5/5 lượt liên tiếp pass): chờ theo số frame (+ thời gian tối thiểu) thay vì 10s thật, quảng cáo giả rút còn 0.05s, gom setup `EnterGameReady`, bỏ `WaitForSeconds`. Nguyên nhân thật: `AdRevive…Stage2` chọn buff ngẫu nhiên có thể là ExtraLife (tự hồi sinh → không mở bảng) → `PickBuff` tránh ExtraLife; `Boss_TouchingBody` đặt player đúng tâm thân boss + SyncTransforms.

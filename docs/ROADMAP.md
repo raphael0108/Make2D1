@@ -46,7 +46,7 @@ Tick `[x]` khi xong. Ghi chú ngắn vào `docs/CHANGELOG.md`.
 **Xong khi:** quay Gacha, mua Shop, trang bị skin và thấy skin + buff ở bệ sảnh và trong trận.
 Kế hoạch chi tiết + chia phiên 1a–4b: `docs/PHASE3_PLAN.md` (Q1–Q12 đã chốt: GDD_v2 §10 #49–#60).
 - [x] `SkinDefinition` SO cho 8 skin + `SkinCatalog` + `RarityTheme` (độ hiếm, pose/reveal/idle, override controller; buff tra từ `GameBalance`) – Phiên 1a.
-- [ ] `GachaService`: tỷ lệ 70/20/9/1, pity 50, hoàn 50% khi trùng, x1/x10; RNG inject được để test. Test: phân bố 100k lượt, pity, hoàn tiền.
+- [x] `GachaService` (Phiên 1b): tỷ lệ 70/20/9/1, pity 50, hoàn 50% khi trùng, x1/x10; RNG inject được để test. Test: phân bố 100k lượt, pity, hoàn tiền.
 - [ ] UI Gacha: máy (Idle/Shake/Spin), lật thẻ 1 lượt, lưới 10, thanh pity, bảng tỷ lệ, hiệu ứng sáng theo độ hiếm.
 - [ ] Shop (giá theo độ hiếm, đã sở hữu, thiếu coin), Tủ đồ (preview, nhãn đang mặc, Trang bị, hiển thị buff).
 - [ ] Áp buff skin vào gameplay: lực phóng, số lần phóng, khiên, % coin.

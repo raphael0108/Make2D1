@@ -298,4 +298,5 @@ Lưu ý thêm (không cần trả lời ngay): giá Gacha/Shop so với tốc đ
 ## Tiến độ
 - [x] **Phiên 1a** (2026-12-04): `IRandom`, Skin{Definition,Catalog,Loadout,Inventory,BuffLine}, `RarityTheme`/`RarityStyle`, `SaveSystem.Transact`, `Bootstrap`/`GameContext` giữ catalog, `SkinDataBuilder` (menu `Poinpy/Build/Skin Data`), strings.csv. 439 EditMode + 23 PlayMode pass.
   - Ghi chú: sanitize skin chạy ở `Bootstrap.Awake` (cần catalog) chứ không ở `SaveMigrator`; `PlayerLauncher`/`RunState` chưa đổi (Phiên 2a).
-- [ ] Phiên 1b – Gacha + Shop (logic)
+- [x] **Phiên 1b** (2026-12-05): `GachaConfig/Pull/Report/Kind/Service`, `ShopService/Result`, `SaveSystem.TryGachaPull/TryBuySkin/TryEquipSkin`, `MetaDebugMenu` (`Poinpy/Debug/{Equip Skin/<id>, Grant All Skins, Reset Skins, Set Pity 49, Gacha x1/x10 (log)}`). 29 EditMode test mới (Gacha, Shop, SaveMetaHelpers).
+  - Ghi chú: pity ép Legendary nếu `pity+1 >= pityPulls`; `pityPulls <= 0` tắt pity; tỷ lệ không cần tổng 100 (chuẩn hoá); độ hiếm không có skin bị bỏ qua khi roll.

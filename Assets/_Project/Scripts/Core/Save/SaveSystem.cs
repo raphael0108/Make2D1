@@ -1,4 +1,5 @@
 using System;
+using Poinpy.Meta;
 using UnityEngine;
 
 namespace Poinpy.Core
@@ -125,6 +126,30 @@ namespace Poinpy.Core
             Commit();
             return true;
         }
+
+        /// <summary>Quay Gacha: một giao dịch, ghi save TRƯỚC khi UI chạy animation. Không đủ coin → false, save không đổi.</summary>
+        public bool TryGachaPull(GachaService gacha, GachaKind kind, out GachaReport report)
+        {
+            GachaReport result = null;
+            var ok = Transact(d => gacha.TryPull(d, kind, out result));
+            report = ok ? result : null;
+            return ok;
+        }
+
+        /// <summary>Mua skin ở Shop (không tự trang bị). Chỉ <see cref="ShopResult.Ok"/> mới đổi save.</summary>
+        public ShopResult TryBuySkin(ShopService shop, SkinDefinition skin)
+        {
+            var result = ShopResult.Unknown;
+            Transact(d =>
+            {
+                result = shop.TryBuy(d, skin);
+                return result == ShopResult.Ok;
+            });
+            return result;
+        }
+
+        public bool TryEquipSkin(SkinCatalog catalog, string skinId) =>
+            Transact(d => SkinInventory.TryEquip(d, catalog, skinId));
 
         /// <summary>Gọi sau khi sửa trực tiếp <see cref="Data"/>.</summary>
         public void Commit()
