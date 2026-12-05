@@ -124,3 +124,8 @@
 ## 2026-12-05 – Phase 3, phiên 2b (khiên Legendary)
 - `ShieldRules`/`ShieldCharges`/`IDeathGuard`/`PlayerShield`/`ShieldBubbleView`: khiên chặn chết do trúng đòn (quái, bẫy, skill boss), không cứu rơi vực/hết giờ; khiên −1 + bất tử 1s + nảy 6 + bong bóng vỡ; hồi mỗi ải, không hồi khi hồi sinh. Thứ tự khiên → mạng dự phòng → bảng hồi sinh.
 - `GameBalance.shieldBreakInvulnerableSeconds/shieldBreakBounceVelocity`, `GameEvents.ShieldBroken/ShieldsChanged`, icon khiên HUD (`GameUiBuilder`, đã dựng lại Game.unity). 480 EditMode + 30 PlayMode pass.
+
+## 2026-12-05 – Phase 3 (phiên 3a: Hub hoàn chỉnh + bộ UI chung; chỉnh hình khiên 2b)
+- Khiên: bong bóng đặt ở tâm collider thân, cỡ ôm thân (lõi alpha 0.25, viền 0.8, nhịp đập nhẹ); icon khiên HUD chuyển sang ngay phải ô "Lượt phóng", cùng cao + có nền (đã dựng lại Game UI).
+- Hub: router `HubController` (Home/Gacha/Shop/Wardrobe, Back/Esc đóng lớp trên trước), top bar Xu + Huy hiệu + Cài đặt, bottom bar 5 ô (Play to nhất giữa), `HubSkinInfo` (tên + `RarityFrame` + `SkinBuffPanel`), `HubSkinPreview` đọc `SkinCatalog`, `PopupAnimator`/`ConfirmPopup`/`Toast`, Cài đặt trống; Gacha/Shop/Tủ đồ là khung rỗng + Back. Viết lại `HubSceneBuilder` (+ `HubUiBuilder`).
+- Test: `HubLayoutTests` (4 tỉ lệ màn + chip khiên), `HubFlowTests` (PlayMode); `RunSmokeTests.WaitForScene` chờ thêm `!SceneLoader.IsLoading`. 487 EditMode + 34 PlayMode pass.

@@ -1,27 +1,21 @@
-using System;
 using Poinpy.Core;
+using Poinpy.Meta;
 using UnityEngine;
 
 namespace Poinpy.UI
 {
-    /// <summary>Poinpy đang mặc ở giữa Hub, chạy Idle: chọn Animator override theo <see cref="SaveData.equippedSkin"/>.</summary>
+    /// <summary>Poinpy đang mặc ở giữa Hub, chạy Idle: lấy <see cref="SkinDefinition"/> từ <see cref="SkinCatalog"/> theo <see cref="SaveData.equippedSkin"/>.</summary>
     public class HubSkinPreview : MonoBehaviour
     {
-        [Serializable]
-        public class Entry
-        {
-            public string skinId;
-            public RuntimeAnimatorController controller;
-            public Sprite idleSprite;
-            [Tooltip("Khoảng từ pivot (Bottom Center) tới đáy pixel đặc của sprite Idle, units chưa nhân scale.")]
-            public float footOffset;
-        }
-
         [SerializeField] private SpriteRenderer spriteRenderer;
         [SerializeField] private Animator animator;
-        [SerializeField] private Entry[] skins;
+        [Tooltip("Dự phòng khi mở thẳng scene Hub (không qua Boot).")]
+        [SerializeField] private SkinCatalog catalog;
         [Tooltip("Cao độ mặt trên của bệ (world Y): chân nhân vật đặt đúng ở đây.")]
         [SerializeField] private float standY;
+
+        public string AppliedSkinId { get; private set; }
+        public RuntimeAnimatorController AppliedController => animator != null ? animator.runtimeAnimatorController : null;
 
         private void OnEnable()
         {
@@ -36,25 +30,18 @@ namespace Poinpy.UI
 
         private void Apply()
         {
+            var skins = Bootstrap.SkinCatalog != null ? Bootstrap.SkinCatalog : catalog;
+            if (skins == null) return;
             var equipped = SaveSystem.Instance != null ? SaveSystem.Instance.Data.equippedSkin : SaveData.DefaultSkinId;
-            var entry = Find(equipped) ?? Find(SaveData.DefaultSkinId);
-            if (entry == null) return;
+            var def = skins.Find(equipped) ?? skins.Find(SaveData.DefaultSkinId);
+            if (def == null) return;
 
-            spriteRenderer.sprite = entry.idleSprite;
+            AppliedSkinId = def.skinId;
+            if (def.idleFrames != null && def.idleFrames.Length > 0) spriteRenderer.sprite = def.idleFrames[0];
             var position = transform.position;
-            position.y = standY - entry.footOffset * transform.lossyScale.y;
+            position.y = standY - def.footOffset * transform.lossyScale.y;
             transform.position = position;
-            if (animator.runtimeAnimatorController != entry.controller) animator.runtimeAnimatorController = entry.controller;
-        }
-
-        private Entry Find(string skinId)
-        {
-            if (skins == null) return null;
-            foreach (var entry in skins)
-            {
-                if (entry != null && entry.skinId == skinId) return entry;
-            }
-            return null;
+            if (animator.runtimeAnimatorController != def.overrideController) animator.runtimeAnimatorController = def.overrideController;
         }
     }
 }

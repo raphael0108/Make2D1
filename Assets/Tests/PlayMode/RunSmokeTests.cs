@@ -88,6 +88,8 @@ namespace Poinpy.Tests.PlayMode
         {
             yield return WaitUntil(() => SceneManager.GetActiveScene().name == name,
                 $"chưa vào scene {name} (đang ở {SceneManager.GetActiveScene().name}).");
+            // Scene active trước khi op.completed của SceneLoader chạy (Hub nhiều UI hơn): chờ hết "đang load", kẻo Load tiếp theo bị từ chối.
+            yield return WaitUntil(() => !SceneLoader.IsLoading, "SceneLoader vẫn báo đang load.");
             yield return null; // để Start() của scene chạy xong
         }
         /// <summary>Boot → Hub → Game đúng như nút Play ở Hub (RunLauncher.Begin rồi SceneLoader.Load).</summary>
