@@ -278,20 +278,23 @@ namespace Poinpy.Core
         [Tooltip("Không chọn lại biome của run liền trước khi đã mở ≥ N biome.")]
         public int noRepeatBiomeMinUnlocked = 2;
 
-        [Header("Tutorial / FTUE (PHASE4_PLAN §5 – tham số UX, chỉnh sau test tay)")]
-        [Tooltip("Bước Aim: giữ đường ngắm hợp lệ bao lâu (giây thật).")]
-        public float tutorialAimHoldSeconds = 0.6f;
+        [Header("Tutorial / FTUE (PHASE4_PLAN §5 – tham số UX, chỉnh sau test tay; lưu trong GameBalance.asset qua menu Poinpy/Build/Apply Tutorial Balance)")]
         [Tooltip("Thời gian tối thiểu hiện chữ trước khi bước được hoàn thành.")]
         public float tutorialMinStepSeconds = 1f;
+        [Tooltip("Thẻ ghi chú (Trái cây, Combo): tự chuyển bước sau bấy nhiêu giây (hoặc chạm thẻ).")]
+        public float tutorialNoteSeconds = 2.5f;
         [Tooltip("Slow-mo khi khung dừng hướng dẫn.")]
         public float tutorialPromptTimeScale = 0.05f;
+        [Tooltip("Bước Dậm xuống: slow-mo nhẹ khi player đang trên không để kịp chạm.")]
+        public float tutorialDiveSlowMoScale = 0.45f;
+        [Tooltip("Bước Dậm xuống: chỉ hiện gợi ý chạm khi đang bay và tốc độ bay LÊN ≤ giá trị này (gần đỉnh quỹ đạo / đang rơi).")]
+        public float tutorialDiveHintMaxRiseSpeed = 3f;
         public float tutorialRespawnFadeSeconds = 0.3f;
         public float tutorialRespawnInvulnerableSeconds = 1f;
         [Tooltip("Khung dừng cảnh báo bẫy (bước Né bẫy).")]
         public float tutorialHazardWarnSeconds = 1f;
-        public int tutorialFruitsRequired = 3;
-        public int tutorialCoinsRequired = 1;
-        public int tutorialComboRequired = 2;
+        [Tooltip("Khung hướng dẫn đổi chỗ (trên/dưới) để né player: tối thiểu bấy nhiêu giây giữa hai lần đổi.")]
+        public float tutorialPanelSwitchSeconds = 1f;
 
         [Header("Co-op (§2, #3)")]
         public float teamRescueBonusPerSave = 0.1f;

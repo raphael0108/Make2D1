@@ -21,6 +21,15 @@ namespace Poinpy.Gameplay
         private int direction = -1;
         private float nextTurnTime;
 
+        /// <summary>Hướng đi hiện tại (−1 trái, +1 phải).</summary>
+        public int Direction => direction;
+        public float Speed => speed;
+        /// <summary>
+        /// Khoảng tâm quái cách mép bục khi quay đầu = nửa thân + tia kiểm tra mép. Dùng để dự đoán đường đi của quái
+        /// (bot test, gợi ý): quên khoảng này làm dự đoán lệch ≈ 0.15u mỗi lần quay đầu.
+        /// </summary>
+        public float EdgeTurnInset => edgeCheckAhead;
+
         protected override void Awake()
         {
             base.Awake();

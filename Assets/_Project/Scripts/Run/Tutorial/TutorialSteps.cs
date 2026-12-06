@@ -23,16 +23,16 @@ namespace Poinpy.Run
     }
 
     /// <summary>
-    /// 13 bước mặc định + 5 bài (PHASE4_PLAN §4). Chữ tối đa 1–2 dòng ngắn (GDD §10 #61). Zone hạ cánh dùng
+    /// 12 bước mặc định (2 thẻ ghi chú) + 5 bài (PHASE4_PLAN §4). Chữ tối đa 1–2 dòng ngắn (GDD §10 #61). Zone hạ cánh dùng
     /// <c>zoneId = số bước</c> (Z02..Z09, xem <see cref="TutorialChunkLibrary"/>). Số tinh chỉnh lấy từ <see cref="GameBalance"/>.
     /// </summary>
     public static class TutorialSteps
     {
-        public const int StepCount = 13;
+        public const int StepCount = 12;
 
         public static readonly TutorialLesson[] Lessons =
         {
-            new TutorialLesson("tut.lesson.1.title", "tut.lesson.1.desc", (int)TutorialStepId.Aim, (int)TutorialStepId.Launch),
+            new TutorialLesson("tut.lesson.1.title", "tut.lesson.1.desc", (int)TutorialStepId.Launch, (int)TutorialStepId.Launch),
             new TutorialLesson("tut.lesson.2.title", "tut.lesson.2.desc", (int)TutorialStepId.Charges, (int)TutorialStepId.Dive),
             new TutorialLesson("tut.lesson.3.title", "tut.lesson.3.desc", (int)TutorialStepId.Fruit, (int)TutorialStepId.Combo),
             new TutorialLesson("tut.lesson.4.title", "tut.lesson.4.desc", (int)TutorialStepId.Stomp, (int)TutorialStepId.Hazard),
@@ -44,49 +44,39 @@ namespace Poinpy.Run
         public static List<TutorialStepSpec> CreateDefault(GameBalance balance = null)
         {
             var minShow = balance != null ? balance.tutorialMinStepSeconds : 1f;
-            var fruits = balance != null ? balance.tutorialFruitsRequired : 3;
-            var coins = balance != null ? balance.tutorialCoinsRequired : 1;
-            var combo = balance != null ? balance.tutorialComboRequired : 2;
+            var noteSeconds = balance != null ? balance.tutorialNoteSeconds : 2.5f;
 
             var none = InputGate.None;
-            var aimOnly = new InputGate { allowAim = true }.WithPressArea(LowerHalf);
             var aimLaunch = new InputGate { allowAim = true, allowLaunch = true }.WithPressArea(LowerHalf);
             var noDive = new InputGate { allowAim = true, allowLaunch = true };
             var all = InputGate.All;
 
+            // Yêu cầu quả/coin/combo của hai bước Trái cây & Combo (cũ) không còn: hai bước này là thẻ ghi chú (xem Note).
             return new List<TutorialStepSpec>
             {
                 Step(TutorialStepId.Welcome, none, minShow, Req(TutorialSignalKind.Confirm)),
-                Step(TutorialStepId.Aim, aimOnly, minShow, Req(TutorialSignalKind.AimHeld))
-                    .WithHint(TutorialHintKind.Drag, TutorialHighlight.ScreenArea),
-                Step(TutorialStepId.Launch, aimLaunch, minShow, Req(TutorialSignalKind.Landed, 1, 2))
+                // Ngắm + Phóng gộp một bước: kéo rồi thả (một lần) là phóng; hoàn thành khi đáp lên bục sáng.
+                Step(TutorialStepId.Launch, aimLaunch, minShow, Req(TutorialSignalKind.Landed, 1, TutorialChunkLibrary.ZoneLaunch))
                     .WithHint(TutorialHintKind.Drag, TutorialHighlight.WorldZone),
                 Step(TutorialStepId.Charges, noDive, minShow,
                         Req(TutorialSignalKind.Launched, 1, -1, 0, 0),
-                        Req(TutorialSignalKind.Landed, 1, 3))
+                        Req(TutorialSignalKind.Landed, 1, TutorialChunkLibrary.ZoneCharges))
                     .WithHint(TutorialHintKind.None, TutorialHighlight.HudCharges).Ordered().WithHintKey("tut.hint.pass_through"),
                 Step(TutorialStepId.WallBounce, noDive, minShow,
                         Req(TutorialSignalKind.WallBounced),
-                        Req(TutorialSignalKind.Landed, 1, 4))
+                        Req(TutorialSignalKind.Landed, 1, TutorialChunkLibrary.ZoneWall))
                     .WithHint(TutorialHintKind.Drag, TutorialHighlight.WorldZone).Ordered(),
                 Step(TutorialStepId.Dive, all, minShow,
                         Req(TutorialSignalKind.DiveStarted),
-                        Req(TutorialSignalKind.Landed, 1, 5))
+                        Req(TutorialSignalKind.Landed, 1, TutorialChunkLibrary.ZoneDive))
                     .WithHint(TutorialHintKind.Tap, TutorialHighlight.None).Ordered(),
-                Step(TutorialStepId.Fruit, all, minShow,
-                        TutorialRequirement.Of(TutorialSignalKind.FruitCollected, fruits, keepOnReset: true),
-                        TutorialRequirement.Of(TutorialSignalKind.CoinCollected, coins, keepOnReset: true),
-                        Req(TutorialSignalKind.Landed, 1, 6))
-                    .WithHint(TutorialHintKind.None, TutorialHighlight.WorldZone),
-                Step(TutorialStepId.Combo, all, minShow,
-                        TutorialRequirement.Of(TutorialSignalKind.FruitCollected, 1, -1, combo),
-                        Req(TutorialSignalKind.Landed, 1, 7))
-                    .WithHint(TutorialHintKind.None, TutorialHighlight.HudCombo),
+                Note(TutorialStepId.Fruit, all, minShow, noteSeconds, TutorialChunkLibrary.ZoneFruit),
+                Note(TutorialStepId.Combo, all, minShow, noteSeconds, TutorialChunkLibrary.ZoneCombo),
                 Step(TutorialStepId.Stomp, all, minShow,
                         TutorialRequirement.Of(TutorialSignalKind.EnemyKilled, keepOnReset: true), // quái đã chết không hồi lại
-                        Req(TutorialSignalKind.Landed, 1, 8))
+                        Req(TutorialSignalKind.Landed, 1, TutorialChunkLibrary.ZoneStomp))
                     .WithHint(TutorialHintKind.None, TutorialHighlight.WorldZone).Ordered().WithHintKey("tut.hint.enemy_side"),
-                Step(TutorialStepId.Hazard, all, minShow, Req(TutorialSignalKind.Landed, 1, 9))
+                Step(TutorialStepId.Hazard, all, minShow, Req(TutorialSignalKind.Landed, 1, TutorialChunkLibrary.ZoneHazard))
                     .WithHint(TutorialHintKind.None, TutorialHighlight.WorldZone),
                 Step(TutorialStepId.Buff, none, minShow, Req(TutorialSignalKind.BuffPicked))
                     .WithHint(TutorialHintKind.None, TutorialHighlight.BuffCards),
@@ -94,6 +84,16 @@ namespace Poinpy.Run
                     .WithHint(TutorialHintKind.None, TutorialHighlight.Portal),
                 Step(TutorialStepId.Complete, none, minShow, Req(TutorialSignalKind.Confirm)),
             };
+        }
+
+        /// <summary>Thẻ ghi chú: không yêu cầu thao tác, không khoá input, tự qua sau <paramref name="seconds"/> hoặc khi chạm thẻ.</summary>
+        private static TutorialStepSpec Note(TutorialStepId id, InputGate gate, float minShow, float seconds, int goalZone)
+        {
+            var spec = Step(id, gate, minShow * 0.5f, Req(TutorialSignalKind.Confirm));
+            spec.isNote = true;
+            spec.noteSeconds = seconds;
+            spec.noteGoalZoneId = goalZone;
+            return spec;
         }
 
         private static TutorialRequirement Req(TutorialSignalKind kind, int count = 1, int zoneId = -1,
@@ -115,17 +115,24 @@ namespace Poinpy.Run
             };
         }
 
-        /// <summary>Zone đặt lại khi chết: bục đích của bước trước (Aim/Launch → sàn xuất phát; Portal → bục bẫy, vì bước Buff không đáp).</summary>
+        /// <summary>Zone đặt lại khi chết: bục đích của bước trước (Launch → sàn xuất phát; Portal → bục bẫy, vì bước Buff không đáp).</summary>
         private static int RespawnZone(TutorialStepId id)
         {
             switch (id)
             {
                 case TutorialStepId.Welcome:
                 case TutorialStepId.Complete: return -1;
-                case TutorialStepId.Aim:
                 case TutorialStepId.Launch: return TutorialChunkLibrary.ZoneStart;
+                case TutorialStepId.Charges: return TutorialChunkLibrary.ZoneLaunch;
+                case TutorialStepId.WallBounce: return TutorialChunkLibrary.ZoneCharges;
+                case TutorialStepId.Dive: return TutorialChunkLibrary.ZoneWall;
+                case TutorialStepId.Fruit: return TutorialChunkLibrary.ZoneDive;
+                case TutorialStepId.Combo: return TutorialChunkLibrary.ZoneFruit;
+                case TutorialStepId.Stomp: return TutorialChunkLibrary.ZoneCombo;
+                case TutorialStepId.Hazard: return TutorialChunkLibrary.ZoneStomp;
+                case TutorialStepId.Buff:
                 case TutorialStepId.Portal: return TutorialChunkLibrary.ZoneHazard;
-                default: return (int)id - 1;
+                default: return -1;
             }
         }
 
@@ -154,7 +161,6 @@ namespace Poinpy.Run
             switch (id)
             {
                 case TutorialStepId.Welcome: return "welcome";
-                case TutorialStepId.Aim: return "aim";
                 case TutorialStepId.Launch: return "launch";
                 case TutorialStepId.Charges: return "charges";
                 case TutorialStepId.WallBounce: return "wall";

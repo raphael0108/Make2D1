@@ -18,6 +18,7 @@ namespace Poinpy.Tests.PlayMode
     public class FtueFlowTests
     {
         private const int MaxWaitFrames = 1800;
+        private const float MinWaitSeconds = 8f;
 
         private readonly List<string> errors = new List<string>();
         private string saveDir;
@@ -69,11 +70,16 @@ namespace Poinpy.Tests.PlayMode
 
         private static IEnumerator WaitUntil(System.Func<bool> condition, string message)
         {
-            for (var i = 0; !condition(); i++)
+            // Fail chỉ khi vượt CẢ số frame lẫn thời gian thật: batch chạy hàng nghìn frame/giây nên số frame một mình
+            // làm test chớp tắt khi scene nạp lần đầu chậm (cold start).
+            var start = Time.realtimeSinceStartup;
+            for (var i = 0; ; i++)
             {
-                Assert.Less(i, MaxWaitFrames, message);
+                if (condition()) yield break;
+                if (i >= MaxWaitFrames && Time.realtimeSinceStartup - start >= MinWaitSeconds) break;
                 yield return null;
             }
+            Assert.Fail(message);
         }
 
         /// <summary>Huỷ Bootstrap (kèm SaveSystem) rồi nạp lại scene Boot như một lần mở game mới.</summary>

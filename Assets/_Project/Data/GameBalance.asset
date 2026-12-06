@@ -222,6 +222,15 @@ MonoBehaviour:
     shockwaveSpeed: 6
     shockwaveCount: 1
   noRepeatBiomeMinUnlocked: 2
+  tutorialMinStepSeconds: 1
+  tutorialNoteSeconds: 2.5
+  tutorialPromptTimeScale: 0.05
+  tutorialDiveSlowMoScale: 0.45
+  tutorialDiveHintMaxRiseSpeed: 3
+  tutorialRespawnFadeSeconds: 0.3
+  tutorialRespawnInvulnerableSeconds: 1
+  tutorialHazardWarnSeconds: 1
+  tutorialPanelSwitchSeconds: 1
   teamRescueBonusPerSave: 0.1
   teamMultiplierCap: 1.5
   coopLoseOnlyWhenBothFall: 1

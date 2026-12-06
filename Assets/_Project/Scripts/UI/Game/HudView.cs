@@ -36,6 +36,7 @@ namespace Poinpy.UI
         private const float SpentChipAlpha = 0.35f;
 
         private bool timerWarning;
+        private string stageLabelKey;
 
         public event Action PauseClicked;
 
@@ -67,6 +68,7 @@ namespace Poinpy.UI
             GameEvents.ComboChanged += OnCombo;
             GameEvents.LaunchChargesChanged += OnCharges;
             GameEvents.StageStarted += OnStageStarted;
+            Localization.LanguageChanged += ApplyStageLabelOverride;
             GameEvents.StageTimerChanged += OnTimer;
             GameEvents.BuffsChanged += OnBuffs;
             GameEvents.ShieldsChanged += OnShields;
@@ -121,6 +123,7 @@ namespace Poinpy.UI
             GameEvents.ComboChanged -= OnCombo;
             GameEvents.LaunchChargesChanged -= OnCharges;
             GameEvents.StageStarted -= OnStageStarted;
+            Localization.LanguageChanged -= ApplyStageLabelOverride;
             GameEvents.StageTimerChanged -= OnTimer;
             GameEvents.BuffsChanged -= OnBuffs;
             GameEvents.ShieldsChanged -= OnShields;
@@ -156,9 +159,26 @@ namespace Poinpy.UI
             if (!timerWarning && timerPlate != null) timerPlate.color = timerPlateColor;
         }
 
+        /// <summary>Tutorial: nhãn ải cố định theo khoá chuỗi (vd. "Hướng dẫn") thay vì "Khu Vườn – Ải n/m". null = về nhãn ải thường.</summary>
+        public void SetStageLabelKey(string key)
+        {
+            stageLabelKey = key;
+            ApplyStageLabelOverride();
+        }
+
+        private void ApplyStageLabelOverride()
+        {
+            if (stageLabelText != null && !string.IsNullOrEmpty(stageLabelKey)) stageLabelText.text = Localization.Get(stageLabelKey);
+        }
+
         private void OnStageStarted(int index, int total, StageType type, int biome)
         {
             if (stageLabelText == null) return;
+            if (!string.IsNullOrEmpty(stageLabelKey))
+            {
+                ApplyStageLabelOverride();
+                return;
+            }
             var biomeConfig = catalog != null ? catalog.Get(biome) : null;
             var biomeName = biomeConfig != null ? Localization.Get(biomeConfig.nameKey) : string.Empty;
             stageLabelText.text = Localization.Format("hud.stage_label", biomeName, index + 1, total);

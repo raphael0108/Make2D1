@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Poinpy.Core;
 using Poinpy.Editor.Build;
@@ -7,7 +8,7 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Dữ liệu 13 bước + 5 bài + chuỗi vi/en (PHASE4_PLAN §4, §6).</summary>
+    /// <summary>Dữ liệu 12 bước (2 thẻ ghi chú) + 5 bài + chuỗi vi/en (PHASE4_PLAN §4, §6).</summary>
     public class TutorialCatalogTests
     {
         private static readonly string[] Langs = { SaveSettings.LanguageVi, SaveSettings.LanguageEn };
@@ -20,9 +21,10 @@ namespace Poinpy.Tests
         }
 
         [Test]
-        public void ThirteenSteps_InOrder_WithRules()
+        public void TwelveSteps_InOrder_WithRules()
         {
             var steps = TutorialSteps.CreateDefault();
+            Assert.AreEqual(12, TutorialSteps.StepCount);
             Assert.AreEqual(TutorialSteps.StepCount, steps.Count);
             for (var i = 0; i < steps.Count; i++)
             {
@@ -36,10 +38,54 @@ namespace Poinpy.Tests
         }
 
         [Test]
-        public void Lessons_CoverStepsOneToElevenExactlyOnce()
+        public void AimAndLaunch_AreOneStep_DragThenReleaseIsEnough()
+        {
+            var steps = TutorialSteps.CreateDefault();
+            Assert.IsFalse(System.Enum.GetNames(typeof(TutorialStepId)).Contains("Aim"), "Ngắm đã gộp vào Phóng");
+            var launch = steps[(int)TutorialStepId.Launch];
+            Assert.IsTrue(launch.gate.AllowsAimView);
+            Assert.IsTrue(launch.gate.AllowsLaunch, "một lần kéo-thả phải phóng được ngay");
+            Assert.IsTrue(launch.gate.hasPressArea);
+            Assert.AreEqual(1, launch.requirements.Length, "chỉ một yêu cầu: đáp lên bục sáng");
+            Assert.AreEqual(TutorialSignalKind.Landed, launch.requirements[0].kind);
+            Assert.AreEqual(TutorialChunkLibrary.ZoneLaunch, launch.GoalZoneId);
+            Assert.AreEqual(TutorialHintKind.Drag, launch.hintKind);
+        }
+
+        [Test]
+        public void InformationalSteps_AreNotes_NoInputLock_NoAction()
+        {
+            var steps = TutorialSteps.CreateDefault();
+            foreach (var id in new[] { TutorialStepId.Fruit, TutorialStepId.Combo })
+            {
+                var note = steps[(int)id];
+                Assert.IsTrue(note.isNote, $"{id} phải là thẻ ghi chú");
+                Assert.AreEqual(2.5f, note.noteSeconds, 0.001f);
+                Assert.IsTrue(note.gate.allowAim && note.gate.allowLaunch && note.gate.allowDive && !note.gate.hasPressArea, $"{id} không được khoá input");
+                Assert.IsFalse(note.IsConfirmOnly, $"{id} không có nút xác nhận");
+                Assert.AreEqual(-1, note.GoalZoneId);
+            }
+            foreach (var id in new[] { TutorialStepId.Launch, TutorialStepId.Charges, TutorialStepId.WallBounce, TutorialStepId.Dive,
+                         TutorialStepId.Stomp, TutorialStepId.Hazard, TutorialStepId.Buff, TutorialStepId.Portal })
+                Assert.IsFalse(steps[(int)id].isNote, $"{id} đòi thao tác thật");
+        }
+
+        [Test]
+        public void NoteSeconds_FollowBalance()
+        {
+            var balance = ScriptableObject.CreateInstance<GameBalance>();
+            balance.tutorialNoteSeconds = 4f;
+            var steps = TutorialSteps.CreateDefault(balance);
+            Assert.AreEqual(4f, steps[(int)TutorialStepId.Fruit].noteSeconds, 0.001f);
+            Assert.AreEqual(4f, steps[(int)TutorialStepId.Combo].noteSeconds, 0.001f);
+            Object.DestroyImmediate(balance);
+        }
+
+        [Test]
+        public void Lessons_CoverStepsOneToTenExactlyOnce()
         {
             Assert.AreEqual(5, TutorialSteps.Lessons.Length);
-            var next = (int)TutorialStepId.Aim;
+            var next = (int)TutorialStepId.Launch;
             foreach (var lesson in TutorialSteps.Lessons)
             {
                 Assert.AreEqual(next, lesson.FirstStep);
@@ -53,26 +99,22 @@ namespace Poinpy.Tests
         public void Gates_MatchTeachingOrder()
         {
             var steps = TutorialSteps.CreateDefault();
-            var aim = steps[(int)TutorialStepId.Aim].gate;
-            Assert.IsTrue(aim.AllowsAimView);
-            Assert.IsFalse(aim.AllowsLaunch, "bước Ngắm không cho phóng");
-            Assert.IsTrue(aim.hasPressArea);
-            Assert.IsTrue(steps[(int)TutorialStepId.Launch].gate.AllowsLaunch);
             Assert.IsFalse(steps[(int)TutorialStepId.Launch].gate.AllowsDive);
+            Assert.IsFalse(steps[(int)TutorialStepId.Charges].gate.AllowsDive);
             Assert.IsTrue(steps[(int)TutorialStepId.Dive].gate.AllowsDive);
             Assert.IsFalse(steps[(int)TutorialStepId.Welcome].gate.allowAim);
         }
 
         [Test]
-        public void BalanceValues_FeedFruitAndComboRules()
+        public void RespawnZones_NeverAbovePreviousStepGoal()
         {
-            var balance = ScriptableObject.CreateInstance<GameBalance>();
-            balance.tutorialFruitsRequired = 4;
-            balance.tutorialComboRequired = 3;
-            var steps = TutorialSteps.CreateDefault(balance);
-            Assert.AreEqual(4, steps[(int)TutorialStepId.Fruit].requirements[0].count);
-            Assert.AreEqual(3, steps[(int)TutorialStepId.Combo].requirements[0].minValue);
-            Object.DestroyImmediate(balance);
+            var steps = TutorialSteps.CreateDefault();
+            Assert.AreEqual(TutorialChunkLibrary.ZoneStart, steps[(int)TutorialStepId.Launch].respawnZoneId);
+            Assert.AreEqual(TutorialChunkLibrary.ZoneLaunch, steps[(int)TutorialStepId.Charges].respawnZoneId);
+            Assert.AreEqual(TutorialChunkLibrary.ZoneWall, steps[(int)TutorialStepId.Dive].respawnZoneId);
+            Assert.AreEqual(TutorialChunkLibrary.ZoneDive, steps[(int)TutorialStepId.Fruit].respawnZoneId);
+            Assert.AreEqual(TutorialChunkLibrary.ZoneCombo, steps[(int)TutorialStepId.Stomp].respawnZoneId);
+            Assert.AreEqual(TutorialChunkLibrary.ZoneHazard, steps[(int)TutorialStepId.Portal].respawnZoneId);
         }
 
         [Test]
@@ -83,7 +125,7 @@ namespace Poinpy.Tests
             {
                 "tut.skip", "tut.skip_confirm", "tut.exit_lesson_confirm", "tut.start", "tut.continue",
                 "tut.to_hub", "tut.to_tutorial_hub", "tut.hub.title", "tut.hub.subtitle",
-                "tut.hub.play_all", "tut.hint.pass_through", "tut.hint.enemy_side", "settings.replay_tutorial", "settings.music",
+                "tut.hub.play_all", "tut.stage_label", "tut.hint.pass_through", "tut.hint.enemy_side", "settings.replay_tutorial", "settings.music",
                 "settings.sfx", "settings.language", "settings.lang_vi", "settings.lang_en"
             };
             foreach (var step in TutorialSteps.CreateDefault())

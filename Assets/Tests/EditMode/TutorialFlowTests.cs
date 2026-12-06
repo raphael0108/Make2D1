@@ -24,7 +24,7 @@ namespace Poinpy.Tests
             var flow = new TutorialFlow(Two());
             flow.Begin();
             flow.Notify(S(TutorialSignalKind.Confirm));
-            flow.Notify(S(TutorialSignalKind.Landed, 9));
+            flow.Notify(S(TutorialSignalKind.Landed, 3)); // bục thấp hơn đích (Z7): không tính, không vượt
             Assert.AreEqual(0, flow.Index);
             Assert.AreEqual(0, flow.Progress(1));
         }
@@ -173,27 +173,27 @@ namespace Poinpy.Tests
             var flow = new TutorialFlow(TutorialSteps.CreateDefault());
             var started = new List<int>();
             flow.StepStarted += s => started.Add((int)s.id);
-            flow.Begin(3, 4);
-            Assert.AreEqual(3, flow.Index);
+            flow.Begin((int)TutorialStepId.Charges, (int)TutorialStepId.WallBounce);
+            Assert.AreEqual(2, flow.Index);
             flow.Notify(S(TutorialSignalKind.Landed, 3)); // Landed trước Launched trên không: không tính (ordered)
             flow.Tick(10f);
-            Assert.AreEqual(3, flow.Index);
+            Assert.AreEqual(2, flow.Index);
             flow.Notify(S(TutorialSignalKind.Launched, -1, 0));
             flow.Notify(S(TutorialSignalKind.Landed, 3));
             flow.Tick(10f);
-            Assert.AreEqual(4, flow.Index);
+            Assert.AreEqual(3, flow.Index);
             flow.Notify(S(TutorialSignalKind.WallBounced));
             flow.Notify(S(TutorialSignalKind.Landed, 4));
             flow.Tick(10f);
             Assert.IsTrue(flow.IsFinished);
-            CollectionAssert.AreEqual(new[] { 3, 4 }, started);
+            CollectionAssert.AreEqual(new[] { 2, 3 }, started);
         }
 
         [Test]
         public void Charges_GroundLaunchDoesNotCount()
         {
             var flow = new TutorialFlow(TutorialSteps.CreateDefault());
-            flow.Begin(3, 3);
+            flow.Begin((int)TutorialStepId.Charges, (int)TutorialStepId.Charges);
             flow.Notify(S(TutorialSignalKind.Launched, -1, 1)); // phóng từ đất
             flow.Notify(S(TutorialSignalKind.Landed, 3));
             flow.Tick(10f);
@@ -220,6 +220,156 @@ namespace Poinpy.Tests
                 flow.Tick(5f);
             }
             CollectionAssert.AreEqual(new[] { false }, finishedSkipped);
+        }
+
+        // ---------- Thẻ ghi chú + tự vượt bước (Phiên 4b-fix) ----------
+
+        private static TutorialStepSpec Note(TutorialStepId id, float seconds = 2.5f, float minShow = 0.5f, int goalZone = -1) =>
+            new TutorialStepSpec
+            {
+                id = id, isNote = true, noteSeconds = seconds, minShowSeconds = minShow, noteGoalZoneId = goalZone,
+                requirements = new[] { TutorialRequirement.Of(TutorialSignalKind.Confirm) },
+            };
+
+        private static TutorialStepSpec Goal(TutorialStepId id, int zone) =>
+            Spec(id, false, 0f, TutorialRequirement.Of(TutorialSignalKind.Landed, 1, zone));
+
+        [Test]
+        public void Note_AutoAdvances_AfterNoteSeconds_WithoutAnyAction()
+        {
+            var flow = new TutorialFlow(new List<TutorialStepSpec> { Note(TutorialStepId.Fruit), Goal(TutorialStepId.Stomp, 8) });
+            flow.Begin();
+            flow.Tick(2.4f);
+            Assert.AreEqual(0, flow.Index, "chưa đủ 2.5s");
+            flow.Tick(0.2f);
+            Assert.AreEqual(1, flow.Index, "tự chuyển sau ~2.5s");
+        }
+
+        [Test]
+        public void Note_Tap_Dismisses_AfterMinShow()
+        {
+            var flow = new TutorialFlow(new List<TutorialStepSpec> { Note(TutorialStepId.Fruit), Goal(TutorialStepId.Stomp, 8) });
+            flow.Begin();
+            flow.Notify(S(TutorialSignalKind.Confirm));
+            Assert.AreEqual(0, flow.Index, "chạm quá sớm (< minShow) không đóng thẻ");
+            flow.Tick(0.6f);
+            Assert.AreEqual(1, flow.Index);
+        }
+
+        [Test]
+        public void Note_DoesNotBlock_OtherSignals_AndIsNotConfirmOnly()
+        {
+            var note = Note(TutorialStepId.Fruit);
+            Assert.IsFalse(note.IsConfirmOnly);
+            var flow = new TutorialFlow(new List<TutorialStepSpec> { note, Goal(TutorialStepId.Stomp, 8) });
+            flow.Begin();
+            flow.Notify(S(TutorialSignalKind.FruitCollected));
+            flow.Notify(S(TutorialSignalKind.Landed, 6));
+            Assert.AreEqual(0, flow.Index, "thẻ chỉ qua theo thời gian/chạm, không do thao tác");
+        }
+
+        [Test]
+        public void StrictNotes_WaitForGoalZone_ThenTimeout()
+        {
+            var flow = new TutorialFlow(new List<TutorialStepSpec>
+                { Note(TutorialStepId.Fruit, goalZone: 6), Note(TutorialStepId.Combo, goalZone: 7) }) { StrictNotes = true };
+            flow.Begin();
+            flow.Tick(10f);
+            Assert.AreEqual(0, flow.Index, "bài luyện tập: chưa đáp Z6 thì thẻ chưa qua");
+            flow.Notify(S(TutorialSignalKind.Landed, 6));
+            Assert.AreEqual(1, flow.Index);
+            flow.Tick(10f);
+            Assert.AreEqual(1, flow.Index, "chưa đáp Z7");
+            flow.Notify(S(TutorialSignalKind.Landed, 7));
+            Assert.IsTrue(flow.IsFinished);
+        }
+
+        [Test]
+        public void StrictNotes_GoalAlreadyReachedBeforeNoteStarts_StillPasses()
+        {
+            var flow = new TutorialFlow(new List<TutorialStepSpec>
+                { Goal(TutorialStepId.Dive, 5), Note(TutorialStepId.Fruit, goalZone: 6), Note(TutorialStepId.Combo, goalZone: 6) }) { StrictNotes = true };
+            flow.Begin();
+            flow.Notify(S(TutorialSignalKind.Landed, 6)); // vượt Dive, đã đứng ở Z6
+            Assert.AreEqual(1, flow.Index);
+            flow.Tick(3f);
+            Assert.AreEqual(2, flow.Index);
+            flow.Tick(3f);
+            Assert.IsTrue(flow.IsFinished, "thẻ sau không kẹt dù đã đáp Z6 trước khi thẻ bắt đầu");
+        }
+
+        [Test]
+        public void LandingAboveTheGoal_CompletesTheStep_SoTextCannotStick()
+        {
+            // Lỗi gốc: nhảy vượt bục đích (Z5 → Z6) thì bước Dậm xuống không bao giờ đạt được nữa, chữ kẹt mãi.
+            var started = new List<TutorialStepId>();
+            var completed = new List<TutorialStepId>();
+            var flow = new TutorialFlow(new List<TutorialStepSpec>
+            {
+                Spec(TutorialStepId.Dive, true, 0f, TutorialRequirement.Of(TutorialSignalKind.DiveStarted), TutorialRequirement.Of(TutorialSignalKind.Landed, 1, 5)),
+                Note(TutorialStepId.Fruit),
+                Goal(TutorialStepId.Stomp, 8),
+                Goal(TutorialStepId.Hazard, 9),
+            });
+            flow.StepStarted += s => started.Add(s.id);
+            flow.StepCompleted += s => completed.Add(s.id);
+            flow.Begin();
+            flow.Notify(S(TutorialSignalKind.Landed, 6));
+            Assert.AreEqual(TutorialStepId.Fruit, flow.Current.id);
+            CollectionAssert.AreEqual(new[] { TutorialStepId.Dive }, completed);
+            CollectionAssert.AreEqual(new[] { TutorialStepId.Dive, TutorialStepId.Fruit }, started);
+        }
+
+        [Test]
+        public void LandingFarAbove_SkipsSeveralSteps_AndAppliesToTheLandedStep()
+        {
+            var completed = new List<TutorialStepId>();
+            var flow = new TutorialFlow(new List<TutorialStepSpec>
+            {
+                Goal(TutorialStepId.Stomp, 8),
+                Goal(TutorialStepId.Hazard, 9),
+                Goal(TutorialStepId.Portal, 12),
+            });
+            flow.StepCompleted += s => completed.Add(s.id);
+            flow.Begin();
+            flow.Notify(S(TutorialSignalKind.Landed, 9));
+            CollectionAssert.AreEqual(new[] { TutorialStepId.Stomp, TutorialStepId.Hazard }, completed, "Z9 vượt Stomp (Z8) và chính là đích của Hazard");
+            Assert.AreEqual(TutorialStepId.Portal, flow.Current.id);
+        }
+
+        [Test]
+        public void LandingBelowTheGoal_DoesNotSkip()
+        {
+            var flow = new TutorialFlow(new List<TutorialStepSpec> { Goal(TutorialStepId.Stomp, 8), Goal(TutorialStepId.Hazard, 9) });
+            flow.Begin();
+            flow.Notify(S(TutorialSignalKind.Landed, 7));
+            Assert.AreEqual(0, flow.Index);
+        }
+
+        [Test]
+        public void SkippingAhead_OnLastStep_FinishesOnce()
+        {
+            var finished = 0;
+            var flow = new TutorialFlow(new List<TutorialStepSpec> { Goal(TutorialStepId.Stomp, 8) });
+            flow.Finished += _ => finished++;
+            flow.Begin();
+            flow.Notify(S(TutorialSignalKind.Landed, 9));
+            flow.Notify(S(TutorialSignalKind.Landed, 9));
+            Assert.AreEqual(1, finished);
+        }
+
+        [Test]
+        public void Note_DiedDoesNotBreakTheNote_ButRaisesReset()
+        {
+            var resets = 0;
+            var flow = new TutorialFlow(new List<TutorialStepSpec> { Note(TutorialStepId.Fruit), Goal(TutorialStepId.Stomp, 8) });
+            flow.StepReset += _ => resets++;
+            flow.Begin();
+            flow.Notify(S(TutorialSignalKind.Died));
+            Assert.AreEqual(1, resets);
+            Assert.AreEqual(0, flow.Index);
+            flow.Tick(3f);
+            Assert.AreEqual(1, flow.Index);
         }
     }
 }

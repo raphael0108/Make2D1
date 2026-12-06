@@ -120,7 +120,7 @@ namespace Poinpy.Tests
         }
 
         [Test]
-        public void Aim_Launch_StartReachesZ2()
+        public void Launch_StartReachesZ2()
         {
             Assert.IsTrue(SingleLaunch(ZoneFeet(ZoneStart), Z2, Z2.MinX + 0.5f, Z2.MaxX - 0.5f));
         }

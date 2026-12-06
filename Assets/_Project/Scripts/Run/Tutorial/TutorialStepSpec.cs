@@ -26,9 +26,28 @@ namespace Poinpy.Run
         public float minShowSeconds = 1f;
         public bool ordered;
         public TutorialRequirement[] requirements = Array.Empty<TutorialRequirement>();
+        /// <summary>
+        /// Bước GHI CHÚ: chỉ hiện thẻ ngắn, KHÔNG yêu cầu thực hiện và không khoá input; tự chuyển sau <see cref="noteSeconds"/> hoặc khi chạm thẻ.
+        /// </summary>
+        public bool isNote;
+        public float noteSeconds = 2.5f;
+        /// <summary>Chỉ dùng ở chế độ bài luyện tập (<see cref="TutorialFlow.StrictNotes"/>): thẻ chỉ qua khi đã đáp tới zone này; -1 = không cần.</summary>
+        public int noteGoalZoneId = -1;
 
         /// <summary>Chỉ cần bấm nút (Welcome/Complete).</summary>
         public bool IsConfirmOnly =>
-            requirements != null && requirements.Length == 1 && requirements[0].kind == TutorialSignalKind.Confirm;
+            !isNote && requirements != null && requirements.Length == 1 && requirements[0].kind == TutorialSignalKind.Confirm;
+
+        /// <summary>Zone đích (yêu cầu Landed đầu tiên có zoneId), -1 nếu không có. Đáp xuống zone CAO hơn zone này = bước coi như đã vượt qua.</summary>
+        public int GoalZoneId
+        {
+            get
+            {
+                if (isNote || requirements == null) return -1;
+                foreach (var r in requirements)
+                    if (r.kind == TutorialSignalKind.Landed && r.zoneId >= 0) return r.zoneId;
+                return -1;
+            }
+        }
     }
 }

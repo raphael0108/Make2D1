@@ -133,19 +133,18 @@ tut.start,Bắt đầu,Start
 tut.continue,Tiếp tục,Continue
 tut.to_hub,Vào sảnh,Go to Hub
 tut.to_tutorial_hub,Về Tutorial Hub,Back to Tutorial Hub
+tut.stage_label,Hướng dẫn,Tutorial
 tut.step.welcome.title,Chào mừng!,Welcome!
 tut.step.welcome.body,Leo thật cao và tới Cổng dịch chuyển.,Climb high and reach the Portal.
-tut.step.aim.title,Ngắm,Aim
-tut.step.aim.body,Chạm giữ rồi KÉO ngược hướng muốn bay.,Hold and DRAG away from where you want to go.
 tut.step.launch.title,Phóng,Launch
-tut.step.launch.body,Thả tay để phóng! Đáp lên bục sáng.,Release to launch! Land on the glowing ledge.
+tut.step.launch.body,Chạm giữ rồi KÉO ngược hướng muốn bay. Thả tay để phóng lên bục sáng.,Hold and DRAG away from where you want to go. Release to launch onto the glowing ledge.
 tut.step.charges.title,Lượt phóng,Launches
 tut.step.charges.body,Bạn có 2 lượt. Phóng tiếp trên không rồi ĐÁP xuống bục để hồi lượt.,You have 2 launches. Launch again in the air then LAND to refill.
 tut.hint.pass_through,Bay xuyên bục không hồi lượt!,Flying through a ledge does not refill!
 tut.step.wall.title,Nảy tường,Wall bounce
 tut.step.wall.body,Va vào tường để nảy sang bên kia.,Hit the wall to bounce across.
 tut.step.dive.title,Dậm xuống,Dive
-tut.step.dive.body,Đang bay: CHẠM NHANH để dậm xuống. Không tốn lượt.,While airborne: TAP to dive. Costs no launch.
+tut.step.dive.body,"Khi đang bay, chạm nhanh màn hình (hoặc phím S) để dậm xuống","While airborne, tap the screen quickly (or press S) to dive"
 tut.step.fruit.title,Trái cây,Fruit
 tut.step.fruit.body,Ăn trái cây để ghi điểm. Fruit Coin là tiền mua skin.,Collect fruit for points. Fruit Coins buy skins.
 tut.step.combo.title,Combo,Combo

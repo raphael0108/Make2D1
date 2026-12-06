@@ -17,6 +17,8 @@ namespace Poinpy.Tests.PlayMode
     public class TutorialBot
     {
         public const int MaxAttemptsPerStep = 30;
+        /// <summary>Sai số tối đa (u) giữa điểm đáp dự đoán và tâm đầu quái lúc đáp; mô hình đã khớp đúng đường đi của quái nên đủ chặt.</summary>
+        private const float StompTolerance = 0.2f;
         private const float AimHoldSeconds = 0.3f;
 
         private readonly TutorialDirector director;
@@ -36,6 +38,8 @@ namespace Poinpy.Tests.PlayMode
 
         /// <summary>Dừng khi flow tới bước này (null = chơi tới hết).</summary>
         public TutorialStepId? StopAt;
+        /// <summary>Kèm <see cref="StopAt"/>: chỉ dừng khi đang đứng trên bục này (thẻ ghi chú cho phép flow tới bước trước khi người chơi leo tới bục).</summary>
+        public Platform? StopOn;
 
         public TutorialBot(TutorialDirector director)
         {
@@ -85,7 +89,7 @@ namespace Poinpy.Tests.PlayMode
                     Visited.Add(step.id);
                     last = step.id;
                 }
-                if (StopAt.HasValue && step.id == StopAt.Value && Standing && Ready) yield break;
+                if (StopAt.HasValue && step.id == StopAt.Value && Standing && Ready && (!StopOn.HasValue || OnPlatform(StopOn.Value))) yield break;
                 if (!Ready)
                 {
                     yield return null;
@@ -116,9 +120,6 @@ namespace Poinpy.Tests.PlayMode
                     director.Confirm();
                     yield return WaitSeconds(0.3f);
                     break;
-                case TutorialStepId.Aim:
-                    yield return AimOnly();
-                    break;
                 case TutorialStepId.Launch:
                     yield return LaunchTo(Z2, Z2.MinX + 0.6f, Z2.MaxX - 0.6f);
                     break;
@@ -131,13 +132,18 @@ namespace Poinpy.Tests.PlayMode
                 case TutorialStepId.Dive:
                     yield return DiveOnto(Z5);
                     break;
+                // Hai thẻ ghi chú không đòi thao tác: bot cứ leo tiếp (flow tự chuyển thẻ theo thời gian), rồi chờ thẻ qua.
                 case TutorialStepId.Fruit:
-                    yield return LaunchTo(Z6, Z6.MinX + 0.5f, Z6.MaxX - 0.5f, collect: true);
+                    yield return ClimbTo(Z6);
+                    yield return WaitSeconds(0.2f);
                     break;
                 case TutorialStepId.Combo:
-                    yield return TwoLaunchesTo(Z7, Z7.MinX + 0.5f, Z7.MaxX - 0.5f, o => o.Collected >= 1);
+                    yield return ClimbTo(Z7);
+                    yield return WaitSeconds(0.2f);
                     break;
                 case TutorialStepId.Stomp:
+                    yield return ClimbTo(Z7);
+                    if (StopAt == TutorialStepId.Stomp) yield break;
                     yield return Stomp();
                     break;
                 case TutorialStepId.Hazard:
@@ -219,16 +225,41 @@ namespace Poinpy.Tests.PlayMode
             Launches++;
         }
 
-        private IEnumerator AimOnly()
+        /// <summary>Bục (trong <see cref="TutorialChunkLibrary.Platforms"/>) đang đứng, null nếu đang bay / không ở bục nào.</summary>
+        private Platform? CurrentPlatform()
         {
-            var start = PressPoint;
-            var ppu = PixelsPerUnit;
-            Source.Press(start);
-            Source.MoveTo(start + new Vector2(-0.6f, -1.2f) * ppu);
-            var end = Time.unscaledTime + 1.6f; // > tutorialAimHoldSeconds (giây thật)
-            while (Time.unscaledTime < end && director.Flow.Current != null && director.Flow.Current.id == TutorialStepId.Aim) yield return null;
-            Source.Release();
-            yield return WaitSeconds(0.2f);
+            var feet = Feet;
+            foreach (var p in Platforms)
+                if (Mathf.Abs(feet.y - p.S) < 0.4f && feet.x >= p.MinX - 0.3f && feet.x <= p.MaxX + 0.3f) return p;
+            return null;
+        }
+
+        private bool OnPlatform(Platform target)
+        {
+            var current = CurrentPlatform();
+            return current.HasValue && current.Value.S == target.S;
+        }
+
+        /// <summary>Leo từng bục (mỗi bục một cú phóng, có nhặt quả) tới khi đứng ở/ trên <paramref name="target"/>.</summary>
+        private IEnumerator ClimbTo(Platform target)
+        {
+            for (var guard = 0; guard < 8; guard++)
+            {
+                yield return Settle();
+                if (!Ready || director.Finished) yield break;
+                var current = CurrentPlatform();
+                if (!current.HasValue)
+                {
+                    yield return WaitSeconds(0.2f);
+                    continue;
+                }
+                if (current.Value.S >= target.S) yield break;
+                Platform? next = null;
+                foreach (var p in Platforms)
+                    if (p.S > current.Value.S && p.S != Thin.S) { next = p; break; }
+                if (!next.HasValue) yield break;
+                yield return LaunchTo(next.Value, next.Value.MinX + 0.5f, next.Value.MaxX - 0.5f, collect: true);
+            }
         }
 
         private IEnumerator LaunchTo(Platform target, float x0, float x1, int bounces = 0, bool collect = false)
@@ -356,7 +387,7 @@ namespace Poinpy.Tests.PlayMode
                     var world = LiveWorld(head);
                     // chỉ nhận cú phóng đáp gần giữa đầu quái (dự đoán của quái có sai số)
                     if (!TutorialLaunchPlanner.TryPlan(world, Feet,
-                            o => o.Landed && o.Surface == -2 && !o.HitAvoid && Mathf.Abs(o.LandX - head.CenterX(o.LandTime)) <= 0.3f,
+                            o => o.Landed && o.Surface == -2 && !o.HitAvoid && Mathf.Abs(o.LandX - head.CenterX(o.LandTime)) <= StompTolerance,
                             o => -Mathf.Abs(o.LandX - head.CenterX(o.LandTime)) - o.LandTime * 0.02f, out var drag, out _))
                         return null;
                     attempted = true;
@@ -367,15 +398,18 @@ namespace Poinpy.Tests.PlayMode
             }
         }
 
-        /// <summary>Đầu quái làm mặt đáp di động: tâm x theo vận tốc hiện tại, quay đầu ở hai mép bục Z8.</summary>
+        /// <summary>
+        /// Đầu quái làm mặt đáp di động: tâm x theo hướng × tốc độ ĐÃ CÀI (không đọc rb.velocity – bằng 0 ở các frame đầu và lúc vừa quay đầu),
+        /// quay đầu khi tâm cách mép bục (nửa thân + tia kiểm tra mép) – đúng luật của <see cref="PatrolEnemy"/>.
+        /// </summary>
         private PlannerMovingSurface MovingHead(PatrolEnemy enemy)
         {
             var eb = enemy.GetComponent<Collider2D>().bounds;
-            var erb = enemy.GetComponent<Rigidbody2D>();
             var x0 = eb.center.x;
-            var v = erb.velocity.x;
-            var lo = Z8.MinX + eb.extents.x;
-            var hi = Z8.MaxX - eb.extents.x;
+            var v = enemy.Direction * enemy.Speed;
+            var inset = eb.extents.x + enemy.EdgeTurnInset;
+            var lo = Z8.MinX + inset;
+            var hi = Z8.MaxX - inset;
             return new PlannerMovingSurface
             {
                 S = eb.max.y - 0.05f,
