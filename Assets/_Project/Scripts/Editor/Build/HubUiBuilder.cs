@@ -337,12 +337,19 @@ namespace Poinpy.Editor.Build
             var en = UiFactory.Button(language, "EnButton", "settings.lang_en", UiFactory.Blue, new Vector2(270f, 100f));
             UiFactory.Place((RectTransform)en.transform, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(270f, 100f));
             ((RectTransform)vi.transform).pivot = ((RectTransform)en.transform).pivot = new Vector2(1f, 0.5f);
+            var viOutline = AddSelectedOutline(vi);
+            var enOutline = AddSelectedOutline(en);
 
             var goal = Row(card.transform, "StageGoalRow", rowWidth, 110f);
-            RowLabel(goal, "settings.show_stage_goal", 560f);
-            var goalButton = UiFactory.Button(goal, "StageGoalToggle", "settings.on", UiFactory.Blue, new Vector2(200f, 100f));
-            UiFactory.Place((RectTransform)goalButton.transform, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(200f, 100f));
+            RowLabel(goal, "settings.show_stage_goal", 520f);
+            const float toggleWidth = 240f;
+            var goalButton = UiFactory.Button(goal, "StageGoalToggle", "settings.on", UiFactory.Blue, new Vector2(toggleWidth, 100f));
+            UiFactory.Place((RectTransform)goalButton.transform, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(toggleWidth, 100f));
             ((RectTransform)goalButton.transform).pivot = new Vector2(1f, 0.5f);
+            var knob = UiFactory.Panel(goalButton.transform, "Knob", Color.white, true);
+            knob.raycastTarget = false;
+            UiFactory.Place(knob.rectTransform, new Vector2(0f, 0.5f), new Vector2(10f, 0f), new Vector2(80f, 80f));
+            knob.rectTransform.pivot = new Vector2(0f, 0.5f);
 
             close = UiFactory.Button(card.transform, "CloseButton", "common.close", UiFactory.Blue, new Vector2(500f, 130f));
             UiFactory.Stack(card.rectTransform, 30f, 50f, 50f, title.rectTransform, (RectTransform)replayTutorial.transform,
@@ -358,8 +365,25 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(popup, "goalButton", goalButton);
             EditorSerialized.Set(popup, "goalImage", goalButton.targetGraphic);
             EditorSerialized.Set(popup, "goalStateText", goalButton.GetComponentInChildren<LocalizedText>());
+            EditorSerialized.Set(popup, "goalLabel", goalButton.GetComponentInChildren<TMP_Text>());
+            EditorSerialized.Set(popup, "goalKnob", knob.rectTransform);
+            EditorSerialized.Set(popup, "viOutline", viOutline);
+            EditorSerialized.Set(popup, "enOutline", enOutline);
+            EditorSerialized.Set(popup, "viLabel", vi.GetComponentInChildren<TMP_Text>());
+            EditorSerialized.Set(popup, "enLabel", en.GetComponentInChildren<TMP_Text>());
             EditorSerialized.Set(popup, "replayButton", replayTutorial);
             return Animator(overlay.gameObject, card.rectTransform);
+        }
+
+        /// <summary>Viền trắng cho ô ngôn ngữ đang chọn (SettingsPopup bật/tắt lúc chạy).</summary>
+        private static Outline AddSelectedOutline(Button button)
+        {
+            var outline = button.gameObject.AddComponent<Outline>();
+            outline.effectColor = Color.white;
+            outline.effectDistance = new Vector2(5f, -5f);
+            outline.useGraphicAlpha = false;
+            outline.enabled = false;
+            return outline;
         }
 
         private static RectTransform Row(Transform parent, string name, float width, float height)
@@ -390,7 +414,9 @@ namespace Poinpy.Editor.Build
             return row;
         }
 
-        /// <summary>Slider 0–1: nền tối + thanh cam + núm trắng; cả ô cao 70px nhận chạm để dễ kéo.</summary>
+        private const float SliderHandleSize = 44f;
+
+        /// <summary>Slider 0–1: nền tối + thanh cam + núm tròn trắng 44px; cả ô cao 70px nhận chạm để dễ kéo.</summary>
         private static Slider BuildSlider(Transform parent, string name, Vector2 size)
         {
             var root = UiFactory.Panel(parent, name, Color.clear, false); // vùng chạm cả ô
@@ -406,7 +432,7 @@ namespace Poinpy.Editor.Build
             fillArea.anchorMin = new Vector2(0f, 0.3f);
             fillArea.anchorMax = new Vector2(1f, 0.7f);
             fillArea.offsetMin = Vector2.zero;
-            fillArea.offsetMax = new Vector2(-size.y * 0.5f, 0f);
+            fillArea.offsetMax = new Vector2(-SliderHandleSize * 0.5f, 0f);
             var fill = UiFactory.Panel(fillArea, "Fill", UiFactory.Orange, true);
             fill.raycastTarget = false;
             fill.rectTransform.anchorMin = Vector2.zero;
@@ -414,11 +440,14 @@ namespace Poinpy.Editor.Build
             fill.rectTransform.offsetMin = fill.rectTransform.offsetMax = Vector2.zero;
 
             var handleArea = UiFactory.Rect(root.transform, "Handle Slide Area");
-            UiFactory.Stretch(handleArea);
-            handleArea.offsetMin = new Vector2(size.y * 0.5f, 0f);
-            handleArea.offsetMax = new Vector2(-size.y * 0.5f, 0f);
+            // Slider kéo giãn núm theo chiều dọc vùng trượt: vùng này cao đúng bằng núm, căn giữa thanh (ô chạm 70px vẫn là root).
+            handleArea.anchorMin = new Vector2(0f, 0.5f);
+            handleArea.anchorMax = new Vector2(1f, 0.5f);
+            handleArea.pivot = new Vector2(0.5f, 0.5f);
+            handleArea.sizeDelta = new Vector2(-SliderHandleSize, SliderHandleSize);
+            handleArea.anchoredPosition = Vector2.zero;
             var handle = UiFactory.Panel(handleArea, "Handle", Color.white, true);
-            handle.rectTransform.sizeDelta = new Vector2(size.y, size.y);
+            handle.rectTransform.sizeDelta = new Vector2(SliderHandleSize, 0f);
 
             slider.fillRect = fill.rectTransform;
             slider.handleRect = handle.rectTransform;

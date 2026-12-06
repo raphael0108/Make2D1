@@ -40,6 +40,8 @@ namespace Poinpy.Tests.PlayMode
         public TutorialStepId? StopAt;
         /// <summary>Kèm <see cref="StopAt"/>: chỉ dừng khi đang đứng trên bục này (thẻ ghi chú cho phép flow tới bước trước khi người chơi leo tới bục).</summary>
         public Platform? StopOn;
+        /// <summary>Bước Né bẫy: bay thẳng từ bục Stomp lên tầng Cổng (không đáp vùng bẫy).</summary>
+        public bool FlyPastHazard;
 
         public TutorialBot(TutorialDirector director)
         {
@@ -90,6 +92,11 @@ namespace Poinpy.Tests.PlayMode
                     last = step.id;
                 }
                 if (StopAt.HasValue && step.id == StopAt.Value && Standing && Ready && (!StopOn.HasValue || OnPlatform(StopOn.Value))) yield break;
+                if (director.BuffOpen) // chạm Cổng giữa lúc đang làm bước khác (bay vượt): chọn buff trước
+                {
+                    yield return PickBuff();
+                    continue;
+                }
                 if (!Ready)
                 {
                     yield return null;
@@ -147,7 +154,8 @@ namespace Poinpy.Tests.PlayMode
                     yield return Stomp();
                     break;
                 case TutorialStepId.Hazard:
-                    yield return LaunchTo(Z9, Z9.MinX + 0.6f, Z9.MinX + 4.4f);
+                    if (FlyPastHazard) yield return TwoLaunchesTo(Top, 0.3f, 2.7f, null); // bay vượt khu bẫy, không đáp Z9
+                    else yield return LaunchTo(Z9, Z9.MinX + 0.6f, Z9.MinX + 4.4f);
                     break;
                 case TutorialStepId.Portal:
                     // Chạm Cổng → mới hiện chọn buff (game tạm dừng) → chọn 1 thẻ.

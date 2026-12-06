@@ -166,3 +166,8 @@
 - Phiên 4d (GDD #70): `SettingsPopup` thật (Xem lại hướng dẫn, âm lượng Nhạc/Hiệu ứng lưu khi nhả tay/đóng, ngôn ngữ vi/en đổi ngay toàn UI + lưu), `HubScreen.Tutorial` + `TutorialHubScreen` (5 bài + Chơi toàn bộ, mode Lesson/Replay không ghi save, xong/thoát → Hub mở lại Tutorial Hub, dấu OK theo phiên), `SaveSystem.SetVolumes/SetLanguage/SetShowStageGoal`. Q12/Q13 để Phase 7.
 - Tick toàn bộ Phase 4 trong ROADMAP, chuyển `PHASE4_PLAN.md` → `docs/archive/`. Menu `Poinpy/Build/Apply Tutorial Balance` ghi thêm `tutorialReadySeconds`, `stageGoal*` vào `GameBalance.asset`; dựng lại Hub/Game/Tutorial scene.
 - Kiểm tra: 628 EditMode + 65 PlayMode pass (mới: `StageGoalTests`, `SettingsSaveTests`, `SettingsFlowTests`, banner + màn kết trong PlayMode).
+
+## 2026-12-06 – Sửa sau test tay 4d (kẹt bước Né bẫy + UI Cài đặt)
+- Tutorial: bước hoàn thành khi đáp bục CAO hơn bục đích (tín hiệu `HeightReached`, `TutorialStepSpec.passHeight` lấy từ `TutorialChunkLibrary.ZoneSurface`) – vùng cam chỉ là gợi ý; chạm Cổng khi đang ở bước thấp hơn thì các bước dưới tự qua, riêng bước Portal vẫn phải chạm cổng (rồi mới hiện chọn buff). Điểm hồi sinh cập nhật theo bục cao nhất đã đáp.
+- Cài đặt: núm slider tròn 44px (ô chạm vẫn 70px); "Hiện mục tiêu ải" thành công tắc (Bật = xanh lá, Tắt = xám, chữ = trạng thái hiện tại, núm trượt); ngôn ngữ đang chọn = cam đậm + viền trắng, ô còn lại nhạt. Không thêm chuỗi mới (dùng `settings.on/off`). Đã dựng lại Hub scene.
+- Test: 5 EditMode mới (`TutorialFlowTests`), PlayMode `Ftue_FlyPastHazardZone_StillReachesPortalBuffAndHub` (bot bay vượt khu bẫy).

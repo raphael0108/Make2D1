@@ -54,6 +54,23 @@ namespace Poinpy.Run
         public static readonly Platform Z9 = new Platform("Z9", 41, L, R);
         public static readonly Platform Top = new Platform("Top", 46, L, R);
 
+        /// <summary>Độ cao mặt bục (S) của zone hạ cánh <paramref name="zoneId"/>; -1 nếu không phải zone bục.</summary>
+        public static int ZoneSurface(int zoneId)
+        {
+            switch (zoneId)
+            {
+                case ZoneLaunch: return Z2.S;
+                case ZoneCharges: return Z3.S;
+                case ZoneWall: return Z4.S;
+                case ZoneDive: return Z5.S;
+                case ZoneFruit: return Z6.S;
+                case ZoneCombo: return Z7.S;
+                case ZoneStomp: return Z8.S;
+                case ZoneHazard: return Z9.S;
+                default: return -1;
+            }
+        }
+
         /// <summary>Mọi bục theo thứ tự leo (dùng cho test / bot).</summary>
         public static readonly Platform[] Platforms = { Floor, Z2, Thin, Z3, Z4, Z5, Z6, Z7, Z8, Z9, Top };
 

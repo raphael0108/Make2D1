@@ -36,6 +36,12 @@ namespace Poinpy.Run
         /// <summary>Màn kết ("Bạn đã sẵn sàng!"): phủ tối toàn màn, không khung hướng dẫn, không nút Bỏ qua; tự qua sau <see cref="noteSeconds"/> hoặc khi chạm.</summary>
         public bool isFinale;
 
+        /// <summary>
+        /// Độ cao mặt bục đích (S). Đáp lên bục CAO hơn (<see cref="TutorialSignalKind.HeightReached"/>) = bước coi như đã vượt qua,
+        /// kể cả khi không đáp đúng zone gợi ý. -1 = bước không tự qua theo độ cao (Welcome, Portal, màn kết).
+        /// </summary>
+        public int passHeight = -1;
+
         /// <summary>Chỉ cần bấm nút (Welcome/Complete).</summary>
         public bool IsConfirmOnly =>
             !isNote && requirements != null && requirements.Length == 1 && requirements[0].kind == TutorialSignalKind.Confirm;

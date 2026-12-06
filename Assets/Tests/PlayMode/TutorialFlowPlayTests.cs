@@ -145,6 +145,37 @@ namespace Poinpy.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator Ftue_FlyPastHazardZone_StillReachesPortalBuffAndHub()
+        {
+            yield return EnterTutorial();
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            var started = new List<TutorialStepId> { director.Flow.Current.id };
+            var completed = new List<TutorialStepId>();
+            director.Flow.StepStarted += step => started.Add(step.id);
+            director.Flow.StepCompleted += step => completed.Add(step.id);
+            var landedOnHazardZone = false;
+            var body = director.Life.GetComponent<Collider2D>();
+            void OnLanded()
+            {
+                if (TutorialZone.AnyContainsFeet(TutorialChunkLibrary.ZoneHazard, new Vector2(body.bounds.center.x, body.bounds.min.y)))
+                    landedOnHazardZone = true;
+            }
+            GameEvents.PlayerLanded += OnLanded;
+
+            var bot = new TutorialBot(director) { FlyPastHazard = true };
+            yield return bot.Run(BotTimeoutSeconds);
+            GameEvents.PlayerLanded -= OnLanded;
+
+            Assert.IsNull(bot.Failure, bot.Failure);
+            Assert.IsFalse(landedOnHazardZone, "Kịch bản phải bay vượt vùng bẫy, không đáp vào đó.");
+            CollectionAssert.Contains(completed, TutorialStepId.Hazard, "Bước Né bẫy phải tự hoàn thành khi lên cao hơn khu bẫy.");
+            CollectionAssert.Contains(started, TutorialStepId.Portal);
+            yield return WaitForScene(SceneId.Hub);
+            Assert.IsTrue(SaveSystem.Instance.Data.ftueCompleted);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
         public IEnumerator Ftue_DeathResetsStep_NoReviveOrGameOver()
         {
             yield return EnterTutorial();

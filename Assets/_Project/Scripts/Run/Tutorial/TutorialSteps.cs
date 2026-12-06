@@ -94,6 +94,7 @@ namespace Poinpy.Run
             spec.isNote = true;
             spec.noteSeconds = seconds;
             spec.noteGoalZoneId = goalZone;
+            spec.passHeight = TutorialChunkLibrary.ZoneSurface(goalZone);
             return spec;
         }
 
@@ -112,7 +113,7 @@ namespace Poinpy.Run
         private static TutorialStepSpec Step(TutorialStepId id, InputGate gate, float minShow, params TutorialRequirement[] rules)
         {
             var key = StepKey(id);
-            return new TutorialStepSpec
+            var spec = new TutorialStepSpec
             {
                 id = id,
                 titleKey = $"tut.step.{key}.title",
@@ -122,6 +123,8 @@ namespace Poinpy.Run
                 respawnZoneId = RespawnZone(id),
                 requirements = rules,
             };
+            spec.passHeight = TutorialChunkLibrary.ZoneSurface(spec.GoalZoneId);
+            return spec;
         }
 
         /// <summary>Zone đặt lại khi chết: bục đích của bước trước (Launch → sàn xuất phát; Portal → bục bẫy).</summary>

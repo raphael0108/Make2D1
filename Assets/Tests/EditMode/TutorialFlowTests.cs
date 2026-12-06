@@ -346,6 +346,87 @@ namespace Poinpy.Tests
             Assert.AreEqual(0, flow.Index);
         }
 
+        private static TutorialStepSpec Heighted(TutorialStepId id, int zone, int passHeight)
+        {
+            var spec = Goal(id, zone);
+            spec.passHeight = passHeight;
+            return spec;
+        }
+
+        [Test]
+        public void HeightReached_AboveTheGoalPlatform_CompletesStepEvenWithoutLandingInZone()
+        {
+            var completed = new List<TutorialStepId>();
+            var flow = new TutorialFlow(new List<TutorialStepSpec>
+            {
+                Heighted(TutorialStepId.Stomp, 8, 36),
+                Heighted(TutorialStepId.Hazard, 9, 41),
+                Spec(TutorialStepId.Portal, true, 0f, TutorialRequirement.Of(TutorialSignalKind.PortalReached)),
+            });
+            flow.StepCompleted += s => completed.Add(s.id);
+            flow.Begin();
+            flow.Notify(S(TutorialSignalKind.HeightReached, -1, 41)); // đáp bục ngang Z9: chưa vượt Hazard
+            CollectionAssert.AreEqual(new[] { TutorialStepId.Stomp }, completed);
+            Assert.AreEqual(TutorialStepId.Hazard, flow.Current.id);
+            flow.Notify(S(TutorialSignalKind.HeightReached, -1, 46)); // lên tầng Cổng, không đáp vùng bẫy
+            CollectionAssert.AreEqual(new[] { TutorialStepId.Stomp, TutorialStepId.Hazard }, completed);
+            Assert.AreEqual(TutorialStepId.Portal, flow.Current.id, "Portal vẫn phải chạm cổng.");
+        }
+
+        [Test]
+        public void HeightReached_NeverCompletesPortalStep_OrStepsWithoutPassHeight()
+        {
+            var flow = new TutorialFlow(new List<TutorialStepSpec>
+            {
+                Spec(TutorialStepId.Portal, true, 0f, TutorialRequirement.Of(TutorialSignalKind.PortalReached)),
+            });
+            flow.Begin();
+            flow.Notify(S(TutorialSignalKind.HeightReached, -1, 999));
+            Assert.IsTrue(flow.IsRunning);
+            Assert.AreEqual(TutorialStepId.Portal, flow.Current.id);
+        }
+
+        [Test]
+        public void PortalReached_FromEarlierStep_CompletesStepsBelow_ThenCountsForPortalStep()
+        {
+            var flow = new TutorialFlow(new List<TutorialStepSpec>
+            {
+                Heighted(TutorialStepId.Hazard, 9, 41),
+                Spec(TutorialStepId.Portal, true, 0f, TutorialRequirement.Of(TutorialSignalKind.PortalReached), TutorialRequirement.Of(TutorialSignalKind.BuffPicked)),
+                Spec(TutorialStepId.Complete, false, 0f, TutorialRequirement.Of(TutorialSignalKind.Confirm)),
+            });
+            flow.Begin();
+            flow.Notify(S(TutorialSignalKind.PortalReached)); // bay thẳng chạm cổng khi đang ở bước Hazard
+            Assert.AreEqual(TutorialStepId.Portal, flow.Current.id);
+            Assert.AreEqual(1, flow.Progress(0), "Lần chạm cổng này đã được tính cho bước Portal.");
+            flow.Notify(S(TutorialSignalKind.BuffPicked));
+            Assert.AreEqual(TutorialStepId.Complete, flow.Current.id);
+        }
+
+        [Test]
+        public void DefaultSteps_PassHeights_MatchTheirGoalPlatforms_AndPortalHasNone()
+        {
+            var steps = TutorialSteps.CreateDefault();
+            Assert.AreEqual(TutorialChunkLibrary.Z9.S, steps[(int)TutorialStepId.Hazard].passHeight);
+            Assert.AreEqual(TutorialChunkLibrary.Z2.S, steps[(int)TutorialStepId.Launch].passHeight);
+            Assert.AreEqual(TutorialChunkLibrary.Z6.S, steps[(int)TutorialStepId.Fruit].passHeight);
+            Assert.AreEqual(TutorialChunkLibrary.Z7.S, steps[(int)TutorialStepId.Combo].passHeight);
+            Assert.AreEqual(-1, steps[(int)TutorialStepId.Welcome].passHeight);
+            Assert.AreEqual(-1, steps[(int)TutorialStepId.Portal].passHeight);
+            Assert.AreEqual(-1, steps[(int)TutorialStepId.Complete].passHeight);
+        }
+
+        [Test]
+        public void DefaultSteps_LandingOnTop_SkipsEverythingUpToHazard_ButNotPortal()
+        {
+            var flow = new TutorialFlow(TutorialSteps.CreateDefault());
+            flow.Begin();
+            flow.Notify(S(TutorialSignalKind.Confirm));
+            flow.Tick(5f);
+            flow.Notify(S(TutorialSignalKind.HeightReached, -1, TutorialChunkLibrary.Top.S));
+            Assert.AreEqual(TutorialStepId.Portal, flow.Current.id);
+        }
+
         [Test]
         public void SkippingAhead_OnLastStep_FinishesOnce()
         {

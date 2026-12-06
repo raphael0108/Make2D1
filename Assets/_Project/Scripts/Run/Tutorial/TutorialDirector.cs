@@ -462,6 +462,22 @@ namespace Poinpy.Run
                 raised = true;
             }
             if (!raised) Flow.Notify(new TutorialSignal(TutorialSignalKind.Landed));
+
+            // Bục bất kỳ (kể cả không thuộc zone nào): đáp cao hơn đích của bước thì bước đó và các bước dưới tự qua.
+            var height = Mathf.RoundToInt(feet.y - SurfaceBaseY);
+            for (var id = TutorialChunkLibrary.ZoneLaunch; id <= TutorialChunkLibrary.ZoneHazard; id++)
+                if (TutorialChunkLibrary.ZoneSurface(id) <= height && id > furthestZone && TutorialZone.Find(id) != null) furthestZone = id;
+            Flow.Notify(new TutorialSignal(TutorialSignalKind.HeightReached, -1, height));
+        }
+
+        /// <summary>y thế giới của mặt sàn xuất phát (S = 0).</summary>
+        private float SurfaceBaseY
+        {
+            get
+            {
+                var start = TutorialZone.Find(TutorialChunkLibrary.ZoneStart);
+                return start != null ? start.transform.position.y : Stage.PlayerStart.y;
+            }
         }
 
         private void OnFruit(FruitType type, Vector3 position) =>
@@ -475,9 +491,9 @@ namespace Poinpy.Run
         /// <summary>Chạm Cổng đích: bước Portal ghi nhận rồi mới hiện màn chọn buff (1/3). Cổng chỉ báo một lần.</summary>
         private void OnPortal()
         {
+            Flow.Notify(new TutorialSignal(TutorialSignalKind.PortalReached)); // bay thẳng tới cổng: các bước dưới tự qua
             var step = Flow.Current;
             var atPortal = step != null && step.id == TutorialStepId.Portal;
-            Flow.Notify(new TutorialSignal(TutorialSignalKind.PortalReached));
             if (atPortal && !buffStarted)
             {
                 buffStarted = true;

@@ -1,4 +1,5 @@
 using Poinpy.Core;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,10 +20,19 @@ namespace Poinpy.UI
         [SerializeField] private Button goalButton;
         [SerializeField] private Image goalImage;
         [SerializeField] private LocalizedText goalStateText;
+        [SerializeField] private TMP_Text goalLabel;
+        [SerializeField] private RectTransform goalKnob;
+        [SerializeField] private Outline viOutline;
+        [SerializeField] private Outline enOutline;
+        [SerializeField] private TMP_Text viLabel;
+        [SerializeField] private TMP_Text enLabel;
         [SerializeField] private Button replayButton;
 
         private static readonly Color Selected = new Color(1f, 0.58f, 0.12f);
-        private static readonly Color Idle = new Color(0.22f, 0.58f, 0.98f);
+        private static readonly Color Idle = new Color(0.30f, 0.34f, 0.50f, 0.55f);
+        private static readonly Color IdleText = new Color(1f, 1f, 1f, 0.55f);
+        private const float KnobMargin = 10f;
+        private const float LabelInset = 100f;
         private static readonly Color On = new Color(0.25f, 0.65f, 0.35f);
         private static readonly Color Off = new Color(0.45f, 0.45f, 0.5f);
 
@@ -95,14 +105,30 @@ namespace Poinpy.UI
 
         private void ShowLanguage(string language)
         {
-            viImage.color = language == SaveSettings.LanguageVi ? Selected : Idle;
-            enImage.color = language == SaveSettings.LanguageEn ? Selected : Idle;
+            Style(viImage, viOutline, viLabel, language == SaveSettings.LanguageVi);
+            Style(enImage, enOutline, enLabel, language == SaveSettings.LanguageEn);
+        }
+
+        /// <summary>Ô đang chọn: màu cam đậm + viền trắng + chữ rõ; ô còn lại nhạt.</summary>
+        private static void Style(Image image, Outline outline, TMP_Text label, bool selected)
+        {
+            image.color = selected ? Selected : Idle;
+            if (outline != null) outline.enabled = selected;
+            if (label != null) label.color = selected ? Color.white : IdleText;
         }
 
         private void ShowStageGoal()
         {
             goalImage.color = StageGoalOn ? On : Off;
             goalStateText.Key = StageGoalOn ? "settings.on" : "settings.off";
+            if (goalKnob == null) return;
+
+            // Công tắc: núm tròn trượt sang phải khi Bật (nền xanh lá), sang trái khi Tắt (nền xám); chữ = trạng thái hiện tại, đối diện núm.
+            var track = (RectTransform)goalKnob.parent;
+            var knobX = StageGoalOn ? track.rect.width - goalKnob.rect.width - KnobMargin : KnobMargin;
+            goalKnob.anchoredPosition = new Vector2(knobX, 0f);
+            if (goalLabel != null)
+                goalLabel.margin = StageGoalOn ? new Vector4(24f, 0f, LabelInset, 0f) : new Vector4(LabelInset, 0f, 24f, 0f);
         }
     }
 }

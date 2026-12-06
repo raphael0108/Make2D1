@@ -76,6 +76,21 @@ namespace Poinpy.Run
                 return;
             }
 
+            if (signal.Kind == TutorialSignalKind.HeightReached)
+            {
+                // Đáp lên bục cao hơn đích của bước (kể cả bục không có zone, vd. bay vượt khu bẫy lên tầng Cổng): vùng sáng chỉ là gợi ý.
+                while (IsRunning && steps[Index].passHeight >= 0 && signal.Value > steps[Index].passHeight) Advance();
+                return;
+            }
+
+            if (signal.Kind == TutorialSignalKind.PortalReached)
+            {
+                // Cổng nằm trên mọi bước: chạm được cổng nghĩa là mọi bước phía dưới đã bị bỏ lại. Riêng bước Portal vẫn phải chạm cổng.
+                while (IsRunning && IsBelowPortal(steps[Index])) Advance();
+                if (!IsRunning) return;
+                step = steps[Index];
+            }
+
             if (signal.Kind == TutorialSignalKind.Landed && signal.ZoneId >= 0)
             {
                 highestZone = Math.Max(highestZone, signal.ZoneId);
@@ -103,6 +118,15 @@ namespace Poinpy.Run
             Skipped = true;
             IsFinished = true;
             Finished?.Invoke(true);
+        }
+
+        /// <summary>Bước nằm dưới Cổng và không tự cần chạm cổng (không phải bước Portal, màn kết, hay bước chỉ bấm xác nhận).</summary>
+        private static bool IsBelowPortal(TutorialStepSpec step)
+        {
+            if (step.isFinale || step.IsConfirmOnly) return false;
+            foreach (var r in step.requirements)
+                if (r.kind == TutorialSignalKind.PortalReached) return false;
+            return true;
         }
 
         private bool RuleSatisfied()

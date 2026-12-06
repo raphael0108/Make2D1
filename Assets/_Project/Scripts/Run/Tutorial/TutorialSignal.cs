@@ -15,7 +15,9 @@ namespace Poinpy.Run
         EnemyKilled,
         Died,
         BuffPicked,
-        PortalReached
+        PortalReached,
+        /// <summary>Đã đáp lên bục có mặt ở độ cao <see cref="TutorialSignal.Value"/> (đơn vị S của Intro Stage), bục bất kỳ kể cả không có zone.</summary>
+        HeightReached
     }
 
     /// <summary>
