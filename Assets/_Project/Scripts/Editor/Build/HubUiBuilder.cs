@@ -37,6 +37,7 @@ namespace Poinpy.Editor.Build
             var gacha = HubGachaUiBuilder.Build(root, roles, catalog, theme, balance, out var gachaBack);
             var shop = HubCollectionUiBuilder.BuildShop(root, roles, catalog, theme, balance, out var shopBack);
             var wardrobe = HubCollectionUiBuilder.BuildWardrobe(root, roles, catalog, theme, balance, out var wardrobeBack);
+            var tutorial = HubTutorialUiBuilder.Build(root, out var tutorialBack);
 
             var safe = UiFactory.Rect(root, "SafeArea");
             UiFactory.Stretch(safe);
@@ -47,7 +48,7 @@ namespace Poinpy.Editor.Build
             var bottomBar = BuildBottomBar(safe, out var tabs);
 
             var mode = BuildModePopup(root, out var solo, out var coop, out var modeClose);
-            var settings = BuildSettingsPopup(root, out var settingsClose);
+            var settings = BuildSettingsPopup(root, out var settingsClose, out var replayTutorial);
             var rateTable = HubGachaUiBuilder.BuildRateTable(root);
             EditorSerialized.Set(gacha.GetComponent<GachaScreen>(), "rateTable", rateTable);
             var confirm = BuildConfirmPopup(root);
@@ -56,8 +57,8 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(hub, "topBar", topBar);
             EditorSerialized.Set(hub, "bottomBar", bottomBar.gameObject);
             EditorSerialized.Set(hub, "previewRoot", previewRoot);
-            EditorSerialized.SetObjects(hub, "screens", new Object[] { home.gameObject, gacha, shop, wardrobe });
-            EditorSerialized.SetObjects(hub, "backButtons", new Object[] { gachaBack, shopBack, wardrobeBack });
+            EditorSerialized.SetObjects(hub, "screens", new Object[] { home.gameObject, gacha, shop, wardrobe, tutorial });
+            EditorSerialized.SetObjects(hub, "backButtons", new Object[] { gachaBack, shopBack, wardrobeBack, tutorialBack });
             EditorSerialized.Set(hub, "gachaTab", tabs[0]);
             EditorSerialized.Set(hub, "shopTab", tabs[1]);
             EditorSerialized.Set(hub, "playButton", tabs[2]);
@@ -69,6 +70,7 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(hub, "modeCloseButton", modeClose);
             EditorSerialized.Set(hub, "settingsPopup", settings);
             EditorSerialized.Set(hub, "settingsCloseButton", settingsClose);
+            EditorSerialized.Set(hub, "replayTutorialButton", replayTutorial);
             EditorSerialized.Set(hub, "confirmPopup", confirm);
             EditorSerialized.Set(hub, "rateTablePopup", rateTable);
             EditorSerialized.Set(hub, "toast", toast);
@@ -77,6 +79,7 @@ namespace Poinpy.Editor.Build
             gacha.SetActive(false);
             shop.SetActive(false);
             wardrobe.SetActive(false);
+            tutorial.SetActive(false);
             mode.gameObject.SetActive(false);
             settings.gameObject.SetActive(false);
             confirm.gameObject.SetActive(false);
@@ -311,21 +314,121 @@ namespace Poinpy.Editor.Build
             return Animator(overlay.gameObject, card.rectTransform);
         }
 
-        private static PopupAnimator BuildSettingsPopup(Transform parent, out Button close)
+        private static PopupAnimator BuildSettingsPopup(Transform parent, out Button close, out Button replayTutorial)
         {
             var overlay = UiFactory.Panel(parent, "SettingsPopup", new Color(0f, 0f, 0f, 0.65f), false);
             UiFactory.Stretch(overlay.rectTransform);
             overlay.gameObject.AddComponent<CanvasGroup>();
             var card = UiFactory.Panel(overlay.transform, "Card", UiFactory.Card, true);
-            UiFactory.Place(card.rectTransform, Center, Vector2.zero, new Vector2(840f, 600f));
+            UiFactory.Place(card.rectTransform, Center, Vector2.zero, new Vector2(900f, 600f));
+            const float rowWidth = 800f;
 
             var title = UiFactory.Text(card.transform, "Title", "hub.settings", 80, Color.white);
-            title.rectTransform.sizeDelta = new Vector2(740f, 110f);
-            var soon = UiFactory.Text(card.transform, "ComingSoon", "hub.coming_soon", 44, new Color(1f, 1f, 1f, 0.7f)); // nội dung: Phase 7
-            soon.rectTransform.sizeDelta = new Vector2(700f, 70f);
+            title.rectTransform.sizeDelta = new Vector2(rowWidth, 110f);
+            replayTutorial = UiFactory.Button(card.transform, "ReplayTutorialButton", "settings.replay_tutorial", UiFactory.Purple, new Vector2(720f, 130f));
+
+            var music = SliderRow(card.transform, "MusicRow", "settings.music", rowWidth, out var musicSlider);
+            var sfx = SliderRow(card.transform, "SfxRow", "settings.sfx", rowWidth, out var sfxSlider);
+
+            var language = Row(card.transform, "LanguageRow", rowWidth, 110f);
+            RowLabel(language, "settings.language", 240f);
+            var vi = UiFactory.Button(language, "ViButton", "settings.lang_vi", UiFactory.Blue, new Vector2(270f, 100f));
+            UiFactory.Place((RectTransform)vi.transform, new Vector2(1f, 0.5f), new Vector2(-290f, 0f), new Vector2(270f, 100f));
+            var en = UiFactory.Button(language, "EnButton", "settings.lang_en", UiFactory.Blue, new Vector2(270f, 100f));
+            UiFactory.Place((RectTransform)en.transform, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(270f, 100f));
+            ((RectTransform)vi.transform).pivot = ((RectTransform)en.transform).pivot = new Vector2(1f, 0.5f);
+
+            var goal = Row(card.transform, "StageGoalRow", rowWidth, 110f);
+            RowLabel(goal, "settings.show_stage_goal", 560f);
+            var goalButton = UiFactory.Button(goal, "StageGoalToggle", "settings.on", UiFactory.Blue, new Vector2(200f, 100f));
+            UiFactory.Place((RectTransform)goalButton.transform, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(200f, 100f));
+            ((RectTransform)goalButton.transform).pivot = new Vector2(1f, 0.5f);
+
             close = UiFactory.Button(card.transform, "CloseButton", "common.close", UiFactory.Blue, new Vector2(500f, 130f));
-            UiFactory.Stack(card.rectTransform, 50f, 60f, 60f, title.rectTransform, soon.rectTransform, (RectTransform)close.transform);
+            UiFactory.Stack(card.rectTransform, 30f, 50f, 50f, title.rectTransform, (RectTransform)replayTutorial.transform,
+                music, sfx, language, goal, (RectTransform)close.transform);
+
+            var popup = overlay.gameObject.AddComponent<SettingsPopup>();
+            EditorSerialized.Set(popup, "musicSlider", musicSlider);
+            EditorSerialized.Set(popup, "sfxSlider", sfxSlider);
+            EditorSerialized.Set(popup, "viButton", vi);
+            EditorSerialized.Set(popup, "enButton", en);
+            EditorSerialized.Set(popup, "viImage", vi.targetGraphic);
+            EditorSerialized.Set(popup, "enImage", en.targetGraphic);
+            EditorSerialized.Set(popup, "goalButton", goalButton);
+            EditorSerialized.Set(popup, "goalImage", goalButton.targetGraphic);
+            EditorSerialized.Set(popup, "goalStateText", goalButton.GetComponentInChildren<LocalizedText>());
+            EditorSerialized.Set(popup, "replayButton", replayTutorial);
             return Animator(overlay.gameObject, card.rectTransform);
+        }
+
+        private static RectTransform Row(Transform parent, string name, float width, float height)
+        {
+            var row = UiFactory.Rect(parent, name);
+            row.sizeDelta = new Vector2(width, height);
+            return row;
+        }
+
+        private static void RowLabel(RectTransform row, string key, float width)
+        {
+            var label = UiFactory.Text(row, "Label", key, 44, Color.white, TextAlignmentOptions.MidlineLeft);
+            label.enableAutoSizing = true;
+            label.fontSizeMax = 44;
+            label.fontSizeMin = 28;
+            label.enableWordWrapping = true;
+            UiFactory.Place(label.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(width, row.sizeDelta.y));
+            label.rectTransform.pivot = new Vector2(0f, 0.5f);
+        }
+
+        private static RectTransform SliderRow(Transform parent, string name, string key, float width, out Slider slider)
+        {
+            var row = Row(parent, name, width, 100f);
+            RowLabel(row, key, 260f);
+            slider = BuildSlider(row, "Slider", new Vector2(width - 300f, 70f));
+            UiFactory.Place((RectTransform)slider.transform, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(width - 300f, 70f));
+            ((RectTransform)slider.transform).pivot = new Vector2(1f, 0.5f);
+            return row;
+        }
+
+        /// <summary>Slider 0–1: nền tối + thanh cam + núm trắng; cả ô cao 70px nhận chạm để dễ kéo.</summary>
+        private static Slider BuildSlider(Transform parent, string name, Vector2 size)
+        {
+            var root = UiFactory.Panel(parent, name, Color.clear, false); // vùng chạm cả ô
+            root.rectTransform.sizeDelta = size;
+            var slider = root.gameObject.AddComponent<Slider>();
+
+            var background = UiFactory.Panel(root.transform, "Background", new Color(0.08f, 0.05f, 0.18f, 1f), true);
+            background.rectTransform.anchorMin = new Vector2(0f, 0.3f);
+            background.rectTransform.anchorMax = new Vector2(1f, 0.7f);
+            background.rectTransform.offsetMin = background.rectTransform.offsetMax = Vector2.zero;
+
+            var fillArea = UiFactory.Rect(root.transform, "Fill Area");
+            fillArea.anchorMin = new Vector2(0f, 0.3f);
+            fillArea.anchorMax = new Vector2(1f, 0.7f);
+            fillArea.offsetMin = Vector2.zero;
+            fillArea.offsetMax = new Vector2(-size.y * 0.5f, 0f);
+            var fill = UiFactory.Panel(fillArea, "Fill", UiFactory.Orange, true);
+            fill.raycastTarget = false;
+            fill.rectTransform.anchorMin = Vector2.zero;
+            fill.rectTransform.anchorMax = Vector2.one;
+            fill.rectTransform.offsetMin = fill.rectTransform.offsetMax = Vector2.zero;
+
+            var handleArea = UiFactory.Rect(root.transform, "Handle Slide Area");
+            UiFactory.Stretch(handleArea);
+            handleArea.offsetMin = new Vector2(size.y * 0.5f, 0f);
+            handleArea.offsetMax = new Vector2(-size.y * 0.5f, 0f);
+            var handle = UiFactory.Panel(handleArea, "Handle", Color.white, true);
+            handle.rectTransform.sizeDelta = new Vector2(size.y, size.y);
+
+            slider.fillRect = fill.rectTransform;
+            slider.handleRect = handle.rectTransform;
+            slider.targetGraphic = handle;
+            slider.direction = Slider.Direction.LeftToRight;
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            slider.wholeNumbers = false;
+            slider.value = 1f;
+            return slider;
         }
 
         internal static ConfirmPopup BuildConfirmPopup(Transform parent)

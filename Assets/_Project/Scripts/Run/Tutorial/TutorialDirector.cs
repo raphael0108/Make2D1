@@ -51,12 +51,15 @@ namespace Poinpy.Run
         private bool respawning;
         private bool finishing;
         private bool buffOpen;
+        private bool buffStarted;
+        private bool finaleShown;
         private bool divePromptOn;
         private bool diveDoneInStep;
         private bool pendingEnemyHint;
         private int furthestZone;
         private float thinSurfaceY;
         private float lastFeetY;
+        private int lessonIndex = -1;
         private int lessonFirst;
         private int lessonLast;
 
@@ -72,6 +75,8 @@ namespace Poinpy.Run
         /// <summary>Ải đã dựng và flow đã chạy.</summary>
         public bool Ready { get; private set; }
         public bool Respawning => respawning;
+        /// <summary>Bảng chọn buff đang mở (game đang tạm dừng).</summary>
+        public bool BuffOpen => buffOpen;
         /// <summary>Hộp xác nhận Bỏ qua đang mở (game đang tạm dừng).</summary>
         public bool SkipPromptOpen => overlay != null && overlay.IsSkipPromptOpen;
         /// <summary>Đang hiện vòng chạm + slow-mo nhẹ của bước Dậm xuống.</summary>
@@ -115,6 +120,7 @@ namespace Poinpy.Run
             if (request.Mode != TutorialMode.Lesson) return;
             var lessons = TutorialSteps.Lessons;
             var index = Mathf.Clamp(request.Lesson, 0, lessons.Length - 1);
+            lessonIndex = index;
             lessonFirst = lessons[index].FirstStep;
             lessonLast = lessons[index].LastStep;
         }
@@ -347,11 +353,15 @@ namespace Poinpy.Run
             diveDoneInStep = false;
             if (overlay != null)
             {
-                var confirmKey = step.IsConfirmOnly ? ConfirmLabel(step) : null;
-                overlay.ShowStep(step, confirmKey);
+                if (step.isFinale)
+                {
+                    finaleShown = true;
+                    overlay.ShowFinale(step);
+                    return;
+                }
+                overlay.ShowStep(step, step.IsConfirmOnly ? "tut.start" : null);
                 ApplyGlow(step);
             }
-            if (step.id == TutorialStepId.Buff) StartCoroutine(ChooseBuffRoutine());
         }
 
         /// <summary>Hết bước = tắt MỌI thứ của bước đó (gợi ý, lớp tối, dòng nhắc, slow-mo); bước kế (nếu có) dựng lại từ đầu.</summary>
@@ -373,13 +383,7 @@ namespace Poinpy.Run
 
         private const float GlowHeight = 0.7f;
 
-        private string ConfirmLabel(TutorialStepSpec step)
-        {
-            if (step.id == TutorialStepId.Welcome) return "tut.start";
-            return Mode == TutorialMode.Ftue ? "tut.to_hub" : "tut.to_tutorial_hub";
-        }
-
-        /// <summary>Bấm nút xác nhận (Welcome/Complete) hoặc chạm thẻ ghi chú.</summary>
+        /// <summary>Bấm nút xác nhận (Welcome), chạm thẻ ghi chú hoặc chạm màn kết.</summary>
         public void Confirm()
         {
             if (!Flow.IsRunning || SkipPromptOpen) return;
@@ -390,6 +394,7 @@ namespace Poinpy.Run
         public void RequestSkip()
         {
             if (finishing || overlay == null || buffOpen) return;
+            if (Flow.Current != null && Flow.Current.isFinale) return; // màn kết không có Bỏ qua
             if (overlay.IsSkipPromptOpen)
             {
                 overlay.CloseSkipPrompt();
@@ -467,7 +472,18 @@ namespace Poinpy.Run
 
         private void OnEnemyKilled(Vector3 position) => Flow.Notify(new TutorialSignal(TutorialSignalKind.EnemyKilled));
 
-        private void OnPortal() => Flow.Notify(new TutorialSignal(TutorialSignalKind.PortalReached));
+        /// <summary>Chạm Cổng đích: bước Portal ghi nhận rồi mới hiện màn chọn buff (1/3). Cổng chỉ báo một lần.</summary>
+        private void OnPortal()
+        {
+            var step = Flow.Current;
+            var atPortal = step != null && step.id == TutorialStepId.Portal;
+            Flow.Notify(new TutorialSignal(TutorialSignalKind.PortalReached));
+            if (atPortal && !buffStarted)
+            {
+                buffStarted = true;
+                StartCoroutine(ChooseBuffRoutine());
+            }
+        }
 
         private void OnZoneEntered(int zoneId) => Flow.Notify(new TutorialSignal(TutorialSignalKind.ZoneEntered, zoneId));
 
@@ -547,14 +563,18 @@ namespace Poinpy.Run
 
         // ---------- Kết thúc ----------
 
-        private void OnFlowFinished(bool skipped) => Exit();
+        private void OnFlowFinished(bool skipped)
+        {
+            if (!skipped && Mode == TutorialMode.Lesson) TutorialProgress.MarkLessonDone(lessonIndex);
+            Exit();
+        }
 
         private void Exit()
         {
             if (finishing) return;
             finishing = true;
             launcher.InputEnabled = false;
-            if (overlay != null) overlay.HideAll();
+            if (overlay != null && !finaleShown) overlay.HideAll(); // màn kết ở lại tới khi Hub nạp xong (không lộ ải phía sau)
             TimeScaleService.SetPaused(false);
             TimeScaleService.ClearSlowMo();
             if (Mode == TutorialMode.Ftue)

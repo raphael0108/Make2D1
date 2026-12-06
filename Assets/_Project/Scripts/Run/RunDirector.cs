@@ -185,6 +185,7 @@ namespace Poinpy.Run
             if (fader != null) yield return fader.FadeIn(FadeSeconds);
             launcher.InputEnabled = true;
             Transitioning = false;
+            GameEvents.RaiseStageRevealed();
         }
 
         private bool BuildCurrentStage()

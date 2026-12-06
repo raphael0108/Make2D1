@@ -231,6 +231,9 @@ MonoBehaviour:
   tutorialRespawnInvulnerableSeconds: 1
   tutorialHazardWarnSeconds: 1
   tutorialPanelSwitchSeconds: 1
+  tutorialReadySeconds: 2
+  stageGoalHoldSeconds: 2.5
+  stageGoalFadeSeconds: 0.6
   teamRescueBonusPerSave: 0.1
   teamMultiplierCap: 1.5
   coopLoseOnlyWhenBothFall: 1

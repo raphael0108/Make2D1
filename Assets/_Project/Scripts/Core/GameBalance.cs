@@ -295,6 +295,14 @@ namespace Poinpy.Core
         public float tutorialHazardWarnSeconds = 1f;
         [Tooltip("Khung hướng dẫn đổi chỗ (trên/dưới) để né player: tối thiểu bấy nhiêu giây giữa hai lần đổi.")]
         public float tutorialPanelSwitchSeconds = 1f;
+        [Tooltip("Màn kết \"Bạn đã sẵn sàng!\": tự chuyển sau bấy nhiêu giây (hoặc chạm).")]
+        public float tutorialReadySeconds = 2f;
+
+        [Header("Dòng mục tiêu đầu ải (tham số UX; lưu trong GameBalance.asset qua menu Poinpy/Build/Apply Tutorial Balance)")]
+        [Tooltip("Banner giữ nguyên bấy nhiêu giây rồi mờ dần.")]
+        public float stageGoalHoldSeconds = 2.5f;
+        [Tooltip("Thời gian mờ dần của banner mục tiêu.")]
+        public float stageGoalFadeSeconds = 0.6f;
 
         [Header("Co-op (§2, #3)")]
         public float teamRescueBonusPerSave = 0.1f;

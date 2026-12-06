@@ -15,7 +15,7 @@ namespace Poinpy.Editor.Build
     /// </summary>
     public static class TutorialBalanceSync
     {
-        public const string FieldPrefix = "tutorial";
+        public static readonly string[] FieldPrefixes = { "tutorial", "stageGoal" };
 
         [MenuItem("Poinpy/Build/Apply Tutorial Balance", priority = 25)]
         private static void Menu()
@@ -40,7 +40,7 @@ namespace Poinpy.Editor.Build
             var written = 0;
             for (var it = source.GetIterator(); it.NextVisible(true);)
             {
-                if (!it.name.StartsWith(FieldPrefix) || !present.Contains(it.name)) continue;
+                if (!HasPrefix(it.name) || !present.Contains(it.name)) continue;
                 var destination = target.FindProperty(it.name);
                 if (destination == null || destination.propertyType != it.propertyType) continue;
                 switch (it.propertyType)
@@ -67,6 +67,8 @@ namespace Poinpy.Editor.Build
         public static System.Collections.Generic.HashSet<string> MissingFields(string assetYaml) =>
             new System.Collections.Generic.HashSet<string>(
                 typeof(GameBalance).GetFields().Select(f => f.Name)
-                    .Where(n => n.StartsWith(FieldPrefix) && !assetYaml.Contains($"\n  {n}:")));
+                    .Where(n => HasPrefix(n) && !assetYaml.Contains($"\n  {n}:")));
+
+        private static bool HasPrefix(string name) => System.Array.Exists(FieldPrefixes, p => name.StartsWith(p));
     }
 }

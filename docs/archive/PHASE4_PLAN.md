@@ -94,7 +94,9 @@ Thư mục `Scripts/Run/Tutorial/` (namespace `Poinpy.Run`):
 ---
 ## 4. Các bước của Intro Stage (thứ tự dạy, điều kiện hoàn thành)
 
-> **Cập nhật 2026-12-06 (sau test tay 4b) – danh sách dưới đây là bản CUỐI: 12 bước, 2 trong đó là thẻ ghi chú.** Bảng 13 bước gốc ngay sau phần này giữ lại làm lịch sử thiết kế (mã cũ "Aim" = bước 01 đã gộp vào Launch).
+> **Cập nhật 2026-12-06 (sau test tay 4c) – bản CUỐI là 11 bước** (bỏ bước Buff riêng; Portal = chạm Cổng → chọn buff; Complete = màn kết "Bạn đã sẵn sàng!" phủ tối, ~2s hoặc chạm, tự lưu → Hub, không có nút Bỏ qua/Vào sảnh). Bảng 12 bước ngay dưới là bản trước đó, giữ làm lịch sử; mã `Buff` đã bỏ, `Portal` = 9, `Complete` = 10. Bài 5 "Buff & Portal" = đúng bước Portal.
+>
+> **Cập nhật 2026-12-06 (sau test tay 4b) – 12 bước, 2 trong đó là thẻ ghi chú.** Bảng 13 bước gốc ngay sau phần này giữ lại làm lịch sử thiết kế (mã cũ "Aim" = bước 01 đã gộp vào Launch).
 >
 > | # | Bước | Loại | Điều kiện qua bước | Mục tiêu thời gian |
 > |---|---|---|---|---|
@@ -266,5 +268,5 @@ EditMode test: mọi khoá `tut.*`/`settings.*` mà `TutorialCatalog` + builder 
 - **Phiên 4a – xong 2026-12-05** (573 EditMode + 47 PlayMode pass). Còn lại cho 4b: `TutorialDirector` + Intro Stage + chunk/zone, `ScriptedPointerSource` + bot, `demoDrag` từng bước (hiện để 0), `TutorialCatalog`/`TutorialStage` SO (hiện dữ liệu bước nằm trong `TutorialSteps.CreateDefault`). `SaveSystem.SetVolumes/SetLanguage` để 4d.
 - **Phiên 4b – xong 2026-12-05** (587 EditMode + 49 PlayMode pass). Khác kế hoạch: chunk Intro Stage mô tả bằng code (`TutorialChunkLibrary`, không prefab/SO `TutorialStage`/`TutorialCatalog`); zone dựng bằng code (không prefab); mọi mặt đáp cách ≤5u nên Intro Stage ~46u (trong 40–60); bước Bẫy yêu cầu `Landed Z9`; nút Bỏ qua tạm bỏ qua ngay (xác nhận ở 4c). `demoDrag` tính lúc chạy bằng `TutorialLaunchPlanner`. Bot chơi hết FTUE ~40–60s (đôi lúc Slime cần vài lần thử).
 - **Sửa sau test tay 4b + Phiên 4c – xong 2026-12-06.** Gộp Ngắm+Phóng (12 bước), Trái cây/Combo thành thẻ ghi chú, luật vượt bước, gợi ý Dậm (vòng Tap + slow-mo nhẹ chỉ khi đang bay), bố cục khung/nút Bỏ qua/nhãn "Hướng dẫn", bot Stomp tất định, trường `tutorial*` ghi vào `GameBalance.asset` (menu `Poinpy/Build/Apply Tutorial Balance`), overlay 4c (`TutorialOverlay` = khung + `SpotlightMask` chặn chạm + viền sáng + `HintGesture` Tap/Drag + hộp xác nhận Bỏ qua + Back/Esc, ẩn Pause). **Hoãn:** `TutorialWorldFx` (TUT_Hazard_Warning / Fruit_Collect / Stage_Clear) và khung dừng 1s cảnh báo bẫy (`tutorialHazardWarnSeconds` chưa dùng) → để phiên 4d/Phase 7.
-- Phiên 4d – chưa làm.
+- **Sửa sau test tay 4c + Phiên 4d – xong 2026-12-06.** Bỏ bước Buff (màn chọn buff chỉ hiện sau khi chạm Cổng), màn kết "Bạn đã sẵn sàng!" (`isFinale`, `tutorialReadySeconds` = 2s), 11 bước. Dòng mục tiêu đầu ải (`StageGoalBanner`, `GameEvents.StageRevealed`, `StageGoal`, `stageGoalHoldSeconds`/`stageGoalFadeSeconds`). `SettingsPopup` (Xem lại hướng dẫn, 2 slider lưu khi nhả tay/đóng, vi/en đổi ngay, "Hiện mục tiêu ải"), `HubScreen.Tutorial` + `TutorialHubScreen` (5 bài + Chơi toàn bộ, dấu OK theo phiên – `TutorialProgress`), `SaveSystem.SetVolumes/SetLanguage/SetShowStageGoal`. Q12/Q13 theo mặc định: chất lượng đồ hoạ + Cài đặt trong menu Tạm dừng để Phase 7.
 

@@ -73,6 +73,7 @@ namespace Poinpy.Editor.Build
 
             var hud = BuildHud(uiRoot, roles);
             BuildFloatingLayer(uiRoot, session);
+            BuildStageGoalBanner(uiRoot);
             var pause = BuildPause(uiRoot, roles);
             var revive = BuildRevive(uiRoot, roles);
             var gameOver = BuildGameOver(uiRoot, roles);
@@ -458,6 +459,29 @@ namespace Poinpy.Editor.Build
             var spawner = layer.gameObject.AddComponent<FloatingTextSpawner>();
             EditorSerialized.Set(spawner, "layer", layer);
             EditorSerialized.Set(spawner, "session", session);
+        }
+
+        // ---------- Dòng mục tiêu đầu ải ----------
+
+        /// <summary>Banner giữa màn (dưới Pause/Hồi sinh, trên HUD), không nhận raycast.</summary>
+        private static void BuildStageGoalBanner(Transform parent)
+        {
+            var plate = UiFactory.Panel(parent, "StageGoalBanner", new Color(0.08f, 0.05f, 0.18f, 0.78f), true);
+            plate.raycastTarget = false;
+            UiFactory.Place(plate.rectTransform, Center, new Vector2(0f, 120f), new Vector2(900f, 190f));
+            var group = plate.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            group.interactable = false;
+            var text = UiFactory.Text(plate.transform, "Label", null, 52, Color.white);
+            UiFactory.Stretch(text.rectTransform);
+            text.enableWordWrapping = true;
+            text.enableAutoSizing = true;
+            text.fontSizeMax = 52;
+            text.fontSizeMin = 32;
+            text.margin = new Vector4(40f, 16f, 40f, 16f);
+            var label = text.gameObject.AddComponent<LocalizedText>();
+            var banner = plate.gameObject.AddComponent<StageGoalBanner>();
+            EditorSerialized.Set(banner, "label", label);
         }
 
         // ---------- Pause ----------

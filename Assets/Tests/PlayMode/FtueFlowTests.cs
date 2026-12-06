@@ -154,7 +154,8 @@ namespace Poinpy.Tests.PlayMode
             director.Skip();
             yield return WaitForScene(SceneId.Hub);
             Assert.IsFalse(SaveSystem.Instance.Data.ftueCompleted, "Bài luyện tập không được ghi FTUE.");
-            Assert.IsTrue(HubLaunchIntent.ConsumeTutorialHub(), "Quay về Hub phải báo mở Tutorial Hub.");
+            Assert.AreEqual(HubScreen.Tutorial, HubController.Current.CurrentScreen, "Quay về Hub phải mở Tutorial Hub.");
+            Assert.IsFalse(HubLaunchIntent.OpenTutorialHub, "Hub đã đọc và xoá cờ.");
             AssertNoErrors();
         }
     }

@@ -107,6 +107,34 @@ namespace Poinpy.Core
             Commit();
         }
 
+        /// <summary>Âm lượng nhạc / hiệu ứng, kẹp 0–1 (chưa có âm thanh thật – Phase 7 đọc giá trị này).</summary>
+        public void SetVolumes(float music, float sfx)
+        {
+            Data.settings ??= new SaveSettings();
+            Data.settings.musicVolume = ClampVolume(music);
+            Data.settings.sfxVolume = ClampVolume(sfx);
+            Commit();
+        }
+
+        /// <summary>Ngôn ngữ hợp lệ ("vi"/"en") thì ghi save; không hợp lệ → false, save không đổi. Việc đổi chữ là của <see cref="Localization"/>.</summary>
+        public bool SetLanguage(string language)
+        {
+            if (!SaveSettings.IsValidLanguage(language)) return false;
+            Data.settings ??= new SaveSettings();
+            Data.settings.language = language;
+            Commit();
+            return true;
+        }
+
+        public void SetShowStageGoal(bool show)
+        {
+            Data.settings ??= new SaveSettings();
+            Data.settings.showStageGoal = show;
+            Commit();
+        }
+
+        public static float ClampVolume(float value) => float.IsNaN(value) ? 1f : Mathf.Clamp01(value);
+
         /// <summary>
         /// Giao dịch nguyên tử: <paramref name="change"/> chạy trên BẢN SAO sâu của <see cref="Data"/>.
         /// Trả true → thay <see cref="Data"/> bằng bản sao + một lần Commit; trả false (hoặc ném lỗi) → bỏ, Data không đổi.

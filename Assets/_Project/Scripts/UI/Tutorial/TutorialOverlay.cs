@@ -36,6 +36,11 @@ namespace Poinpy.UI
         [SerializeField] private HintGesture gesture;
         [SerializeField] private Image glow;
         [SerializeField] private ConfirmPopup skipPopup;
+        [Tooltip("Màn kết \"Bạn đã sẵn sàng!\": phủ tối toàn màn, chữ to giữa màn, chạm bất kỳ đâu để tiếp.")]
+        [SerializeField] private GameObject finale;
+        [SerializeField] private LocalizedText finaleTitle;
+        [SerializeField] private LocalizedText finaleBody;
+        [SerializeField] private Button finaleButton;
         [Tooltip("Ô lượt phóng của HUD (highlight bước Lượt phóng).")]
         [SerializeField] private RectTransform chargesTarget;
 
@@ -59,14 +64,16 @@ namespace Poinpy.UI
         public string BodyKey => bodyText != null ? bodyText.Key : null;
         public string HintLineKey => hintLine != null && hintLine.gameObject.activeSelf ? hintLine.Key : null;
         public bool PanelVisible => panel != null && panel.gameObject.activeSelf;
-        public bool ConfirmVisible => confirmButton != null && confirmButton.gameObject.activeSelf;
-        public bool SkipVisible => skipButton != null && skipButton.gameObject.activeSelf;
+        public bool ConfirmVisible => confirmButton != null && confirmButton.gameObject.activeInHierarchy;
+        public bool SkipVisible => skipButton != null && skipButton.gameObject.activeInHierarchy;
         public bool NoteTappable => noteButton != null && noteButton.interactable && panelImage != null && panelImage.raycastTarget;
         public SpotlightMask Mask => mask;
         public HintGesture Gesture => gesture;
         public bool GlowVisible => glow != null && glow.gameObject.activeSelf;
         public PanelSlot Slot => slot;
         public Button SkipButton => skipButton;
+        public bool FinaleVisible => finale != null && finale.activeSelf;
+        public string FinaleTitleKey => finaleTitle != null ? finaleTitle.Key : null;
         public bool IsSkipPromptOpen => skipPopup != null && skipPopup.IsOpen;
 
         private void Awake()
@@ -74,6 +81,7 @@ namespace Poinpy.UI
             if (confirmButton != null) confirmButton.onClick.AddListener(() => ConfirmClicked?.Invoke());
             if (skipButton != null) skipButton.onClick.AddListener(() => SkipClicked?.Invoke());
             if (noteButton != null) noteButton.onClick.AddListener(() => NoteTapped?.Invoke());
+            if (finaleButton != null) finaleButton.onClick.AddListener(() => NoteTapped?.Invoke());
             HideAll();
         }
 
@@ -91,6 +99,7 @@ namespace Poinpy.UI
         public void ShowStep(TutorialStepSpec step, string confirmKey)
         {
             ClearVisuals();
+            if (finale != null) finale.SetActive(false);
             panel.gameObject.SetActive(true);
             titleText.Key = step.titleKey;
             bodyText.Key = step.bodyKey;
@@ -108,6 +117,17 @@ namespace Poinpy.UI
             if (step.gate.hasPressArea) mask.Show(step.gate.pressArea);
             useChargesGlow = step.highlight == TutorialHighlight.HudCharges && chargesTarget != null;
             if (step.hintKind == TutorialHintKind.Drag && step.demoDrag.sqrMagnitude > 0.0001f) ShowDragHint(step.demoDrag);
+        }
+
+        /// <summary>Màn kết: tắt khung hướng dẫn (và nút Bỏ qua trong đó), phủ tối toàn màn, hiện chữ to giữa màn.</summary>
+        public void ShowFinale(TutorialStepSpec step)
+        {
+            ClearVisuals();
+            if (panel != null) panel.gameObject.SetActive(false);
+            if (skipPopup != null) skipPopup.Close();
+            finaleTitle.Key = step.titleKey;
+            finaleBody.Key = step.bodyKey;
+            finale.SetActive(true);
         }
 
         private void ShowDragHint(Vector2 demoDrag)
@@ -164,6 +184,7 @@ namespace Poinpy.UI
         {
             ClearVisuals();
             if (panel != null) panel.gameObject.SetActive(false);
+            if (finale != null) finale.SetActive(false);
             if (skipPopup != null) skipPopup.Close();
         }
 

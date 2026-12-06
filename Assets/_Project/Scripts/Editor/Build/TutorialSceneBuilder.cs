@@ -142,6 +142,7 @@ namespace Poinpy.Editor.Build
         private static readonly Color DimColor = new Color(0.03f, 0.02f, 0.1f, 0.55f);
         private static readonly Color PanelColor = new Color(0.08f, 0.05f, 0.18f, 0.92f);
         private static readonly Vector2 PanelSize = TutorialPanelPlacement.PanelSize;
+        private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
 
         /// <summary>
         /// Lớp hướng dẫn đầy đủ (Phiên 4c, PHASE4_PLAN Q2a: UiFactory + TMP, không dùng PNG có chữ vẽ sẵn). Cây: lớp tối (chặn chạm ngoài vùng sáng) →
@@ -237,6 +238,26 @@ namespace Poinpy.Editor.Build
             var confirmText = confirmLabel.GetComponent<LocalizedText>();
             if (confirmText == null) confirmText = confirmLabel.AddComponent<LocalizedText>();
 
+            // Màn kết "Bạn đã sẵn sàng!": phủ tối toàn màn (trên cả HUD), chữ to giữa màn, chạm bất kỳ đâu để tiếp. Không có nút nào khác.
+            var finaleImage = UiFactory.Panel(root, "Finale", new Color(0.02f, 0.01f, 0.07f, 0.92f), false);
+            UiFactory.Stretch(finaleImage.rectTransform);
+            var finaleButton = finaleImage.gameObject.AddComponent<Button>();
+            finaleButton.targetGraphic = finaleImage;
+            finaleButton.transition = Selectable.Transition.None;
+            var finaleTitle = UiFactory.Text(finaleImage.transform, "Title", null, 110, new Color(1f, 0.85f, 0.3f));
+            UiFactory.Place(finaleTitle.rectTransform, Center, new Vector2(0f, 40f), new Vector2(960f, 320f));
+            finaleTitle.enableWordWrapping = true;
+            finaleTitle.enableAutoSizing = true;
+            finaleTitle.fontSizeMax = 110;
+            finaleTitle.fontSizeMin = 60;
+            finaleTitle.fontStyle = FontStyles.Bold;
+            finaleTitle.raycastTarget = false;
+            var finaleBody = UiFactory.Text(finaleImage.transform, "Body", null, 44, new Color(1f, 1f, 1f, 0.7f));
+            UiFactory.Place(finaleBody.rectTransform, Center, new Vector2(0f, -200f), new Vector2(900f, 80f));
+            finaleBody.raycastTarget = false;
+            var finaleTitleText = finaleTitle.gameObject.AddComponent<LocalizedText>();
+            var finaleBodyText = finaleBody.gameObject.AddComponent<LocalizedText>();
+
             var popup = HubUiBuilder.BuildConfirmPopup(root);
             popup.gameObject.SetActive(false);
 
@@ -253,6 +274,10 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(overlay, "gesture", gesture);
             EditorSerialized.Set(overlay, "glow", glow);
             EditorSerialized.Set(overlay, "skipPopup", popup);
+            EditorSerialized.Set(overlay, "finale", finaleImage.gameObject);
+            EditorSerialized.Set(overlay, "finaleTitle", finaleTitleText);
+            EditorSerialized.Set(overlay, "finaleBody", finaleBodyText);
+            EditorSerialized.Set(overlay, "finaleButton", finaleButton);
             var charges = hud.transform.Find("SafeArea/LaunchBox");
             if (charges != null) EditorSerialized.Set(overlay, "chargesTarget", charges);
             else Debug.LogError("[TutorialSceneBuilder] Không tìm thấy Hud/SafeArea/LaunchBox để highlight ô lượt phóng.");
@@ -263,6 +288,7 @@ namespace Poinpy.Editor.Build
             glow.gameObject.SetActive(false);
             gesture.gameObject.SetActive(false);
             panel.gameObject.SetActive(false);
+            finaleImage.gameObject.SetActive(false);
             return overlay;
         }
 
@@ -286,6 +312,7 @@ namespace Poinpy.Editor.Build
                 ok = false;
             }
             var buffs = new SerializedObject(behaviour).FindProperty("buffs");
+            if (buffs == null) return ok;
             for (var i = 0; i < buffs.arraySize; i++)
             {
                 if (buffs.GetArrayElementAtIndex(i).objectReferenceValue != null) continue;

@@ -1,6 +1,6 @@
 namespace Poinpy.Run
 {
-    /// <summary>12 bước của Intro Stage (PHASE4_PLAN §4). Giá trị = chỉ số bước. Ngắm + Phóng đã gộp thành <see cref="Launch"/>; Fruit/Combo là thẻ ghi chú.</summary>
+    /// <summary>11 bước của Intro Stage (PHASE4_PLAN §4). Giá trị = chỉ số bước. Ngắm + Phóng đã gộp thành <see cref="Launch"/>; Fruit/Combo là thẻ ghi chú; Chọn buff nằm trong <see cref="Portal"/>; <see cref="Complete"/> là màn "Bạn đã sẵn sàng!".</summary>
     public enum TutorialStepId
     {
         Welcome = 0,
@@ -12,8 +12,7 @@ namespace Poinpy.Run
         Combo = 6,
         Stomp = 7,
         Hazard = 8,
-        Buff = 9,
-        Portal = 10,
-        Complete = 11
+        Portal = 9,
+        Complete = 10
     }
 }

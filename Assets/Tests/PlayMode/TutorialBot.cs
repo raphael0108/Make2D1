@@ -149,11 +149,10 @@ namespace Poinpy.Tests.PlayMode
                 case TutorialStepId.Hazard:
                     yield return LaunchTo(Z9, Z9.MinX + 0.6f, Z9.MinX + 4.4f);
                     break;
-                case TutorialStepId.Buff:
-                    yield return PickBuff();
-                    break;
                 case TutorialStepId.Portal:
+                    // Chạm Cổng → mới hiện chọn buff (game tạm dừng) → chọn 1 thẻ.
                     yield return LaunchTo(Top, 0.3f, 2.7f);
+                    yield return PickBuff();
                     break;
                 default:
                     yield return null;
@@ -177,6 +176,7 @@ namespace Poinpy.Tests.PlayMode
             yield return WaitSeconds(0.15f);
             while (Time.unscaledTime < end && !director.Finished)
             {
+                if (director.BuffOpen) yield break; // chạm Cổng: game đứng yên chờ chọn buff
                 if (director.Respawning || life.IsDead) { yield return null; continue; }
                 if (Standing) { yield return WaitSeconds(0.25f); if (Standing) yield break; }
                 yield return null;

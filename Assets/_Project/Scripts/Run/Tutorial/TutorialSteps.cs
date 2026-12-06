@@ -23,12 +23,12 @@ namespace Poinpy.Run
     }
 
     /// <summary>
-    /// 12 bước mặc định (2 thẻ ghi chú) + 5 bài (PHASE4_PLAN §4). Chữ tối đa 1–2 dòng ngắn (GDD §10 #61). Zone hạ cánh dùng
+    /// 11 bước mặc định (2 thẻ ghi chú, 1 màn kết) + 5 bài (PHASE4_PLAN §4). Chữ tối đa 1–2 dòng ngắn (GDD §10 #61). Zone hạ cánh dùng
     /// <c>zoneId = số bước</c> (Z02..Z09, xem <see cref="TutorialChunkLibrary"/>). Số tinh chỉnh lấy từ <see cref="GameBalance"/>.
     /// </summary>
     public static class TutorialSteps
     {
-        public const int StepCount = 12;
+        public const int StepCount = 11;
 
         public static readonly TutorialLesson[] Lessons =
         {
@@ -36,7 +36,7 @@ namespace Poinpy.Run
             new TutorialLesson("tut.lesson.2.title", "tut.lesson.2.desc", (int)TutorialStepId.Charges, (int)TutorialStepId.Dive),
             new TutorialLesson("tut.lesson.3.title", "tut.lesson.3.desc", (int)TutorialStepId.Fruit, (int)TutorialStepId.Combo),
             new TutorialLesson("tut.lesson.4.title", "tut.lesson.4.desc", (int)TutorialStepId.Stomp, (int)TutorialStepId.Hazard),
-            new TutorialLesson("tut.lesson.5.title", "tut.lesson.5.desc", (int)TutorialStepId.Buff, (int)TutorialStepId.Portal),
+            new TutorialLesson("tut.lesson.5.title", "tut.lesson.5.desc", (int)TutorialStepId.Portal, (int)TutorialStepId.Portal),
         };
 
         private static readonly Rect LowerHalf = new Rect(0f, 0f, 1f, 0.5f);
@@ -78,11 +78,12 @@ namespace Poinpy.Run
                     .WithHint(TutorialHintKind.None, TutorialHighlight.WorldZone).Ordered().WithHintKey("tut.hint.enemy_side"),
                 Step(TutorialStepId.Hazard, all, minShow, Req(TutorialSignalKind.Landed, 1, TutorialChunkLibrary.ZoneHazard))
                     .WithHint(TutorialHintKind.None, TutorialHighlight.WorldZone),
-                Step(TutorialStepId.Buff, none, minShow, Req(TutorialSignalKind.BuffPicked))
-                    .WithHint(TutorialHintKind.None, TutorialHighlight.BuffCards),
-                Step(TutorialStepId.Portal, all, minShow, Req(TutorialSignalKind.PortalReached))
-                    .WithHint(TutorialHintKind.None, TutorialHighlight.Portal),
-                Step(TutorialStepId.Complete, none, minShow, Req(TutorialSignalKind.Confirm)),
+                // Chạm Cổng đích → mới hiện màn chọn buff (1/3) → chọn xong sang màn kết.
+                Step(TutorialStepId.Portal, all, minShow,
+                        Req(TutorialSignalKind.PortalReached),
+                        Req(TutorialSignalKind.BuffPicked))
+                    .WithHint(TutorialHintKind.None, TutorialHighlight.Portal).Ordered(),
+                Finale(TutorialStepId.Complete, none, minShow, balance != null ? balance.tutorialReadySeconds : 2f),
             };
         }
 
@@ -93,6 +94,14 @@ namespace Poinpy.Run
             spec.isNote = true;
             spec.noteSeconds = seconds;
             spec.noteGoalZoneId = goalZone;
+            return spec;
+        }
+
+        /// <summary>Màn kết: thẻ ghi chú phủ tối toàn màn; tự qua sau <paramref name="seconds"/> hoặc khi chạm.</summary>
+        private static TutorialStepSpec Finale(TutorialStepId id, InputGate gate, float minShow, float seconds)
+        {
+            var spec = Note(id, gate, minShow, seconds, -1);
+            spec.isFinale = true;
             return spec;
         }
 
@@ -115,7 +124,7 @@ namespace Poinpy.Run
             };
         }
 
-        /// <summary>Zone đặt lại khi chết: bục đích của bước trước (Launch → sàn xuất phát; Portal → bục bẫy, vì bước Buff không đáp).</summary>
+        /// <summary>Zone đặt lại khi chết: bục đích của bước trước (Launch → sàn xuất phát; Portal → bục bẫy).</summary>
         private static int RespawnZone(TutorialStepId id)
         {
             switch (id)
@@ -130,7 +139,6 @@ namespace Poinpy.Run
                 case TutorialStepId.Combo: return TutorialChunkLibrary.ZoneFruit;
                 case TutorialStepId.Stomp: return TutorialChunkLibrary.ZoneCombo;
                 case TutorialStepId.Hazard: return TutorialChunkLibrary.ZoneStomp;
-                case TutorialStepId.Buff:
                 case TutorialStepId.Portal: return TutorialChunkLibrary.ZoneHazard;
                 default: return -1;
             }
@@ -169,7 +177,6 @@ namespace Poinpy.Run
                 case TutorialStepId.Combo: return "combo";
                 case TutorialStepId.Stomp: return "stomp";
                 case TutorialStepId.Hazard: return "hazard";
-                case TutorialStepId.Buff: return "buff";
                 case TutorialStepId.Portal: return "portal";
                 default: return "complete";
             }

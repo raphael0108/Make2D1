@@ -33,6 +33,8 @@ namespace Poinpy.Run
         public float noteSeconds = 2.5f;
         /// <summary>Chỉ dùng ở chế độ bài luyện tập (<see cref="TutorialFlow.StrictNotes"/>): thẻ chỉ qua khi đã đáp tới zone này; -1 = không cần.</summary>
         public int noteGoalZoneId = -1;
+        /// <summary>Màn kết ("Bạn đã sẵn sàng!"): phủ tối toàn màn, không khung hướng dẫn, không nút Bỏ qua; tự qua sau <see cref="noteSeconds"/> hoặc khi chạm.</summary>
+        public bool isFinale;
 
         /// <summary>Chỉ cần bấm nút (Welcome/Complete).</summary>
         public bool IsConfirmOnly =>

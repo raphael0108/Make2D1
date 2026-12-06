@@ -12,7 +12,7 @@ using UnityEngine.TestTools;
 namespace Poinpy.Tests.PlayMode
 {
     /// <summary>
-    /// FTUE chơi thật (Phiên 4b/4c): bot dùng <see cref="ScriptedPointerSource"/> đi từ Boot qua 12 bước của Intro Stage tới Hub;
+    /// FTUE chơi thật (Phiên 4b/4c): bot dùng <see cref="ScriptedPointerSource"/> đi từ Boot qua 11 bước của Intro Stage tới Hub;
     /// chết ở một bước thì đặt lại đúng bước, không có bảng hồi sinh / Game Over, không đụng coin.
     /// </summary>
     public class TutorialFlowPlayTests
@@ -379,6 +379,63 @@ namespace Poinpy.Tests.PlayMode
 
             director.Flow.Skip();
             yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Buff_OnlyAfterTouchingPortal_ThenReadyFinale_TapGoesToHub_NoSkip()
+        {
+            yield return EnterTutorial();
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            var buffPanel = Object.FindObjectOfType<Poinpy.UI.BuffChoicePanel>(true);
+            var overlay = director.Overlay;
+
+            // Bước Né bẫy xong → sang Portal: KHÔNG được hiện chọn buff khi chưa chạm Cổng.
+            director.Flow.Begin((int)TutorialStepId.Hazard, TutorialSteps.StepCount - 1);
+            director.Flow.Notify(new TutorialSignal(TutorialSignalKind.Landed, TutorialChunkLibrary.ZoneHazard));
+            yield return RealSeconds(director.Flow.Current.minShowSeconds + 0.3f);
+            Assert.AreEqual(TutorialStepId.Portal, director.Flow.Current.id);
+            Assert.IsFalse(buffPanel.gameObject.activeSelf, "Chưa chạm Cổng thì chưa có màn chọn buff.");
+            Assert.IsFalse(director.BuffOpen);
+
+            GameEvents.RaisePortalReached();
+            yield return WaitUntil(() => buffPanel.gameObject.activeSelf, "Chạm Cổng phải mở màn chọn buff.");
+            Assert.IsTrue(director.BuffOpen);
+            Assert.AreEqual(TutorialStepId.Portal, director.Flow.Current.id, "Chọn xong buff mới qua bước.");
+            buffPanel.Pick(0);
+            yield return WaitUntil(() => director.Flow.Current != null && director.Flow.Current.id == TutorialStepId.Complete,
+                "Chọn buff xong phải sang màn kết.");
+
+            // Màn kết: phủ tối, chữ "Bạn đã sẵn sàng!", không khung, không nút Bỏ qua / Vào sảnh.
+            Assert.IsTrue(overlay.FinaleVisible);
+            Assert.AreEqual("tut.step.complete.title", overlay.FinaleTitleKey);
+            Assert.AreEqual("Bạn đã sẵn sàng!", Localization.Get("tut.step.complete.title"));
+            Assert.IsFalse(overlay.PanelVisible, "Không còn thẻ \"Tuyệt vời!\" đè lên platform.");
+            Assert.IsFalse(overlay.SkipVisible, "Màn kết không có nút Bỏ qua.");
+            Assert.IsFalse(overlay.ConfirmVisible, "Màn kết không có nút Vào sảnh.");
+            director.RequestSkip(); // Esc/Back cũng không mở hộp Bỏ qua
+            Assert.IsFalse(director.SkipPromptOpen);
+            Assert.IsFalse(SaveSystem.Instance.Data.ftueCompleted, "Chưa kết thúc thì chưa ghi.");
+
+            yield return RealSeconds(director.Flow.Current.minShowSeconds + 0.1f);
+            director.Confirm(); // chạm màn kết
+            yield return WaitForScene(SceneId.Hub);
+            Assert.IsTrue(SaveSystem.Instance.Data.ftueCompleted, "Kết thúc phải tự lưu ftueCompleted.");
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator ReadyFinale_AutoAdvancesAfterAboutTwoSeconds()
+        {
+            yield return EnterTutorial();
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            director.Flow.Begin((int)TutorialStepId.Complete, TutorialSteps.StepCount - 1);
+            Assert.IsTrue(director.Overlay.FinaleVisible);
+            yield return RealSeconds(1f);
+            Assert.IsFalse(director.Finished, "Chưa đủ ~2s.");
+            yield return RealSeconds(GameContext.Balance.tutorialReadySeconds);
+            yield return WaitForScene(SceneId.Hub);
+            Assert.IsTrue(SaveSystem.Instance.Data.ftueCompleted);
             AssertNoErrors();
         }
 

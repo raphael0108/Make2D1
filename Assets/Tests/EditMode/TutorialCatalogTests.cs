@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Poinpy.Tests
 {
-    /// <summary>Dữ liệu 12 bước (2 thẻ ghi chú) + 5 bài + chuỗi vi/en (PHASE4_PLAN §4, §6).</summary>
+    /// <summary>Dữ liệu 11 bước (2 thẻ ghi chú + màn kết) + 5 bài + chuỗi vi/en (PHASE4_PLAN §4, §6).</summary>
     public class TutorialCatalogTests
     {
         private static readonly string[] Langs = { SaveSettings.LanguageVi, SaveSettings.LanguageEn };
@@ -21,10 +21,10 @@ namespace Poinpy.Tests
         }
 
         [Test]
-        public void TwelveSteps_InOrder_WithRules()
+        public void ElevenSteps_InOrder_WithRules()
         {
             var steps = TutorialSteps.CreateDefault();
-            Assert.AreEqual(12, TutorialSteps.StepCount);
+            Assert.AreEqual(11, TutorialSteps.StepCount);
             Assert.AreEqual(TutorialSteps.StepCount, steps.Count);
             for (var i = 0; i < steps.Count; i++)
             {
@@ -32,9 +32,35 @@ namespace Poinpy.Tests
                 Assert.IsNotEmpty(steps[i].requirements, $"bước {i} không có luật hoàn thành");
             }
             Assert.IsTrue(steps[(int)TutorialStepId.Welcome].IsConfirmOnly);
-            Assert.IsTrue(steps[(int)TutorialStepId.Complete].IsConfirmOnly);
-            for (var i = 1; i < steps.Count - 1; i++)
+            Assert.IsFalse(steps[(int)TutorialStepId.Complete].IsConfirmOnly, "Màn kết không còn nút Vào sảnh.");
+            for (var i = 1; i < steps.Count; i++)
                 Assert.IsFalse(steps[i].IsConfirmOnly, $"bước {i} chỉ cần bấm nút");
+        }
+
+        [Test]
+        public void BuffStep_IsGone_BuffIsPickedAfterTouchingPortal()
+        {
+            Assert.IsFalse(System.Enum.GetNames(typeof(TutorialStepId)).Contains("Buff"), "Chọn buff gộp vào bước Portal.");
+            var portal = TutorialSteps.CreateDefault()[(int)TutorialStepId.Portal];
+            Assert.AreEqual(2, portal.requirements.Length);
+            Assert.AreEqual(TutorialSignalKind.PortalReached, portal.requirements[0].kind);
+            Assert.AreEqual(TutorialSignalKind.BuffPicked, portal.requirements[1].kind);
+            Assert.IsTrue(portal.ordered, "Phải chạm Cổng trước rồi mới chọn buff.");
+        }
+
+        [Test]
+        public void CompleteStep_IsDarkFinale_AutoAfterReadySeconds_NoActionNeeded()
+        {
+            var balance = ScriptableObject.CreateInstance<GameBalance>();
+            var steps = TutorialSteps.CreateDefault(balance);
+            var complete = steps[(int)TutorialStepId.Complete];
+            Assert.IsTrue(complete.isFinale);
+            Assert.IsTrue(complete.isNote, "Tự qua theo thời gian hoặc chạm.");
+            Assert.AreEqual(2f, balance.tutorialReadySeconds, 0.001f, "~2 giây");
+            Assert.AreEqual(balance.tutorialReadySeconds, complete.noteSeconds, 0.001f);
+            Assert.IsFalse(complete.gate.allowAim || complete.gate.allowLaunch || complete.gate.allowDive);
+            Assert.IsFalse(steps[(int)TutorialStepId.Portal].isFinale);
+            Object.DestroyImmediate(balance);
         }
 
         [Test]
@@ -66,7 +92,7 @@ namespace Poinpy.Tests
                 Assert.AreEqual(-1, note.GoalZoneId);
             }
             foreach (var id in new[] { TutorialStepId.Launch, TutorialStepId.Charges, TutorialStepId.WallBounce, TutorialStepId.Dive,
-                         TutorialStepId.Stomp, TutorialStepId.Hazard, TutorialStepId.Buff, TutorialStepId.Portal })
+                         TutorialStepId.Stomp, TutorialStepId.Hazard, TutorialStepId.Portal })
                 Assert.IsFalse(steps[(int)id].isNote, $"{id} đòi thao tác thật");
         }
 
@@ -82,7 +108,7 @@ namespace Poinpy.Tests
         }
 
         [Test]
-        public void Lessons_CoverStepsOneToTenExactlyOnce()
+        public void Lessons_CoverStepsOneToNineExactlyOnce()
         {
             Assert.AreEqual(5, TutorialSteps.Lessons.Length);
             var next = (int)TutorialStepId.Launch;
@@ -124,7 +150,7 @@ namespace Poinpy.Tests
             var keys = new List<string>
             {
                 "tut.skip", "tut.skip_confirm", "tut.exit_lesson_confirm", "tut.start", "tut.continue",
-                "tut.to_hub", "tut.to_tutorial_hub", "tut.hub.title", "tut.hub.subtitle",
+                "tut.hub.title", "tut.hub.subtitle", "settings.show_stage_goal", "settings.on", "settings.off",
                 "tut.hub.play_all", "tut.stage_label", "tut.hint.pass_through", "tut.hint.enemy_side", "settings.replay_tutorial", "settings.music",
                 "settings.sfx", "settings.language", "settings.lang_vi", "settings.lang_en"
             };
@@ -139,6 +165,16 @@ namespace Poinpy.Tests
             foreach (var key in keys)
                 foreach (var lang in Langs)
                     Assert.IsTrue(table.TryGet(lang, key, out _), $"thiếu '{key}' ({lang})");
+        }
+
+        [Test]
+        public void CompleteTitle_SaysReady()
+        {
+            var table = LoadTable();
+            Assert.IsTrue(table.TryGet("vi", "tut.step.complete.title", out var vi));
+            Assert.AreEqual("Bạn đã sẵn sàng!", vi);
+            Assert.IsTrue(table.TryGet("en", "tut.step.complete.title", out var en));
+            StringAssert.Contains("ready", en);
         }
 
         [Test]
@@ -168,7 +204,9 @@ namespace Poinpy.Tests
             var chars = UiFontBuilder.VietnameseCharacters;
             var keys = new List<string>();
             foreach (var step in TutorialSteps.CreateDefault()) { keys.Add(step.titleKey); keys.Add(step.bodyKey); }
-            keys.AddRange(new[] { "tut.skip_confirm", "tut.hint.pass_through", "tut.hint.enemy_side", "settings.language" });
+            keys.AddRange(new[] { "tut.skip_confirm", "tut.hint.pass_through", "tut.hint.enemy_side", "settings.language",
+                "settings.show_stage_goal", "settings.on", "settings.off", "stage.goal.speedrush", "stage.goal.survival",
+                "stage.goal.hybrid", "stage.goal.boss" });
             foreach (var key in keys)
                 foreach (var lang in Langs)
                 {

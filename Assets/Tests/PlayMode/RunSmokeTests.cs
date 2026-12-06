@@ -177,6 +177,53 @@ namespace Poinpy.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator StageGoalBanner_ShowsAfterFadeIn_DoesNotBlockInput_FadesOut_AndCanBeTurnedOff()
+        {
+            yield return EnterGameReady();
+            var director = Director;
+            var banner = Object.FindObjectOfType<Poinpy.UI.StageGoalBanner>(true);
+            Assert.IsNotNull(banner, "Scene Game không có StageGoalBanner – chạy Poinpy/Build/Game UI.");
+
+            Assert.IsTrue(banner.IsShowing, "Banner phải hiện ngay sau fade vào.");
+            Assert.AreEqual(StageGoal.KeyFor(director.Run.CurrentStageType), banner.CurrentKey);
+            var group = banner.GetComponent<CanvasGroup>();
+            Assert.IsFalse(group.blocksRaycasts, "Banner không được chặn input.");
+            Assert.IsFalse(group.interactable);
+            Assert.IsTrue(Object.FindObjectOfType<PlayerLauncher>().InputEnabled, "Input mở khi banner đang hiện.");
+
+            // Không đè HUD (chỉ có nghĩa trên canvas dọc – cửa sổ test có thể là ngang).
+            if (Screen.height > Screen.width * 1.6f)
+            {
+                var hud = Object.FindObjectOfType<Poinpy.UI.HudView>();
+                var bannerRect = ScreenRect((RectTransform)banner.transform);
+                foreach (var name in new[] { "TopRow", "StagePlate", "StageLabel", "ComboPlate", "LaunchBox" })
+                {
+                    var rt = hud.transform.Find("SafeArea/" + name) as RectTransform;
+                    if (rt == null || !rt.gameObject.activeInHierarchy) continue;
+                    Assert.IsFalse(bannerRect.Overlaps(ScreenRect(rt)), $"Banner đè HUD ({name}).");
+                }
+            }
+
+            yield return WaitUntil(() => !banner.IsShowing, "banner không tự mờ đi.");
+
+            // Tắt trong Cài đặt → ải sau không hiện banner.
+            SaveSystem.Instance.SetShowStageGoal(false);
+            GameEvents.RaisePortalReached();
+            yield return PickBuff();
+            yield return WaitUntil(() => !director.Transitioning && director.Run.StageIndex == 1, "chưa sang ải 2.");
+            yield return WaitFrames(5);
+            Assert.IsFalse(banner.IsShowing, "Tắt 'Hiện mục tiêu ải' thì không hiện banner.");
+            AssertNoErrors();
+        }
+
+        private static Rect ScreenRect(RectTransform rt)
+        {
+            var corners = new Vector3[4];
+            rt.GetWorldCorners(corners); // canvas Overlay: world = pixel
+            return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
+        }
+
+        [UnityTest]
         public IEnumerator ForcedPortals_FourTimes_ReachRunComplete_NoErrors()
         {
             yield return EnterGameReady();

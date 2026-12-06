@@ -131,8 +131,6 @@ tut.skip_confirm,Bỏ qua hướng dẫn? Bạn có thể xem lại trong Cài �
 tut.exit_lesson_confirm,Thoát bài luyện tập?,Leave this practice?
 tut.start,Bắt đầu,Start
 tut.continue,Tiếp tục,Continue
-tut.to_hub,Vào sảnh,Go to Hub
-tut.to_tutorial_hub,Về Tutorial Hub,Back to Tutorial Hub
 tut.stage_label,Hướng dẫn,Tutorial
 tut.step.welcome.title,Chào mừng!,Welcome!
 tut.step.welcome.body,Leo thật cao và tới Cổng dịch chuyển.,Climb high and reach the Portal.
@@ -154,12 +152,10 @@ tut.step.stomp.body,Đáp lên ĐẦU quái để hạ nó và được +1 lư�
 tut.hint.enemy_side,Chạm cạnh quái là thua! Hãy đáp từ trên xuống.,Touching the side is fatal! Land from above.
 tut.step.hazard.title,Né bẫy,Hazards
 tut.step.hazard.body,Bẫy chạm vào là thua. Canh thời điểm rồi né qua.,Hazards are fatal. Time it and slip past.
-tut.step.buff.title,Chọn buff,Pick a buff
-tut.step.buff.body,Sau mỗi ải chọn 1 trong 3 phần thưởng.,After each stage pick 1 of 3 rewards.
 tut.step.portal.title,Cổng dịch chuyển,Portal
-tut.step.portal.body,Chạm Cổng dịch chuyển để qua ải!,Touch the Portal to clear the stage!
-tut.step.complete.title,Tuyệt vời!,Great job!
-tut.step.complete.body,Bạn đã sẵn sàng.,You are ready.
+tut.step.portal.body,Chạm Cổng dịch chuyển để qua ải rồi chọn 1 trong 3 phần thưởng.,Touch the Portal to clear the stage then pick 1 of 3 rewards.
+tut.step.complete.title,Bạn đã sẵn sàng!,You are ready!
+tut.step.complete.body,Chạm để tiếp tục,Tap to continue
 tut.hub.title,Hướng dẫn,Tutorial
 tut.hub.subtitle,Chọn một bài để luyện tập,Pick a lesson to practice
 tut.hub.play_all,Chơi toàn bộ,Play all
@@ -179,3 +175,11 @@ settings.sfx,Hiệu ứng,Effects
 settings.language,Ngôn ngữ,Language
 settings.lang_vi,Tiếng Việt,Tiếng Việt
 settings.lang_en,English,English
+settings.show_stage_goal,Hiện mục tiêu ải,Show stage goals
+settings.on,Bật,On
+settings.off,Tắt,Off
+# Dòng mục tiêu đầu ải
+stage.goal.speedrush,Về đích trước khi hết giờ!,Reach the finish before time runs out!
+stage.goal.survival,Né bẫy và vượt chướng ngại để về đích!,Dodge traps and clear obstacles to reach the finish!
+stage.goal.hybrid,"Ăn quả, né bẫy và về đích!","Collect fruit, dodge traps and reach the finish!"
+stage.goal.boss,Né đòn của Boss và về đích!,Dodge the Boss's attacks and reach the finish!

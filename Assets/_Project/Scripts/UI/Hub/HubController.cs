@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace Poinpy.UI
 {
     /// <summary>
-    /// Router của scene Hub: <see cref="HubScreen.Home"/> | Gacha | Shop | Wardrobe (một màn một lúc, bottom bar chỉ ở Home).
+    /// Router của scene Hub: <see cref="HubScreen.Home"/> | Gacha | Shop | Wardrobe | Tutorial (một màn một lúc, bottom bar chỉ ở Home).
     /// Back/Esc đóng lớp trên cùng trước (xác nhận → cài đặt → chọn chế độ) rồi mới về Home.
     /// </summary>
     public class HubController : MonoBehaviour
@@ -14,7 +14,7 @@ namespace Poinpy.UI
         [SerializeField] private HubTopBar topBar;
         [SerializeField] private GameObject bottomBar;
         [SerializeField] private GameObject previewRoot;
-        [Tooltip("Home, Gacha, Shop, Wardrobe – đúng thứ tự enum HubScreen.")]
+        [Tooltip("Home, Gacha, Shop, Wardrobe, Tutorial – đúng thứ tự enum HubScreen.")]
         [SerializeField] private GameObject[] screens;
         [SerializeField] private Button[] backButtons;
 
@@ -32,6 +32,8 @@ namespace Poinpy.UI
         [SerializeField] private Button modeCloseButton;
         [SerializeField] private PopupAnimator settingsPopup;
         [SerializeField] private Button settingsCloseButton;
+        [Tooltip("Xem lại hướng dẫn (trong Cài đặt) mở màn Tutorial Hub.")]
+        [SerializeField] private Button replayTutorialButton;
         [SerializeField] private ConfirmPopup confirmPopup;
         [SerializeField] private RateTablePopup rateTablePopup;
         [SerializeField] private Toast toast;
@@ -60,6 +62,7 @@ namespace Poinpy.UI
             coopButton.interactable = false; // "Sắp ra mắt" – Co-op làm ở Phase 5
             topBar.SettingsButton.onClick.AddListener(settingsPopup.Open);
             settingsCloseButton.onClick.AddListener(settingsPopup.Close);
+            replayTutorialButton.onClick.AddListener(OpenTutorialHub);
             foreach (var back in backButtons) back.onClick.AddListener(() => Show(HubScreen.Home));
 
             modePopup.Close();
@@ -68,6 +71,13 @@ namespace Poinpy.UI
             if (rateTablePopup != null) rateTablePopup.Close();
             toast.gameObject.SetActive(false);
             Show(HubScreen.Home);
+            if (HubLaunchIntent.ConsumeTutorialHub()) Show(HubScreen.Tutorial); // quay về từ bài luyện tập
+        }
+
+        private void OpenTutorialHub()
+        {
+            settingsPopup.Close();
+            Show(HubScreen.Tutorial);
         }
 
         private void OnDestroy()

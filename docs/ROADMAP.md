@@ -54,11 +54,14 @@ Kế hoạch chi tiết + chia phiên 1a–4b (đã lưu): `docs/archive/PHASE3_
 - **Phase 3 hoàn thành 2026-12-05** (tự động: 535 EditMode + 44 PlayMode pass; checklist test tay 4b chờ người dùng xác nhận; kế hoạch lưu ở `docs/archive/PHASE3_PLAN.md`).
 
 ## Phase 4 – FTUE / Tutorial
-**Xong khi:** cài mới → vào Intro Stage 12 bước (~2–3 phút) → hoàn thành lưu `FTUE_Completed` → lần sau vào thẳng Hub; Tutorial Hub mở lại từng bài.
-Kế hoạch chi tiết + chia phiên 4a–4d: `docs/PHASE4_PLAN.md` (12 bước sau test tay 4b – GDD_v2 §10 #67; Q1–Q13 đã chốt 2026-12-05, §10 #61–#66).
-- [x] (4a: `TutorialFlow` + dữ liệu bước + định tuyến FTUE; 4b: Intro Stage ~46u từ chunk cố định + `TutorialDirector`, bot PlayMode chơi hết FTUE; sửa 2026-12-06: gộp Ngắm+Phóng, 2 thẻ ghi chú) State machine 12 bước: 00 Welcome → 01 Launch (kéo-thả một lần) → 02 Lượt/hồi lượt → 03 Nảy tường → 04 Dậm → 05 Quả/Coin (ghi chú) → 06 Combo (ghi chú) → 07 Dẫm quái → 08 Bẫy → 09 Buff → 10 Portal → 11 Complete. Mục tiêu ~2′30″–3′ (docs/PHASE4_PLAN.md §4).
-- [x] (4c) Khung hướng dẫn UiFactory + TMP (né HUD/player), highlight + chặn chạm ngoài vùng sáng, gợi ý Tap/Drag, nút Bỏ qua có xác nhận (+ Back/Esc). Chờ test tay; `TutorialWorldFx` hoãn.
-- [ ] Tutorial Hub 5 bài; nút "Xem lại hướng dẫn" trong Cài đặt.
+**Xong khi:** cài mới → vào Intro Stage 11 bước (~2–3 phút) → hoàn thành lưu `FTUE_Completed` → lần sau vào thẳng Hub; Tutorial Hub mở lại từng bài.
+Kế hoạch chi tiết + chia phiên 4a–4d: `docs/archive/PHASE4_PLAN.md` (11 bước sau test tay 4c – GDD_v2 §10 #68; Q1–Q13 đã chốt 2026-12-05, §10 #61–#66).
+- [x] (4a: `TutorialFlow` + dữ liệu bước + định tuyến FTUE; 4b: Intro Stage ~46u từ chunk cố định + `TutorialDirector`, bot PlayMode chơi hết FTUE; sửa 2026-12-06: gộp Ngắm+Phóng, 2 thẻ ghi chú, buff gộp vào Portal, màn kết "Bạn đã sẵn sàng!") State machine 11 bước: 00 Welcome → 01 Launch (kéo-thả một lần, xong khi đáp bục) → 02 Lượt/hồi lượt → 03 Nảy tường → 04 Dậm → 05 Quả/Coin (ghi chú) → 06 Combo (ghi chú) → 07 Dẫm quái → 08 Bẫy → 09 Portal (chạm Cổng → chọn buff) → 10 Màn kết. Mục tiêu ~2′30″–3′.
+- [x] (4c) Khung hướng dẫn UiFactory + TMP (né HUD/player), highlight + chặn chạm ngoài vùng sáng, gợi ý Tap/Drag, nút Bỏ qua có xác nhận (+ Back/Esc). `TutorialWorldFx` + khung dừng cảnh báo bẫy hoãn sang Phase 7.
+- [x] (4d) Cài đặt Hub: Xem lại hướng dẫn, âm lượng Nhạc/Hiệu ứng (lưu save), ngôn ngữ vi/en đổi ngay toàn UI, "Hiện mục tiêu ải".
+- [x] (4d) Tutorial Hub 5 bài + "Chơi toàn bộ" (mode Lesson/Replay không ghi save, xong/thoát về Tutorial Hub); nút "Xem lại hướng dẫn" trong Cài đặt.
+- [x] Dòng mục tiêu đầu ải (banner ~2.5s, mờ dần, không chặn input) theo loại ải, vi/en, tắt được trong Cài đặt.
+- **Phase 4 hoàn thành 2026-12-06** (tự động: 628 EditMode + 65 PlayMode pass; checklist test tay 4d chờ người dùng xác nhận; kế hoạch lưu ở `docs/archive/PHASE4_PLAN.md`).
 
 ## Phase 5 – Co-op 1 thiết bị
 **Xong khi:** hai người thật chơi được trên một điện thoại ngang, dây hoạt động, camera zoom đúng, kéo bạn lên được.
@@ -77,7 +80,7 @@ Kế hoạch chi tiết + chia phiên 4a–4d: `docs/PHASE4_PLAN.md` (12 bước
 
 ## Phase 7 – Nội dung, VFX, âm thanh, dịch vụ
 - [ ] Đủ 8 quái phân theo biome; VFX thu thập, va chạm, rơi vực, cứu, hồi sinh, mở Gacha.
-- [ ] Cài đặt (âm lượng, ngôn ngữ vi/en, chất lượng); AudioManager + SFX.
+- [ ] Chất lượng đồ hoạ (Thấp/Vừa/Cao) + Cài đặt trong menu Tạm dừng (âm lượng/ngôn ngữ vi/en đã có ở Hub từ Phase 4d); AudioManager + SFX đọc `musicVolume`/`sfxVolume`; `TutorialWorldFx` + khung dừng cảnh báo bẫy.
 - [ ] Bảng xếp hạng (cục bộ) & Thành tựu + popup nhận thưởng.
 - [ ] AdMob Rewarded thật thay FakeRewardedAd (người dùng tự import plugin + ID).
 - [ ] UI kit nút 3 trạng thái (Sprite Swap) + popup 9-slice (dời từ Phase 3, #58).
