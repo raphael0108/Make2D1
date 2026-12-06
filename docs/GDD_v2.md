@@ -173,6 +173,13 @@ P2: Bảng xếp hạng, Thành tựu, hạt ở sảnh, vật trang trí.
 | 69 | Dòng mục tiêu đầu ải (2026-12-06) | Mỗi ải, ngay sau fade vào, hiện banner giữa màn ~2.5s (`stageGoalHoldSeconds`) rồi mờ dần (`stageGoalFadeSeconds`), không chặn input, không đè HUD: Speed Rush "Về đích trước khi hết giờ!", Survival "Né bẫy và vượt chướng ngại để về đích!", Hybrid "Ăn quả, né bẫy và về đích!", Boss "Né đòn của Boss và về đích!" (strings.csv vi/en). Cài đặt có tuỳ chọn "Hiện mục tiêu ải" (mặc định bật, lưu `settings.showStageGoal`). |
 | 70 | Cài đặt Phase 4d | Cài đặt ở Hub: Xem lại hướng dẫn → Tutorial Hub 5 bài; âm lượng Nhạc/Hiệu ứng (lưu save khi nhả tay/đóng; chưa có âm thanh thật); ngôn ngữ vi/en đổi ngay toàn UI + lưu; "Hiện mục tiêu ải". Chất lượng đồ hoạ và Cài đặt trong menu Tạm dừng giữ ở Phase 7 (Q12/Q13). |
 
+### Đã chốt 2026-12-06 (Phase 7 – trả lời `docs/PHASE7_PLAN.md` §7)
+| # | Chủ đề | Quyết định |
+|---|---|---|
+| 71 | UI kit & âm thanh (Q1, Q2, Q4–Q7, Q9, Q11–Q19) | Theo mặc định trong PHASE7_PLAN §7: UI kit sinh bằng code (9-slice, tông tím đậm + cam + viền kem + bóng đáy, nét mượt); Cài đặt trong Tạm dừng (ẩn "Xem lại hướng dẫn"); Rung màn hình có toggle; âm thanh placeholder tự sinh rồi thay file CC0; nhạc Hub/Gameplay/Boss + 2 jingle; bảng xếp hạng cục bộ top 10; UMP ở Phase 8; quảng cáo chưa sẵn sàng = nút mờ, không mất lượt; Flower = Khu Vườn, Bird = Băng Tuyết; hoãn Rope Trail/VFX cứu sau Phase 5; art khiên/icon buff chọn qua contact sheet; viền boss ghi đè + sao lưu; prop sảnh Khu Vườn cố định; số juice/âm thanh/chất lượng trong SO `FeelConfig`; khung dừng cảnh báo bẫy luôn có (kể cả Replay/Lesson). |
+| 72 | Chất lượng đồ hoạ (Q3) | 3 mức Thấp (30fps, tắt hạt phụ/trail/parallax xa) / Vừa (60fps, hạt 50%) / Cao (60fps đủ). **Mặc định = Vừa** (thay vì Cao). |
+| 73 | Hit-stop (Q8) | Có hit-stop: dẫm quái ~60ms, chết ~120ms. **Dẫm liên tiếp trong combo (chưa chạm đất giữa các lần dẫm) chỉ hit-stop lần dẫm đầu tiên.** Q10 (danh sách + số thưởng Thành tựu) **để duyệt ở phiên 7i**: lúc đó trình bày bảng, người dùng duyệt rồi mới code số. |
+
 ## 11. Đặc tả `GameBalance` (ScriptableObject)
 Một asset duy nhất `Assets/_Project/Data/GameBalance.asset`. Code không được hard-code các số dưới đây. "Khởi đầu" = giá trị ban đầu, chỉnh tự do.
 

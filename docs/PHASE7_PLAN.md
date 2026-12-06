@@ -1,8 +1,8 @@
 # PHASE 7 – Làm đẹp (UI kit, âm thanh, juice, dịch vụ)
 
-> Trạng thái: **kế hoạch, chưa code** (2026-12-06). Phase 4 đã test tay OK.
+> Trạng thái: **đang làm** (2026-12-06). Phase 4 đã test tay OK. Q1–Q19 đã chốt (Q10 duyệt ở 7i) – xem §7 và GDD_v2 §10 #71–#73.
+> **Tiến độ:** 7a ✅ code + test tự động xong 2026-12-06 (654 EditMode + 66 PlayMode pass) – **chờ người dùng test tay** · 7b–7j chưa làm.
 > Phase 5/6 (Co-op) **chưa làm** → mọi mục Phase 7 phụ thuộc dây/Co-op (Rope Trail theo skin, VFX cứu bạn, buff mở rộng dây) hoãn tới sau Phase 5 (Q14).
-> Câu hỏi chờ chốt ở §7. Khi chưa trả lời, phiên dùng **mặc định đề xuất**.
 
 ## 0. Hiện trạng (khảo sát code + art)
 - **Toàn bộ UI dựng bằng `UiFactory`** (Editor): 1 sprite trắng bo góc 64px (`Rounded()`, 9-slice border 24) tô màu bằng `Image.color`; nút = Rounded + ColorTint; popup = thẻ đục + `PopupAnimator`. Palette cố định trong `UiFactory` (Card tím đậm, Orange, Blue, Purple, Dim). Không có viền, bóng đổ, gradient → nhìn "phẳng/tạm".
@@ -35,7 +35,7 @@
 Ký hiệu: **T** = UI tạm vẽ bằng code (Rounded + màu); **A** = đã dùng art gói. Cột "Thay bằng" dùng bộ `UiSkin` (§1.1) + icon gói.
 
 | Màn | Script / builder | Hiện trạng | Thay bằng (7a–7c) |
-|---|---|---|---|
+|---|---|---|---|---|
 | Hub – Home (top bar Xu/Huy hiệu/Cài đặt, bệ Poinpy, khung buff, bottom bar 5 ô + Play) | `HubController`, `HubTopBar`, `HubSkinInfo`, `HubUiBuilder` | T (nút ColorTint, ô bottom bar phẳng); A: icon Settings/coin, Large_Poses, RarityFrame | Thanh top/bottom = `Bar` 9-slice; Play = `ButtonLarge` cam; 4 ô = `ButtonIcon` + icon gói (Gacha=mystery_box, Shop=coin/túi, Tủ đồ=head_classic, Xếp hạng=ICON vương miện); bệ = prop gói + hạt theo độ hiếm (7f). |
 | Popup chọn chế độ | `HubUiBuilder` | T | `Popup` 9-slice + 2 `ButtonLarge`; nút 2P giữ khoá "Sắp ra mắt". |
 | Shop | `ShopScreen`, `HubCollectionUiBuilder` | T thẻ + A pose/RarityFrame | Thẻ = `Card` 9-slice + RarityFrame (giữ), nhãn giá dùng icon coin gói. |
@@ -65,7 +65,7 @@ Ký hiệu: **T** = UI tạm vẽ bằng code (Rounded + màu); **A** = đã dù
 ## 2. Các mục hoãn từ trước
 | Mục | Kế hoạch | Phiên |
 |---|---|---|
-| **Q12 cũ – Chất lượng đồ hoạ** (Thấp/Vừa/Cao) | `GraphicsQualityService` (Core, áp ở Boot + khi đổi): `QualitySettings` level, `Application.targetFrameRate` (Thấp 30 / Vừa 60 / Cao 60), hệ số mật độ hạt (`VfxPool` đọc: 0 phụ / 0.5 / 1), bật/tắt trail + parallax lớp xa + hạt sảnh. Hằng số trong `FeelConfig` (Q18). `SaveSettings.graphicsQuality` đã có (mặc định 2 = Cao). Logic map thuần + EditMode test. | 7g |
+| **Q12 cũ – Chất lượng đồ hoạ** (Thấp/Vừa/Cao) | `GraphicsQualityService` (Core, áp ở Boot + khi đổi): `QualitySettings` level, `Application.targetFrameRate` (Thấp 30 / Vừa 60 / Cao 60), hệ số mật độ hạt (`VfxPool` đọc: 0 phụ / 0.5 / 1), bật/tắt trail + parallax lớp xa + hạt sảnh. Hằng số trong `FeelConfig` (Q18). `SaveSettings.graphicsQuality` đã có trường; **mặc định chốt = Vừa (1)** (Q3) – đổi mặc định + save cũ chưa chỉnh về Vừa. Logic map thuần + EditMode test. | 7g |
 | **Q13 cũ – Cài đặt trong menu Tạm dừng** | Tách `SettingsPopup` thành prefab/builder dùng chung (`SettingsUiBuilder`) cho Hub, Game, Tutorial. Trong trận: game vẫn dừng, đổi ngôn ngữ cập nhật ngay, Back/Esc đóng Cài đặt trước rồi mới tới Pause. Mục "Xem lại hướng dẫn" ẩn trong trận (Q4). | 7c |
 | **`TutorialWorldFx`** | Component trong scene Tutorial: `TUT_Hazard_Warning` nhấp trên từng bẫy ở bước Bẫy; `TUT_Fruit_Collect` khi ăn quả; `TUT_Stage_Clear` khi chạm Cổng. Nghe `TutorialFlow`/`GameEvents`. | 7g |
 | **Khung dừng cảnh báo bẫy** | Đầu bước Bẫy: `TimeScaleService` → `tutorialPromptTimeScale` (0.05) trong `tutorialHazardWarnSeconds` (1.0, thời gian thật), đồng thời viền sáng + Hazard Warning; chạm để bỏ qua; có/không ở Replay/Lesson theo Q19. Bot PlayMode vẫn phải qua. | 7g |
@@ -100,11 +100,11 @@ Ký hiệu: **T** = UI tạm vẽ bằng code (Rounded + màu); **A** = đã dù
 Nguyên tắc: hiệu ứng nằm ở **lớp hình (child sprite) / camera output / UI**, không đổi collider, vận tốc, logic chết. Thông số trong `FeelConfig` (Q18). Spawn qua `VfxPool` (pool đơn giản, Phase 8 tối ưu tiếp). Mật độ hạt theo Chất lượng.
 
 | Sự kiện | Hình | Camera / thời gian | Ghi chú |
-|---|---|---|---|
+|---|---|---|---|---|
 | Phóng (đất / không) | Squash rồi stretch theo hướng phóng (child sprite), bụi chân (đất) / vòng nhỏ `VFX_InGame_01` (không), trail ngắn | – | Trail tắt ở Thấp. |
 | Đáp | Squash theo vận tốc va chạm, bụi 2 bên (to hơn khi rơi nhanh) | Rung rất nhẹ chỉ khi va mạnh | |
 | Dậm | Trail dọc + vệt tốc độ; va đất: vòng bụi lớn | Rung nhỏ khi chạm | |
-| Dẫm quái | Khói `VFX_InGame_06` + sao, quái nảy + Die | **Hit-stop** ~60ms, rung nhỏ | Hit-stop qua `TimeScaleService` (ưu tiên: Pause > hit-stop > slow-mo ngắm). |
+| Dẫm quái | Khói `VFX_InGame_06` + sao, quái nảy + Die | **Hit-stop** ~60ms, rung nhỏ | Hit-stop qua `TimeScaleService` (ưu tiên: Pause > hit-stop > slow-mo ngắm). **Chỉ lần dẫm đầu của chuỗi dẫm liên tiếp** (chưa chạm đất giữa các lần) – Q8. |
 | Ăn quả | Quả pop scale + lấp lánh theo màu quả, chữ +điểm (đã có) | – | Pitch theo combo (§3). |
 | Nhặt coin | Coin bay về icon xu HUD (UI fly-to, Bezier ~0.4s), icon HUD nảy, số đếm lên | – | Coin nhặt nhiều liền → gộp. |
 | Combo lên mốc | Nhãn combo nảy + đổi màu (×1.5 cam, ×2 đỏ), chớp viền nhẹ | – | |
@@ -161,6 +161,11 @@ Mỗi phiên: plan ngắn → code → batchmode EditMode + PlayMode (0 lỗi) �
 - `UiSkin` SO + `Poinpy/Art/Build UI Skin` (sinh 9-slice + nút 3 trạng thái), `UiFactory` dùng skin + SpriteSwap, `UiButtonFeedback`. Dựng lại Hub/Game/Tutorial scene (chưa đổi bố cục).
 - Test: `UiSkinAssetTests` (đủ sprite, border > 0, nút có 3 trạng thái), layout test cũ vẫn pass.
 - **Test tay:** nút lún khi nhấn, Disabled rõ ràng; popup không mờ viền ở 4 tỉ lệ màn; chữ TMP không tràn.
+- **Đã làm (2026-12-06):** `UiSkin` SO (`Data/Resources/UiSkin.asset`) + `Poinpy/Art/Build UI Skin` (vẽ bằng `UiSkinPainter`, 43 PNG trong `Art/UI/Kit/`: Popup, Card, Pill, Bar/BarFill, Slider (rãnh/phần đầy/núm), Switch On/Off/núm, tick/cross, nút Large + Icon × 5 màu (cam/xanh dương/xanh lá/tím/xám) × 3 trạng thái Sprite Swap; Pressed lún 4px + tối hơn, Disabled xám). Runtime: `UiSkinElement` (đọc kit lúc chạy → đổi sprite trong `UiSkin` là mọi màn đổi theo, không dựng lại scene), `UiButtonFeedback` (scale 0.95 + chữ lún 4px, event tĩnh `Clicked` cho 7d), `UiSwitch`, `UiProgressBar`.
+- **Một chỗ chung:** mọi builder chỉ gọi `UiFactory` (`Popup`, `CardFrame`, `Pill`, `Button`, `IconButton`, `ProgressBar`, `Slider`, `Switch`, `Skinned`; `Panel`/`Rounded()` = ô nền phẳng tô màu lấy từ kit). `Button(…, Color)` chọn kiểu kit gần màu nhất nên các nút cũ tự thành nút kit. Test `UiKitCentralizationTests` cấm builder khác đọc kit trực tiếp.
+- **Đã áp trong 7a (không đổi bố cục):** toàn bộ nút chữ nhật, 8 popup/khung thẻ (Chế độ, Cài đặt, Xác nhận, Tạm dừng, Hồi sinh, Game Over, Kết quả run, Bảng tỷ lệ), slider Cài đặt. Ô chọn ngôn ngữ + công tắc "Hiện mục tiêu ải" tạm dùng `FlatButton` (đổi màu lúc chạy) → thành `UiSwitch`/nút chọn ở 7b. HUD/thẻ Shop/Gacha/pity bar vẫn ô phẳng cũ → 7b/7c.
+- **Công cụ:** `Poinpy/Debug/UI Kit Preview` (dựng + mở `Scenes/Debug/UiKitPreview.unity`: popup, nút Large/Icon 3 trạng thái × 5 màu, công tắc, slider, thẻ, pill, ô phẳng, thanh, icon); `Poinpy/Build/Rebuild All UI` (kit + Hub + Game UI + Tutorial + Preview; batch `-executeMethod Poinpy.Editor.Build.UiRebuild.RebuildBatch`).
+- Test mới: `UiSkinAssetTests`, `UiSkinPainterTests`, `UiKitComponentTests`, `UiKitCentralizationTests` (+26). Layout test cũ + 66 PlayMode vẫn pass.
 
 ### 7b – Áp UI kit: Hub, Shop, Tủ đồ, Gacha, Cài đặt, Tutorial Hub, Toast/Confirm
 - Icon bottom bar/top bar từ gói, thẻ Shop/Tủ đồ, nút Gacha + pity bar, slider/toggle skin.
@@ -207,24 +212,24 @@ Mỗi phiên: plan ngắn → code → batchmode EditMode + PlayMode (0 lỗi) �
 **Xong Phase 7 khi:** mọi màn dùng UI kit mới, có nhạc + SFX theo 2 slider, juice §4 hoạt động và tắt rung được, 3 mức chất lượng, Cài đặt trong Pause, 8 quái, boss sạch viền, Xếp hạng + Thành tựu chạy, AdMob compile được sau define với test ID; test tự động pass; người dùng xác nhận checklist test tay.
 
 ## 7. Câu hỏi cần quyết định
-| # | Câu hỏi | Lựa chọn | Mặc định đề xuất |
-|---|---|---|---|
-| Q1 | Nguồn khung popup/nút (gói không có bản sạch chữ) | (a) Editor sinh 9-slice bằng code theo palette mockup; (b) cắt từ mockup (mờ, phải tẩy chữ); (c) bạn cung cấp/mua UI kit | **(a)** |
-| Q2 | Phong cách UI kit | (a) giữ tông tím đậm + cam hiện tại, thêm viền kem + bóng đáy; (b) pastel hồng-tím như mockup; nét pixel (Point) hay mượt (Bilinear) | **(a), mượt** (chữ TMP mượt, đỡ lệch với nhân vật pixel) |
-| Q3 | Chất lượng đồ hoạ làm gì | Thấp = 30fps, tắt hạt phụ/trail/parallax xa · Vừa = 60fps, hạt 50% · Cao = 60fps đủ | **Như bên trái, mặc định Cao** (đã có trong save) |
-| Q4 | Cài đặt trong Tạm dừng có những mục nào | Âm lượng, ngôn ngữ, chất lượng, rung, hiện mục tiêu ải; "Xem lại hướng dẫn" ẩn hay có (bỏ run) | **Ẩn "Xem lại hướng dẫn"** |
-| Q5 | Rung | (a) toggle "Rung màn hình" trong Cài đặt, mặc định bật, không làm rung máy; (b) thêm rung máy (haptic) | **(a)**; haptic để Phase 8 khi có máy |
-| Q6 | Nguồn âm thanh | (a) placeholder tự sinh + bạn tải Kenney/OpenGameArt CC0 thay dần; (b) chỉ placeholder tới Phase 8 | **(a)** |
-| Q7 | Số bản nhạc | (a) Hub, Gameplay chung, Boss, jingle Thắng/Thua; (b) mỗi biome 1 bản riêng | **(a)**, (b) khi có file |
-| Q8 | Hit-stop | Dẫm quái ~60ms, chết ~120ms; hay không dùng | **Dùng**, chỉnh sau test tay |
-| Q9 | Bảng xếp hạng cục bộ | (a) 1 bảng top 10 điểm run (ghi biome/skin/ngày) + chỉ số cá nhân; (b) tách theo biome | **(a)** |
-| Q10 | Danh sách thành tựu + thưởng xu | Bảng nháp §5.2 (14 mục, 100–2.000 xu) | **Bảng nháp** – xin duyệt số |
-| Q11 | UMP consent (GDPR) cho AdMob | (a) Phase 8 cùng build; (b) làm khung ở 7j | **(a)** |
-| Q12 | Quảng cáo chưa sẵn sàng | Nút mờ "Chưa có quảng cáo", không mất lượt, đếm ngược tiếp | **Như bên trái** |
-| Q13 | Gán Flower, Bird | Flower = Khu Vườn (đứng yên trên platform, dẫm được); Bird = Băng Tuyết (bay ngang như Bat) | **Như bên trái** |
-| Q14 | Thứ tự Phase | Làm Phase 7 trước Co-op (5/6); hoãn Rope Trail/VFX cứu/buff dây tới sau Phase 5 | **Đồng ý hoãn** |
-| Q15 | Art khiên + icon buff | (a) chọn sprite trong gói qua contact sheet, bạn duyệt; (b) giữ tạm | **(a)** |
-| Q16 | Dọn viền boss | Ghi đè PNG gốc (giữ `.meta`/GUID, gốc sao lưu `ArtSource~/`) hay tạo bản mới | **Ghi đè + sao lưu** |
-| Q17 | Props trang trí sảnh | Vài prop Khu Vườn quanh bệ + mây trôi chậm; hay đổi theo biome mới mở gần nhất | **Prop Khu Vườn cố định** |
-| Q18 | Nơi đặt số liệu juice/âm thanh/chất lượng | (a) SO riêng `FeelConfig` (không phải số gameplay); (b) nhóm `feel*` trong `GameBalance` | **(a)** |
-| Q19 | Khung dừng cảnh báo bẫy ở Replay/Lesson | Luôn có / chỉ lần FTUE đầu | **Luôn có** (bài Bẫy là để học) |
+| # | Câu hỏi | Lựa chọn | Mặc định đề xuất | **Chốt 2026-12-06** |
+|---|---|---|---|---|
+| Q1 | Nguồn khung popup/nút (gói không có bản sạch chữ) | (a) Editor sinh 9-slice bằng code theo palette mockup; (b) cắt từ mockup (mờ, phải tẩy chữ); (c) bạn cung cấp/mua UI kit | **(a)** | ✔ (a) dùng mặc định |
+| Q2 | Phong cách UI kit | (a) giữ tông tím đậm + cam hiện tại, thêm viền kem + bóng đáy; (b) pastel hồng-tím như mockup; nét pixel (Point) hay mượt (Bilinear) | **(a), mượt** (chữ TMP mượt, đỡ lệch với nhân vật pixel) | ✔ (a), mượt – dùng mặc định |
+| Q3 | Chất lượng đồ hoạ làm gì | Thấp = 30fps, tắt hạt phụ/trail/parallax xa · Vừa = 60fps, hạt 50% · Cao = 60fps đủ | **Như bên trái, mặc định Cao** (đã có trong save) | ✔ 3 mức như đề xuất, **mặc định = Vừa** (không phải Cao). Save cũ chưa từng chỉnh → đưa về Vừa (7g) |
+| Q4 | Cài đặt trong Tạm dừng có những mục nào | Âm lượng, ngôn ngữ, chất lượng, rung, hiện mục tiêu ải; "Xem lại hướng dẫn" ẩn hay có (bỏ run) | **Ẩn "Xem lại hướng dẫn"** | ✔ dùng mặc định |
+| Q5 | Rung | (a) toggle "Rung màn hình" trong Cài đặt, mặc định bật, không làm rung máy; (b) thêm rung máy (haptic) | **(a)**; haptic để Phase 8 khi có máy | ✔ dùng mặc định |
+| Q6 | Nguồn âm thanh | (a) placeholder tự sinh + bạn tải Kenney/OpenGameArt CC0 thay dần; (b) chỉ placeholder tới Phase 8 | **(a)** | ✔ dùng mặc định |
+| Q7 | Số bản nhạc | (a) Hub, Gameplay chung, Boss, jingle Thắng/Thua; (b) mỗi biome 1 bản riêng | **(a)**, (b) khi có file | ✔ dùng mặc định |
+| Q8 | Hit-stop | Dẫm quái ~60ms, chết ~120ms; hay không dùng | **Dùng**, chỉnh sau test tay | ✔ Có hit-stop. **Dẫm liên tiếp trong combo (không chạm đất giữa các lần dẫm) chỉ hit-stop lần dẫm đầu tiên**; chết vẫn ~120ms |
+| Q9 | Bảng xếp hạng cục bộ | (a) 1 bảng top 10 điểm run (ghi biome/skin/ngày) + chỉ số cá nhân; (b) tách theo biome | **(a)** | ✔ dùng mặc định |
+| Q10 | Danh sách thành tựu + thưởng xu | Bảng nháp §5.2 (14 mục, 100–2.000 xu) | **Bảng nháp** – xin duyệt số | ⏳ **Duyệt số ở phiên 7i** (khi đó trình bày bảng để người dùng duyệt, chưa code số thưởng trước đó) |
+| Q11 | UMP consent (GDPR) cho AdMob | (a) Phase 8 cùng build; (b) làm khung ở 7j | **(a)** | ✔ dùng mặc định |
+| Q12 | Quảng cáo chưa sẵn sàng | Nút mờ "Chưa có quảng cáo", không mất lượt, đếm ngược tiếp | **Như bên trái** | ✔ dùng mặc định |
+| Q13 | Gán Flower, Bird | Flower = Khu Vườn (đứng yên trên platform, dẫm được); Bird = Băng Tuyết (bay ngang như Bat) | **Như bên trái** | ✔ dùng mặc định |
+| Q14 | Thứ tự Phase | Làm Phase 7 trước Co-op (5/6); hoãn Rope Trail/VFX cứu/buff dây tới sau Phase 5 | **Đồng ý hoãn** | ✔ dùng mặc định |
+| Q15 | Art khiên + icon buff | (a) chọn sprite trong gói qua contact sheet, bạn duyệt; (b) giữ tạm | **(a)** | ✔ dùng mặc định |
+| Q16 | Dọn viền boss | Ghi đè PNG gốc (giữ `.meta`/GUID, gốc sao lưu `ArtSource~/`) hay tạo bản mới | **Ghi đè + sao lưu** | ✔ dùng mặc định |
+| Q17 | Props trang trí sảnh | Vài prop Khu Vườn quanh bệ + mây trôi chậm; hay đổi theo biome mới mở gần nhất | **Prop Khu Vườn cố định** | ✔ dùng mặc định |
+| Q18 | Nơi đặt số liệu juice/âm thanh/chất lượng | (a) SO riêng `FeelConfig` (không phải số gameplay); (b) nhóm `feel*` trong `GameBalance` | **(a)** | ✔ dùng mặc định |
+| Q19 | Khung dừng cảnh báo bẫy ở Replay/Lesson | Luôn có / chỉ lần FTUE đầu | **Luôn có** (bài Bẫy là để học) | ✔ dùng mặc định |
