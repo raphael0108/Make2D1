@@ -171,3 +171,6 @@
 - Tutorial: bước hoàn thành khi đáp bục CAO hơn bục đích (tín hiệu `HeightReached`, `TutorialStepSpec.passHeight` lấy từ `TutorialChunkLibrary.ZoneSurface`) – vùng cam chỉ là gợi ý; chạm Cổng khi đang ở bước thấp hơn thì các bước dưới tự qua, riêng bước Portal vẫn phải chạm cổng (rồi mới hiện chọn buff). Điểm hồi sinh cập nhật theo bục cao nhất đã đáp.
 - Cài đặt: núm slider tròn 44px (ô chạm vẫn 70px); "Hiện mục tiêu ải" thành công tắc (Bật = xanh lá, Tắt = xám, chữ = trạng thái hiện tại, núm trượt); ngôn ngữ đang chọn = cam đậm + viền trắng, ô còn lại nhạt. Không thêm chuỗi mới (dùng `settings.on/off`). Đã dựng lại Hub scene.
 - Test: 5 EditMode mới (`TutorialFlowTests`), PlayMode `Ftue_FlyPastHazardZone_StillReachesPortalBuffAndHub` (bot bay vượt khu bẫy).
+
+## 2026-12-06 – Phase 7 (lập kế hoạch, chưa code)
+- Người dùng xác nhận test tay Phase 4 OK. Thêm `docs/PHASE7_PLAN.md`: kiểm kê UI (mọi màn vẫn là UI tạm `UiFactory`; art panel/popup trong gói đều có chữ vẽ sẵn → đề xuất sinh `UiSkin` 9-slice bằng code, icon/VFX lấy từ gói), mục hoãn (chất lượng đồ hoạ, Cài đặt trong Pause, `TutorialWorldFx`, khung dừng bẫy, viền boss), âm thanh (mixer + placeholder tự sinh), juice, Xếp hạng/Thành tựu, AdMob sau define `POINPY_ADMOB`; chia phiên 7a–7j, câu hỏi Q1–Q19.
