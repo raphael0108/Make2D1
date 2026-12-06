@@ -21,8 +21,6 @@ namespace Poinpy.Editor.Build
         private const string FlowRootName = "GameFlow";
         /// <summary>HUD luôn trên mọi thứ: canvas Overlay vẽ sau toàn bộ sprite thế giới; số lớn để cũng thắng canvas khác.</summary>
         private const int HudSortingOrder = 100;
-        /// <summary>Nền gần như đục sau chữ HUD (đọc được trên mọi props/nền).</summary>
-        private static readonly Color HudPlate = new Color(0.08f, 0.05f, 0.18f, 0.92f);
 
         private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
         private static readonly Vector2 ButtonSize = new Vector2(640f, 150f);
@@ -171,7 +169,7 @@ namespace Poinpy.Editor.Build
             rowLayout.spacing = 0f;
 
             // Xu: trái.
-            var coinBox = UiFactory.Panel(topRow, "CoinBox", HudPlate, true);
+            var coinBox = UiFactory.Pill(topRow, "CoinBox");
             FixedSize(coinBox.gameObject, 260f, TopRowHeight);
             var coinIcon = UiFactory.Panel(coinBox.transform, "CoinIcon", Color.white, false);
             coinIcon.sprite = UiFactory.Role(roles, "UI_Icon_Coin");
@@ -183,7 +181,7 @@ namespace Poinpy.Editor.Build
             Spacer(topRow);
 
             // Điểm: giữa. Nhãn nhỏ phía trên, số lớn phía dưới, trong cùng một khung.
-            var scorePlate = UiFactory.Panel(topRow, "ScorePlate", HudPlate, true);
+            var scorePlate = UiFactory.Pill(topRow, "ScorePlate");
             scorePlate.raycastTarget = false;
             FixedSize(scorePlate.gameObject, 380f, TopRowHeight);
             var scoreLabel = UiFactory.Text(scorePlate.transform, "ScoreLabel", "hud.score", 34, new Color(1f, 1f, 1f, 0.8f));
@@ -193,13 +191,9 @@ namespace Poinpy.Editor.Build
             UiFactory.Place(score.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 6f), new Vector2(360f, 86f));
             Spacer(topRow);
 
-            // Tạm dừng: phải (sprite nút có sẵn, không tô màu).
-            var pauseImage = UiFactory.Panel(topRow, "PauseButton", Color.white, false);
-            pauseImage.sprite = UiFactory.Role(roles, "UI_Icon_Pause");
-            pauseImage.preserveAspect = true;
-            FixedSize(pauseImage.gameObject, TopRowHeight, TopRowHeight);
-            var pauseButton = pauseImage.gameObject.AddComponent<Button>();
-            pauseButton.targetGraphic = pauseImage;
+            // Tạm dừng: phải. Icon Pause của gói đã là nút có khung → PackButton (Pressed tối + thu 0.95, Disabled xám), không bọc khung kit.
+            var pauseButton = UiFactory.PackButton(topRow, "PauseButton", UiFactory.Role(roles, "UI_Icon_Pause"), TopRowHeight);
+            FixedSize(pauseButton.gameObject, TopRowHeight, TopRowHeight);
 
             // Kiểm tra: ở 1080x2340 (match 0.5) canvas rộng ≈ 978; màn dọc hẹp nhất hỗ trợ ≈ 9:21 → ≈ 925. Phải còn ≥ 40px/khe.
             var rowFixedWidth = 260f + 380f + TopRowHeight + 60f;
@@ -208,20 +202,20 @@ namespace Poinpy.Editor.Build
                 Debug.LogError($"[GameUiBuilder] Hàng trên cùng quá rộng ({rowFixedWidth}px) cho canvas {narrowestCanvasWidth}px – các khung sẽ chạm nhau.");
 
             // Dưới hàng trên: nhãn ải → đồng hồ Speed Rush → combo (mỗi khung cách nhau 14px).
-            var stagePlate = UiFactory.Panel(rt, "StagePlate", HudPlate, true);
+            var stagePlate = UiFactory.Pill(rt, "StagePlate");
             stagePlate.raycastTarget = false;
             UiFactory.Place(stagePlate.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -176f), new Vector2(820f, 76f));
-            var timerPlate = UiFactory.Panel(rt, "TimerPlate", HudPlate, true);
+            var timerPlate = UiFactory.Pill(rt, "TimerPlate");
             timerPlate.raycastTarget = false;
             UiFactory.Place(timerPlate.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -266f), new Vector2(300f, 110f));
-            var comboPlate = UiFactory.Panel(rt, "ComboPlate", HudPlate, true);
+            var comboPlate = UiFactory.Pill(rt, "ComboPlate");
             comboPlate.raycastTarget = false;
             UiFactory.Place(comboPlate.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -390f), new Vector2(420f, 90f));
             var combo = UiFactory.Text(rt, "ComboText", null, 64, new Color(1f, 0.55f, 0.85f));
             UiFactory.Place(combo.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -390f), new Vector2(600f, 90f));
 
             // Lượt phóng: trái dưới.
-            var launchBox = UiFactory.Panel(rt, "LaunchBox", HudPlate, true);
+            var launchBox = UiFactory.Pill(rt, "LaunchBox");
             UiFactory.Place(launchBox.rectTransform, new Vector2(0f, 0f), new Vector2(30f, 30f), new Vector2(420f, 110f));
             var launchLabel = UiFactory.Text(launchBox.transform, "LaunchLabel", "hud.launches", 36, new Color(1f, 1f, 1f, 0.85f),
                 TextAlignmentOptions.MidlineLeft);
@@ -282,7 +276,7 @@ namespace Poinpy.Editor.Build
 
         private static Image BuildChip(RectTransform row, string name)
         {
-            var chip = UiFactory.Panel(row, name, HudPlate, true);
+            var chip = UiFactory.Pill(row, name);
             chip.rectTransform.sizeDelta = Vector2.one * BuffChipSize;
             chip.raycastTarget = false;
             var icon = UiFactory.Panel(chip.transform, "Icon", Color.white, false);
@@ -299,9 +293,9 @@ namespace Poinpy.Editor.Build
 
         // ---------- Chọn buff (sau ải 1–3) ----------
 
-        private static readonly Color[] BuffCardColors = { UiFactory.Purple, UiFactory.Blue, UiFactory.Orange };
         private static readonly Vector2 BuffCardSize = new Vector2(880f, 400f);
         private const float BuffCardSpacing = 40f;
+        private const int BuffCardCount = 3;
 
         private static BuffChoicePanel BuildBuffChoice(Transform parent, System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
         {
@@ -316,11 +310,11 @@ namespace Poinpy.Editor.Build
             title.fontSizeMin = 50;
 
             // 3 thẻ to xếp dọc quanh tâm màn (chiều cao tổng 3×400 + 2×40 = 1280 < 1920).
-            var cardViews = new SerializedCard[BuffCardColors.Length];
+            var cardViews = new SerializedCard[BuffCardCount];
             for (var i = 0; i < cardViews.Length; i++)
             {
                 var y = (1 - i) * (BuffCardSize.y + BuffCardSpacing) - 60f;
-                cardViews[i] = BuildBuffCard(overlay.transform, i, BuffCardColors[i], y);
+                cardViews[i] = BuildBuffCard(overlay.transform, i, y);
             }
 
             var so = new SerializedObject(panel);
@@ -354,14 +348,17 @@ namespace Poinpy.Editor.Build
             public TMP_Text Description;
         }
 
-        private static SerializedCard BuildBuffCard(Transform parent, int index, Color color, float y)
+        /// <summary>Thẻ buff = khung Card của kit (chạm: thu nhẹ + chữ lún như mọi nút); ô icon = Pill tối để icon màu nổi.</summary>
+        private static SerializedCard BuildBuffCard(Transform parent, int index, float y)
         {
-            var card = UiFactory.Panel(parent, $"BuffCard{index + 1}", color, true);
+            var card = UiFactory.CardFrame(parent, $"BuffCard{index + 1}");
             UiFactory.Place(card.rectTransform, Center, new Vector2(0f, y), BuffCardSize);
             var button = card.gameObject.AddComponent<Button>();
             button.targetGraphic = card;
+            button.transition = Selectable.Transition.None;
+            card.gameObject.AddComponent<UiButtonFeedback>();
 
-            var plate = UiFactory.Panel(card.transform, "IconPlate", HudPlate, true);
+            var plate = UiFactory.Pill(card.transform, "IconPlate");
             plate.raycastTarget = false;
             UiFactory.Place(plate.rectTransform, new Vector2(0f, 0.5f), new Vector2(40f, 0f), Vector2.one * 220f);
             var icon = UiFactory.Panel(plate.transform, "Icon", Color.white, false);
@@ -466,7 +463,8 @@ namespace Poinpy.Editor.Build
         /// <summary>Banner giữa màn (dưới Pause/Hồi sinh, trên HUD), không nhận raycast.</summary>
         private static void BuildStageGoalBanner(Transform parent)
         {
-            var plate = UiFactory.Panel(parent, "StageGoalBanner", new Color(0.08f, 0.05f, 0.18f, 0.78f), true);
+            var plate = UiFactory.Pill(parent, "StageGoalBanner");
+            plate.color = new Color(1f, 1f, 1f, 0.85f); // hơi trong để thấy cảnh phía sau (banner nằm giữa vùng chơi)
             plate.raycastTarget = false;
             UiFactory.Place(plate.rectTransform, Center, new Vector2(0f, 120f), new Vector2(900f, 190f));
             var group = plate.gameObject.AddComponent<CanvasGroup>();
@@ -493,18 +491,27 @@ namespace Poinpy.Editor.Build
             var panel = overlay.gameObject.AddComponent<PausePanel>();
 
             var card = UiFactory.Popup(overlay.transform, "Card");
-            UiFactory.Place(card.rectTransform, Center, Vector2.zero, new Vector2(820f, 880f));
+            UiFactory.Place(card.rectTransform, Center, Vector2.zero, new Vector2(820f, 960f));
             var title = UiFactory.Text(card.transform, "Title", "pause.title", 84, Color.white);
             title.rectTransform.sizeDelta = new Vector2(700f, 110f);
-            var resume = UiFactory.Button(card.transform, "ResumeButton", "pause.resume", UiFactory.Orange, ButtonSize, UiFactory.Role(roles, "UI_Icon_Play"));
+            // Không nút nào có icon: gói không có icon "chơi lại" và một popup phải đồng nhất (xem quy tắc icon trong UiFactory).
+            var resume = UiFactory.Button(card.transform, "ResumeButton", "pause.resume", UiFactory.Orange, ButtonSize);
             var restart = UiFactory.Button(card.transform, "RestartButton", "pause.restart", UiFactory.Purple, ButtonSize);
-            var home = UiFactory.Button(card.transform, "HomeButton", "pause.home", UiFactory.Blue, ButtonSize, UiFactory.Role(roles, "UI_Icon_Home"));
-            UiFactory.Stack(card.rectTransform, 40f, 60f, 70f, title.rectTransform,
-                (RectTransform)resume.transform, (RectTransform)restart.transform, (RectTransform)home.transform);
+            var settings = UiFactory.Button(card.transform, "SettingsButton", "hub.settings", UiButtonStyle.Green, ButtonSize);
+            var home = UiFactory.Button(card.transform, "HomeButton", "pause.home", UiFactory.Blue, ButtonSize);
+            UiFactory.Stack(card.rectTransform, 36f, 56f, 64f, title.rectTransform,
+                (RectTransform)resume.transform, (RectTransform)restart.transform, (RectTransform)settings.transform, (RectTransform)home.transform);
+
+            // Cài đặt: popup dùng chung với Hub, nằm SAU bảng Tạm dừng (phủ lên), không có "Xem lại hướng dẫn" (Q4).
+            var settingsPopup = SettingsUiBuilder.Build(parent, includeReplayTutorial: false, out var settingsClose, out _);
+            settingsPopup.gameObject.SetActive(false);
 
             EditorSerialized.Set(panel, "resumeButton", resume);
             EditorSerialized.Set(panel, "restartButton", restart);
+            EditorSerialized.Set(panel, "settingsButton", settings);
             EditorSerialized.Set(panel, "homeButton", home);
+            EditorSerialized.Set(panel, "settingsPopup", settingsPopup);
+            EditorSerialized.Set(panel, "settingsCloseButton", settingsClose);
             overlay.gameObject.SetActive(false);
             return panel;
         }
@@ -527,11 +534,9 @@ namespace Poinpy.Editor.Build
             countdown.rectTransform.sizeDelta = new Vector2(500f, 260f);
 
             // Cả 3 nút cùng bề rộng; chữ tự co nếu dài.
-            var revive = UiFactory.Button(card.transform, "ReviveButton", "revive.watch", UiFactory.Orange, ReviveButtonSize,
-                UiFactory.Role(roles, "UI_Icon_Video"), labelRightOfIcon: true);
+            var revive = UiFactory.Button(card.transform, "ReviveButton", "revive.watch", UiFactory.Orange, ReviveButtonSize);
             var restart = UiFactory.Button(card.transform, "RestartButton", "revive.restart", UiFactory.Purple, ReviveButtonSize);
-            var home = UiFactory.Button(card.transform, "HomeButton", "revive.home", UiFactory.Blue, ReviveButtonSize,
-                UiFactory.Role(roles, "UI_Icon_Home"));
+            var home = UiFactory.Button(card.transform, "HomeButton", "revive.home", UiFactory.Blue, ReviveButtonSize);
             UiFactory.Stack(card.rectTransform, 30f, 50f, 60f, message.rectTransform, countdown.rectTransform,
                 (RectTransform)revive.transform, (RectTransform)restart.transform, (RectTransform)home.transform);
 
@@ -561,10 +566,8 @@ namespace Poinpy.Editor.Build
             score.rectTransform.sizeDelta = new Vector2(800f, 90f);
             var coins = UiFactory.Text(card.transform, "CoinsText", null, 60, new Color(1f, 0.85f, 0.3f));
             coins.rectTransform.sizeDelta = new Vector2(800f, 90f);
-            var restart = UiFactory.Button(card.transform, "RestartButton", "gameover.restart", UiFactory.Orange, ButtonSize,
-                UiFactory.Role(roles, "UI_Icon_Play"));
-            var home = UiFactory.Button(card.transform, "HomeButton", "gameover.home", UiFactory.Blue, ButtonSize,
-                UiFactory.Role(roles, "UI_Icon_Home"));
+            var restart = UiFactory.Button(card.transform, "RestartButton", "gameover.restart", UiFactory.Orange, ButtonSize);
+            var home = UiFactory.Button(card.transform, "HomeButton", "gameover.home", UiFactory.Blue, ButtonSize);
             UiFactory.Stack(card.rectTransform, 36f, 60f, 70f, title.rectTransform, score.rectTransform, coins.rectTransform,
                 (RectTransform)restart.transform, (RectTransform)home.transform);
 
@@ -594,10 +597,8 @@ namespace Poinpy.Editor.Build
             coins.rectTransform.sizeDelta = new Vector2(800f, 90f);
             var badges = UiFactory.Text(card.transform, "BadgesText", null, 60, new Color(0.6f, 0.9f, 1f));
             badges.rectTransform.sizeDelta = new Vector2(800f, 90f);
-            var restart = UiFactory.Button(card.transform, "RestartButton", "runcomplete.restart", UiFactory.Orange, ButtonSize,
-                UiFactory.Role(roles, "UI_Icon_Play"));
-            var home = UiFactory.Button(card.transform, "HomeButton", "runcomplete.home", UiFactory.Blue, ButtonSize,
-                UiFactory.Role(roles, "UI_Icon_Home"));
+            var restart = UiFactory.Button(card.transform, "RestartButton", "runcomplete.restart", UiFactory.Orange, ButtonSize);
+            var home = UiFactory.Button(card.transform, "HomeButton", "runcomplete.home", UiFactory.Blue, ButtonSize);
             UiFactory.Stack(card.rectTransform, 36f, 60f, 70f, title.rectTransform, score.rectTransform, coins.rectTransform,
                 badges.rectTransform, (RectTransform)restart.transform, (RectTransform)home.transform);
 

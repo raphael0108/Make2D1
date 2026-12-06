@@ -19,10 +19,8 @@ namespace Poinpy.UI
         [SerializeField] private TMP_Text stageLabelText;
         [Tooltip("Đồng hồ Speed Rush mm:ss; ẩn ở ải khác.")]
         [SerializeField] private TMP_Text timerText;
-        [Tooltip("Khung nền tối bo góc của đồng hồ (cha của timerText); đỏ nhấp nháy khi cảnh báo.")]
+        [Tooltip("Khung Pill của đồng hồ (cha của timerText); ngả đỏ nhấp nháy khi cảnh báo.")]
         [SerializeField] private Image timerPlate;
-        [SerializeField] private Color timerPlateColor = new Color(0.08f, 0.05f, 0.18f, 0.92f);
-        [SerializeField] private Color timerWarningColor = new Color(0.85f, 0.1f, 0.1f, 0.95f);
         [SerializeField] private BiomeCatalog catalog;
         [SerializeField] private Button pauseButton;
         [Tooltip("Hàng icon buff roguelike (HorizontalLayoutGroup). Mỗi buff = một bản sao của buffChipTemplate.")]
@@ -32,11 +30,19 @@ namespace Poinpy.UI
         [Tooltip("Mục khiên Legendary, con ĐẦU của buffRow (cùng kiểu icon + xN). Chỉ hiện khi còn khiên.")]
         [SerializeField] private GameObject shieldChip;
 
+        // Khung đồng hồ là sprite Pill tối của kit: bình thường không tô (trắng), cảnh báo nhân màu đỏ.
+        private static readonly Color TimerPlateColor = Color.white;
+        private static readonly Color TimerWarningColor = new Color(1f, 0.3f, 0.3f, 1f);
         private const float WarningBlinkHz = 3f;
         private const float SpentChipAlpha = 0.35f;
 
         private bool timerWarning;
         private string stageLabelKey;
+        private bool hasStage;
+        private int stageIndex;
+        private int stageTotal;
+        private int stageBiome;
+        private float comboMultiplier = 1f;
 
         public event Action PauseClicked;
 
@@ -52,7 +58,7 @@ namespace Poinpy.UI
             if (!timerWarning || timerPlate == null) return;
             // Nhấp nháy khung đỏ theo thời gian thật (vẫn chạy khi Pause).
             var on = Mathf.FloorToInt(Time.unscaledTime * WarningBlinkHz * 2f) % 2 == 0;
-            timerPlate.color = on ? timerWarningColor : timerPlateColor;
+            timerPlate.color = on ? TimerWarningColor : TimerPlateColor;
         }
 
         private void SetTimerVisible(bool visible)
@@ -68,7 +74,7 @@ namespace Poinpy.UI
             GameEvents.ComboChanged += OnCombo;
             GameEvents.LaunchChargesChanged += OnCharges;
             GameEvents.StageStarted += OnStageStarted;
-            Localization.LanguageChanged += ApplyStageLabelOverride;
+            Localization.LanguageChanged += OnLanguageChanged;
             GameEvents.StageTimerChanged += OnTimer;
             GameEvents.BuffsChanged += OnBuffs;
             GameEvents.ShieldsChanged += OnShields;
@@ -123,7 +129,7 @@ namespace Poinpy.UI
             GameEvents.ComboChanged -= OnCombo;
             GameEvents.LaunchChargesChanged -= OnCharges;
             GameEvents.StageStarted -= OnStageStarted;
-            Localization.LanguageChanged -= ApplyStageLabelOverride;
+            Localization.LanguageChanged -= OnLanguageChanged;
             GameEvents.StageTimerChanged -= OnTimer;
             GameEvents.BuffsChanged -= OnBuffs;
             GameEvents.ShieldsChanged -= OnShields;
@@ -156,7 +162,7 @@ namespace Poinpy.UI
             timerWarning = visible && warning;
             if (!visible) return;
             timerText.text = StageTimer.Format(remainingSeconds);
-            if (!timerWarning && timerPlate != null) timerPlate.color = timerPlateColor;
+            if (!timerWarning && timerPlate != null) timerPlate.color = TimerPlateColor;
         }
 
         /// <summary>Tutorial: nhãn ải cố định theo khoá chuỗi (vd. "Hướng dẫn") thay vì "Khu Vườn – Ải n/m". null = về nhãn ải thường.</summary>
@@ -171,21 +177,40 @@ namespace Poinpy.UI
             if (stageLabelText != null && !string.IsNullOrEmpty(stageLabelKey)) stageLabelText.text = Localization.Get(stageLabelKey);
         }
 
+        /// <summary>Đổi ngôn ngữ trong trận (Tạm dừng → Cài đặt): nhãn ải và combo là chuỗi ghép bằng code nên phải dựng lại ngay.</summary>
+        private void OnLanguageChanged()
+        {
+            if (!string.IsNullOrEmpty(stageLabelKey)) ApplyStageLabelOverride();
+            else if (hasStage) ShowStageLabel();
+            SetCombo(comboMultiplier);
+        }
+
         private void OnStageStarted(int index, int total, StageType type, int biome)
         {
+            hasStage = true;
+            stageIndex = index;
+            stageTotal = total;
+            stageBiome = biome;
             if (stageLabelText == null) return;
             if (!string.IsNullOrEmpty(stageLabelKey))
             {
                 ApplyStageLabelOverride();
                 return;
             }
-            var biomeConfig = catalog != null ? catalog.Get(biome) : null;
+            ShowStageLabel();
+        }
+
+        private void ShowStageLabel()
+        {
+            if (stageLabelText == null) return;
+            var biomeConfig = catalog != null ? catalog.Get(stageBiome) : null;
             var biomeName = biomeConfig != null ? Localization.Get(biomeConfig.nameKey) : string.Empty;
-            stageLabelText.text = Localization.Format("hud.stage_label", biomeName, index + 1, total);
+            stageLabelText.text = Localization.Format("hud.stage_label", biomeName, stageIndex + 1, stageTotal);
         }
 
         private void SetCombo(float multiplier)
         {
+            comboMultiplier = multiplier;
             if (comboText == null) return;
             var visible = multiplier > 1f;
             comboText.gameObject.SetActive(visible);

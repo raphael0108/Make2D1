@@ -6,6 +6,8 @@ namespace Poinpy.Editor.Art
     public class ArtImportSettings
     {
         public float PixelsPerUnit;
+        /// <summary>Point cho pixel-art trong thế giới game; Bilinear cho sprite icon UI (không răng cưa khi scale).</summary>
+        public FilterMode Filter = FilterMode.Point;
         public SpriteAlignment Alignment;
         public bool Multiple;
         /// <summary>Khác null khi là dải animation.</summary>

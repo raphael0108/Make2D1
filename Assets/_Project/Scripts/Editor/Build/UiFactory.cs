@@ -160,11 +160,20 @@ namespace Poinpy.Editor.Build
             bool labelRightOfIcon = false) =>
             Button(parent, name, key, UiSkinPainter.NearestStyle(color), size, icon, labelRightOfIcon);
 
+        private static Sprite ResolveButtonIcon(string buttonName, UiButtonStyle style, Sprite icon)
+        {
+            var resolved = UiIconRules.Resolve(style, icon);
+            if (icon != null && resolved == null)
+                Debug.LogWarning($"[UiFactory] Nút '{buttonName}' ({style}): khung icon '{icon.name}' trùng màu nút → bỏ icon (quy tắc icon, xem UiFactory).");
+            return resolved;
+        }
+
         /// <summary>Nút chữ nhật kit có 3 trạng thái Sprite Swap (Normal / Pressed lún 4px / Disabled xám) + phản hồi nhấn.</summary>
         public static Button Button(Transform parent, string name, string key, UiButtonStyle style, Vector2 size, Sprite icon = null,
             bool labelRightOfIcon = false)
         {
             var button = ButtonBase(parent, name, style, size);
+            icon = ResolveButtonIcon(name, style, icon);
             return Decorate(button, button.GetComponent<Image>(), key, size, icon, labelRightOfIcon, ButtonLabelLift);
         }
 
@@ -201,6 +210,13 @@ namespace Poinpy.Editor.Build
         //                     Normal = màu gốc, Pressed = tối 15% + thu 0.95 (UiButtonFeedback), Disabled = tint xám.
         //  • Icon trơn (không khung: UI_Icon_Coin/Star, tick/cross…) → IconButton: nút kit + icon cỡ IconFill (60%) mặt nút.
         // Không bao giờ đưa sprite có khung vào IconButton; không bọc thêm khung kit quanh PackButton.
+        //
+        // QUY TẮC ICON TRÊN NÚT CHỮ (mọi nút có icon đi qua Button(...) → ResolveButtonIcon):
+        //  1. Khung của icon phải KHÁC màu nút (vd. icon Play khung cam trên nút cam bị chìm). Trùng → bỏ icon, nút chữ trơn
+        //     (xem UiIconRules: bảng màu khung icon gói). Icon trơn không khung thì không bao giờ trùng.
+        //  2. Trong MỘT popup/khung: hoặc mọi nút đều có icon, hoặc không nút nào có. Thiếu icon phù hợp cho một nút
+        //     (vd. "Chơi lại" không có icon ↻ trong gói) → bỏ icon của cả nhóm. Test PlayMode PopupIconConsistencyTests giữ quy tắc này.
+        //  3. Sprite icon UI import Bilinear (ArtImportRules.IsUiSprite) – không răng cưa khi scale; pixel-art thế giới giữ Point.
 
         /// <summary>Tỷ lệ cạnh icon trơn so với cạnh nút kit (~60% mặt nút).</summary>
         public const float IconFill = 0.6f;

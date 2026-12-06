@@ -106,7 +106,7 @@ namespace Poinpy.Run
             if (Input.GetKeyDown(KeyCode.Escape)) // Back trên Android cũng là Escape
             {
                 if (State == GameFlowState.Playing) Pause();
-                else if (State == GameFlowState.Paused) Resume();
+                else if (State == GameFlowState.Paused && !pausePanel.CloseSettings()) Resume(); // Back: Cài đặt đóng trước, rồi mới Tiếp tục
             }
 
             if (State == GameFlowState.Reviving) TickReviveCountdown();

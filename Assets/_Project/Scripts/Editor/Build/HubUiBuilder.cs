@@ -47,7 +47,7 @@ namespace Poinpy.Editor.Build
             var bottomBar = BuildBottomBar(safe, roles, out var tabs);
 
             var mode = BuildModePopup(root, out var solo, out var coop, out var modeClose);
-            var settings = BuildSettingsPopup(root, out var settingsClose, out var replayTutorial);
+            var settings = SettingsUiBuilder.Build(root, includeReplayTutorial: true, out var settingsClose, out var replayTutorial);
             var rateTable = HubGachaUiBuilder.BuildRateTable(root);
             EditorSerialized.Set(gacha.GetComponent<GachaScreen>(), "rateTable", rateTable);
             var confirm = BuildConfirmPopup(root);
@@ -331,108 +331,6 @@ namespace Poinpy.Editor.Build
                 (RectTransform)coop.transform, soon.rectTransform, (RectTransform)close.transform);
             return Animator(overlay.gameObject, card.rectTransform);
         }
-
-        private static PopupAnimator BuildSettingsPopup(Transform parent, out Button close, out Button replayTutorial)
-        {
-            var overlay = UiFactory.Panel(parent, "SettingsPopup", new Color(0f, 0f, 0f, 0.65f), false);
-            UiFactory.Stretch(overlay.rectTransform);
-            overlay.gameObject.AddComponent<CanvasGroup>();
-            var card = UiFactory.Popup(overlay.transform, "Card");
-            UiFactory.Place(card.rectTransform, Center, Vector2.zero, new Vector2(900f, 600f));
-            const float rowWidth = 800f;
-
-            var title = UiFactory.Text(card.transform, "Title", "hub.settings", 80, Color.white);
-            title.rectTransform.sizeDelta = new Vector2(rowWidth, 110f);
-            replayTutorial = UiFactory.Button(card.transform, "ReplayTutorialButton", "settings.replay_tutorial", UiFactory.Purple, new Vector2(720f, 130f));
-
-            var music = SliderRow(card.transform, "MusicRow", "settings.music", rowWidth, out var musicSlider);
-            var sfx = SliderRow(card.transform, "SfxRow", "settings.sfx", rowWidth, out var sfxSlider);
-
-            var language = Row(card.transform, "LanguageRow", rowWidth, 110f);
-            RowLabel(language, "settings.language", 240f);
-            var vi = UiFactory.Button(language, "ViButton", "settings.lang_vi", UiButtonStyle.Gray, new Vector2(270f, 100f));
-            UiFactory.Place((RectTransform)vi.transform, new Vector2(1f, 0.5f), new Vector2(-290f, 0f), new Vector2(270f, 100f));
-            var en = UiFactory.Button(language, "EnButton", "settings.lang_en", UiButtonStyle.Gray, new Vector2(270f, 100f));
-            UiFactory.Place((RectTransform)en.transform, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(270f, 100f));
-            ((RectTransform)vi.transform).pivot = ((RectTransform)en.transform).pivot = new Vector2(1f, 0.5f);
-            var viOutline = AddSelectedOutline(vi);
-            var enOutline = AddSelectedOutline(en);
-
-            var goal = Row(card.transform, "StageGoalRow", rowWidth, 110f);
-            RowLabel(goal, "settings.show_stage_goal", 520f);
-            var goalSwitch = UiFactory.Switch(goal, "StageGoalToggle", new Vector2(160f, 80f), true);
-            UiFactory.Place(goalSwitch.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(160f, 80f));
-            goalSwitch.GetComponent<RectTransform>().pivot = new Vector2(1f, 0.5f);
-            EditorSerialized.SetBool(goalSwitch, "autoToggle", false); // SettingsPopup lái trạng thái (Button.onClick), công tắc chỉ hiển thị
-            var goalButton = goalSwitch.gameObject.AddComponent<Button>();
-            goalButton.targetGraphic = goalSwitch.GetComponent<Image>();
-            goalButton.transition = Selectable.Transition.None;
-
-            close = UiFactory.Button(card.transform, "CloseButton", "common.close", UiFactory.Blue, new Vector2(500f, 130f));
-            UiFactory.Stack(card.rectTransform, 30f, 50f, 50f, title.rectTransform, (RectTransform)replayTutorial.transform,
-                music, sfx, language, goal, (RectTransform)close.transform);
-
-            var popup = overlay.gameObject.AddComponent<SettingsPopup>();
-            EditorSerialized.Set(popup, "musicSlider", musicSlider);
-            EditorSerialized.Set(popup, "sfxSlider", sfxSlider);
-            EditorSerialized.Set(popup, "viButton", vi);
-            EditorSerialized.Set(popup, "enButton", en);
-            EditorSerialized.Set(popup, "viElement", vi.GetComponent<UiSkinElement>());
-            EditorSerialized.Set(popup, "enElement", en.GetComponent<UiSkinElement>());
-            EditorSerialized.Set(popup, "goalButton", goalButton);
-            EditorSerialized.Set(popup, "goalSwitch", goalSwitch);
-            EditorSerialized.Set(popup, "viOutline", viOutline);
-            EditorSerialized.Set(popup, "enOutline", enOutline);
-            EditorSerialized.Set(popup, "viLabel", vi.GetComponentInChildren<TMP_Text>());
-            EditorSerialized.Set(popup, "enLabel", en.GetComponentInChildren<TMP_Text>());
-            EditorSerialized.Set(popup, "replayButton", replayTutorial);
-            return Animator(overlay.gameObject, card.rectTransform);
-        }
-
-        /// <summary>Viền trắng cho ô ngôn ngữ đang chọn (SettingsPopup bật/tắt lúc chạy).</summary>
-        private static Outline AddSelectedOutline(Button button)
-        {
-            var outline = button.gameObject.AddComponent<Outline>();
-            outline.effectColor = Color.white;
-            outline.effectDistance = new Vector2(5f, -5f);
-            outline.useGraphicAlpha = false;
-            outline.enabled = false;
-            return outline;
-        }
-
-        private static RectTransform Row(Transform parent, string name, float width, float height)
-        {
-            var row = UiFactory.Rect(parent, name);
-            row.sizeDelta = new Vector2(width, height);
-            return row;
-        }
-
-        private static void RowLabel(RectTransform row, string key, float width)
-        {
-            var label = UiFactory.Text(row, "Label", key, 44, Color.white, TextAlignmentOptions.MidlineLeft);
-            label.enableAutoSizing = true;
-            label.fontSizeMax = 44;
-            label.fontSizeMin = 28;
-            label.enableWordWrapping = true;
-            UiFactory.Place(label.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(width, row.sizeDelta.y));
-            label.rectTransform.pivot = new Vector2(0f, 0.5f);
-        }
-
-        private static RectTransform SliderRow(Transform parent, string name, string key, float width, out Slider slider)
-        {
-            var row = Row(parent, name, width, 100f);
-            RowLabel(row, key, 260f);
-            slider = BuildSlider(row, "Slider", new Vector2(width - 300f, 70f));
-            UiFactory.Place((RectTransform)slider.transform, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(width - 300f, 70f));
-            ((RectTransform)slider.transform).pivot = new Vector2(1f, 0.5f);
-            return row;
-        }
-
-        private const float SliderHandleSize = 44f;
-
-        /// <summary>Slider 0–1 theo UI kit (rãnh + thanh cam + núm tròn 44px); cả ô cao 70px nhận chạm để dễ kéo.</summary>
-        private static Slider BuildSlider(Transform parent, string name, Vector2 size) =>
-            UiFactory.Slider(parent, name, size, SliderHandleSize);
 
         internal static ConfirmPopup BuildConfirmPopup(Transform parent)
         {

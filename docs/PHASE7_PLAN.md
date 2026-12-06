@@ -1,7 +1,7 @@
 # PHASE 7 – Làm đẹp (UI kit, âm thanh, juice, dịch vụ)
 
 > Trạng thái: **đang làm** (2026-12-06). Phase 4 đã test tay OK. Q1–Q19 đã chốt (Q10 duyệt ở 7i) – xem §7 và GDD_v2 §10 #71–#73.
-> **Tiến độ:** 7a ✅ (+ chỉnh kit sau test tay: lề popup, nút icon, Pressed tối hơn) · 7b ✅ code + test tự động xong 2026-12-06 (655 EditMode + 66 PlayMode pass) – **chờ người dùng test tay 7b** · 7c–7j chưa làm.
+> **Tiến độ:** 7a ✅ (+ chỉnh kit sau test tay: lề popup, nút icon, Pressed tối hơn) · 7b ✅ (test tay OK + chỉnh icon/Gacha 2026-12-06) · 7c ✅ code + test tự động xong 2026-12-06 (672 EditMode + 67 PlayMode pass) – **chờ người dùng test tay 7c** · 7d–7j chưa làm.
 > Phase 5/6 (Co-op) **chưa làm** → mọi mục Phase 7 phụ thuộc dây/Co-op (Rope Trail theo skin, VFX cứu bạn, buff mở rộng dây) hoãn tới sau Phase 5 (Q14).
 
 ## 0. Hiện trạng (khảo sát code + art)
@@ -183,6 +183,11 @@ Mỗi phiên: plan ngắn → code → batchmode EditMode + PlayMode (0 lỗi) �
   - Hàm mới trong `UiFactory`: `PackButton`, `ButtonBase`, `Badge`, `PopupText`; `EditorSerialized.SetBool`; `UiSwitch.autoToggle`.
   - Test: EditMode 655 + PlayMode 66 pass (gồm `SettingsFlowTests`, `GachaLayoutTests`, `HubLayoutTests`); `UiKitCentralizationTests` thêm các hàm mới.
 - **Test tay:** mọi màn Hub đúng thẩm mỹ ở 9:16 / 9:19.5 / 9:20 / 3:4; tiếng Anh không tràn; Back/Esc như cũ; mua/quay/trang bị vẫn chạy.
+- **Chỉnh sau test tay 7b (2026-12-06):**
+  1. **Quy tắc icon trên nút chữ** (ghi trong `UiFactory`, code ở `UiIconRules`): khung icon phải KHÁC màu nút – trùng (vd. icon Play khung cam trên nút cam) → bỏ icon, nút chữ trơn, có `LogWarning`; icon trơn không khung không bao giờ trùng. Bảng màu khung icon gói: Play/Pause = cam, Home = xanh dương, Video/Cài đặt = tím.
+  2. "Chơi lại" **không có icon ↻ trong gói** (đã xem UI_Button_01..25) → nút không icon. Quy tắc 2: trong một popup **hoặc mọi nút có icon hoặc không nút nào** → Tạm dừng / Hồi sinh / Game Over / Kết quả run hiện **không nút nào có icon** (muốn có icon thì phải có đủ icon ↻ cho cả nhóm). Test `UiIconRulesTests` giữ quy tắc.
+  3. Icon UI import **Bilinear**: `ArtImportRules.IsUiSprite` = thư mục UI (`UI_Buttons`, `HUD`, `Joystick`, `Gacha_Shop`, `Popups`, `Menus`, `Panels`, `Icons`, `Extra_v1/UI_Icons`) hoặc file có role `UI_Icon_*` (vương miện, hộp bí ẩn, xu Shop trong thư mục vật phẩm). Pixel-art thế giới (quái, quả, tile, skin, VFX) giữ Point. Postprocessor `Version` 2 → Unity tự reimport.
+  4. Gacha: bỏ Pill ở nút x1/x10 – giá (icon xu + số) nằm thẳng trên mặt nút, dưới dòng "Quay x1/x10", căn giữa, lề trên 22px; thiếu xu vẫn mờ + giá đỏ.
 
 ### 7c – Áp UI kit trong trận + Cài đặt trong Tạm dừng (Q13 cũ)
 - HUD, Pause (+Cài đặt), Hồi sinh (vòng đếm ngược), Chọn buff, Game Over, Kết quả run, banner, thanh độ cao, Tutorial overlay. `SettingsUiBuilder` dùng chung.
@@ -246,3 +251,12 @@ Mỗi phiên: plan ngắn → code → batchmode EditMode + PlayMode (0 lỗi) �
 | Q17 | Props trang trí sảnh | Vài prop Khu Vườn quanh bệ + mây trôi chậm; hay đổi theo biome mới mở gần nhất | **Prop Khu Vườn cố định** | ✔ dùng mặc định |
 | Q18 | Nơi đặt số liệu juice/âm thanh/chất lượng | (a) SO riêng `FeelConfig` (không phải số gameplay); (b) nhóm `feel*` trong `GameBalance` | **(a)** | ✔ dùng mặc định |
 | Q19 | Khung dừng cảnh báo bẫy ở Replay/Lesson | Luôn có / chỉ lần FTUE đầu | **Luôn có** (bài Bẫy là để học) | ✔ dùng mặc định |
+
+### 7c – Áp UI kit trong trận + Cài đặt trong Tạm dừng (✅ 2026-12-06)
+- **HUD:** xu / điểm / nhãn ải / đồng hồ / combo / lượt phóng / chip buff + khiên = `Pill` (kích thước + vị trí giữ nguyên → không che thêm vùng chơi, vẫn trong `SafeAreaFitter`); nút Tạm dừng = `PackButton` (icon Pause của gói có khung sẵn: Pressed tối + thu 0.95, Disabled xám khi có popup). Khung đồng hồ cảnh báo ngả đỏ nhấp nháy bằng cách nhân màu lên sprite Pill (hằng trong `HudView`, bỏ 2 field màu cũ). Thanh độ cao giữ như cũ (mảnh 22px, không nằm trong danh sách 7c).
+- **Chọn buff:** thẻ = `Card` (+ `UiButtonFeedback`), ô icon = `Pill` tối cho icon màu nổi; bỏ 3 màu tím/xanh/cam của thẻ cũ. **Banner mục tiêu ải** = `Pill` (alpha 0.85 để thấy cảnh phía sau). **Thẻ tutorial** (`InstructionPanel`) = `Popup`.
+- **Cài đặt trong Tạm dừng (Q13/Q4):** `SettingsUiBuilder` (mới, dùng chung Hub + Game; tham số `includeReplayTutorial` – trong trận **ẩn "Xem lại hướng dẫn"**). Tạm dừng có thêm nút Cài đặt (xanh lá) → popup Cài đặt vẽ trên bảng Tạm dừng, game vẫn dừng. `PausePanel.CloseSettings()`: Back/Esc đóng Cài đặt trước, lần sau mới Tiếp tục; ẩn Tạm dừng thì Cài đặt tự đóng. `GameFlowController` gọi theo thứ tự đó.
+- **Đổi ngôn ngữ trong trận:** `HudView` nhớ ải/combo và dựng lại nhãn "Khu Vườn – Ải n/4" + chữ combo khi `Localization.LanguageChanged` (trước đây chỉ cập nhật khi vào ải mới). Các chữ còn lại đã là `LocalizedText`.
+- **Chưa làm (không thuộc danh sách 7c):** vòng đếm ngược Hồi sinh (7j cùng trạng thái quảng cáo), thanh độ cao thành `Bar`.
+- Test: EditMode 672 (`UiIconRulesTests`, `ArtImportRulesTests` filter) + PlayMode 67 (`Pause_Settings_LanguageChangeUpdatesHud_BackClosesSettingsFirst_ResumeRestoresTime`) pass, 0 `error CS`.
+- **Test tay 7c:** xem cuối câu trả lời phiên (HUD đọc rõ khi bay nhanh; Pause → Cài đặt → Back/Esc; đổi ngôn ngữ cập nhật HUD; thẻ buff, banner, thẻ tutorial; 4 tỉ lệ màn).

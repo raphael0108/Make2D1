@@ -219,7 +219,7 @@ namespace Poinpy.Editor.Build
 
         private static UiButtonStyle PullStyle(Color color) => color == UiFactory.Orange ? UiButtonStyle.Orange : UiButtonStyle.Purple;
 
-        /// <summary>Nút quay: nhãn trên, [icon xu + giá] dưới. Mờ + giá đỏ khi thiếu xu (script lo).</summary>
+        /// <summary>Nút quay: nhãn trên, [icon xu + giá] dưới ngay trên mặt nút. Mờ + giá đỏ khi thiếu xu (script lo).</summary>
         private static GachaPullButton BuildPullButton(Transform parent, string name, string key, Color color, Sprite coinIcon)
         {
             var button = UiFactory.ButtonBase(parent, name, PullStyle(color), new Vector2(400f, BottomRowHeight));
@@ -233,7 +233,7 @@ namespace Poinpy.Editor.Build
             UiFactory.Stretch(content);
             content.offsetMin = new Vector2(0f, UiFactory.ButtonLabelLift);
             var column = content.gameObject.AddComponent<VerticalLayoutGroup>();
-            column.padding = new RectOffset(12, 12, 8, 10);
+            column.padding = new RectOffset(12, 12, 22, 12); // lề trên 22: tên không sát mép trên nút
             column.spacing = 4f;
             column.childAlignment = TextAnchor.MiddleCenter;
             column.childControlWidth = column.childControlHeight = true;
@@ -248,14 +248,13 @@ namespace Poinpy.Editor.Build
             labelLayout.flexibleHeight = 1f;
             labelLayout.minHeight = 40f;
 
-            // Hàng giá: tấm tối bo góc (để giá đỏ lúc thiếu xu vẫn đọc được khi nút mờ) chứa [icon xu][giá], căn giữa.
-            var row = UiFactory.Pill(content, "PriceRow");
-            row.raycastTarget = false;
+            // Hàng giá: [icon xu][giá] nằm thẳng trên mặt nút (không có khung), căn giữa, dưới dòng tên.
+            var row = UiFactory.Rect(content, "PriceRow");
             var rowLayoutElement = row.gameObject.AddComponent<LayoutElement>();
             rowLayoutElement.minHeight = rowLayoutElement.preferredHeight = 64f;
             rowLayoutElement.flexibleHeight = 0f;
             var rowGroup = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            rowGroup.padding = new RectOffset(18, 18, 4, 4);
+            rowGroup.padding = new RectOffset(0, 0, 0, 0);
             rowGroup.spacing = 10f;
             rowGroup.childAlignment = TextAnchor.MiddleCenter;
             rowGroup.childControlWidth = rowGroup.childControlHeight = true;

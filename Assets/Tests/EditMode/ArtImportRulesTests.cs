@@ -38,6 +38,19 @@ namespace Poinpy.Tests
             Assert.AreEqual(alignment, s.Alignment);
         }
 
+        [TestCase("UI_Buttons/Kit/UI_Button_02.png", FilterMode.Bilinear)]
+        [TestCase("HUD/Kit/HUD_Element_07.png", FilterMode.Bilinear)]
+        [TestCase("Extra_v1/UI_Icons/01_head_classic.png", FilterMode.Bilinear)]
+        [TestCase("Items_Fruits/ITM_R1_C7.png", FilterMode.Bilinear)] // role UI_Icon_Ranking (vương miện)
+        [TestCase("Items_Fruits/ITM_R1_C1.png", FilterMode.Point)] // quả trong thế giới = pixel-art
+        [TestCase("Enemies/Slime/Frames/x.png", FilterMode.Point)]
+        [TestCase("Player_Animations/Skins/Classic_Cat/Frames/PLR_Classic_Cat_Idle_F00.png", FilterMode.Point)]
+        [TestCase("Tiles_Environment/Tiles_32x32/ENV_x.png", FilterMode.Point)]
+        public void FilterMode_BilinearForUiIcons_PointForWorldPixelArt(string relative, FilterMode expected)
+        {
+            Assert.AreEqual(expected, rules.Resolve(ArtPaths.ArtRoot + "/" + relative).Filter);
+        }
+
         [Test]
         public void PlayerStrip_UsesManifestPpuAndPivot()
         {

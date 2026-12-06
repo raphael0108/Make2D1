@@ -216,6 +216,63 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
+        /// <summary>7c: Tạm dừng → Cài đặt (không có "Xem lại hướng dẫn") → đổi ngôn ngữ cập nhật HUD ngay → Back đóng Cài đặt trước → Tiếp tục.</summary>
+        [UnityTest]
+        public IEnumerator Pause_Settings_LanguageChangeUpdatesHud_BackClosesSettingsFirst_ResumeRestoresTime()
+        {
+            yield return EnterGameReady();
+            var flow = Object.FindObjectOfType<GameFlowController>();
+            var hud = Object.FindObjectOfType<Poinpy.UI.HudView>();
+            var pause = Object.FindObjectOfType<Poinpy.UI.PausePanel>(true);
+            var settings = Object.FindObjectOfType<Poinpy.UI.SettingsPopup>(true);
+            Assert.IsNotNull(settings, "Scene Game thiếu SettingsPopup – chạy Poinpy/Build/Game UI.");
+            Assert.IsNull(settings.ReplayButton, "Q4: 'Xem lại hướng dẫn' phải ẩn trong trận.");
+            var stageLabel = hud.transform.Find("SafeArea/StageLabel").GetComponent<TMPro.TMP_Text>();
+
+            var original = Localization.Language;
+            try
+            {
+                Localization.SetLanguage(SaveSettings.LanguageVi);
+                yield return null;
+                var viLabel = stageLabel.text;
+                Assert.IsNotEmpty(viLabel);
+
+                hud.transform.Find("SafeArea/TopRow/PauseButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                yield return null;
+                Assert.AreEqual(GameFlowState.Paused, flow.State);
+                Assert.AreEqual(0f, Time.timeScale);
+                Assert.IsFalse(settings.gameObject.activeSelf);
+
+                pause.transform.Find("Card/SettingsButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                yield return null;
+                Assert.IsTrue(settings.gameObject.activeSelf, "Nút Cài đặt phải mở popup.");
+                Assert.IsTrue(pause.IsSettingsOpen);
+                Assert.Greater(settings.transform.GetSiblingIndex(), pause.transform.GetSiblingIndex(), "Cài đặt phải vẽ trên bảng Tạm dừng.");
+                Assert.AreEqual(0f, Time.timeScale, "Mở Cài đặt không được chạy lại game.");
+
+                settings.SelectLanguage(SaveSettings.LanguageEn);
+                yield return null;
+                Assert.AreNotEqual(viLabel, stageLabel.text, "Đổi ngôn ngữ trong trận phải cập nhật nhãn ải ngay.");
+
+                Assert.IsTrue(pause.CloseSettings(), "Back lần 1 đóng Cài đặt.");
+                yield return null;
+                Assert.IsFalse(settings.gameObject.activeSelf);
+                Assert.AreEqual(GameFlowState.Paused, flow.State, "Đóng Cài đặt chưa được thoát Tạm dừng.");
+                Assert.IsTrue(pause.gameObject.activeSelf);
+                Assert.IsFalse(pause.CloseSettings(), "Back lần 2: không còn Cài đặt → Tiếp tục.");
+
+                pause.transform.Find("Card/ResumeButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                yield return null;
+                Assert.AreEqual(GameFlowState.Playing, flow.State);
+                Assert.AreEqual(1f, Time.timeScale);
+            }
+            finally
+            {
+                Localization.SetLanguage(original);
+            }
+            AssertNoErrors();
+        }
+
         private static Rect ScreenRect(RectTransform rt)
         {
             var corners = new Vector3[4];

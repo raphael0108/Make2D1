@@ -140,7 +140,6 @@ namespace Poinpy.Editor.Build
 
         private const string HandStrips = ArtPaths.TutorialStripsRoot + "/Hand";
         private static readonly Color DimColor = new Color(0.03f, 0.02f, 0.1f, 0.55f);
-        private static readonly Color PanelColor = new Color(0.08f, 0.05f, 0.18f, 0.92f);
         private static readonly Vector2 PanelSize = TutorialPanelPlacement.PanelSize;
         private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
 
@@ -190,7 +189,7 @@ namespace Poinpy.Editor.Build
             UiFactory.Stretch(safe);
             safe.gameObject.AddComponent<SafeAreaFitter>();
 
-            var panelImage = UiFactory.Panel(safe, "InstructionPanel", PanelColor, true);
+            var panelImage = UiFactory.Popup(safe, "InstructionPanel");
             panelImage.raycastTarget = false;
             UiFactory.Place(panelImage.rectTransform, new Vector2(0.5f, 0.2f), Vector2.zero, PanelSize);
             panelImage.rectTransform.pivot = new Vector2(0.5f, 0.5f); // anchor = TÂM khung (TutorialOverlay dời anchor theo khe)

@@ -186,3 +186,7 @@
 - 7b: Hub top/bottom bar (icon gói), khung buff/giá/trạng thái/toast = Pill, pity bar + nút quay + bảng tỷ lệ, Cài đặt (ô ngôn ngữ cam/xám + `UiSwitch`), Tutorial Hub (thẻ Card, huy hiệu kit). Không đổi logic.
 - Kiểm tra: 655 EditMode + 66 PlayMode pass, 0 `error CS`; scene dựng lại bằng `Poinpy/Build/Rebuild All UI`.
 
+## 2026-12-06 – Phase 7 (chỉnh sau test tay 7b + phiên 7c: UI kit trong trận)
+- Chỉnh 7b: quy tắc icon trên nút (`UiIconRules`: khung icon ≠ màu nút; một popup hoặc mọi nút có icon hoặc không nút nào → 4 popup trong trận bỏ icon vì gói không có ↻); icon UI import Bilinear (`ArtImportRules.IsUiSprite`, pixel-art thế giới giữ Point); nút Gacha x1/x10 bỏ Pill, giá nằm thẳng trên mặt nút.
+- 7c: HUD (Pill + nút Pause PackButton), thẻ chọn buff (Card), banner mục tiêu (Pill), thẻ tutorial (Popup); `SettingsUiBuilder` dùng chung → Cài đặt trong menu Tạm dừng (ẩn "Xem lại hướng dẫn"), Back đóng Cài đặt trước; đổi ngôn ngữ trong trận cập nhật nhãn ải/combo ngay.
+- Kiểm tra: 672 EditMode + 67 PlayMode pass, 0 `error CS`; scene dựng lại bằng `Poinpy/Build/Rebuild All UI`.

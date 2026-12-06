@@ -26,6 +26,38 @@ namespace Poinpy.Editor.Art
 
         public IReadOnlyList<ArtImportRule> Rules => rules;
 
+        /// <summary>Thư mục toàn sprite UI (icon/nút/HUD/khung) → Bilinear.</summary>
+        private static readonly string[] UiFolders =
+        {
+            "UI_Buttons", "HUD", "Joystick", "Gacha_Shop", "Popups", "Menus", "Panels", "Icons", "Extra_v1/UI_Icons",
+        };
+
+        /// <summary>Tiền tố role (sprite_roles.csv) của sprite dùng làm icon UI dù nằm trong thư mục vật phẩm thế giới.</summary>
+        private const string UiRolePrefix = "UI_Icon_";
+
+        private HashSet<string> uiIconPaths;
+
+        /// <summary>
+        /// Sprite UI (Bilinear) hay sprite pixel-art thế giới (Point). UI = thư mục <see cref="UiFolders"/> hoặc file có role <c>UI_Icon_*</c>
+        /// (vd. vương miện, hộp bí ẩn trong thư mục vật phẩm).
+        /// </summary>
+        public bool IsUiSprite(string assetPath)
+        {
+            var normalized = ArtPaths.Normalize(assetPath);
+            var rel = ArtPaths.RelativeToArtRoot(normalized);
+            foreach (var folder in UiFolders)
+                if (rel.StartsWith(folder + "/", StringComparison.OrdinalIgnoreCase)) return true;
+
+            if (uiIconPaths == null)
+            {
+                uiIconPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                if (File.Exists(ArtPaths.SpriteRolesCsv))
+                    foreach (var path in SpriteRoles.LoadPaths())
+                        if (path.Key.StartsWith(UiRolePrefix, StringComparison.Ordinal)) uiIconPaths.Add(ArtPaths.Normalize(path.Value));
+            }
+            return uiIconPaths.Contains(normalized);
+        }
+
         public static List<ArtImportRule> ParseRules(string csv)
         {
             var list = new List<ArtImportRule>();
@@ -77,6 +109,13 @@ namespace Poinpy.Editor.Art
 
         /// <summary>Thông số import cho 1 PNG trong Assets/Art/Poinpy. Không bao giờ null.</summary>
         public ArtImportSettings Resolve(string assetPath)
+        {
+            var settings = ResolveGeometry(assetPath);
+            settings.Filter = IsUiSprite(assetPath) ? FilterMode.Bilinear : FilterMode.Point;
+            return settings;
+        }
+
+        private ArtImportSettings ResolveGeometry(string assetPath)
         {
             assetPath = ArtPaths.Normalize(assetPath);
             var rule = FindRule(assetPath);
