@@ -328,7 +328,7 @@ namespace Poinpy.Editor.Build
             return Animator(overlay.gameObject, card.rectTransform);
         }
 
-        private static ConfirmPopup BuildConfirmPopup(Transform parent)
+        internal static ConfirmPopup BuildConfirmPopup(Transform parent)
         {
             var overlay = UiFactory.Panel(parent, "ConfirmPopup", new Color(0f, 0f, 0f, ConfirmPopup.OverlayAlpha), false);
             UiFactory.Stretch(overlay.rectTransform);

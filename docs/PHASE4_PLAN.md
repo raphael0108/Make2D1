@@ -94,6 +94,32 @@ Thư mục `Scripts/Run/Tutorial/` (namespace `Poinpy.Run`):
 ---
 ## 4. Các bước của Intro Stage (thứ tự dạy, điều kiện hoàn thành)
 
+> **Cập nhật 2026-12-06 (sau test tay 4b) – danh sách dưới đây là bản CUỐI: 12 bước, 2 trong đó là thẻ ghi chú.** Bảng 13 bước gốc ngay sau phần này giữ lại làm lịch sử thiết kế (mã cũ "Aim" = bước 01 đã gộp vào Launch).
+>
+> | # | Bước | Loại | Điều kiện qua bước | Mục tiêu thời gian |
+> |---|---|---|---|---|
+> | 00 | Welcome | Xác nhận | bấm "Bắt đầu" | ~5s |
+> | 01 | **Launch** (gộp Ngắm + Phóng) | Thao tác | **một lần** kéo-rồi-thả, đáp lên bục sáng Z2 (không bắt kéo lại) | ~15s |
+> | 02 | Lượt phóng & hồi lượt | Thao tác | phóng trên không rồi đáp Z3 | ~20s |
+> | 03 | Nảy tường | Thao tác | nảy tường rồi đáp Z4 | ~15s |
+> | 04 | Dậm xuống | Thao tác | dậm rồi đáp Z5 (vòng Tap + slow-mo nhẹ chỉ khi đang trên không) | ~15s |
+> | 05 | Trái cây & Fruit Coin | **Thẻ ghi chú** | tự qua sau `tutorialNoteSeconds` (2.5s) hoặc chạm thẻ; không đòi thao tác, không khoá input | 2.5s (+ ~8s người chơi leo Z5→Z6) |
+> | 06 | Combo | **Thẻ ghi chú** | như trên | 2.5s (+ ~8s leo Z6→Z7) |
+> | 07 | Dẫm quái | Thao tác | hạ Slime rồi đáp Z8 | ~20s |
+> | 08 | Né bẫy | Thao tác | đáp Z9 | ~15s |
+> | 09 | Chọn buff | Thao tác | chọn 1 thẻ buff | ~8s |
+> | 10 | Portal | Thao tác | chạm Cổng | ~10s |
+> | 11 | Complete | Xác nhận | bấm "Vào sảnh" | ~5s |
+>
+> **Tổng mục tiêu ≈ 2′30″ – 3′** (người chơi thạo ~1′40″; mục tiêu GDD §10 #61 vẫn là 2–3 phút). Chỉ có Trái cây và Combo là thuần thông tin; Dẫm quái/Né bẫy/Buff/Portal phải làm thật vì chúng dẫn người chơi lên bục kế (và Buff chặn Portal).
+>
+> **Luật vượt bước:** đáp xuống bục (zone) CAO hơn đích của bước hiện tại = bước đó coi như xong (nhảy vượt Z5 lên thẳng Z6 không làm lại được vì camera chỉ đi lên). Đây là nguyên nhân gốc của lỗi "dòng hướng dẫn đôi khi không biến mất": trước đây bước Trái cây/Dẫm quái đòi nhặt/hạ thứ đã bỏ lại phía dưới nên kẹt mãi. Ngoài ra `TutorialOverlay.ShowStep` luôn dọn sạch lớp tối/gợi ý/dòng nhắc của bước cũ, `StepCompleted` và `Finished` đều tắt overlay.
+>
+> **Bài luyện tập (Tutorial Hub):** bài 3 "Thu thập" = hai thẻ ghi chú → ở chế độ Lesson, thẻ chỉ qua khi người chơi đã đáp tới bục của thẻ (`TutorialFlow.StrictNotes`), để bài không kết thúc ngay mà chẳng chơi gì. Bài 1 = đúng bước Launch.
+>
+> **Khung hướng dẫn:** hai khe cố định ngoài HUD (dưới: y 0.15–0.31, trên: y 0.57–0.73 của màn); mặc định khe dưới, tự đổi khe (tối thiểu `tutorialPanelSwitchSeconds` giữa hai lần) để né player/vùng highlight. Nút Bỏ qua nằm trong khung (góc trên-phải), nhãn ải của tutorial = "Hướng dẫn".
+
+
 README gợi ý 9 bước (00 Welcome … 08 Complete) nhưng **thiếu** các cơ chế hiện tại: lượt phóng/hồi lượt khi đáp, bay xuyên platform, nảy tường, dậm xuống, dẫm quái. Đề xuất **13 bước**; ROADMAP sẽ sửa "9 bước" → "13 bước" khi được duyệt (Q1).
 Độ cao tính từ sàn xuất phát (y = 0). Lòng màn 10 ô (x −5..4) như run thật. `maxLaunchHeight` = 7u nên mỗi đoạn được thiết kế quanh 1–2 cú phóng.
 
@@ -239,5 +265,6 @@ EditMode test: mọi khoá `tut.*`/`settings.*` mà `TutorialCatalog` + builder 
 ## Tiến độ
 - **Phiên 4a – xong 2026-12-05** (573 EditMode + 47 PlayMode pass). Còn lại cho 4b: `TutorialDirector` + Intro Stage + chunk/zone, `ScriptedPointerSource` + bot, `demoDrag` từng bước (hiện để 0), `TutorialCatalog`/`TutorialStage` SO (hiện dữ liệu bước nằm trong `TutorialSteps.CreateDefault`). `SaveSystem.SetVolumes/SetLanguage` để 4d.
 - **Phiên 4b – xong 2026-12-05** (587 EditMode + 49 PlayMode pass). Khác kế hoạch: chunk Intro Stage mô tả bằng code (`TutorialChunkLibrary`, không prefab/SO `TutorialStage`/`TutorialCatalog`); zone dựng bằng code (không prefab); mọi mặt đáp cách ≤5u nên Intro Stage ~46u (trong 40–60); bước Bẫy yêu cầu `Landed Z9`; nút Bỏ qua tạm bỏ qua ngay (xác nhận ở 4c). `demoDrag` tính lúc chạy bằng `TutorialLaunchPlanner`. Bot chơi hết FTUE ~40–60s (đôi lúc Slime cần vài lần thử).
-- Phiên 4c / 4d – chưa làm.
+- **Sửa sau test tay 4b + Phiên 4c – xong 2026-12-06.** Gộp Ngắm+Phóng (12 bước), Trái cây/Combo thành thẻ ghi chú, luật vượt bước, gợi ý Dậm (vòng Tap + slow-mo nhẹ chỉ khi đang bay), bố cục khung/nút Bỏ qua/nhãn "Hướng dẫn", bot Stomp tất định, trường `tutorial*` ghi vào `GameBalance.asset` (menu `Poinpy/Build/Apply Tutorial Balance`), overlay 4c (`TutorialOverlay` = khung + `SpotlightMask` chặn chạm + viền sáng + `HintGesture` Tap/Drag + hộp xác nhận Bỏ qua + Back/Esc, ẩn Pause). **Hoãn:** `TutorialWorldFx` (TUT_Hazard_Warning / Fruit_Collect / Stage_Clear) và khung dừng 1s cảnh báo bẫy (`tutorialHazardWarnSeconds` chưa dùng) → để phiên 4d/Phase 7.
+- Phiên 4d – chưa làm.
 

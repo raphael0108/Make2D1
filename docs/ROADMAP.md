@@ -54,10 +54,10 @@ Kế hoạch chi tiết + chia phiên 1a–4b (đã lưu): `docs/archive/PHASE3_
 - **Phase 3 hoàn thành 2026-12-05** (tự động: 535 EditMode + 44 PlayMode pass; checklist test tay 4b chờ người dùng xác nhận; kế hoạch lưu ở `docs/archive/PHASE3_PLAN.md`).
 
 ## Phase 4 – FTUE / Tutorial
-**Xong khi:** cài mới → vào Intro Stage 13 bước (~2–3 phút) → hoàn thành lưu `FTUE_Completed` → lần sau vào thẳng Hub; Tutorial Hub mở lại từng bài.
-Kế hoạch chi tiết + chia phiên 4a–4d: `docs/PHASE4_PLAN.md` (13 bước; Q1–Q13 đã chốt 2026-12-05, GDD_v2 §10 #61–#66).
-- [x] (4a: `TutorialFlow` + dữ liệu 13 bước + định tuyến FTUE; 4b: Intro Stage ~46u từ chunk cố định + `TutorialDirector`, bot PlayMode chơi hết 13 bước) State machine 13 bước: 00 Welcome → 01 Aim → 02 Launch → 03 Lượt/hồi lượt → 04 Nảy tường → 05 Dậm → 06 Quả/Coin → 07 Combo → 08 Dẫm quái → 09 Bẫy → 10 Buff → 11 Portal → 12 Complete.
-- [ ] Tay hướng dẫn Tap/Drag, highlight vùng, khoá input ngoài vùng, nút Bỏ qua.
+**Xong khi:** cài mới → vào Intro Stage 12 bước (~2–3 phút) → hoàn thành lưu `FTUE_Completed` → lần sau vào thẳng Hub; Tutorial Hub mở lại từng bài.
+Kế hoạch chi tiết + chia phiên 4a–4d: `docs/PHASE4_PLAN.md` (12 bước sau test tay 4b – GDD_v2 §10 #67; Q1–Q13 đã chốt 2026-12-05, §10 #61–#66).
+- [x] (4a: `TutorialFlow` + dữ liệu bước + định tuyến FTUE; 4b: Intro Stage ~46u từ chunk cố định + `TutorialDirector`, bot PlayMode chơi hết FTUE; sửa 2026-12-06: gộp Ngắm+Phóng, 2 thẻ ghi chú) State machine 12 bước: 00 Welcome → 01 Launch (kéo-thả một lần) → 02 Lượt/hồi lượt → 03 Nảy tường → 04 Dậm → 05 Quả/Coin (ghi chú) → 06 Combo (ghi chú) → 07 Dẫm quái → 08 Bẫy → 09 Buff → 10 Portal → 11 Complete. Mục tiêu ~2′30″–3′ (docs/PHASE4_PLAN.md §4).
+- [x] (4c) Khung hướng dẫn UiFactory + TMP (né HUD/player), highlight + chặn chạm ngoài vùng sáng, gợi ý Tap/Drag, nút Bỏ qua có xác nhận (+ Back/Esc). Chờ test tay; `TutorialWorldFx` hoãn.
 - [ ] Tutorial Hub 5 bài; nút "Xem lại hướng dẫn" trong Cài đặt.
 
 ## Phase 5 – Co-op 1 thiết bị

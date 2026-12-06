@@ -72,15 +72,16 @@ namespace Poinpy.Editor.Build
             var systems = BuildSystems(player, cam, vcam, confiner, bounds, killZone, catalog, out var director, out var session, out var fall);
 
             var ui = GameUiBuilder.BuildTutorialBase(session);
-            var tutorialHud = BuildTutorialHud(ui.Root);
+            var overlay = BuildOverlay(ui.Root, ui.Hud);
             EditorSerialized.Set(director, "fader", ui.Fader);
             EditorSerialized.Set(director, "buffPanel", ui.BuffChoice);
             EditorSerialized.Set(director, "hud", ui.Hud);
-            EditorSerialized.Set(director, "tutorialHud", tutorialHud);
+            EditorSerialized.Set(director, "overlay", overlay);
             EditorSerialized.SetObjects(director, "buffs", TutorialBuffAssets
                 .Select(n => AssetDatabase.LoadAssetAtPath<RoguelikeBuff>($"{RunDataBuilder.BuffsDir}/{n}.asset")).ToArray());
             EditorSerialized.Set(fall, "viewCamera", cam);
-            // fader phải ở cuối thứ tự sibling để phủ cả chữ hướng dẫn
+            // fader phải ở cuối thứ tự sibling để phủ cả chữ hướng dẫn (hộp xác nhận Bỏ qua ngay dưới fader)
+            overlay.GetComponentInChildren<ConfirmPopup>(true).transform.SetAsLastSibling();
             ui.Fader.transform.SetAsLastSibling();
             EditorUtility.SetDirty(systems);
 
@@ -137,57 +138,140 @@ namespace Poinpy.Editor.Build
             return systems;
         }
 
-        /// <summary>Panel chữ tối thiểu: tiêu đề + 1–2 dòng, nhắc ngắn, nút xác nhận giữa màn, nút Bỏ qua góc phải.</summary>
-        private static TutorialHud BuildTutorialHud(Transform parent)
+        private const string HandStrips = ArtPaths.TutorialStripsRoot + "/Hand";
+        private static readonly Color DimColor = new Color(0.03f, 0.02f, 0.1f, 0.55f);
+        private static readonly Color PanelColor = new Color(0.08f, 0.05f, 0.18f, 0.92f);
+        private static readonly Vector2 PanelSize = TutorialPanelPlacement.PanelSize;
+
+        /// <summary>
+        /// Lớp hướng dẫn đầy đủ (Phiên 4c, PHASE4_PLAN Q2a: UiFactory + TMP, không dùng PNG có chữ vẽ sẵn). Cây: lớp tối (chặn chạm ngoài vùng sáng) →
+        /// viền sáng → gợi ý Tap/Drag → khung hướng dẫn (trong vùng an toàn; tiêu đề, nội dung, dòng nhắc, Bỏ qua, nút xác nhận) → hộp xác nhận Bỏ qua.
+        /// </summary>
+        private static TutorialOverlay BuildOverlay(Transform parent, HudView hud)
         {
-            var root = UiFactory.Rect(parent, "TutorialHud");
+            var root = UiFactory.Rect(parent, "TutorialOverlay");
             UiFactory.Stretch(root);
-            root.gameObject.AddComponent<Poinpy.UI.SafeAreaFitter>();
-            var hud = root.gameObject.AddComponent<TutorialHud>();
+            var overlay = root.gameObject.AddComponent<TutorialOverlay>();
 
-            var plate = UiFactory.Panel(root, "InstructionPlate", new Color(0.08f, 0.05f, 0.18f, 0.88f), true);
-            plate.raycastTarget = false;
-            UiFactory.Place(plate.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -250f), new Vector2(940f, 270f));
+            // Lớp tối: 4 tấm quanh lỗ sáng, chặn chạm (raycastTarget).
+            var maskRoot = UiFactory.Rect(root, "SpotlightMask");
+            UiFactory.Stretch(maskRoot);
+            var mask = maskRoot.gameObject.AddComponent<SpotlightMask>();
+            var tiles = new[] { "Top", "Bottom", "Left", "Right" }
+                .Select(n => UiFactory.Panel(maskRoot, n, DimColor, false)).ToArray();
+            EditorSerialized.Set(mask, "top", tiles[0]);
+            EditorSerialized.Set(mask, "bottom", tiles[1]);
+            EditorSerialized.Set(mask, "left", tiles[2]);
+            EditorSerialized.Set(mask, "right", tiles[3]);
 
-            var title = UiFactory.Text(plate.transform, "Title", null, 58, new Color(1f, 0.85f, 0.3f));
-            UiFactory.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(880f, 80f));
-            title.gameObject.AddComponent<LocalizedText>();
+            var glow = UiFactory.Panel(root, "Glow", new Color(1f, 0.85f, 0.3f, 0.3f), true);
+            glow.raycastTarget = false;
+            UiFactory.Stretch(glow.rectTransform);
+
+            var gestureRoot = UiFactory.Rect(root, "HintGesture");
+            UiFactory.Stretch(gestureRoot);
+            var gesture = gestureRoot.gameObject.AddComponent<HintGesture>();
+            var finger = UiFactory.Panel(gestureRoot, "Finger", Color.white, false);
+            finger.preserveAspect = true;
+            finger.raycastTarget = false;
+            finger.rectTransform.sizeDelta = Vector2.one * 220f;
+            var arrow = UiFactory.Panel(gestureRoot, "Arrow", Color.white, false);
+            arrow.preserveAspect = true;
+            arrow.raycastTarget = false;
+            arrow.rectTransform.sizeDelta = Vector2.one * 330f;
+            EditorSerialized.Set(gesture, "finger", finger);
+            EditorSerialized.Set(gesture, "arrow", arrow);
+            EditorSerialized.SetSprites(gesture, "tapFrames", LoadStrip($"{HandStrips}/TUT_Tap_Strip_6f_96px.png"));
+            EditorSerialized.SetSprites(gesture, "dragFrames", LoadStrip($"{HandStrips}/TUT_Drag_Strip_8f_96px.png"));
+
+            // Khung hướng dẫn: nằm trong vùng an toàn, đặt lại theo khe ở runtime.
+            var safe = UiFactory.Rect(root, "Safe");
+            UiFactory.Stretch(safe);
+            safe.gameObject.AddComponent<SafeAreaFitter>();
+
+            var panelImage = UiFactory.Panel(safe, "InstructionPanel", PanelColor, true);
+            panelImage.raycastTarget = false;
+            UiFactory.Place(panelImage.rectTransform, new Vector2(0.5f, 0.2f), Vector2.zero, PanelSize);
+            panelImage.rectTransform.pivot = new Vector2(0.5f, 0.5f); // anchor = TÂM khung (TutorialOverlay dời anchor theo khe)
+            var noteButton = panelImage.gameObject.AddComponent<Button>();
+            noteButton.targetGraphic = panelImage;
+            noteButton.transition = Selectable.Transition.None;
+            var panel = panelImage.rectTransform;
+
+            var title = UiFactory.Text(panel, "Title", null, 54, new Color(1f, 0.85f, 0.3f), TextAlignmentOptions.TopLeft);
+            UiFactory.Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(0f, -16f), new Vector2(660f, 70f));
+            title.rectTransform.pivot = new Vector2(0f, 1f);
+            title.rectTransform.anchoredPosition = new Vector2(34f, -16f);
+            var titleText = title.gameObject.AddComponent<LocalizedText>();
             title.enableAutoSizing = true;
-            title.fontSizeMax = 58;
-            title.fontSizeMin = 36;
+            title.fontSizeMax = 54;
+            title.fontSizeMin = 34;
 
-            var body = UiFactory.Text(plate.transform, "Body", null, 42, Color.white, TextAlignmentOptions.Top);
-            UiFactory.Place(body.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(880f, 150f));
-            body.gameObject.AddComponent<LocalizedText>();
+            var body = UiFactory.Text(panel, "Body", null, 40, Color.white, TextAlignmentOptions.Top);
+            UiFactory.Place(body.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -92f), new Vector2(890f, 124f));
+            body.rectTransform.pivot = new Vector2(0.5f, 1f);
+            var bodyText = body.gameObject.AddComponent<LocalizedText>();
             body.enableWordWrapping = true;
             body.enableAutoSizing = true;
-            body.fontSizeMax = 42;
-            body.fontSizeMin = 28;
+            body.fontSizeMax = 40;
+            body.fontSizeMin = 26;
 
-            var hint = UiFactory.Text(root, "Hint", null, 46, new Color(1f, 0.55f, 0.45f));
-            UiFactory.Place(hint.rectTransform, new Vector2(0.5f, 0.3f), Vector2.zero, new Vector2(900f, 140f));
-            hint.gameObject.AddComponent<LocalizedText>();
-            hint.enableWordWrapping = true;
+            var hint = UiFactory.Text(panel, "HintLine", null, 36, new Color(1f, 0.6f, 0.5f));
+            UiFactory.Place(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 12f), new Vector2(890f, 52f));
+            hint.rectTransform.pivot = new Vector2(0.5f, 0f);
+            var hintText = hint.gameObject.AddComponent<LocalizedText>();
+            hint.enableAutoSizing = true;
+            hint.fontSizeMax = 36;
+            hint.fontSizeMin = 24;
 
-            var confirm = UiFactory.Button(root, "ConfirmButton", null, UiFactory.Orange, new Vector2(560f, 150f));
-            UiFactory.Place((RectTransform)confirm.transform, new Vector2(0.5f, 0.4f), Vector2.zero, new Vector2(560f, 150f));
-            var confirmLabel = confirm.GetComponentInChildren<TMP_Text>();
-            var confirmText = confirmLabel.gameObject.GetComponent<LocalizedText>() ?? confirmLabel.gameObject.AddComponent<LocalizedText>();
-
-            var skip = UiFactory.Button(root, "SkipButton", "tut.skip", UiFactory.Purple, new Vector2(240f, 90f));
-            UiFactory.Place((RectTransform)skip.transform, new Vector2(1f, 1f), new Vector2(-30f, -170f), new Vector2(240f, 90f));
+            // Bỏ qua: góc trên-phải BÊN TRONG khung (không đè nhãn ải / HUD).
+            var skip = UiFactory.Button(panel, "SkipButton", "tut.skip", UiFactory.Purple, new Vector2(200f, 66f));
+            UiFactory.Place((RectTransform)skip.transform, new Vector2(1f, 1f), new Vector2(-18f, -16f), new Vector2(200f, 66f));
             ((RectTransform)skip.transform).pivot = new Vector2(1f, 1f);
 
-            var so = new SerializedObject(hud);
-            so.FindProperty("titleText").objectReferenceValue = title.GetComponent<LocalizedText>();
-            so.FindProperty("bodyText").objectReferenceValue = body.GetComponent<LocalizedText>();
-            so.FindProperty("hintText").objectReferenceValue = hint.GetComponent<LocalizedText>();
-            so.FindProperty("confirmButton").objectReferenceValue = confirm;
-            so.FindProperty("confirmLabel").objectReferenceValue = confirmText;
-            so.FindProperty("skipButton").objectReferenceValue = skip;
-            so.ApplyModifiedPropertiesWithoutUndo();
+            // Nút xác nhận (Welcome/Complete): ngay dưới khung đang ở giữa màn.
+            var confirm = UiFactory.Button(panel, "ConfirmButton", null, UiFactory.Orange, new Vector2(560f, 130f));
+            UiFactory.Place((RectTransform)confirm.transform, new Vector2(0.5f, 0f), new Vector2(0f, -24f), new Vector2(560f, 130f));
+            ((RectTransform)confirm.transform).pivot = new Vector2(0.5f, 1f); // treo ngay dưới đáy khung
+            var confirmLabel = confirm.GetComponentInChildren<TMP_Text>().gameObject;
+            var confirmText = confirmLabel.GetComponent<LocalizedText>();
+            if (confirmText == null) confirmText = confirmLabel.AddComponent<LocalizedText>();
+
+            var popup = HubUiBuilder.BuildConfirmPopup(root);
+            popup.gameObject.SetActive(false);
+
+            EditorSerialized.Set(overlay, "panel", panel);
+            EditorSerialized.Set(overlay, "panelImage", panelImage);
+            EditorSerialized.Set(overlay, "titleText", titleText);
+            EditorSerialized.Set(overlay, "bodyText", bodyText);
+            EditorSerialized.Set(overlay, "hintLine", hintText);
+            EditorSerialized.Set(overlay, "confirmButton", confirm);
+            EditorSerialized.Set(overlay, "confirmLabel", confirmText);
+            EditorSerialized.Set(overlay, "skipButton", skip);
+            EditorSerialized.Set(overlay, "noteButton", noteButton);
+            EditorSerialized.Set(overlay, "mask", mask);
+            EditorSerialized.Set(overlay, "gesture", gesture);
+            EditorSerialized.Set(overlay, "glow", glow);
+            EditorSerialized.Set(overlay, "skipPopup", popup);
+            var charges = hud.transform.Find("SafeArea/LaunchBox");
+            if (charges != null) EditorSerialized.Set(overlay, "chargesTarget", charges);
+            else Debug.LogError("[TutorialSceneBuilder] Không tìm thấy Hud/SafeArea/LaunchBox để highlight ô lượt phóng.");
+
             confirm.gameObject.SetActive(false);
-            return hud;
+            hint.gameObject.SetActive(false);
+            mask.gameObject.SetActive(false);
+            glow.gameObject.SetActive(false);
+            gesture.gameObject.SetActive(false);
+            panel.gameObject.SetActive(false);
+            return overlay;
+        }
+
+        private static Sprite[] LoadStrip(string path)
+        {
+            var frames = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>()
+                .OrderBy(s => s.rect.x).ThenBy(s => s.name, System.StringComparer.Ordinal).ToArray();
+            if (frames.Length == 0) Debug.LogError($"[TutorialSceneBuilder] {path} chưa cắt frame – chạy Poinpy/Art/Reapply Import Settings.");
+            return frames;
         }
 
         private static bool ValidateReferences(Object behaviour)
