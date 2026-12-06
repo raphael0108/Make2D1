@@ -1,7 +1,7 @@
 # PHASE 7 – Làm đẹp (UI kit, âm thanh, juice, dịch vụ)
 
 > Trạng thái: **đang làm** (2026-12-06). Phase 4 đã test tay OK. Q1–Q19 đã chốt (Q10 duyệt ở 7i) – xem §7 và GDD_v2 §10 #71–#73.
-> **Tiến độ:** 7a ✅ code + test tự động xong 2026-12-06 (654 EditMode + 66 PlayMode pass) – **chờ người dùng test tay** · 7b–7j chưa làm.
+> **Tiến độ:** 7a ✅ (+ chỉnh kit sau test tay: lề popup, nút icon, Pressed tối hơn) · 7b ✅ code + test tự động xong 2026-12-06 (655 EditMode + 66 PlayMode pass) – **chờ người dùng test tay 7b** · 7c–7j chưa làm.
 > Phase 5/6 (Co-op) **chưa làm** → mọi mục Phase 7 phụ thuộc dây/Co-op (Rope Trail theo skin, VFX cứu bạn, buff mở rộng dây) hoãn tới sau Phase 5 (Q14).
 
 ## 0. Hiện trạng (khảo sát code + art)
@@ -166,9 +166,22 @@ Mỗi phiên: plan ngắn → code → batchmode EditMode + PlayMode (0 lỗi) �
 - **Đã áp trong 7a (không đổi bố cục):** toàn bộ nút chữ nhật, 8 popup/khung thẻ (Chế độ, Cài đặt, Xác nhận, Tạm dừng, Hồi sinh, Game Over, Kết quả run, Bảng tỷ lệ), slider Cài đặt. Ô chọn ngôn ngữ + công tắc "Hiện mục tiêu ải" tạm dùng `FlatButton` (đổi màu lúc chạy) → thành `UiSwitch`/nút chọn ở 7b. HUD/thẻ Shop/Gacha/pity bar vẫn ô phẳng cũ → 7b/7c.
 - **Công cụ:** `Poinpy/Debug/UI Kit Preview` (dựng + mở `Scenes/Debug/UiKitPreview.unity`: popup, nút Large/Icon 3 trạng thái × 5 màu, công tắc, slider, thẻ, pill, ô phẳng, thanh, icon); `Poinpy/Build/Rebuild All UI` (kit + Hub + Game UI + Tutorial + Preview; batch `-executeMethod Poinpy.Editor.Build.UiRebuild.RebuildBatch`).
 - Test mới: `UiSkinAssetTests`, `UiSkinPainterTests`, `UiKitComponentTests`, `UiKitCentralizationTests` (+26). Layout test cũ + 66 PlayMode vẫn pass.
+- **Chỉnh kit sau test tay 7a (2026-12-06):**
+  1. Popup: `UiFactory.PopupInset` = viền kem 9px + lề trong 36px; `UiFactory.PopupText(...)` = chữ nội dung tự xuống dòng, chừa lề hai bên.
+  2. Nút icon – **quy tắc ghi trong `UiFactory`**: icon của gói có khung sẵn (`UI_Icon_Play/Pause/Home/Video/Settings` = `UI_Button_xx`) → `UiFactory.PackButton` dùng thẳng làm nút (Normal = màu gốc, Pressed = tối 15% + scale 0.95, Disabled = tint xám), **không bọc khung kit**; icon trơn (Coin/Star/tick…) → `UiFactory.IconButton` = nút kit + icon cỡ `IconFill` = 60%.
+  3. `UiSkinPainter.PressedDarken` 0.88 → 0.75 (Pressed tối thêm ~15%, giữ lún 4px); test `PressedButton_IsAtLeast15PercentDarkerThanNormal_ForEveryStyle`.
+  - Màn `UI Kit Preview` cập nhật: popup có chữ dài tự xuống dòng, 2 mục nút icon (có khung / trơn).
 
 ### 7b – Áp UI kit: Hub, Shop, Tủ đồ, Gacha, Cài đặt, Tutorial Hub, Toast/Confirm
 - Icon bottom bar/top bar từ gói, thẻ Shop/Tủ đồ, nút Gacha + pity bar, slider/toggle skin.
+- **Đã làm (2026-12-06), không đổi logic:**
+  - Top bar Hub: xu/huy hiệu = `Pill`; nút Cài đặt = `PackButton` (icon gói đã có khung). Bottom bar: Gacha/Shop/Tủ đồ/Xếp hạng = nút kit + icon trơn ~74px trên, nhãn dưới (role mới trong `sprite_roles.csv`: `UI_Icon_Gacha` = mystery_box, `UI_Icon_Shop` = coin, `UI_Icon_Wardrobe` = head_classic, `UI_Icon_Ranking` = crown); Play vẫn nút cam chữ lớn.
+  - Khung buff (Home/Tủ đồ), nhãn giá Shop, ô trạng thái Tủ đồ, toast, hàng bảng tỷ lệ = `Pill`; pity bar = `Bar` + `BarFill` (ẩn phần đầy khi 0 lượt); nút x1/x10 = nút kit (nội dung trong một con `Content`, hàng giá = `Pill`); bảng tỷ lệ chừa lề ≥ 45px.
+  - Cài đặt: ô ngôn ngữ = nút kit, **ô đang chọn = cam + viền trắng + chữ trắng, ô còn lại = xám + chữ nhạt** (đổi kiểu lúc chạy qua `UiSkinElement`); "Hiện mục tiêu ải" = `UiSwitch` (+ `Button` để bấm; `autoToggle` tắt, `SettingsPopup` lái trạng thái). Bỏ chữ Bật/Tắt cạnh công tắc.
+  - Tutorial Hub: thẻ bài = `Card` (+ phản hồi nhấn), ô số = mặt nút kit tím (`UiFactory.Badge`), dấu hoàn thành = huy hiệu xanh lá + tick kit.
+  - Shop/Tủ đồ: ô skin vẫn `RarityFrame` + vòng chọn trắng 8px (đã nổi rõ); giữ nguyên bố cục.
+  - Hàm mới trong `UiFactory`: `PackButton`, `ButtonBase`, `Badge`, `PopupText`; `EditorSerialized.SetBool`; `UiSwitch.autoToggle`.
+  - Test: EditMode 655 + PlayMode 66 pass (gồm `SettingsFlowTests`, `GachaLayoutTests`, `HubLayoutTests`); `UiKitCentralizationTests` thêm các hàm mới.
 - **Test tay:** mọi màn Hub đúng thẩm mỹ ở 9:16 / 9:19.5 / 9:20 / 3:4; tiếng Anh không tràn; Back/Esc như cũ; mua/quay/trang bị vẫn chạy.
 
 ### 7c – Áp UI kit trong trận + Cài đặt trong Tạm dừng (Q13 cũ)

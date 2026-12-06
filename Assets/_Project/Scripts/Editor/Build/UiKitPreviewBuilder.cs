@@ -87,18 +87,19 @@ namespace Poinpy.Editor.Build
         {
             y = Header(content, y, "POPUP + nút Large (Normal)");
             var popup = UiFactory.Popup(content, "Popup");
-            PlaceTop(popup.rectTransform, 0f, y, 900f, 520f);
-            var title = Label(popup.transform, "Title", "Popup title", 60, HeaderColor);
-            UiFactory.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(800f, 90f));
-            var body = Label(popup.transform, "Body", "Nội dung popup – chữ TMP tiếng Việt / English", 38, Color.white);
-            UiFactory.Place(body.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -190f), new Vector2(800f, 80f));
+            const float popupHeight = 600f;
+            PlaceTop(popup.rectTransform, 0f, y, 900f, popupHeight);
+            var title = UiFactory.PopupText(popup.transform, "Title", null, 60, HeaderColor, UiFactory.PopupInset, 90f, TextAlignmentOptions.Center);
+            title.text = "Popup title";
+            var body = UiFactory.PopupText(popup.transform, "Body", null, 38, Color.white, UiFactory.PopupInset + 110f, 190f, TextAlignmentOptions.Top);
+            body.text = "Nội dung popup – chữ TMP tiếng Việt / English tự xuống dòng, cách viền tối thiểu 36px mỗi bên.";
             var ok = UiFactory.Button(popup.transform, "Ok", null, UiButtonStyle.Orange, new Vector2(380f, 130f));
             SetText(ok, "OK");
-            UiFactory.Place((RectTransform)ok.transform, new Vector2(0.5f, 0f), new Vector2(-220f, 70f), new Vector2(380f, 130f));
+            UiFactory.Place((RectTransform)ok.transform, new Vector2(0.5f, 0f), new Vector2(-200f, UiFactory.PopupInset + 10f), new Vector2(380f, 130f));
             var cancel = UiFactory.Button(popup.transform, "Cancel", null, UiButtonStyle.Blue, new Vector2(380f, 130f));
             SetText(cancel, "Cancel");
-            UiFactory.Place((RectTransform)cancel.transform, new Vector2(0.5f, 0f), new Vector2(220f, 70f), new Vector2(380f, 130f));
-            return y + 520f + 50f;
+            UiFactory.Place((RectTransform)cancel.transform, new Vector2(0.5f, 0f), new Vector2(200f, UiFactory.PopupInset + 10f), new Vector2(380f, 130f));
+            return y + popupHeight + 50f;
         }
 
         private static float LargeButtons(RectTransform content, float y)
@@ -126,12 +127,32 @@ namespace Poinpy.Editor.Build
 
         private static float IconButtons(RectTransform content, float y, IReadOnlyDictionary<string, string> roles)
         {
-            y = Header(content, y, "BUTTON ICON: Normal | Pressed | Disabled");
-            var icons = new[] { "UI_Icon_Play", "UI_Icon_Home", "UI_Icon_Settings", "UI_Icon_Pause", "UI_Icon_Star" };
-            var index = 0;
-            foreach (UiButtonStyle style in System.Enum.GetValues(typeof(UiButtonStyle)))
+            // Icon CÓ KHUNG của gói → PackButton (dùng thẳng, không bọc khung kit). Normal | Pressed | Disabled.
+            y = Header(content, y, "NÚT ICON CÓ KHUNG (gói, dùng thẳng): Normal | Pressed | Disabled");
+            foreach (var role in new[] { "UI_Icon_Play", "UI_Icon_Pause", "UI_Icon_Home", "UI_Icon_Settings", "UI_Icon_Video" })
             {
-                var icon = UiFactory.Role(roles, icons[index++ % icons.Length]);
+                var icon = UiFactory.Role(roles, role);
+                var normal = UiFactory.PackButton(content, $"{role}_Normal", icon, 120f);
+                PlaceTop((RectTransform)normal.transform, -340f, y, 120f, 120f);
+
+                var pressed = UiFactory.PackButton(content, $"{role}_Pressed", icon, 120f);
+                FreezePackAsPressed(pressed);
+                PlaceTop((RectTransform)pressed.transform, 0f, y, 120f, 120f);
+
+                var disabled = UiFactory.PackButton(content, $"{role}_Disabled", icon, 120f);
+                disabled.interactable = false;
+                PlaceTop((RectTransform)disabled.transform, 340f, y, 120f, 120f);
+                y += 140f;
+            }
+            y += 40f;
+
+            // Icon TRƠN → IconButton (nút kit + icon ~60% mặt nút).
+            y = Header(content, y, "NÚT ICON TRƠN (nút kit + icon 60%): Normal | Pressed | Disabled");
+            var plain = new[] { "UI_Icon_Star", "UI_Icon_Coin" };
+            var index = 0;
+            foreach (var style in new[] { UiButtonStyle.Gray, UiButtonStyle.Orange })
+            {
+                var icon = UiFactory.Role(roles, plain[index++ % plain.Length]);
                 var normal = UiFactory.IconButton(content, $"{style}_IconNormal", style, 120f, icon);
                 PlaceTop((RectTransform)normal.transform, -340f, y, 120f, 120f);
 
@@ -263,6 +284,17 @@ namespace Poinpy.Editor.Build
             button.transition = Selectable.Transition.None;
             foreach (RectTransform child in button.transform)
                 child.anchoredPosition += new Vector2(0f, -UiButtonFeedback.PressOffset);
+        }
+
+        /// <summary>Nút gói ở trạng thái Pressed tĩnh: tint tối 15% + thu 0.95 (như lúc nhấn thật).</summary>
+        private static void FreezePackAsPressed(Button button)
+        {
+            var image = button.GetComponent<Image>();
+            image.color = UiFactory.PackPressedTint;
+            Object.DestroyImmediate(button.GetComponent<UiButtonFeedback>());
+            button.transition = Selectable.Transition.None;
+            var rt = (RectTransform)button.transform;
+            rt.localScale = Vector3.one * UiButtonFeedback.PressedScale;
         }
 
         private static void SetText(Button button, string text)

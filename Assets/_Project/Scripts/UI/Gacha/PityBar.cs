@@ -23,6 +23,7 @@ namespace Poinpy.UI
             gameObject.SetActive(info.Enabled);
             if (!info.Enabled) return;
             FillAmount = info.Fill;
+            fill.gameObject.SetActive(info.Fill > 0f); // 0 lượt: không vẽ phần đầy (tránh mảnh cam méo ở đầu rãnh)
             fill.anchorMax = new Vector2(Mathf.Max(0.001f, info.Fill), 1f);
             label.text = info.Current + "/" + info.Max;
             nextLabel.gameObject.SetActive(info.NextIsGuaranteed);

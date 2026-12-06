@@ -29,7 +29,6 @@ namespace Poinpy.Editor.Build
         public const int GridSidePadding = 12;
 
         private static readonly Color ScreenBackground = new Color(0.13f, 0.09f, 0.27f, 1f);
-        private static readonly Color Plate = new Color(0f, 0f, 0f, 0.55f);
         private static readonly Color PoseBackdrop = new Color(1f, 1f, 1f, 0.06f);
         private static readonly Color Gold = new Color(1f, 0.78f, 0.2f, 1f);
         private static readonly Color DarkGold = new Color(0.85f, 0.6f, 0.1f, 1f);
@@ -118,7 +117,7 @@ namespace Poinpy.Editor.Build
             Fixed(slot.gameObject, RowHeight);
             var equip = UiFactory.Button(slot, "EquipButton", "wardrobe.equip", UiFactory.Orange, new Vector2(400f, RowHeight));
             UiFactory.Stretch((RectTransform)equip.transform);
-            var statusBox = UiFactory.Panel(slot, "StatusBox", Plate, true);
+            var statusBox = UiFactory.Pill(slot, "StatusBox");
             UiFactory.Stretch(statusBox.rectTransform);
             statusBox.raycastTarget = false;
             var statusText = UiFactory.Text(statusBox.transform, "StatusText", null, 44, Color.white);
@@ -279,7 +278,7 @@ namespace Poinpy.Editor.Build
             UiFactory.Place(rarityText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -rarityTop), new Vector2(w - 16f, rarityH));
 
             var stripSize = new Vector2(w - 24f, stripH);
-            var price = UiFactory.Panel(inner, "Price", Plate, true);
+            var price = UiFactory.Pill(inner, "Price");
             price.raycastTarget = false;
             UiFactory.Place(price.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, stripBottom), stripSize);
             TMP_Text priceText = null;

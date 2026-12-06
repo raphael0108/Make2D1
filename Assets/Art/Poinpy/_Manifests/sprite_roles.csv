@@ -15,7 +15,7 @@ Items_Fruits,ITM_R1_C3,Fruit_Orange,
 Items_Fruits,ITM_R1_C4,Fruit_Watermelon,UNSURE: co vet xanh dam (mu?) goc trai tren - co the la art loi
 Items_Fruits,ITM_R1_C5,,magnet (buff hut trai cay? Phase 2)
 Items_Fruits,ITM_R1_C6,,feather
-Items_Fruits,ITM_R1_C7,,crown
+Items_Fruits,ITM_R1_C7,UI_Icon_Ranking,crown - icon Xep hang (bottom bar Hub)
 Items_Fruits,ITM_R2_C1,FruitCoin_Static,coin tinh; coin xoay dung strip HUD_Coin_Spin
 Items_Fruits,ITM_R2_C2,,diamond (GDD #5: khong co kim cuong)
 Items_Fruits,ITM_R2_C3,,white star
@@ -137,3 +137,6 @@ UI_Buttons/Kit,UI_Button_04,UI_Icon_HomeAlt,nut home tim (khong dung)
 UI_Buttons/Kit,UI_Button_05,UI_Icon_Home,nut home xanh
 UI_Buttons/Kit,UI_Button_08,UI_Icon_Video,nut play/video tim - icon quang cao
 UI_Buttons/Kit,UI_Button_11,UI_Icon_Settings,nut banh rang tim
+Extra_v1/Items,08_mystery_box,UI_Icon_Gacha,hop bi an - icon Gacha (bottom bar Hub)
+Extra_v1/Items,05_coin,UI_Icon_Shop,dong xu - icon Shop (bottom bar Hub)
+Extra_v1/UI_Icons,01_head_classic,UI_Icon_Wardrobe,dau Poinpy - icon Tu do (bottom bar Hub)

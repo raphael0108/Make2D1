@@ -23,7 +23,6 @@ namespace Poinpy.Editor.Build
         public const float TabSpacing = 8f;
 
         private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
-        private static readonly Color Plate = new Color(0f, 0f, 0f, 0.55f);
         private static readonly Color ScreenBackground = new Color(0.13f, 0.09f, 0.27f, 1f);
 
         public static void Build(Transform canvas, IReadOnlyDictionary<string, string> roles, GameObject previewRoot,
@@ -45,7 +44,7 @@ namespace Poinpy.Editor.Build
 
             var home = BuildHome(safe, balance, catalog, theme);
             var topBar = BuildTopBar(safe, roles);
-            var bottomBar = BuildBottomBar(safe, out var tabs);
+            var bottomBar = BuildBottomBar(safe, roles, out var tabs);
 
             var mode = BuildModePopup(root, out var solo, out var coop, out var modeClose);
             var settings = BuildSettingsPopup(root, out var settingsClose, out var replayTutorial);
@@ -111,12 +110,9 @@ namespace Poinpy.Editor.Build
             spacerElement.flexibleWidth = 1f;
             spacerElement.minWidth = 0f;
 
-            var settingsImage = UiFactory.Panel(row, "SettingsButton", Color.white, false);
-            settingsImage.sprite = UiFactory.Role(roles, "UI_Icon_Settings");
-            settingsImage.preserveAspect = true;
-            Size(settingsImage.gameObject, TopBarHeight, TopBarHeight);
-            var settingsButton = settingsImage.gameObject.AddComponent<Button>();
-            settingsButton.targetGraphic = settingsImage;
+            // Icon Cài đặt của gói đã là nút có khung → dùng thẳng (PackButton), không bọc khung kit.
+            var settingsButton = UiFactory.PackButton(row, "SettingsButton", UiFactory.Role(roles, "UI_Icon_Settings"), TopBarHeight);
+            Size(settingsButton.gameObject, TopBarHeight, TopBarHeight);
 
             EditorSerialized.Set(bar, "coinsText", coins);
             EditorSerialized.Set(bar, "badgesText", badges);
@@ -131,7 +127,7 @@ namespace Poinpy.Editor.Build
         /// <summary>Ô [icon][số] cố định bề rộng; số tự co khi dài (CoinFormat đã rút gọn 12.5K, 1.2M) nên không đè icon.</summary>
         private static TMP_Text BuildCounter(Transform parent, string name, Sprite icon, float width)
         {
-            var box = UiFactory.Panel(parent, name, Plate, true);
+            var box = UiFactory.Pill(parent, name);
             Size(box.gameObject, width, TopBarHeight);
             var iconImage = UiFactory.Panel(box.transform, "Icon", Color.white, false);
             iconImage.sprite = icon;
@@ -191,7 +187,8 @@ namespace Poinpy.Editor.Build
         /// <summary>Khung buff: nền tối + cột dòng chữ (tối đa 4 loại buff) + dòng "Không có buff". Dùng ở Home và Tủ đồ.</summary>
         public static SkinBuffPanel BuildBuffPanel(Transform parent, string name, int fontSize, float lineHeight, RectOffset padding, float spacing)
         {
-            var buffBox = UiFactory.Panel(parent, name, Plate, true);
+            var buffBox = UiFactory.Pill(parent, name);
+            buffBox.raycastTarget = false;
             var layout = buffBox.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = padding;
             layout.spacing = spacing;
@@ -249,7 +246,7 @@ namespace Poinpy.Editor.Build
 
         // ---------- Bottom bar ----------
 
-        private static RectTransform BuildBottomBar(RectTransform safe, out Button[] tabs)
+        private static RectTransform BuildBottomBar(RectTransform safe, IReadOnlyDictionary<string, string> roles, out Button[] tabs)
         {
             var row = UiFactory.Rect(safe, "BottomBar");
             row.anchorMin = new Vector2(0f, 0f);
@@ -266,11 +263,11 @@ namespace Poinpy.Editor.Build
             // Gacha · Shop · [PLAY] · Tủ đồ · Xếp hạng (Q5). Play to nhất, nằm giữa, cao hơn các ô còn lại.
             tabs = new[]
             {
-                Tab(row, "GachaButton", "hub.gacha", UiFactory.Purple, TabWidth, 150f),
-                Tab(row, "ShopButton", "hub.shop", UiFactory.Blue, TabWidth, 150f),
-                Tab(row, "PlayButton", "hub.play", UiFactory.Orange, PlayWidth, BottomBarHeight),
-                Tab(row, "WardrobeButton", "hub.wardrobe", UiFactory.Blue, TabWidth, 150f),
-                Tab(row, "RankingButton", "hub.ranking", UiFactory.Purple, TabWidth, 150f),
+                Tab(row, "GachaButton", "hub.gacha", UiFactory.Purple, TabWidth, 150f, UiFactory.Role(roles, "UI_Icon_Gacha")),
+                Tab(row, "ShopButton", "hub.shop", UiFactory.Blue, TabWidth, 150f, UiFactory.Role(roles, "UI_Icon_Shop")),
+                Tab(row, "PlayButton", "hub.play", UiFactory.Orange, PlayWidth, BottomBarHeight, null),
+                Tab(row, "WardrobeButton", "hub.wardrobe", UiFactory.Blue, TabWidth, 150f, UiFactory.Role(roles, "UI_Icon_Wardrobe")),
+                Tab(row, "RankingButton", "hub.ranking", UiFactory.Purple, TabWidth, 150f, UiFactory.Role(roles, "UI_Icon_Ranking")),
             };
             tabs[2].GetComponentInChildren<TMP_Text>().fontStyle = FontStyles.Bold;
 
@@ -279,15 +276,36 @@ namespace Poinpy.Editor.Build
             return row;
         }
 
-        private static Button Tab(Transform parent, string name, string key, Color color, float width, float height)
+        /// <summary>Ô bottom bar: icon TRƠN (không khung) cỡ ~55% bề rộng ở trên, nhãn nhỏ ở dưới; riêng Play chỉ có chữ lớn.</summary>
+        private static Button Tab(Transform parent, string name, string key, Color color, float width, float height, Sprite icon)
         {
             var button = UiFactory.Button(parent, name, key, color, new Vector2(width, height));
             Size(button.gameObject, width, height);
             var label = button.GetComponentInChildren<TMP_Text>();
-            label.fontSizeMax = width > 200f ? 56 : 34; // cỡ chữ theo ô; tự co nếu tên dài
-            label.fontSizeMin = 22;
+            label.fontSizeMax = width > 200f ? 56 : 30; // cỡ chữ theo ô; tự co nếu tên dài
+            label.fontSizeMin = 20;
             label.fontSize = label.fontSizeMax;
             label.margin = new Vector4(6f, 0f, 6f, UiFactory.ButtonLabelLift);
+            if (icon == null) return button;
+
+            const float labelHeight = 44f;
+            var lift = UiFactory.ButtonLabelLift;
+            var labelRt = label.rectTransform;
+            labelRt.anchorMin = new Vector2(0f, 0f);
+            labelRt.anchorMax = new Vector2(1f, 0f);
+            labelRt.pivot = new Vector2(0.5f, 0f);
+            labelRt.offsetMin = new Vector2(0f, lift + 6f);
+            labelRt.offsetMax = new Vector2(0f, lift + 6f + labelHeight);
+            label.margin = new Vector4(4f, 0f, 4f, 0f);
+            label.fontStyle = FontStyles.Bold;
+
+            var iconRt = UiFactory.Rect(button.transform, "Icon");
+            var iconImage = iconRt.gameObject.AddComponent<Image>();
+            iconImage.sprite = icon;
+            iconImage.preserveAspect = true;
+            iconImage.raycastTarget = false;
+            var iconSize = height - lift - labelHeight - 22f;
+            UiFactory.Place(iconRt, new Vector2(0.5f, 1f), new Vector2(0f, -10f), Vector2.one * iconSize);
             return button;
         }
 
@@ -332,9 +350,9 @@ namespace Poinpy.Editor.Build
 
             var language = Row(card.transform, "LanguageRow", rowWidth, 110f);
             RowLabel(language, "settings.language", 240f);
-            var vi = UiFactory.FlatButton(language, "ViButton", "settings.lang_vi", UiFactory.Blue, new Vector2(270f, 100f));
+            var vi = UiFactory.Button(language, "ViButton", "settings.lang_vi", UiButtonStyle.Gray, new Vector2(270f, 100f));
             UiFactory.Place((RectTransform)vi.transform, new Vector2(1f, 0.5f), new Vector2(-290f, 0f), new Vector2(270f, 100f));
-            var en = UiFactory.FlatButton(language, "EnButton", "settings.lang_en", UiFactory.Blue, new Vector2(270f, 100f));
+            var en = UiFactory.Button(language, "EnButton", "settings.lang_en", UiButtonStyle.Gray, new Vector2(270f, 100f));
             UiFactory.Place((RectTransform)en.transform, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(270f, 100f));
             ((RectTransform)vi.transform).pivot = ((RectTransform)en.transform).pivot = new Vector2(1f, 0.5f);
             var viOutline = AddSelectedOutline(vi);
@@ -342,14 +360,13 @@ namespace Poinpy.Editor.Build
 
             var goal = Row(card.transform, "StageGoalRow", rowWidth, 110f);
             RowLabel(goal, "settings.show_stage_goal", 520f);
-            const float toggleWidth = 240f;
-            var goalButton = UiFactory.FlatButton(goal, "StageGoalToggle", "settings.on", UiFactory.Blue, new Vector2(toggleWidth, 100f));
-            UiFactory.Place((RectTransform)goalButton.transform, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(toggleWidth, 100f));
-            ((RectTransform)goalButton.transform).pivot = new Vector2(1f, 0.5f);
-            var knob = UiFactory.Panel(goalButton.transform, "Knob", Color.white, true);
-            knob.raycastTarget = false;
-            UiFactory.Place(knob.rectTransform, new Vector2(0f, 0.5f), new Vector2(10f, 0f), new Vector2(80f, 80f));
-            knob.rectTransform.pivot = new Vector2(0f, 0.5f);
+            var goalSwitch = UiFactory.Switch(goal, "StageGoalToggle", new Vector2(160f, 80f), true);
+            UiFactory.Place(goalSwitch.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(160f, 80f));
+            goalSwitch.GetComponent<RectTransform>().pivot = new Vector2(1f, 0.5f);
+            EditorSerialized.SetBool(goalSwitch, "autoToggle", false); // SettingsPopup lái trạng thái (Button.onClick), công tắc chỉ hiển thị
+            var goalButton = goalSwitch.gameObject.AddComponent<Button>();
+            goalButton.targetGraphic = goalSwitch.GetComponent<Image>();
+            goalButton.transition = Selectable.Transition.None;
 
             close = UiFactory.Button(card.transform, "CloseButton", "common.close", UiFactory.Blue, new Vector2(500f, 130f));
             UiFactory.Stack(card.rectTransform, 30f, 50f, 50f, title.rectTransform, (RectTransform)replayTutorial.transform,
@@ -360,13 +377,10 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(popup, "sfxSlider", sfxSlider);
             EditorSerialized.Set(popup, "viButton", vi);
             EditorSerialized.Set(popup, "enButton", en);
-            EditorSerialized.Set(popup, "viImage", vi.targetGraphic);
-            EditorSerialized.Set(popup, "enImage", en.targetGraphic);
+            EditorSerialized.Set(popup, "viElement", vi.GetComponent<UiSkinElement>());
+            EditorSerialized.Set(popup, "enElement", en.GetComponent<UiSkinElement>());
             EditorSerialized.Set(popup, "goalButton", goalButton);
-            EditorSerialized.Set(popup, "goalImage", goalButton.targetGraphic);
-            EditorSerialized.Set(popup, "goalStateText", goalButton.GetComponentInChildren<LocalizedText>());
-            EditorSerialized.Set(popup, "goalLabel", goalButton.GetComponentInChildren<TMP_Text>());
-            EditorSerialized.Set(popup, "goalKnob", knob.rectTransform);
+            EditorSerialized.Set(popup, "goalSwitch", goalSwitch);
             EditorSerialized.Set(popup, "viOutline", viOutline);
             EditorSerialized.Set(popup, "enOutline", enOutline);
             EditorSerialized.Set(popup, "viLabel", vi.GetComponentInChildren<TMP_Text>());
@@ -452,7 +466,7 @@ namespace Poinpy.Editor.Build
 
         private static Toast BuildToast(Transform parent)
         {
-            var plate = UiFactory.Panel(parent, "Toast", new Color(0f, 0f, 0f, 0.82f), true);
+            var plate = UiFactory.Pill(parent, "Toast");
             plate.raycastTarget = false;
             // Trên bottom bar (24 + 190 + khe), ở giữa ngang.
             UiFactory.Place(plate.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, BottomBarHeight + 24f + 40f), new Vector2(680f, 100f));

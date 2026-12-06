@@ -66,6 +66,18 @@ namespace Poinpy.Tests
         }
 
         [Test]
+        public void PressedButton_IsAtLeast15PercentDarkerThanNormal_ForEveryStyle()
+        {
+            foreach (UiButtonStyle style in Enum.GetValues(typeof(UiButtonStyle)))
+            {
+                var normal = UiSkinPainter.Button(UiButtonShape.Large, style, UiButtonState.Normal);
+                var pressed = UiSkinPainter.Button(UiButtonShape.Large, style, UiButtonState.Pressed);
+                var y = 50;
+                Assert.LessOrEqual(Pixel(pressed, 64, y).grayscale, Pixel(normal, 64, y).grayscale * 0.85f, $"{style} Pressed chưa đủ tối");
+            }
+        }
+
+        [Test]
         public void DisabledButton_IsGray_ForEveryStyle()
         {
             foreach (UiButtonStyle style in Enum.GetValues(typeof(UiButtonStyle)))

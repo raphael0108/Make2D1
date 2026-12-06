@@ -18,7 +18,6 @@ namespace Poinpy.Editor.Build
         public const float PlayAllHeight = 140f;
         public const float SubtitleHeight = 60f;
 
-        private static readonly Color Done = new Color(0.25f, 0.65f, 0.35f, 1f);
 
         public static GameObject Build(Transform root, out Button back)
         {
@@ -71,20 +70,22 @@ namespace Poinpy.Editor.Build
 
         private static Button BuildCard(Transform parent, int index, TutorialLesson lesson, out GameObject doneBadge)
         {
-            var card = UiFactory.Panel(parent, "Lesson_" + (index + 1), UiFactory.Card, true);
+            var card = UiFactory.CardFrame(parent, "Lesson_" + (index + 1));
             var element = card.gameObject.AddComponent<LayoutElement>();
             element.minHeight = element.preferredHeight = CardHeight;
             var button = card.gameObject.AddComponent<Button>();
             button.targetGraphic = card;
 
-            var number = UiFactory.Panel(card.transform, "Number", UiFactory.Purple, true);
-            number.raycastTarget = false;
-            UiFactory.Place(number.rectTransform, new Vector2(0f, 0.5f), new Vector2(28f, 0f), Vector2.one * 100f);
+            // Ô số = mặt nút kit tím (huy hiệu tĩnh), cùng ngôn ngữ hình với nút.
+            card.gameObject.AddComponent<UiButtonFeedback>();
+            var number = UiFactory.Badge(card.transform, "Number", UiButtonStyle.Purple, UiButtonShape.Icon, Vector2.one * 108f);
+            UiFactory.Place(number.rectTransform, new Vector2(0f, 0.5f), new Vector2(28f, 0f), Vector2.one * 108f);
             number.rectTransform.pivot = new Vector2(0f, 0.5f);
             var numberText = UiFactory.Text(number.transform, "Value", null, 60, Color.white);
             UiFactory.Stretch(numberText.rectTransform);
             numberText.text = (index + 1).ToString();
             numberText.fontStyle = FontStyles.Bold;
+            numberText.rectTransform.offsetMin = new Vector2(0f, UiFactory.ButtonLabelLift); // chữ giữa mặt nút (trừ dải cạnh đáy)
 
             const float left = 150f;
             const float right = 150f;
@@ -101,12 +102,13 @@ namespace Poinpy.Editor.Build
             desc.fontSizeMax = 38;
             desc.fontSizeMin = 24;
 
-            var badge = UiFactory.Panel(card.transform, "DoneBadge", Done, true);
-            badge.raycastTarget = false;
-            UiFactory.Place(badge.rectTransform, new Vector2(1f, 0.5f), new Vector2(-24f, 0f), new Vector2(110f, 70f));
+            // Dấu hoàn thành = mặt nút kit xanh lá + dấu tick của kit.
+            var badge = UiFactory.Badge(card.transform, "DoneBadge", UiButtonStyle.Green, UiButtonShape.Icon, Vector2.one * 96f);
+            UiFactory.Place(badge.rectTransform, new Vector2(1f, 0.5f), new Vector2(-24f, 0f), Vector2.one * 96f);
             badge.rectTransform.pivot = new Vector2(1f, 0.5f);
-            var ok = UiFactory.Text(badge.transform, "Label", "common.ok", 40, Color.white);
-            UiFactory.Stretch(ok.rectTransform);
+            var tick = UiFactory.Skinned(badge.transform, "Tick", UiSkinSlot.IconTick);
+            tick.raycastTarget = false;
+            UiFactory.Place(tick.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, UiFactory.ButtonLabelLift * 0.5f), Vector2.one * 60f);
             badge.gameObject.SetActive(false);
             doneBadge = badge.gameObject;
             return button;

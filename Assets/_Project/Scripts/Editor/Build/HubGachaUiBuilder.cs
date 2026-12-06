@@ -33,7 +33,6 @@ namespace Poinpy.Editor.Build
         private const string CardBackFolder = "Assets/Art/Poinpy/Gacha_Shop/Card_Back/";
 
         private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
-        private static readonly Color Plate = new Color(0f, 0f, 0f, 0.55f);
         private static readonly Color Gold = new Color(1f, 0.78f, 0.2f, 1f);
 
         public static GameObject Build(Transform root, IReadOnlyDictionary<string, string> roles, SkinCatalog catalog,
@@ -153,7 +152,7 @@ namespace Poinpy.Editor.Build
 
         private static PityBar BuildPityBar(RectTransform content, float top)
         {
-            var root = UiFactory.Panel(content, "PityBar", Plate, true);
+            var root = UiFactory.Skinned(content, "PityBar", UiSkinSlot.Bar);
             root.raycastTarget = false;
             var rt = root.rectTransform;
             rt.anchorMin = new Vector2(0f, 1f);
@@ -162,7 +161,7 @@ namespace Poinpy.Editor.Build
             rt.offsetMin = new Vector2(HubUiBuilder.SideMargin, -(top + PityHeight));
             rt.offsetMax = new Vector2(-HubUiBuilder.SideMargin, -top);
 
-            var fill = UiFactory.Panel(root.transform, "Fill", new Color(1f, 0.58f, 0.12f, 1f), true);
+            var fill = UiFactory.Skinned(root.transform, "Fill", UiSkinSlot.BarFill);
             fill.raycastTarget = false;
             var frt = fill.rectTransform;
             frt.anchorMin = new Vector2(0f, 0f);
@@ -218,24 +217,29 @@ namespace Poinpy.Editor.Build
             element.minHeight = element.preferredHeight = BottomRowHeight;
         }
 
+        private static UiButtonStyle PullStyle(Color color) => color == UiFactory.Orange ? UiButtonStyle.Orange : UiButtonStyle.Purple;
+
         /// <summary>Nút quay: nhãn trên, [icon xu + giá] dưới. Mờ + giá đỏ khi thiếu xu (script lo).</summary>
         private static GachaPullButton BuildPullButton(Transform parent, string name, string key, Color color, Sprite coinIcon)
         {
-            var image = UiFactory.Panel(parent, name, color, true);
-            var button = image.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
+            var button = UiFactory.ButtonBase(parent, name, PullStyle(color), new Vector2(400f, BottomRowHeight));
+            var image = button.GetComponent<Image>();
             Flexible(image.gameObject);
             image.gameObject.AddComponent<CanvasGroup>();
 
+            // Nội dung nằm trong MỘT con "Content" (UiButtonFeedback hạ con trực tiếp 4px khi nhấn; layout chỉ điều khiển con của Content).
             // Hai dòng xếp bằng VerticalLayoutGroup (tên co giãn ở trên, hàng giá cao cố định ở dưới) nên không chồng nhau ở mọi tỉ lệ.
-            var column = image.gameObject.AddComponent<VerticalLayoutGroup>();
+            var content = UiFactory.Rect(image.transform, "Content");
+            UiFactory.Stretch(content);
+            content.offsetMin = new Vector2(0f, UiFactory.ButtonLabelLift);
+            var column = content.gameObject.AddComponent<VerticalLayoutGroup>();
             column.padding = new RectOffset(12, 12, 8, 10);
             column.spacing = 4f;
             column.childAlignment = TextAnchor.MiddleCenter;
             column.childControlWidth = column.childControlHeight = true;
             column.childForceExpandWidth = column.childForceExpandHeight = true;
 
-            var label = UiFactory.Text(image.transform, "Label", key, 60, Color.white);
+            var label = UiFactory.Text(content, "Label", key, 60, Color.white);
             label.fontStyle = FontStyles.Bold;
             label.enableAutoSizing = true;
             label.fontSizeMax = 60;
@@ -245,7 +249,7 @@ namespace Poinpy.Editor.Build
             labelLayout.minHeight = 40f;
 
             // Hàng giá: tấm tối bo góc (để giá đỏ lúc thiếu xu vẫn đọc được khi nút mờ) chứa [icon xu][giá], căn giữa.
-            var row = UiFactory.Panel(image.transform, "PriceRow", new Color(0f, 0f, 0f, 0.4f), true);
+            var row = UiFactory.Pill(content, "PriceRow");
             row.raycastTarget = false;
             var rowLayoutElement = row.gameObject.AddComponent<LayoutElement>();
             rowLayoutElement.minHeight = rowLayoutElement.preferredHeight = 64f;
@@ -551,9 +555,9 @@ namespace Poinpy.Editor.Build
             var skins = new TMP_Text[4];
             for (var i = 0; i < 4; i++)
             {
-                var row = UiFactory.Panel(card.transform, "Row" + i, Plate, true);
+                var row = UiFactory.Pill(card.transform, "Row" + i);
                 row.raycastTarget = false;
-                row.rectTransform.sizeDelta = new Vector2(780f, 112f);
+                row.rectTransform.sizeDelta = new Vector2(764f, 112f); // lề popup ≥ 45px mỗi bên
                 swatches[i] = UiFactory.Panel(row.transform, "Swatch", Color.white, true);
                 swatches[i].raycastTarget = false;
                 UiFactory.Place(swatches[i].rectTransform, new Vector2(0f, 0.5f), new Vector2(18f, 0f), new Vector2(16f, 84f));
@@ -561,7 +565,7 @@ namespace Poinpy.Editor.Build
 
                 names[i] = RowText(row.transform, "Name", 40, TextAlignmentOptions.Left, 48f, 240f, true);
                 rates[i] = RowText(row.transform, "Rate", 40, TextAlignmentOptions.Right, 290f, 110f, true);
-                skins[i] = RowText(row.transform, "Skins", 28, TextAlignmentOptions.Left, 418f, 346f, false);
+                skins[i] = RowText(row.transform, "Skins", 28, TextAlignmentOptions.Left, 418f, 326f, false);
                 skins[i].enableWordWrapping = true;
                 children.Add(row.rectTransform);
             }

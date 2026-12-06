@@ -125,6 +125,30 @@ namespace Poinpy.Editor.Build
         /// <summary>Khung popup lớn (viền kem + bóng đáy). Kích thước do người gọi đặt.</summary>
         public static Image Popup(Transform parent, string name) => Skinned(parent, name, UiSkinSlot.Popup);
 
+        /// <summary>Bề dày viền kem của khung popup + lề trong 36px: nội dung popup cách mép popup <see cref="PopupInset"/>.</summary>
+        public const float PopupFrame = 9f;
+        public const float PopupPadding = 36f;
+        public const float PopupInset = PopupFrame + PopupPadding;
+
+        /// <summary>
+        /// Chữ nội dung popup: chừa lề <see cref="PopupInset"/> hai bên, tự xuống dòng (không tràn sát viền).
+        /// <paramref name="top"/> = khoảng từ mép trên popup xuống đỉnh khung chữ.
+        /// </summary>
+        public static TMP_Text PopupText(Transform popup, string name, string key, int size, Color color, float top, float height,
+            TextAlignmentOptions alignment = TextAlignmentOptions.Top)
+        {
+            var text = Text(popup, name, key, size, color, alignment);
+            var rt = text.rectTransform;
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.offsetMin = new Vector2(PopupInset, -(top + height));
+            rt.offsetMax = new Vector2(-PopupInset, -top);
+            text.enableWordWrapping = true;
+            text.overflowMode = TextOverflowModes.Overflow;
+            return text;
+        }
+
         /// <summary>Thẻ nội dung (Shop/Tủ đồ/bài học).</summary>
         public static Image CardFrame(Transform parent, string name) => Skinned(parent, name, UiSkinSlot.Card);
 
@@ -140,6 +164,13 @@ namespace Poinpy.Editor.Build
         public static Button Button(Transform parent, string name, string key, UiButtonStyle style, Vector2 size, Sprite icon = null,
             bool labelRightOfIcon = false)
         {
+            var button = ButtonBase(parent, name, style, size);
+            return Decorate(button, button.GetComponent<Image>(), key, size, icon, labelRightOfIcon, ButtonLabelLift);
+        }
+
+        /// <summary>Nút kit Large (3 trạng thái + phản hồi nhấn) CHƯA có nhãn/icon – builder tự đặt nội dung (nên bọc trong một con "Content" duy nhất: UiButtonFeedback hạ con trực tiếp 4px khi nhấn).</summary>
+        public static Button ButtonBase(Transform parent, string name, UiButtonStyle style, Vector2 size)
+        {
             var rt = Rect(parent, name);
             var image = rt.gameObject.AddComponent<Image>();
             rt.sizeDelta = size;
@@ -147,10 +178,62 @@ namespace Poinpy.Editor.Build
             var element = rt.gameObject.AddComponent<UiSkinElement>();
             element.ConfigureButton(style, UiButtonShape.Large);
             element.Apply(Skin);
-            return Decorate(button, image, key, size, icon, labelRightOfIcon, ButtonLabelLift);
+            rt.gameObject.AddComponent<UiButtonFeedback>();
+            return button;
         }
 
-        /// <summary>Nút vuông nhỏ chỉ có icon (Home, Cài đặt, Tạm dừng…).</summary>
+        /// <summary>Mặt nút kit Normal làm huy hiệu tĩnh (không bấm được), vd. ô số thứ tự, dấu hoàn thành.</summary>
+        public static Image Badge(Transform parent, string name, UiButtonStyle style, UiButtonShape shape, Vector2 size)
+        {
+            var rt = Rect(parent, name);
+            var image = rt.gameObject.AddComponent<Image>();
+            image.raycastTarget = false;
+            rt.sizeDelta = size;
+            var element = rt.gameObject.AddComponent<UiSkinElement>();
+            element.ConfigureButton(style, shape);
+            element.Apply(Skin);
+            return image;
+        }
+
+        // ---------- Nút icon: QUY TẮC ----------
+        // Icon của gói (UI_Icon_Play/Pause/Home/HomeAlt/Video/Settings = UI_Button_xx) ĐÃ là nút có khung màu riêng.
+        //  • Icon có khung  → PackButton: dùng thẳng làm nút, KHÔNG đặt lên nút kit (tránh "nút trong nút").
+        //                     Normal = màu gốc, Pressed = tối 15% + thu 0.95 (UiButtonFeedback), Disabled = tint xám.
+        //  • Icon trơn (không khung: UI_Icon_Coin/Star, tick/cross…) → IconButton: nút kit + icon cỡ IconFill (60%) mặt nút.
+        // Không bao giờ đưa sprite có khung vào IconButton; không bọc thêm khung kit quanh PackButton.
+
+        /// <summary>Tỷ lệ cạnh icon trơn so với cạnh nút kit (~60% mặt nút).</summary>
+        public const float IconFill = 0.6f;
+
+        public static readonly Color PackPressedTint = new Color(0.85f, 0.85f, 0.85f, 1f);
+        public static readonly Color PackDisabledTint = new Color(0.5f, 0.5f, 0.55f, 1f);
+
+        /// <summary>Nút icon dùng thẳng sprite có khung của gói (xem quy tắc ở trên). Trạng thái bằng tint + scale, không có khung kit.</summary>
+        public static Button PackButton(Transform parent, string name, Sprite framedSprite, float size)
+        {
+            var rt = Rect(parent, name);
+            var image = rt.gameObject.AddComponent<Image>();
+            image.sprite = framedSprite;
+            image.preserveAspect = true;
+            rt.sizeDelta = Vector2.one * size;
+            var button = rt.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            button.transition = Selectable.Transition.ColorTint;
+            button.colors = new ColorBlock
+            {
+                normalColor = Color.white,
+                highlightedColor = Color.white,
+                selectedColor = Color.white,
+                pressedColor = PackPressedTint,
+                disabledColor = PackDisabledTint,
+                colorMultiplier = 1f,
+                fadeDuration = 0.05f,
+            };
+            rt.gameObject.AddComponent<UiButtonFeedback>();
+            return button;
+        }
+
+        /// <summary>Nút vuông nhỏ có icon TRƠN (không khung) trên nút kit, icon ~60% cạnh nút. Icon có khung → <see cref="PackButton"/>.</summary>
         public static Button IconButton(Transform parent, string name, UiButtonStyle style, float size, Sprite icon)
         {
             var rt = Rect(parent, name);
@@ -167,7 +250,7 @@ namespace Poinpy.Editor.Build
             iconImage.sprite = icon;
             iconImage.preserveAspect = true;
             iconImage.raycastTarget = false;
-            Place(iconRt, Middle, new Vector2(0f, ButtonLabelLift * 0.5f), Vector2.one * size * 0.56f);
+            Place(iconRt, Middle, new Vector2(0f, ButtonLabelLift * 0.5f), Vector2.one * size * IconFill);
             return button;
         }
 
@@ -187,7 +270,7 @@ namespace Poinpy.Editor.Build
         private static Button Decorate(Button button, Image image, string key, Vector2 size, Sprite icon, bool labelRightOfIcon, float lift)
         {
             button.targetGraphic = image;
-            button.gameObject.AddComponent<UiButtonFeedback>();
+            if (button.GetComponent<UiButtonFeedback>() == null) button.gameObject.AddComponent<UiButtonFeedback>();
 
             var label = Text(image.transform, "Label", key, Mathf.RoundToInt(size.y * 0.38f), Color.white);
             Stretch(label.rectTransform);

@@ -19,6 +19,7 @@ namespace Poinpy.Editor.Art
         public const int PressDepth = 4;     // nút lún: mặt hạ 4px (khớp UiButtonFeedback.PressOffset)
         public const int LedgeNormal = 10;   // dải cạnh dày phía dưới
         public const int LedgePressed = 6;
+        public const float PressedDarken = 0.75f; // 0.88 cũ quá giống Normal; tối thêm ~15% (0.88 × 0.85)
 
         public static readonly Color Outline = new Color(0.10f, 0.05f, 0.22f, 1f);
         public static readonly Color Cream = new Color(1f, 0.906f, 0.659f, 1f); // #FFE7A8
@@ -70,7 +71,7 @@ namespace Poinpy.Editor.Art
             var ledge = pressed ? LedgePressed : LedgeNormal;
 
             var face = disabled ? new Color(0.50f, 0.50f, 0.58f) : BaseColor(style);
-            if (pressed) face *= 0.88f;
+            if (pressed) face *= PressedDarken;
             var faceTop = Color.Lerp(face, Color.white, disabled ? 0.05f : 0.20f);
             var faceBottom = face * 0.94f;
             var ledgeColor = face * 0.58f;

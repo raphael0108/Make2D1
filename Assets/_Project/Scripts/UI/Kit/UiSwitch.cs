@@ -13,6 +13,8 @@ namespace Poinpy.UI
         [SerializeField] private Image track;
         [SerializeField] private RectTransform knob;
         [SerializeField] private bool isOn;
+        [Tooltip("Tắt khi màn chứa tự lái trạng thái (vd. Cài đặt: Button.onClick đổi save rồi gọi SetIsOn).")]
+        [SerializeField] private bool autoToggle = true;
 
         public event Action<bool> Changed;
 
@@ -38,7 +40,10 @@ namespace Poinpy.UI
             if (notify) Changed?.Invoke(isOn);
         }
 
-        public void OnPointerClick(PointerEventData eventData) => SetIsOn(!isOn);
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (autoToggle) SetIsOn(!isOn);
+        }
 
         public void Refresh()
         {

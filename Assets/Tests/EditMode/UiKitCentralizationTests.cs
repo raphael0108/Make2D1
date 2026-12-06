@@ -35,7 +35,7 @@ namespace Poinpy.Tests
             Assert.IsNotNull(factory, "UiFactory");
             var names = new System.Collections.Generic.HashSet<string>();
             foreach (var method in factory.GetMethods()) names.Add(method.Name);
-            foreach (var name in new[] { "Popup", "CardFrame", "Pill", "Button", "IconButton", "ProgressBar", "Slider", "Switch", "Skinned" })
+            foreach (var name in new[] { "Popup", "CardFrame", "Pill", "Button", "ButtonBase", "PackButton", "Badge", "PopupText", "IconButton", "ProgressBar", "Slider", "Switch", "Skinned" })
                 Assert.Contains(name, new System.Collections.Generic.List<string>(names), $"UiFactory.{name}");
         }
     }

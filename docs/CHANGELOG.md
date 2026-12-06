@@ -180,3 +180,9 @@
 - 7a: `UiSkin` + `Poinpy/Art/Build UI Skin` (43 PNG 9-slice vẽ bằng code, nút 3 trạng thái Sprite Swap), `UiSkinElement` (re-skin lúc chạy), `UiButtonFeedback`, `UiSwitch`, `UiProgressBar`; `UiFactory` thành cổng duy nhất tới kit (Popup/CardFrame/Pill/Button/IconButton/ProgressBar/Slider/Switch). Nút, popup, slider Cài đặt các màn hiện có đã dùng kit (chưa đổi bố cục); dựng lại Hub/Game/Tutorial scene.
 - Debug: menu `Poinpy/Debug/UI Kit Preview` (scene xem toàn bộ thành phần kit) và `Poinpy/Build/Rebuild All UI`.
 - Kiểm tra: 654 EditMode + 66 PlayMode pass, 0 `error CS`.
+
+## 2026-12-06 – Phase 7 (chỉnh kit 7a + phiên 7b: áp UI kit cho Hub)
+- Chỉnh kit sau test tay: lề popup 36px + chữ tự xuống dòng (`PopupText`), nút icon có khung dùng thẳng (`PackButton`) / icon trơn 60% (`IconButton`) – quy tắc ghi trong `UiFactory`, Pressed tối thêm ~15%; cập nhật UI Kit Preview.
+- 7b: Hub top/bottom bar (icon gói), khung buff/giá/trạng thái/toast = Pill, pity bar + nút quay + bảng tỷ lệ, Cài đặt (ô ngôn ngữ cam/xám + `UiSwitch`), Tutorial Hub (thẻ Card, huy hiệu kit). Không đổi logic.
+- Kiểm tra: 655 EditMode + 66 PlayMode pass, 0 `error CS`; scene dựng lại bằng `Poinpy/Build/Rebuild All UI`.
+
