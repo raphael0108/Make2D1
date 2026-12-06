@@ -1,19 +1,20 @@
-using System.IO;
 using Poinpy.Editor.Art;
 using Poinpy.UI;
 using TMPro;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Poinpy.Editor.Build
 {
-    /// <summary>Hàm dựng uGUI dùng chung cho builder Game UI và Hub (canvas 1080×1920, TMP + LocalizedText).</summary>
+    /// <summary>
+    /// Hàm dựng uGUI dùng chung cho builder Game UI và Hub (canvas 1080×1920, TMP + LocalizedText).
+    /// Khung/nút/thanh lấy từ bộ UI kit (<see cref="UiSkin"/>) – builder chỉ gọi các hàm ở đây, không đọc sprite trực tiếp,
+    /// nên đổi kit chỉ cần đổi <see cref="UiSkin"/> (hoặc <see cref="UiSkinPainter"/>).
+    /// </summary>
     internal static class UiFactory
     {
         public static readonly Vector2 ReferenceResolution = new Vector2(1080f, 1920f);
-        public const string RoundedSpritePath = "Assets/_Project/Art/UI/Rounded.png";
 
         public static readonly Color Card = new Color(0.20f, 0.13f, 0.38f, 1f);
         public static readonly Color Orange = new Color(1f, 0.58f, 0.12f);
@@ -21,42 +22,20 @@ namespace Poinpy.Editor.Build
         public static readonly Color Purple = new Color(0.55f, 0.34f, 0.95f);
         public static readonly Color Dim = new Color(0f, 0f, 0f, 0.45f);
 
+        /// <summary>Nâng chữ/icon trên nút kit: mặt nút cao hơn đáy một dải cạnh <see cref="UiSkinPainter.LedgeNormal"/>.</summary>
+        public const float ButtonLabelLift = UiSkinPainter.LedgeNormal;
+
+        private static readonly Vector2 Middle = new Vector2(0.5f, 0.5f);
+
         private static TMP_FontAsset font;
 
         public static TMP_FontAsset Font => font != null ? font : font = UiFontBuilder.LoadDefaultFont();
 
-        /// <summary>Sprite bo góc trắng 9-slice, tô màu bằng Image.color (không dùng ảnh có chữ vẽ sẵn).</summary>
-        public static Sprite Rounded()
-        {
-            var existing = AssetDatabase.LoadAssetAtPath<Sprite>(RoundedSpritePath);
-            if (existing != null) return existing;
+        /// <summary>Bộ UI kit hiện hành (tự dựng nếu chưa có).</summary>
+        public static UiSkin Skin => UiSkinBuilder.EnsureBuilt();
 
-            AnimationGenerator.EnsureFolder(Path.GetDirectoryName(RoundedSpritePath));
-            const int size = 64;
-            const float radius = 22f;
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            for (var y = 0; y < size; y++)
-            for (var x = 0; x < size; x++)
-            {
-                var dx = Mathf.Max(radius - x - 0.5f, x + 0.5f - (size - radius), 0f);
-                var dy = Mathf.Max(radius - y - 0.5f, y + 0.5f - (size - radius), 0f);
-                var alpha = Mathf.Clamp01(radius - Mathf.Sqrt(dx * dx + dy * dy) + 0.5f);
-                tex.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
-            }
-            tex.Apply();
-            File.WriteAllBytes(RoundedSpritePath, tex.EncodeToPNG());
-            Object.DestroyImmediate(tex);
-            AssetDatabase.ImportAsset(RoundedSpritePath, ImportAssetOptions.ForceSynchronousImport);
-
-            var importer = (TextureImporter)AssetImporter.GetAtPath(RoundedSpritePath);
-            importer.textureType = TextureImporterType.Sprite;
-            importer.spriteImportMode = SpriteImportMode.Single;
-            importer.spriteBorder = new Vector4(24f, 24f, 24f, 24f);
-            importer.mipmapEnabled = false;
-            importer.alphaIsTransparency = true;
-            importer.SaveAndReimport();
-            return AssetDatabase.LoadAssetAtPath<Sprite>(RoundedSpritePath);
-        }
+        /// <summary>Sprite bo góc trắng 9-slice (từ kit), tô màu bằng Image.color cho ô nền/overlay đổi màu lúc chạy.</summary>
+        public static Sprite Rounded() => Skin.Get(UiSkinSlot.Flat);
 
         public static Canvas CreateCanvas(string name, int sortingOrder)
         {
@@ -100,6 +79,7 @@ namespace Poinpy.Editor.Build
             rt.sizeDelta = size;
         }
 
+        /// <summary>Ô nền phẳng tô màu (overlay, ô nền đổi màu lúc chạy). Khung có diện mạo riêng dùng Popup/CardFrame/Pill.</summary>
         public static Image Panel(Transform parent, string name, Color color, bool rounded)
         {
             var rt = Rect(parent, name);
@@ -129,14 +109,85 @@ namespace Poinpy.Editor.Build
             return text;
         }
 
-        /// <summary>Nút bo góc tô màu + chữ localize; <paramref name="icon"/> (tuỳ chọn) đặt bên trái chữ.</summary>
+        // ---------- Thành phần UI kit ----------
+
+        /// <summary>Image lấy sprite từ kit theo <paramref name="slot"/> (màu trắng – không tô thêm).</summary>
+        public static Image Skinned(Transform parent, string name, UiSkinSlot slot)
+        {
+            var rt = Rect(parent, name);
+            var image = rt.gameObject.AddComponent<Image>();
+            var element = rt.gameObject.AddComponent<UiSkinElement>();
+            element.ConfigureSlot(slot);
+            element.Apply(Skin);
+            return image;
+        }
+
+        /// <summary>Khung popup lớn (viền kem + bóng đáy). Kích thước do người gọi đặt.</summary>
+        public static Image Popup(Transform parent, string name) => Skinned(parent, name, UiSkinSlot.Popup);
+
+        /// <summary>Thẻ nội dung (Shop/Tủ đồ/bài học).</summary>
+        public static Image CardFrame(Transform parent, string name) => Skinned(parent, name, UiSkinSlot.Card);
+
+        /// <summary>Viên thuốc tối cho xu/điểm/đồng hồ/chip.</summary>
+        public static Image Pill(Transform parent, string name) => Skinned(parent, name, UiSkinSlot.Pill);
+
+        /// <summary>Nút chữ nhật theo kit; <paramref name="color"/> chỉ dùng để chọn kiểu gần nhất (cam/xanh dương/xanh lá/tím/xám).</summary>
         public static Button Button(Transform parent, string name, string key, Color color, Vector2 size, Sprite icon = null,
+            bool labelRightOfIcon = false) =>
+            Button(parent, name, key, UiSkinPainter.NearestStyle(color), size, icon, labelRightOfIcon);
+
+        /// <summary>Nút chữ nhật kit có 3 trạng thái Sprite Swap (Normal / Pressed lún 4px / Disabled xám) + phản hồi nhấn.</summary>
+        public static Button Button(Transform parent, string name, string key, UiButtonStyle style, Vector2 size, Sprite icon = null,
+            bool labelRightOfIcon = false)
+        {
+            var rt = Rect(parent, name);
+            var image = rt.gameObject.AddComponent<Image>();
+            rt.sizeDelta = size;
+            var button = rt.gameObject.AddComponent<Button>();
+            var element = rt.gameObject.AddComponent<UiSkinElement>();
+            element.ConfigureButton(style, UiButtonShape.Large);
+            element.Apply(Skin);
+            return Decorate(button, image, key, size, icon, labelRightOfIcon, ButtonLabelLift);
+        }
+
+        /// <summary>Nút vuông nhỏ chỉ có icon (Home, Cài đặt, Tạm dừng…).</summary>
+        public static Button IconButton(Transform parent, string name, UiButtonStyle style, float size, Sprite icon)
+        {
+            var rt = Rect(parent, name);
+            rt.gameObject.AddComponent<Image>();
+            rt.sizeDelta = Vector2.one * size;
+            var button = rt.gameObject.AddComponent<Button>();
+            var element = rt.gameObject.AddComponent<UiSkinElement>();
+            element.ConfigureButton(style, UiButtonShape.Icon);
+            element.Apply(Skin);
+            rt.gameObject.AddComponent<UiButtonFeedback>();
+
+            var iconRt = Rect(rt, "Icon");
+            var iconImage = iconRt.gameObject.AddComponent<Image>();
+            iconImage.sprite = icon;
+            iconImage.preserveAspect = true;
+            iconImage.raycastTarget = false;
+            Place(iconRt, Middle, new Vector2(0f, ButtonLabelLift * 0.5f), Vector2.one * size * 0.56f);
+            return button;
+        }
+
+        /// <summary>
+        /// Nút tô màu bằng Image.color (nền phẳng bo góc) cho chỗ đổi màu lúc chạy: ô chọn ngôn ngữ, công tắc cũ.
+        /// Không có 3 trạng thái kit – mọi nút còn lại dùng <see cref="Button(Transform,string,string,UiButtonStyle,Vector2,Sprite,bool)"/>.
+        /// </summary>
+        public static Button FlatButton(Transform parent, string name, string key, Color color, Vector2 size, Sprite icon = null,
             bool labelRightOfIcon = false)
         {
             var image = Panel(parent, name, color, true);
             image.rectTransform.sizeDelta = size;
             var button = image.gameObject.AddComponent<Button>();
+            return Decorate(button, image, key, size, icon, labelRightOfIcon, 0f);
+        }
+
+        private static Button Decorate(Button button, Image image, string key, Vector2 size, Sprite icon, bool labelRightOfIcon, float lift)
+        {
             button.targetGraphic = image;
+            button.gameObject.AddComponent<UiButtonFeedback>();
 
             var label = Text(image.transform, "Label", key, Mathf.RoundToInt(size.y * 0.38f), Color.white);
             Stretch(label.rectTransform);
@@ -144,7 +195,7 @@ namespace Poinpy.Editor.Build
             label.fontSizeMax = label.fontSize;
             label.fontSizeMin = Mathf.RoundToInt(size.y * 0.2f);
             label.enableWordWrapping = false;
-            label.margin = new Vector4(24f, 0f, 24f, 0f);
+            label.margin = new Vector4(24f, 0f, 24f, lift);
             if (icon != null)
             {
                 var iconRt = Rect(image.transform, "Icon");
@@ -152,14 +203,99 @@ namespace Poinpy.Editor.Build
                 iconImage.sprite = icon;
                 iconImage.preserveAspect = true;
                 iconImage.raycastTarget = false;
-                Place(iconRt, new Vector2(0f, 0.5f), new Vector2(size.y * 0.15f, 0f), Vector2.one * size.y * 0.7f);
+                Place(iconRt, new Vector2(0f, 0.5f), new Vector2(size.y * 0.15f, lift * 0.5f), Vector2.one * size.y * 0.7f);
                 // Rect chữ vẫn full bề rộng, căn Center; lề đối xứng chừa chỗ cho icon nên tâm chữ trùng tâm nút (thẳng hàng với nút không icon).
                 var inset = size.y * 0.9f;
-                label.margin = new Vector4(inset, 0f, inset, 0f);
+                label.margin = new Vector4(inset, 0f, inset, lift);
                 if (labelRightOfIcon) // chữ dài: bắt đầu sau icon + 16px, lề phải nhỏ (không còn căn tâm nút)
-                    label.margin = new Vector4(size.y * 0.15f + size.y * 0.7f + 16f, 0f, 24f, 0f);
+                    label.margin = new Vector4(size.y * 0.15f + size.y * 0.7f + 16f, 0f, 24f, lift);
             }
             return button;
+        }
+
+        /// <summary>Thanh tiến độ 0..1: rãnh kit + phần đầy cam (đổi giá trị qua <see cref="UiProgressBar.Value"/>).</summary>
+        public static UiProgressBar ProgressBar(Transform parent, string name, Vector2 size, float value)
+        {
+            var track = Skinned(parent, name, UiSkinSlot.Bar);
+            track.raycastTarget = false;
+            track.rectTransform.sizeDelta = size;
+            var fill = Skinned(track.transform, "Fill", UiSkinSlot.BarFill);
+            fill.raycastTarget = false;
+            fill.rectTransform.anchorMin = Vector2.zero;
+            fill.rectTransform.anchorMax = Vector2.one;
+            fill.rectTransform.offsetMin = new Vector2(4f, 4f);
+            fill.rectTransform.offsetMax = new Vector2(-4f, -4f);
+            var bar = track.gameObject.AddComponent<UiProgressBar>();
+            bar.Bind(fill.rectTransform);
+            bar.Value = value;
+            return bar;
+        }
+
+        /// <summary>Slider 0–1 theo kit: rãnh + phần cam + núm tròn; cả ô cao <paramref name="size"/>.y nhận chạm để dễ kéo.</summary>
+        public static Slider Slider(Transform parent, string name, Vector2 size, float handleSize = 44f)
+        {
+            var root = Panel(parent, name, Color.clear, false); // vùng chạm cả ô
+            root.rectTransform.sizeDelta = size;
+            var slider = root.gameObject.AddComponent<Slider>();
+
+            var background = Skinned(root.transform, "Background", UiSkinSlot.SliderTrack);
+            background.raycastTarget = false;
+            var backgroundRt = background.rectTransform;
+            backgroundRt.anchorMin = new Vector2(0f, 0.5f);
+            backgroundRt.anchorMax = new Vector2(1f, 0.5f);
+            backgroundRt.pivot = Middle;
+            backgroundRt.offsetMin = new Vector2(0f, -16f);
+            backgroundRt.offsetMax = new Vector2(0f, 16f);
+
+            // Vùng phần đầy cùng khoảng với đường đi của tâm núm; phần đầy kéo dài sang trái nửa núm để phủ đầu rãnh (núm che mép).
+            var fillArea = Rect(root.transform, "Fill Area");
+            fillArea.anchorMin = new Vector2(0f, 0.5f);
+            fillArea.anchorMax = new Vector2(1f, 0.5f);
+            fillArea.offsetMin = new Vector2(handleSize * 0.5f, -16f);
+            fillArea.offsetMax = new Vector2(-handleSize * 0.5f, 16f);
+            var fill = Skinned(fillArea, "Fill", UiSkinSlot.SliderFill);
+            fill.raycastTarget = false;
+            fill.rectTransform.anchorMin = Vector2.zero;
+            fill.rectTransform.anchorMax = Vector2.one;
+            fill.rectTransform.offsetMin = new Vector2(-handleSize * 0.5f, 0f);
+            fill.rectTransform.offsetMax = Vector2.zero;
+
+            var handleArea = Rect(root.transform, "Handle Slide Area");
+            // Slider kéo giãn núm theo chiều dọc vùng trượt: vùng này cao đúng bằng núm, căn giữa rãnh.
+            handleArea.anchorMin = new Vector2(0f, 0.5f);
+            handleArea.anchorMax = new Vector2(1f, 0.5f);
+            handleArea.pivot = Middle;
+            handleArea.sizeDelta = new Vector2(-handleSize, handleSize);
+            handleArea.anchoredPosition = Vector2.zero;
+            var handle = Skinned(handleArea, "Handle", UiSkinSlot.SliderKnob);
+            handle.rectTransform.sizeDelta = new Vector2(handleSize, 0f);
+
+            slider.fillRect = fill.rectTransform;
+            slider.handleRect = handle.rectTransform;
+            slider.targetGraphic = handle;
+            slider.direction = UnityEngine.UI.Slider.Direction.LeftToRight;
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            slider.wholeNumbers = false;
+            slider.value = 1f;
+            return slider;
+        }
+
+        /// <summary>Công tắc Bật/Tắt theo kit (xanh lá khi Bật, xám khi Tắt, núm trượt).</summary>
+        public static UiSwitch Switch(Transform parent, string name, Vector2 size, bool isOn)
+        {
+            var track = Skinned(parent, name, UiSkinSlot.SwitchOff);
+            // Sprite nền do UiSwitch chọn theo trạng thái; gỡ element để hai bên không giành quyền.
+            Object.DestroyImmediate(track.GetComponent<UiSkinElement>());
+            track.rectTransform.sizeDelta = size;
+            var knobSize = size.y - 2f * UiSwitch.KnobMargin;
+            var knob = Skinned(track.transform, "Knob", UiSkinSlot.SwitchKnob);
+            knob.raycastTarget = false;
+            Place(knob.rectTransform, new Vector2(0f, 0.5f), new Vector2(UiSwitch.KnobMargin, 0f), Vector2.one * knobSize);
+            var toggle = track.gameObject.AddComponent<UiSwitch>();
+            toggle.Bind(track, knob.rectTransform);
+            toggle.SetIsOn(isOn, false);
+            return toggle;
         }
 
         /// <summary>

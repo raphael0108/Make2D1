@@ -492,7 +492,7 @@ namespace Poinpy.Editor.Build
             UiFactory.Stretch(overlay.rectTransform);
             var panel = overlay.gameObject.AddComponent<PausePanel>();
 
-            var card = UiFactory.Panel(overlay.transform, "Card", UiFactory.Card, true);
+            var card = UiFactory.Popup(overlay.transform, "Card");
             UiFactory.Place(card.rectTransform, Center, Vector2.zero, new Vector2(820f, 880f));
             var title = UiFactory.Text(card.transform, "Title", "pause.title", 84, Color.white);
             title.rectTransform.sizeDelta = new Vector2(700f, 110f);
@@ -518,7 +518,7 @@ namespace Poinpy.Editor.Build
             var panel = overlay.gameObject.AddComponent<RevivePanel>();
 
             // Nền đen mờ toàn màn hình theo GDD §7; nội dung nằm trên thẻ đục để cảnh phía sau không làm rối chữ.
-            var card = UiFactory.Panel(overlay.transform, "Card", UiFactory.Card, true);
+            var card = UiFactory.Popup(overlay.transform, "Card");
             UiFactory.Place(card.rectTransform, Center, Vector2.zero, new Vector2(920f, 900f));
             var message = UiFactory.Text(card.transform, "Message", null, 64, Color.white);
             message.enableWordWrapping = true;
@@ -553,7 +553,7 @@ namespace Poinpy.Editor.Build
             UiFactory.Stretch(overlay.rectTransform);
             var panel = overlay.gameObject.AddComponent<GameOverPanel>();
 
-            var card = UiFactory.Panel(overlay.transform, "Card", UiFactory.Card, true);
+            var card = UiFactory.Popup(overlay.transform, "Card");
             UiFactory.Place(card.rectTransform, Center, Vector2.zero, new Vector2(860f, 1000f));
             var title = UiFactory.Text(card.transform, "Title", "gameover.title", 100, new Color(1f, 0.45f, 0.5f));
             title.rectTransform.sizeDelta = new Vector2(760f, 130f);
@@ -584,7 +584,7 @@ namespace Poinpy.Editor.Build
             UiFactory.Stretch(overlay.rectTransform);
             var panel = overlay.gameObject.AddComponent<RunCompletePanel>();
 
-            var card = UiFactory.Panel(overlay.transform, "Card", UiFactory.Card, true);
+            var card = UiFactory.Popup(overlay.transform, "Card");
             UiFactory.Place(card.rectTransform, Center, Vector2.zero, new Vector2(860f, 1100f));
             var title = UiFactory.Text(card.transform, "Title", "runcomplete.title", 100, new Color(1f, 0.85f, 0.3f));
             title.rectTransform.sizeDelta = new Vector2(780f, 130f);

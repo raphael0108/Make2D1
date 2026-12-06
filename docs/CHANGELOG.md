@@ -174,3 +174,9 @@
 
 ## 2026-12-06 – Phase 7 (lập kế hoạch, chưa code)
 - Người dùng xác nhận test tay Phase 4 OK. Thêm `docs/PHASE7_PLAN.md`: kiểm kê UI (mọi màn vẫn là UI tạm `UiFactory`; art panel/popup trong gói đều có chữ vẽ sẵn → đề xuất sinh `UiSkin` 9-slice bằng code, icon/VFX lấy từ gói), mục hoãn (chất lượng đồ hoạ, Cài đặt trong Pause, `TutorialWorldFx`, khung dừng bẫy, viền boss), âm thanh (mixer + placeholder tự sinh), juice, Xếp hạng/Thành tựu, AdMob sau define `POINPY_ADMOB`; chia phiên 7a–7j, câu hỏi Q1–Q19.
+
+## 2026-12-06 – Phase 7 (chốt câu hỏi + phiên 7a: UI kit nền)
+- Chốt Q1–Q19 vào `PHASE7_PLAN.md` §7 + GDD_v2 §10 #71–#73: mặc định cho phần lớn; chất lượng đồ hoạ 3 mức **mặc định Vừa**; hit-stop có nhưng **dẫm liên tiếp trong combo chỉ hit-stop lần dẫm đầu**; Q10 (thành tựu + số thưởng) duyệt ở 7i.
+- 7a: `UiSkin` + `Poinpy/Art/Build UI Skin` (43 PNG 9-slice vẽ bằng code, nút 3 trạng thái Sprite Swap), `UiSkinElement` (re-skin lúc chạy), `UiButtonFeedback`, `UiSwitch`, `UiProgressBar`; `UiFactory` thành cổng duy nhất tới kit (Popup/CardFrame/Pill/Button/IconButton/ProgressBar/Slider/Switch). Nút, popup, slider Cài đặt các màn hiện có đã dùng kit (chưa đổi bố cục); dựng lại Hub/Game/Tutorial scene.
+- Debug: menu `Poinpy/Debug/UI Kit Preview` (scene xem toàn bộ thành phần kit) và `Poinpy/Build/Rebuild All UI`.
+- Kiểm tra: 654 EditMode + 66 PlayMode pass, 0 `error CS`.

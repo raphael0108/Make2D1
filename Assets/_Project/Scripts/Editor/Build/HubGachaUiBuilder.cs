@@ -538,7 +538,7 @@ namespace Poinpy.Editor.Build
             var overlay = UiFactory.Panel(parent, "RateTablePopup", new Color(0f, 0f, 0f, ConfirmPopup.OverlayAlpha), false);
             UiFactory.Stretch(overlay.rectTransform);
             overlay.gameObject.AddComponent<CanvasGroup>();
-            var card = UiFactory.Panel(overlay.transform, "Card", UiFactory.Card, true);
+            var card = UiFactory.Popup(overlay.transform, "Card");
             UiFactory.Place(card.rectTransform, Center, Vector2.zero, new Vector2(860f, 900f));
 
             var title = UiFactory.Text(card.transform, "Title", "gacha.rates", 72, Color.white);

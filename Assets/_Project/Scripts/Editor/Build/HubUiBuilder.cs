@@ -287,7 +287,7 @@ namespace Poinpy.Editor.Build
             label.fontSizeMax = width > 200f ? 56 : 34; // cỡ chữ theo ô; tự co nếu tên dài
             label.fontSizeMin = 22;
             label.fontSize = label.fontSizeMax;
-            label.margin = new Vector4(6f, 0f, 6f, 0f);
+            label.margin = new Vector4(6f, 0f, 6f, UiFactory.ButtonLabelLift);
             return button;
         }
 
@@ -298,7 +298,7 @@ namespace Poinpy.Editor.Build
             var overlay = UiFactory.Panel(parent, "ModePopup", new Color(0f, 0f, 0f, 0.65f), false);
             UiFactory.Stretch(overlay.rectTransform);
             overlay.gameObject.AddComponent<CanvasGroup>();
-            var card = UiFactory.Panel(overlay.transform, "Card", UiFactory.Card, true);
+            var card = UiFactory.Popup(overlay.transform, "Card");
             UiFactory.Place(card.rectTransform, Center, Vector2.zero, new Vector2(840f, 900f));
 
             var buttonSize = new Vector2(660f, 180f);
@@ -319,7 +319,7 @@ namespace Poinpy.Editor.Build
             var overlay = UiFactory.Panel(parent, "SettingsPopup", new Color(0f, 0f, 0f, 0.65f), false);
             UiFactory.Stretch(overlay.rectTransform);
             overlay.gameObject.AddComponent<CanvasGroup>();
-            var card = UiFactory.Panel(overlay.transform, "Card", UiFactory.Card, true);
+            var card = UiFactory.Popup(overlay.transform, "Card");
             UiFactory.Place(card.rectTransform, Center, Vector2.zero, new Vector2(900f, 600f));
             const float rowWidth = 800f;
 
@@ -332,9 +332,9 @@ namespace Poinpy.Editor.Build
 
             var language = Row(card.transform, "LanguageRow", rowWidth, 110f);
             RowLabel(language, "settings.language", 240f);
-            var vi = UiFactory.Button(language, "ViButton", "settings.lang_vi", UiFactory.Blue, new Vector2(270f, 100f));
+            var vi = UiFactory.FlatButton(language, "ViButton", "settings.lang_vi", UiFactory.Blue, new Vector2(270f, 100f));
             UiFactory.Place((RectTransform)vi.transform, new Vector2(1f, 0.5f), new Vector2(-290f, 0f), new Vector2(270f, 100f));
-            var en = UiFactory.Button(language, "EnButton", "settings.lang_en", UiFactory.Blue, new Vector2(270f, 100f));
+            var en = UiFactory.FlatButton(language, "EnButton", "settings.lang_en", UiFactory.Blue, new Vector2(270f, 100f));
             UiFactory.Place((RectTransform)en.transform, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(270f, 100f));
             ((RectTransform)vi.transform).pivot = ((RectTransform)en.transform).pivot = new Vector2(1f, 0.5f);
             var viOutline = AddSelectedOutline(vi);
@@ -343,7 +343,7 @@ namespace Poinpy.Editor.Build
             var goal = Row(card.transform, "StageGoalRow", rowWidth, 110f);
             RowLabel(goal, "settings.show_stage_goal", 520f);
             const float toggleWidth = 240f;
-            var goalButton = UiFactory.Button(goal, "StageGoalToggle", "settings.on", UiFactory.Blue, new Vector2(toggleWidth, 100f));
+            var goalButton = UiFactory.FlatButton(goal, "StageGoalToggle", "settings.on", UiFactory.Blue, new Vector2(toggleWidth, 100f));
             UiFactory.Place((RectTransform)goalButton.transform, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(toggleWidth, 100f));
             ((RectTransform)goalButton.transform).pivot = new Vector2(1f, 0.5f);
             var knob = UiFactory.Panel(goalButton.transform, "Knob", Color.white, true);
@@ -416,56 +416,16 @@ namespace Poinpy.Editor.Build
 
         private const float SliderHandleSize = 44f;
 
-        /// <summary>Slider 0–1: nền tối + thanh cam + núm tròn trắng 44px; cả ô cao 70px nhận chạm để dễ kéo.</summary>
-        private static Slider BuildSlider(Transform parent, string name, Vector2 size)
-        {
-            var root = UiFactory.Panel(parent, name, Color.clear, false); // vùng chạm cả ô
-            root.rectTransform.sizeDelta = size;
-            var slider = root.gameObject.AddComponent<Slider>();
-
-            var background = UiFactory.Panel(root.transform, "Background", new Color(0.08f, 0.05f, 0.18f, 1f), true);
-            background.rectTransform.anchorMin = new Vector2(0f, 0.3f);
-            background.rectTransform.anchorMax = new Vector2(1f, 0.7f);
-            background.rectTransform.offsetMin = background.rectTransform.offsetMax = Vector2.zero;
-
-            var fillArea = UiFactory.Rect(root.transform, "Fill Area");
-            fillArea.anchorMin = new Vector2(0f, 0.3f);
-            fillArea.anchorMax = new Vector2(1f, 0.7f);
-            fillArea.offsetMin = Vector2.zero;
-            fillArea.offsetMax = new Vector2(-SliderHandleSize * 0.5f, 0f);
-            var fill = UiFactory.Panel(fillArea, "Fill", UiFactory.Orange, true);
-            fill.raycastTarget = false;
-            fill.rectTransform.anchorMin = Vector2.zero;
-            fill.rectTransform.anchorMax = Vector2.one;
-            fill.rectTransform.offsetMin = fill.rectTransform.offsetMax = Vector2.zero;
-
-            var handleArea = UiFactory.Rect(root.transform, "Handle Slide Area");
-            // Slider kéo giãn núm theo chiều dọc vùng trượt: vùng này cao đúng bằng núm, căn giữa thanh (ô chạm 70px vẫn là root).
-            handleArea.anchorMin = new Vector2(0f, 0.5f);
-            handleArea.anchorMax = new Vector2(1f, 0.5f);
-            handleArea.pivot = new Vector2(0.5f, 0.5f);
-            handleArea.sizeDelta = new Vector2(-SliderHandleSize, SliderHandleSize);
-            handleArea.anchoredPosition = Vector2.zero;
-            var handle = UiFactory.Panel(handleArea, "Handle", Color.white, true);
-            handle.rectTransform.sizeDelta = new Vector2(SliderHandleSize, 0f);
-
-            slider.fillRect = fill.rectTransform;
-            slider.handleRect = handle.rectTransform;
-            slider.targetGraphic = handle;
-            slider.direction = Slider.Direction.LeftToRight;
-            slider.minValue = 0f;
-            slider.maxValue = 1f;
-            slider.wholeNumbers = false;
-            slider.value = 1f;
-            return slider;
-        }
+        /// <summary>Slider 0–1 theo UI kit (rãnh + thanh cam + núm tròn 44px); cả ô cao 70px nhận chạm để dễ kéo.</summary>
+        private static Slider BuildSlider(Transform parent, string name, Vector2 size) =>
+            UiFactory.Slider(parent, name, size, SliderHandleSize);
 
         internal static ConfirmPopup BuildConfirmPopup(Transform parent)
         {
             var overlay = UiFactory.Panel(parent, "ConfirmPopup", new Color(0f, 0f, 0f, ConfirmPopup.OverlayAlpha), false);
             UiFactory.Stretch(overlay.rectTransform);
             overlay.gameObject.AddComponent<CanvasGroup>();
-            var card = UiFactory.Panel(overlay.transform, "Card", UiFactory.Card, true);
+            var card = UiFactory.Popup(overlay.transform, "Card");
             UiFactory.Place(card.rectTransform, Center, Vector2.zero, new Vector2(840f, 600f));
 
             var message = UiFactory.Text(card.transform, "Message", null, 54, Color.white);
