@@ -164,6 +164,7 @@ namespace Poinpy.UI
             if (!svc.CanAfford(save.Data, kind))
             {
                 RefreshControls();
+                AudioManager.Play(SfxId.NotEnoughCoins);
                 HubController.Current?.Toast.Show(Localization.Format("shop.not_enough", Config(b).Cost(kind) - save.Data.coins));
                 return false;
             }
@@ -254,6 +255,7 @@ namespace Poinpy.UI
             skipGroup.SetActive(false);
             var instant = skipRequested;
             if (legendary) legendaryFx.Burst(instant);
+            AudioManager.Play(SfxCatalog.GachaFlip(pull.Rarity));
             var rarityName = Localization.Get(style != null ? style.nameKey : "rarity." + pull.Rarity.ToString().ToLowerInvariant());
             yield return card.Reveal(skin != null ? skin.revealFrames : null, skin != null ? skin.revealFps : 12f,
                 skin != null ? Localization.Get(skin.nameKey) : pull.SkinId, rarityName, instant);
@@ -274,10 +276,12 @@ namespace Poinpy.UI
         private IEnumerator RunMachine()
         {
             machine.SetState(GachaMachineView.State.Shake);
+            AudioManager.Play(SfxId.GachaShake);
             yield return WaitOrSkip(theme != null ? theme.machineShakeSeconds : 0.6f);
             if (!skipRequested)
             {
                 machine.SetState(GachaMachineView.State.Spin);
+                AudioManager.Play(SfxId.GachaSpin);
                 yield return WaitOrSkip(theme != null ? theme.machineSpinSeconds : 0.8f);
             }
         }
@@ -355,6 +359,7 @@ namespace Poinpy.UI
             var style = theme != null ? theme.Get(pull.Rarity) : null;
             var rarityName = Localization.Get(style != null ? style.nameKey : "rarity." + pull.Rarity.ToString().ToLowerInvariant());
             if (pull.Rarity == Rarity.Legendary && !instant) legendaryFx.Burst(false);
+            AudioManager.Play(SfxCatalog.GachaFlip(pull.Rarity));
             StartCoroutine(grid.Cells[index].Flip(skin != null ? skin.revealFrames : null, skin != null ? skin.revealFps : 12f,
                 skin != null ? Localization.Get(skin.nameKey) : pull.SkinId, rarityName, instant));
         }

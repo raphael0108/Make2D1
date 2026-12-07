@@ -106,6 +106,7 @@ namespace Poinpy.UI
             var missing = price - save.Data.coins;
             if (missing > 0)
             {
+                AudioManager.Play(SfxId.NotEnoughCoins);
                 hub.Toast.Show(Localization.Format("shop.not_enough", missing));
                 return;
             }
@@ -121,11 +122,13 @@ namespace Poinpy.UI
             if (result == ShopResult.Ok)
             {
                 lastBought = skin;
+                AudioManager.Play(SfxId.PurchaseSuccess);
                 Refresh();
                 hub.Toast.ShowKey("shop.bought");
             }
             else if (result == ShopResult.NotEnoughCoins)
             {
+                AudioManager.Play(SfxId.NotEnoughCoins);
                 hub.Toast.Show(Localization.Format("shop.not_enough", shop.Price(skin.rarity) - save.Data.coins));
             }
         }

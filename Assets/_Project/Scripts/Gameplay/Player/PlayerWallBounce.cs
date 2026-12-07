@@ -42,6 +42,7 @@ namespace Poinpy.Gameplay
                 {
                     rb.velocity = result;
                     Bounced?.Invoke();
+                    Poinpy.Core.GameEvents.RaiseWallBounced();
                 }
                 return;
             }

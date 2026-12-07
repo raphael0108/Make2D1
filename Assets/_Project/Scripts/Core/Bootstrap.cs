@@ -41,6 +41,7 @@ namespace Poinpy.Core
             var defaultSkin = balance != null ? balance.defaultSkinId : SaveData.DefaultSkinId;
             if (FtueRouter.ShouldAutoComplete(save.Data, defaultSkin)) save.SetFtueCompleted(true); // người chơi cũ (#64)
             Localization.SetLanguage(save.Data.settings.language);
+            AudioManager.Create(gameObject, save.Data.settings); // áp âm lượng từ save trước khi phát nhạc (Start → SceneLoader.Load)
         }
 
         private void Start()

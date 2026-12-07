@@ -26,10 +26,14 @@ namespace Poinpy.Editor.Art
 
         public IReadOnlyList<ArtImportRule> Rules => rules;
 
-        /// <summary>Thư mục toàn sprite UI (icon/nút/HUD/khung) → Bilinear.</summary>
+        /// <summary>
+        /// Thư mục toàn sprite UI nhỏ (icon/nút/HUD/khung) → Bilinear.
+        /// QUY TẮC: Bilinear chỉ cho icon UI nhỏ (nút, coin, vương miện, hộp bí ẩn…). Pixel-art lớn – máy Gacha, thẻ skin/thẻ gacha,
+        /// mọi thứ trong <c>Gacha_Shop/</c>, pose, quái, quả, tile, VFX – luôn Point (không mờ). Đừng thêm thư mục pixel-art lớn vào đây.
+        /// </summary>
         private static readonly string[] UiFolders =
         {
-            "UI_Buttons", "HUD", "Joystick", "Gacha_Shop", "Popups", "Menus", "Panels", "Icons", "Extra_v1/UI_Icons",
+            "UI_Buttons", "HUD", "Joystick", "Popups", "Menus", "Panels", "Icons", "Extra_v1/UI_Icons",
         };
 
         /// <summary>Tiền tố role (sprite_roles.csv) của sprite dùng làm icon UI dù nằm trong thư mục vật phẩm thế giới.</summary>

@@ -41,16 +41,25 @@ namespace Poinpy.UI
         {
             if (wired) return;
             wired = true;
-            musicSlider.onValueChanged.AddListener(_ => volumeDirty = true);
-            sfxSlider.onValueChanged.AddListener(_ => volumeDirty = true);
+            musicSlider.onValueChanged.AddListener(_ => OnVolumeDragged());
+            sfxSlider.onValueChanged.AddListener(_ => OnVolumeDragged());
             foreach (var slider in new[] { musicSlider, sfxSlider })
             {
                 var notifier = slider.GetComponent<SliderReleaseNotifier>() ?? slider.gameObject.AddComponent<SliderReleaseNotifier>();
                 notifier.Released += FlushVolumes;
             }
+            // Nhả slider SFX: phát một tiếng mẫu để nghe mức vừa chọn.
+            sfxSlider.GetComponent<SliderReleaseNotifier>().Released += () => AudioManager.Play(SfxId.SliderSample);
             viButton.onClick.AddListener(() => SelectLanguage(SaveSettings.LanguageVi));
             enButton.onClick.AddListener(() => SelectLanguage(SaveSettings.LanguageEn));
             goalButton.onClick.AddListener(() => SetStageGoal(!StageGoalOn));
+        }
+
+        /// <summary>Kéo slider: mixer đổi ngay (nghe được lúc đang kéo); save chỉ ghi khi nhả tay / đóng.</summary>
+        private void OnVolumeDragged()
+        {
+            volumeDirty = true;
+            if (AudioManager.Instance != null) AudioManager.Instance.SetVolumes(musicSlider.value, sfxSlider.value);
         }
 
         private void OnEnable()

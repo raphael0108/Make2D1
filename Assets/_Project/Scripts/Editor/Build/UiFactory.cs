@@ -216,7 +216,7 @@ namespace Poinpy.Editor.Build
         //     (xem UiIconRules: bảng màu khung icon gói). Icon trơn không khung thì không bao giờ trùng.
         //  2. Trong MỘT popup/khung: hoặc mọi nút đều có icon, hoặc không nút nào có. Thiếu icon phù hợp cho một nút
         //     (vd. "Chơi lại" không có icon ↻ trong gói) → bỏ icon của cả nhóm. Test PlayMode PopupIconConsistencyTests giữ quy tắc này.
-        //  3. Sprite icon UI import Bilinear (ArtImportRules.IsUiSprite) – không răng cưa khi scale; pixel-art thế giới giữ Point.
+        //  3. Sprite icon UI import Bilinear (ArtImportRules.IsUiSprite) – không răng cưa khi scale; pixel-art lớn (máy Gacha, thẻ skin/gacha – cả Gacha_Shop/ – quái, quả, tile) giữ Point; quy tắc đầy đủ ở docs/ASSET_MAP.md.
 
         /// <summary>Tỷ lệ cạnh icon trơn so với cạnh nút kit (~60% mặt nút).</summary>
         public const float IconFill = 0.6f;

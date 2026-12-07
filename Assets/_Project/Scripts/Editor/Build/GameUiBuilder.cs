@@ -234,8 +234,22 @@ namespace Poinpy.Editor.Build
             var timer = UiFactory.Text(timerPlate.transform, "TimerText", null, 84, Color.white);
             timer.text = "1:30";
             UiFactory.Place(timer.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(280f, 100f));
+            // Lớp nền đỏ đậm (ô trắng bo góc, tô màu lúc chạy – KHÔNG dùng sprite Pill tối vì nhân màu lên nền tối sẽ mờ) thụt 4px,
+            // nằm DƯỚI chữ số, + viền đỏ (Outline); cả hai tắt sẵn, HudView bật khi cảnh báo.
+            var warnFill = UiFactory.Panel(timerPlate.transform, "WarnFill", Color.white, true);
+            warnFill.raycastTarget = false;
+            UiFactory.Stretch(warnFill.rectTransform);
+            warnFill.rectTransform.offsetMin = new Vector2(4f, 4f);
+            warnFill.rectTransform.offsetMax = new Vector2(-4f, -4f);
+            warnFill.rectTransform.SetAsFirstSibling();
+            warnFill.enabled = false;
+            var warnBorder = timerPlate.gameObject.AddComponent<Outline>();
+            warnBorder.useGraphicAlpha = false;
+            warnBorder.enabled = false;
             EditorSerialized.Set(hud, "timerText", timer);
             EditorSerialized.Set(hud, "timerPlate", timerPlate);
+            EditorSerialized.Set(hud, "timerWarnFill", warnFill);
+            EditorSerialized.Set(hud, "timerWarnBorder", warnBorder);
 
             BuildBuffRow(rt, hud);
 
@@ -296,6 +310,8 @@ namespace Poinpy.Editor.Build
         private static readonly Vector2 BuffCardSize = new Vector2(880f, 400f);
         private const float BuffCardSpacing = 40f;
         private const int BuffCardCount = 3;
+        private const float BuffTextLeft = 290f; // sau ô icon (40 + 220 + 30)
+        private const float BuffTextRight = 40f;
 
         private static BuffChoicePanel BuildBuffChoice(Transform parent, System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
         {
@@ -366,18 +382,32 @@ namespace Poinpy.Editor.Build
             icon.raycastTarget = false;
             UiFactory.Place(icon.rectTransform, Center, Vector2.zero, Vector2.one * 170f);
 
-            var title = UiFactory.Text(card.transform, "Title", null, 64, Color.white, TextAlignmentOptions.MidlineLeft);
-            UiFactory.Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(290f, -36f), new Vector2(560f, 90f));
+            // Khối chữ (tên + mô tả) = VerticalLayoutGroup cao đúng bằng thẻ, căn GIỮA theo chiều dọc → thẳng hàng với ô icon;
+            // mô tả 1 hay 2 dòng đều nằm giữa (chiều cao mô tả theo nội dung, không còn dồn lên trên).
+            var textBlock = UiFactory.Rect(card.transform, "TextBlock");
+            textBlock.anchorMin = Vector2.zero;
+            textBlock.anchorMax = Vector2.one;
+            textBlock.offsetMin = new Vector2(BuffTextLeft, 0f);
+            textBlock.offsetMax = new Vector2(-BuffTextRight, 0f);
+            var layout = textBlock.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            layout.spacing = 6f;
+
+            var title = UiFactory.Text(textBlock, "Title", null, 64, Color.white, TextAlignmentOptions.MidlineLeft);
+            title.raycastTarget = false;
             title.enableAutoSizing = true;
             title.fontSizeMax = 64;
             title.fontSizeMin = 38;
+            var titleSize = title.gameObject.AddComponent<LayoutElement>();
+            titleSize.minHeight = titleSize.preferredHeight = 80f;
 
-            var description = UiFactory.Text(card.transform, "Description", null, 44, new Color(1f, 1f, 1f, 0.95f), TextAlignmentOptions.TopLeft);
-            UiFactory.Place(description.rectTransform, new Vector2(0f, 1f), new Vector2(290f, -136f), new Vector2(560f, 230f));
+            var description = UiFactory.Text(textBlock, "Description", null, 44, new Color(1f, 1f, 1f, 0.95f), TextAlignmentOptions.TopLeft);
+            description.raycastTarget = false;
             description.enableWordWrapping = true;
-            description.enableAutoSizing = true;
-            description.fontSizeMax = 44;
-            description.fontSizeMin = 30;
+            description.fontSize = 44; // cỡ cố định: autosize làm preferredHeight sai trong layout
 
             return new SerializedCard { Button = button, Icon = icon, Title = title, Description = description };
         }

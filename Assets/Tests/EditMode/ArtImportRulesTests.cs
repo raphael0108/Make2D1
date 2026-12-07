@@ -42,6 +42,11 @@ namespace Poinpy.Tests
         [TestCase("HUD/Kit/HUD_Element_07.png", FilterMode.Bilinear)]
         [TestCase("Extra_v1/UI_Icons/01_head_classic.png", FilterMode.Bilinear)]
         [TestCase("Items_Fruits/ITM_R1_C7.png", FilterMode.Bilinear)] // role UI_Icon_Ranking (vương miện)
+        [TestCase("Gacha_Shop/Machine/GACHA_Machine_Idle.png", FilterMode.Point)] // pixel-art lớn: máy, thẻ → không mờ
+        [TestCase("Gacha_Shop/Skin_Cards/GACHA_SkinCard_01_Classic_Cat.png", FilterMode.Point)]
+        [TestCase("Gacha_Shop/Card_Back/GACHA_Card_Back_F00.png", FilterMode.Point)]
+        [TestCase("Gacha_Shop/Reveal/Classic_Cat/x.png", FilterMode.Point)]
+        [TestCase("Gacha_Shop/Shop_UI/GACHA_Shop_UI_01.png", FilterMode.Point)]
         [TestCase("Items_Fruits/ITM_R1_C1.png", FilterMode.Point)] // quả trong thế giới = pixel-art
         [TestCase("Enemies/Slime/Frames/x.png", FilterMode.Point)]
         [TestCase("Player_Animations/Skins/Classic_Cat/Frames/PLR_Classic_Cat_Idle_F00.png", FilterMode.Point)]

@@ -19,8 +19,12 @@ namespace Poinpy.UI
         [SerializeField] private TMP_Text stageLabelText;
         [Tooltip("Đồng hồ Speed Rush mm:ss; ẩn ở ải khác.")]
         [SerializeField] private TMP_Text timerText;
-        [Tooltip("Khung Pill của đồng hồ (cha của timerText); ngả đỏ nhấp nháy khi cảnh báo.")]
+        [Tooltip("Khung Pill của đồng hồ (cha của timerText).")]
         [SerializeField] private Image timerPlate;
+        [Tooltip("Lớp nền đỏ đậm phủ lên Pill (dưới chữ số); bật/tắt theo nhịp nhấp nháy khi cảnh báo.")]
+        [SerializeField] private Image timerWarnFill;
+        [Tooltip("Viền đỏ của khung đồng hồ (Outline trên timerPlate); sáng/dịu theo nhịp nhấp nháy.")]
+        [SerializeField] private Outline timerWarnBorder;
         [SerializeField] private BiomeCatalog catalog;
         [SerializeField] private Button pauseButton;
         [Tooltip("Hàng icon buff roguelike (HorizontalLayoutGroup). Mỗi buff = một bản sao của buffChipTemplate.")]
@@ -30,13 +34,15 @@ namespace Poinpy.UI
         [Tooltip("Mục khiên Legendary, con ĐẦU của buffRow (cùng kiểu icon + xN). Chỉ hiện khi còn khiên.")]
         [SerializeField] private GameObject shieldChip;
 
-        // Khung đồng hồ là sprite Pill tối của kit: bình thường không tô (trắng), cảnh báo nhân màu đỏ.
-        private static readonly Color TimerPlateColor = Color.white;
-        private static readonly Color TimerWarningColor = new Color(1f, 0.3f, 0.3f, 1f);
-        private const float WarningBlinkHz = 3f;
+        // Cảnh báo đồng hồ (số liệu ở FeelConfig): chữ số đỏ + "đập" phóng to mỗi giây; khung = nền đỏ đậm + viền đỏ nhấp nháy.
         private const float SpentChipAlpha = 0.35f;
+        private const float BorderDimAlpha = 0.35f;
 
         private bool timerWarning;
+        private float timerRemaining;
+        private float pulseElapsed = float.MaxValue;
+        private bool pulseUrgent;
+        private Color timerNormalColor = Color.white;
         private string stageLabelKey;
         private bool hasStage;
         private int stageIndex;
@@ -49,16 +55,47 @@ namespace Poinpy.UI
         private void Awake()
         {
             if (pauseButton != null) pauseButton.onClick.AddListener(() => PauseClicked?.Invoke());
+            if (timerText != null) timerNormalColor = timerText.color;
             SetCombo(1f);
             SetTimerVisible(false);
         }
 
         private void Update()
         {
-            if (!timerWarning || timerPlate == null) return;
-            // Nhấp nháy khung đỏ theo thời gian thật (vẫn chạy khi Pause).
-            var on = Mathf.FloorToInt(Time.unscaledTime * WarningBlinkHz * 2f) % 2 == 0;
-            timerPlate.color = on ? TimerWarningColor : TimerPlateColor;
+            if (!timerWarning) return;
+            // Theo thời gian thật (vẫn chạy khi Pause).
+            var feel = FeelConfig.Current;
+            var urgent = TimerWarningRules.IsUrgent(timerRemaining, feel.timerUrgentSeconds);
+            var on = TimerWarningRules.BlinkOn(Time.unscaledTime, urgent ? feel.timerUrgentBlinkHz : feel.timerBlinkHz);
+            if (timerWarnFill != null)
+            {
+                timerWarnFill.color = feel.timerWarnFillColor;
+                timerWarnFill.enabled = on;
+            }
+            if (timerWarnBorder != null)
+            {
+                var border = feel.timerWarnBorderColor;
+                if (!on) border.a *= BorderDimAlpha;
+                timerWarnBorder.effectColor = border;
+                timerWarnBorder.effectDistance = Vector2.one * feel.timerWarnBorderSize;
+            }
+
+            if (timerText == null) return;
+            pulseElapsed += Time.unscaledDeltaTime;
+            var peak = pulseUrgent ? feel.timerUrgentPulseScale : feel.timerPulseScale;
+            var seconds = pulseUrgent ? feel.timerUrgentPulseSeconds : feel.timerPulseSeconds;
+            timerText.rectTransform.localScale = Vector3.one * TimerWarningRules.PulseScale(pulseElapsed, seconds, peak);
+        }
+
+        /// <summary>Tắt mọi hiệu ứng cảnh báo: chữ số về màu/cỡ thường, khung về Pill tối.</summary>
+        private void ClearTimerWarning()
+        {
+            pulseElapsed = float.MaxValue;
+            if (timerWarnFill != null) timerWarnFill.enabled = false;
+            if (timerWarnBorder != null) timerWarnBorder.enabled = false;
+            if (timerText == null) return;
+            timerText.color = timerNormalColor;
+            timerText.rectTransform.localScale = Vector3.one;
         }
 
         private void SetTimerVisible(bool visible)
@@ -159,10 +196,26 @@ namespace Poinpy.UI
             if (timerText == null) return;
             var visible = remainingSeconds >= 0f;
             SetTimerVisible(visible);
+            var wasWarning = timerWarning;
             timerWarning = visible && warning;
-            if (!visible) return;
+            timerRemaining = remainingSeconds;
+            if (!visible)
+            {
+                if (wasWarning) ClearTimerWarning();
+                return;
+            }
             timerText.text = StageTimer.Format(remainingSeconds);
-            if (!timerWarning && timerPlate != null) timerPlate.color = TimerPlateColor;
+            if (!timerWarning)
+            {
+                if (wasWarning) ClearTimerWarning();
+                return;
+            }
+
+            // Mỗi lần số giây đổi (sự kiện này) = một nhịp đập; khẩn cấp (≤ 3s) đập mạnh/nhanh hơn.
+            if (timerWarnBorder != null) timerWarnBorder.enabled = true;
+            timerText.color = FeelConfig.Current.timerWarnTextColor;
+            pulseUrgent = TimerWarningRules.IsUrgent(remainingSeconds, FeelConfig.Current.timerUrgentSeconds);
+            pulseElapsed = 0f;
         }
 
         /// <summary>Tutorial: nhãn ải cố định theo khoá chuỗi (vd. "Hướng dẫn") thay vì "Khu Vườn – Ải n/m". null = về nhãn ải thường.</summary>

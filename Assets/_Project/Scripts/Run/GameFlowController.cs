@@ -246,6 +246,7 @@ namespace Poinpy.Run
             TimeScaleService.SetPaused(true);
             Settle(out var coins, out var badges);
             ApplyPanels();
+            GameEvents.RaiseRunEnded(true);
             if (runCompletePanel != null) runCompletePanel.Show(session.RunDisplayScore, coins, badges);
             else Leave(SceneId.Hub); // scene cũ chưa có panel: về sảnh, thưởng đã chốt
         }
@@ -258,6 +259,7 @@ namespace Poinpy.Run
             State = GameFlowState.GameOver;
             Settle(out var coins, out _);
             ApplyPanels();
+            GameEvents.RaiseRunEnded(false);
             gameOverPanel.Show(session.RunDisplayScore, coins);
         }
 

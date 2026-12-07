@@ -50,6 +50,7 @@ namespace Poinpy.Gameplay
             if (!state.TryStart(ground.IsGrounded, life.IsDead)) return false;
             rb.velocity = DiveState.Velocity(Speed);
             DiveStarted?.Invoke();
+            GameEvents.RaiseDiveStarted();
             return true;
         }
 

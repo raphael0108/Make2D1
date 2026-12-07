@@ -22,7 +22,7 @@ Chung: Sprite (2D and UI), Filter Point, Compression None, Mipmaps Off, Wrap Cla
 | `Items_Fruits/`, `VFX/`, `Tiles_Environment/Tiles_Original` | 38 | Center | Single |
 | `Tiles_Environment/Tiles_32x32` | 32 | Center | Single (dùng cho Tilemap) |
 | `Player_Animations/Coop_Rope` | 92 | Center | Single |
-| UI: `UI_Buttons, HUD, Joystick, Gacha_Shop, Popups, Menus, Panels, Icons`, Tutorial UI | 100 | Center | Single (Canvas) |
+| UI: `UI_Buttons, HUD, Joystick, Gacha_Shop, Popups, Menus, Panels, Icons`, Tutorial UI | 100 | Center | Single (Canvas) – **filter: xem quy tắc Point/Bilinear bên dưới** |
 | Tutorial strips | theo `Tutorial_Animation_Manifest.csv` | Center | Multiple |
 | `Extra_v1/Rarity_Cards` | 100 | Center | Single (UI) |
 | `Extra_v1/Rope_Coop` | 92 | Center | Single |
@@ -49,3 +49,65 @@ Bảng trên được chép thành dữ liệu ở `Assets/_Project/Scripts/Edit
 - Panda/Dino/Devil/Angel được dựng bằng đổi màu từ Classic_Cat – thay bằng art vẽ riêng khi có.
 - Frame bổ sung của quái/boss dựng bằng biến hình từ sprite gốc.
 - Một số menu có chữ vẽ sẵn ("Make2D1", tên trên bảng xếp hạng) → đè TextMeshPro, đừng dùng chữ trong ảnh.
+
+## Quy tắc filter Point / Bilinear (chốt 2026-12-07, code ở `ArtImportRules.IsUiSprite`)
+- **Bilinear chỉ cho icon UI nhỏ**: nút, coin, vương miện, hộp bí ẩn… = thư mục `UI_Buttons, HUD, Joystick, Popups, Menus, Panels, Icons, Extra_v1/UI_Icons` + file có role `UI_Icon_*` trong `sprite_roles.csv`.
+- **Mọi pixel-art lớn luôn Point (không mờ)**: máy Gacha, thẻ skin / thẻ gacha / mặt sau thẻ / reveal – tức **toàn bộ `Gacha_Shop/`** – cùng pose, quái, quả, tile, skin, VFX.
+- Thêm thư mục art mới: mặc định Point; chỉ thêm vào `UiFolders` nếu thư mục chứa toàn icon nhỏ. Test `ArtImportRulesTests.FilterMode_...` giữ quy tắc. Đổi quy tắc → tăng `Version` ở `PoinpyAssetPostprocessor` để Unity reimport.
+
+## Âm thanh (Phase 7d)
+- **Thay âm thanh placeholder bằng file thật, không sửa code** – hai cách:
+  1. Kéo file vào dòng tương ứng trong `Assets/_Project/Data/Resources/AudioLibrary.asset` (ô `Clips` của SFX / `Clip` của nhạc; nhiều clip = chọn ngẫu nhiên). Clip bạn gán **được giữ nguyên** khi chạy lại menu build.
+  2. Hoặc đặt file vào `Assets/_Project/Audio/Sfx/` (tên bắt đầu `SFX_<Id>`, ví dụ `SFX_UiClick_01.wav`) / `Assets/_Project/Audio/Music/` (`MUSIC_<Id>.ogg`) rồi chạy menu `Poinpy/Audio/Build Audio Library`: file thật **thắng** placeholder (nhiều file cùng tiền tố = nhiều biến thể).
+- Âm lượng / pitch ngẫu nhiên / cooldown / số tiếng đồng thời chỉnh ngay trên từng dòng của `AudioLibrary`. Số liệu chung (pool, crossfade, mức nhạc khi Tạm dừng, pitch combo) ở `Data/Resources/FeelConfig.asset`.
+- Menu: `Poinpy/Audio/Build All Audio` (placeholder + mixer + bảng + FeelConfig), `Generate Placeholder Audio`, `Build Audio Library`. Placeholder sinh vào `Audio/Placeholder/` (đừng sửa tay – sẽ bị ghi đè).
+- Import tự áp (`AudioImportRules`): SFX = mono, Decompress On Load, Vorbis q0.7; nhạc = Streaming, Vorbis q0.6 (thư mục `Audio/Music/` hoặc tên `MUSIC_*`).
+- Mixer `Audio/Poinpy.mixer`: Master → Music, SFX; tham số expose `MusicVol`, `SfxVol` (dB, nối với 2 slider Cài đặt qua `VolumeMath`).
+- Nguồn gợi ý (CC0, tự tải – ghi nguồn + giấy phép vào `docs/AUDIO_CREDITS.md`): Kenney.nl (*Interface Sounds, Impact Sounds, Digital Audio, Casino Audio, Music Jingles*), OpenGameArt lọc CC0, Freesound lọc CC0, jsfxr / ChipTone (tự tạo), Pixabay Music (giấy phép Pixabay).
+
+### Danh sách tên file cần tìm – SFX (`SFX_<Id>*.wav|ogg|mp3`)
+| Id (tên file bắt đầu) | Âm thanh | Gợi ý tìm (Kenney) |
+|---|---|---|
+| `SFX_UiClick` | bấm nút UI (click ngắn) | Interface Sounds: click_00x / tap |
+| `SFX_PopupOpen` | mở popup | Interface Sounds: open_00x |
+| `SFX_PopupClose` | đóng popup | Interface Sounds: close_00x |
+| `SFX_AimStart` | bắt đầu kéo ngắm | Interface Sounds: drop / select |
+| `SFX_Launch` | phóng từ mặt đất | Digital Audio: phaseJump / lowUp |
+| `SFX_LaunchAir` | phóng trên không | Digital Audio: phaserUp |
+| `SFX_Land` | đáp đất | Impact Sounds: impactSoft / footstep |
+| `SFX_DiveStart` | bắt đầu dậm xuống | Digital Audio: phaseDown / lowDown |
+| `SFX_WallBounce` | nảy tường | Impact Sounds: impactPlate / tick |
+| `SFX_Stomp` | dẫm quái | Impact Sounds: impactPunch / squish |
+| `SFX_FruitCollect` | ăn quả (pitch tăng theo combo) | Digital Audio: pepSound / powerUp |
+| `SFX_CoinPickup` | nhặt Fruit Coin | Casino Audio: chipsHandle / coin |
+| `SFX_ComboUp` | combo lên mốc x1.5 / x2.0 | Digital Audio: threeTone / powerUp |
+| `SFX_ShieldBreak` | khiên vỡ | Impact Sounds: impactGlass / explosion |
+| `SFX_Checkpoint` | kích hoạt checkpoint | Digital Audio: zap / highUp |
+| `SFX_PlayerHit` | chết do trúng quái/bẫy/đạn | Digital Audio: lowDown / explosion |
+| `SFX_PlayerFall` | chết do rơi vực | Digital Audio: phaseDown3 |
+| `SFX_TimeUp` | hết giờ Speed Rush | Digital Audio: twoTone / lowThreeTone |
+| `SFX_Revive` | hồi sinh | Digital Audio: powerUp / highUp |
+| `SFX_BuffPick` | chọn buff | Interface Sounds: confirmation_00x |
+| `SFX_Portal` | qua cổng | Digital Audio: spaceTrash / phaserUp |
+| `SFX_GachaShake` | máy Gacha lắc | Casino Audio: dieThrow / cardShuffle |
+| `SFX_GachaSpin` | máy Gacha quay | Casino Audio: chipsStack / diceShake |
+| `SFX_GachaFlipCommon` | lật thẻ Common | Casino Audio: cardFlip / cardSlide |
+| `SFX_GachaFlipRare` | lật thẻ Rare | Interface Sounds: confirmation + chime |
+| `SFX_GachaFlipEpic` | lật thẻ Epic | Music Jingles: ngắn, 1–2 giây |
+| `SFX_GachaFlipLegendary` | lật thẻ Legendary (riêng, hoành tráng) | Music Jingles: fanfare ngắn |
+| `SFX_PurchaseSuccess` | mua thành công | Casino Audio: chipsCollide / cash register |
+| `SFX_NotEnoughCoins` | thiếu xu / lỗi | Interface Sounds: error_00x |
+| `SFX_TimerTick` | tích tắc mỗi giây trong 10s cuối | Interface Sounds: tick_00x |
+| `SFX_TimerTickUrgent` | tích tắc ≤ 3s (gắt/cao hơn) | Interface Sounds: tick_00x (pitch cao) |
+| `SFX_SliderSample` | tiếng mẫu khi nhả slider SFX | Interface Sounds: select_00x |
+
+### Danh sách tên file cần tìm – Nhạc (`MUSIC_<Id>*.ogg|wav|mp3`)
+| Id | Bản nhạc | Gợi ý nguồn |
+|---|---|---|
+| `MUSIC_Hub` | nhạc Hub / Tutorial (loop) | OpenGameArt CC0 chiptune chill / Pixabay Music |
+| `MUSIC_Gameplay` | nhạc gameplay chung (loop) | OpenGameArt CC0 chiptune upbeat |
+| `MUSIC_Boss` | nhạc ải Boss (loop) | OpenGameArt CC0 chiptune intense |
+| `MUSIC_WinJingle` | đoạn ngắn thắng run (không loop) | Kenney Music Jingles: jingles_* |
+| `MUSIC_LoseJingle` | đoạn ngắn thua / Game Over (không loop) | Kenney Music Jingles: jingles_* buồn |
+
+Ghi chú: tiếng thắng / thua của run = hai jingle `MUSIC_WinJingle` / `MUSIC_LoseJingle` (phát qua kênh nhạc, crossfade ngắn). Tiếng ăn quả được hạ/tăng pitch theo combo (bán cung, trần ×2.0) nên nên chọn âm đơn, sạch.

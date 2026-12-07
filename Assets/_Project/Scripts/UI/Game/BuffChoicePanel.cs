@@ -78,6 +78,7 @@ namespace Poinpy.UI
             var callback = onPicked;
             if (callback == null || index < 0 || index >= shown.Count) return;
             onPicked = null; // chống bấm đúp
+            AudioManager.Play(SfxId.BuffPick);
             callback(shown[index]);
         }
     }

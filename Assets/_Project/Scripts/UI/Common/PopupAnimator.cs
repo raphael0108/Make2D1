@@ -21,10 +21,19 @@ namespace Poinpy.UI
 
         public void Close() => gameObject.SetActive(false);
 
+        // Không phát tiếng lúc scene vừa dựng/đang chuyển scene (popup bật/tắt hàng loạt khi load/unload).
+        private static bool SoundAllowed => Time.timeSinceLevelLoad > 0.3f && !Poinpy.Core.SceneLoader.IsLoading;
+
         private void OnEnable()
         {
             time = 0f;
             Apply(0f);
+            if (SoundAllowed) Poinpy.Core.AudioManager.Play(Poinpy.Core.SfxId.PopupOpen);
+        }
+
+        private void OnDisable()
+        {
+            if (SoundAllowed && gameObject.scene.isLoaded) Poinpy.Core.AudioManager.Play(Poinpy.Core.SfxId.PopupClose);
         }
 
         private void Update()

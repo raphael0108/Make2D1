@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Poinpy.Core
@@ -14,6 +15,9 @@ namespace Poinpy.Core
 
         public static float SlowMo => slowMo;
         public static bool Paused => paused;
+
+        /// <summary>Tạm dừng bật/tắt (âm thanh nghe để hạ nhạc / dừng SFX gameplay).</summary>
+        public static event Action<bool> PausedChanged;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Init()
@@ -33,8 +37,10 @@ namespace Poinpy.Core
 
         public static void SetPaused(bool value)
         {
+            var changed = paused != value;
             paused = value;
             Apply();
+            if (changed) PausedChanged?.Invoke(value);
         }
 
         private static void Apply()

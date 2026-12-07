@@ -13,7 +13,7 @@ namespace Poinpy.Editor.Art
     public class PoinpyAssetPostprocessor : AssetPostprocessor
     {
         // Tăng khi đổi logic → Unity tự reimport các texture bị ảnh hưởng.
-        private const uint Version = 2; // 2: sprite icon UI dùng Bilinear
+        private const uint Version = 3; // 2: sprite icon UI dùng Bilinear; 3: Gacha_Shop (máy, thẻ) trả về Point
         private const int MaxTextureSize = 4096;
 
         private static ArtImportRules cachedRules;

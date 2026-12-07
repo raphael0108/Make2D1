@@ -155,6 +155,35 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
+        /// <summary>7d: một AudioManager sống qua scene, nhạc Hub, kéo slider đổi mixer NGAY (chưa ghi save), khởi động lại áp lại từ save.</summary>
+        [UnityTest]
+        public IEnumerator Audio_SingleManager_HubMusic_SlidersDriveMixerLive_AndBootAppliesSave()
+        {
+            yield return RebootToHub();
+            Assert.AreEqual(1, Object.FindObjectsOfType<Poinpy.Core.AudioManager>().Length, "Boot phải có đúng 1 AudioManager.");
+            var audio = Poinpy.Core.AudioManager.Instance;
+            Assert.IsNotNull(audio);
+            Assert.IsNotNull(audio.Mixer, "AudioLibrary chưa gán mixer – chạy Poinpy/Audio/Build All Audio.");
+            Assert.AreEqual(Poinpy.Core.MusicId.Hub, audio.CurrentMusic);
+            Assert.AreEqual(0f, audio.DebugGetMixerDb(Poinpy.Core.AudioManager.MusicParam).Value, 0.01f, "Mặc định 1.0 = 0 dB.");
+
+            OpenSettings();
+            var popup = Object.FindObjectOfType<SettingsPopup>(true);
+            popup.MusicSlider.value = 0f;
+            popup.SfxSlider.value = 0.5f;
+            Assert.AreEqual(-80f, audio.DebugGetMixerDb(Poinpy.Core.AudioManager.MusicParam).Value, 0.01f, "0 = tắt hẳn (−80 dB), áp ngay khi kéo.");
+            Assert.AreEqual(-6.02f, audio.DebugGetMixerDb(Poinpy.Core.AudioManager.SfxParam).Value, 0.05f);
+            Assert.AreEqual(1f, SaveSystem.Instance.Data.settings.musicVolume, 0.001f, "Đang kéo: save chưa ghi.");
+            popup.FlushVolumes();
+
+            yield return RebootToHub();
+            Assert.AreEqual(1, Object.FindObjectsOfType<Poinpy.Core.AudioManager>().Length, "Boot lại vẫn 1 AudioManager.");
+            audio = Poinpy.Core.AudioManager.Instance;
+            Assert.AreEqual(-80f, audio.DebugGetMixerDb(Poinpy.Core.AudioManager.MusicParam).Value, 0.01f, "Khởi động áp âm lượng từ save.");
+            Assert.AreEqual(-6.02f, audio.DebugGetMixerDb(Poinpy.Core.AudioManager.SfxParam).Value, 0.05f);
+            AssertNoErrors();
+        }
+
         [UnityTest]
         public IEnumerator Settings_Volumes_SavedOnRelease_AndOnClose_AndShownAgain()
         {

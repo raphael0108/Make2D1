@@ -190,3 +190,9 @@
 - Chỉnh 7b: quy tắc icon trên nút (`UiIconRules`: khung icon ≠ màu nút; một popup hoặc mọi nút có icon hoặc không nút nào → 4 popup trong trận bỏ icon vì gói không có ↻); icon UI import Bilinear (`ArtImportRules.IsUiSprite`, pixel-art thế giới giữ Point); nút Gacha x1/x10 bỏ Pill, giá nằm thẳng trên mặt nút.
 - 7c: HUD (Pill + nút Pause PackButton), thẻ chọn buff (Card), banner mục tiêu (Pill), thẻ tutorial (Popup); `SettingsUiBuilder` dùng chung → Cài đặt trong menu Tạm dừng (ẩn "Xem lại hướng dẫn"), Back đóng Cài đặt trước; đổi ngôn ngữ trong trận cập nhật nhãn ải/combo ngay.
 - Kiểm tra: 672 EditMode + 67 PlayMode pass, 0 `error CS`; scene dựng lại bằng `Poinpy/Build/Rebuild All UI`.
+
+## 2026-12-07 – Phase 7 (chỉnh sau test tay 7c + phiên 7d: âm thanh lõi)
+- Chỉnh 7c: `Gacha_Shop/` (máy, thẻ) trả về Point – quy tắc "Bilinear chỉ icon UI nhỏ" ghi ở ASSET_MAP; thẻ chọn buff căn giữa dọc; đồng hồ Speed Rush ≤ 10s đỏ + đập 1.3x mỗi giây + khung đỏ nhấp nháy (≤ 3s mạnh hơn), số liệu ở `FeelConfig`.
+- 7d: `AudioManager` (crossfade nhạc, pool SFX, throttle, pitch ngẫu nhiên, Tạm dừng hạ nhạc/dừng SFX gameplay), `Poinpy.mixer` (Music/SFX nối 2 slider Cài đặt, áp ngay + áp từ save), `AudioLibrary` (kéo thả file thật, không sửa code), 32 SFX + 5 nhạc placeholder tự sinh (`Poinpy/Audio/Build All Audio`), `AudioEventBridge` + 4 event mới, import rule audio, `docs/AUDIO_CREDITS.md` + bảng tên file trong ASSET_MAP.
+- Kiểm tra: 730 EditMode + 70 PlayMode pass, 0 `error CS`; scene dựng lại bằng `Poinpy/Build/Rebuild All UI`.
+

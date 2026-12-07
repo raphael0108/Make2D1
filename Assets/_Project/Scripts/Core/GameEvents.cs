@@ -13,6 +13,14 @@ namespace Poinpy.Core
         /// <summary>Tham số: phóng từ mặt đất?</summary>
         public static event Action<bool> PlayerLaunched;
         public static event Action PlayerLanded;
+        /// <summary>Bắt đầu kéo ngắm (hiện đường ngắm + slow-mo).</summary>
+        public static event Action AimStarted;
+        /// <summary>Bắt đầu dậm xuống.</summary>
+        public static event Action DiveStarted;
+        /// <summary>Player nảy khỏi tường.</summary>
+        public static event Action WallBounced;
+        /// <summary>Run kết thúc: true = thắng (qua Portal ải cuối), false = thua (hết hồi sinh).</summary>
+        public static event Action<bool> RunEnded;
         public static event Action<DeathCause> PlayerDied;
         public static event Action PlayerRespawned;
         /// <summary>Khiên vừa chặn một đòn chết người; tham số: vị trí player.</summary>
@@ -56,6 +64,10 @@ namespace Poinpy.Core
 
         internal static void RaisePlayerLaunched(bool fromGround) => PlayerLaunched?.Invoke(fromGround);
         internal static void RaisePlayerLanded() => PlayerLanded?.Invoke();
+        internal static void RaiseAimStarted() => AimStarted?.Invoke();
+        internal static void RaiseDiveStarted() => DiveStarted?.Invoke();
+        internal static void RaiseWallBounced() => WallBounced?.Invoke();
+        internal static void RaiseRunEnded(bool won) => RunEnded?.Invoke(won);
         internal static void RaisePlayerDied(DeathCause cause) => PlayerDied?.Invoke(cause);
         internal static void RaisePlayerRespawned() => PlayerRespawned?.Invoke();
         internal static void RaiseShieldBroken(Vector3 position) => ShieldBroken?.Invoke(position);

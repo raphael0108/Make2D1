@@ -227,6 +227,7 @@ namespace Poinpy.Gameplay
             aiming = true;
             TimeScaleService.SetSlowMo(balance.aimSlowMoScale);
             AimStarted?.Invoke();
+            GameEvents.RaiseAimStarted();
         }
 
         private static bool IsPointerOverUi(int id)

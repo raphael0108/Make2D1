@@ -820,6 +820,94 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
+        /// <summary>7c chỉnh: đồng hồ ≤ 10s – chữ số đỏ, đập phóng to mỗi giây rồi thu về, khung nhấp nháy rõ, SFX tích tắc (khẩn cấp ≤ 3s riêng).</summary>
+        [UnityTest]
+        public IEnumerator SpeedRush_LastSeconds_RedDigitsPulseFrameBlinksAndTicks()
+        {
+            yield return EnterGameReady();
+            var clock = Object.FindObjectOfType<SpeedRushClock>();
+            var hud = Object.FindObjectOfType<Poinpy.UI.HudView>();
+            var audio = Poinpy.Core.AudioManager.Instance;
+            Assert.IsNotNull(audio, "Cần AudioManager (Bootstrap).");
+            var text = hud.transform.Find("SafeArea/TimerPlate/TimerText").GetComponent<TMPro.TMP_Text>();
+            var fill = hud.transform.Find("SafeArea/TimerPlate/WarnFill").GetComponent<UnityEngine.UI.Image>();
+            var border = hud.transform.Find("SafeArea/TimerPlate").GetComponent<UnityEngine.UI.Outline>();
+            Assert.IsNotNull(border, "Khung đồng hồ thiếu viền cảnh báo – chạy Poinpy/Build/Rebuild All UI.");
+            var normal = text.color;
+            var ticksBefore = audio.DebugSfxPlays(SfxId.TimerTick);
+            var urgentBefore = audio.DebugSfxPlays(SfxId.TimerTickUrgent);
+
+            clock.DebugSetRemaining(4.2f);
+            var peak = 1f;
+            var shrunk = false;
+            var fillOn = false;
+            var fillOff = false;
+            var start = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - start < 3.0f)
+            {
+                yield return null;
+                var s = text.rectTransform.localScale.x;
+                if (s > peak) peak = s;
+                if (peak > 1.2f && s < 1.05f) shrunk = true;
+                if (fill.enabled) fillOn = true; else fillOff = true;
+            }
+            Assert.Greater(text.color.r, 0.8f, "Chữ số phải đỏ.");
+            Assert.Less(text.color.g, 0.4f);
+            Assert.AreNotEqual(normal, text.color);
+            Assert.GreaterOrEqual(peak, 1.25f, "Mỗi giây chữ số phải đập phóng to ~1.3x.");
+            Assert.IsTrue(shrunk, "Sau nhịp đập phải thu về cỡ thường.");
+            Assert.IsTrue(fillOn && fillOff, "Nền đỏ của khung phải nhấp nháy (cả sáng lẫn tắt).");
+            Assert.IsTrue(border.enabled, "Viền đỏ phải bật.");
+            Assert.GreaterOrEqual(audio.DebugSfxPlays(SfxId.TimerTick) - ticksBefore, 1, "Phải có tiếng tích tắc mỗi giây trong 10s cuối.");
+            Assert.GreaterOrEqual(audio.DebugSfxPlays(SfxId.TimerTickUrgent) - urgentBefore, 1, "≤ 3s dùng tiếng tích tắc khẩn cấp.");
+
+            // Hết cảnh báo (ví dụ +15s sau quảng cáo) → trả về bình thường.
+            clock.DebugSetRemaining(40f);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(normal, text.color, "Hết cảnh báo: chữ số về màu thường.");
+            Assert.AreEqual(1f, text.rectTransform.localScale.x, 0.001f);
+            Assert.IsFalse(fill.enabled);
+            AssertNoErrors();
+        }
+
+        /// <summary>7d: nhạc gameplay phát một lần xuyên các ải; Tạm dừng hạ nhạc + dừng SFX gameplay (UI vẫn phát), Tiếp tục khôi phục.</summary>
+        [UnityTest]
+        public IEnumerator Audio_GameMusicContinuous_PauseDucksMusicAndStopsGameplaySfx()
+        {
+            yield return EnterGameReady();
+            var audio = Poinpy.Core.AudioManager.Instance;
+            Assert.IsNotNull(audio);
+            Assert.AreEqual(1, Object.FindObjectsOfType<Poinpy.Core.AudioManager>().Length);
+            Assert.AreEqual(MusicId.Gameplay, audio.CurrentMusic);
+            var startsAtEntry = audio.DebugMusicStarts(MusicId.Gameplay); // bộ đếm cộng dồn qua các test dùng chung Bootstrap
+            Assert.GreaterOrEqual(startsAtEntry, 1);
+
+            var flow = Object.FindObjectOfType<GameFlowController>();
+            var hud = Object.FindObjectOfType<Poinpy.UI.HudView>();
+            hud.transform.Find("SafeArea/TopRow/PauseButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            yield return new WaitForSecondsRealtime(0.6f);
+            Assert.AreEqual(GameFlowState.Paused, flow.State);
+            Assert.IsTrue(audio.IsPaused);
+            Assert.AreEqual(FeelConfig.Current.pausedMusicFactor, audio.DebugMusicDuck, 0.02f, "Pause: nhạc hạ xuống.");
+            var before = audio.DebugSfxPlays(SfxId.Land);
+            Assert.IsFalse(audio.PlaySfx(SfxId.Land), "SFX gameplay không phát khi Tạm dừng.");
+            Assert.AreEqual(before, audio.DebugSfxPlays(SfxId.Land));
+            Assert.IsTrue(audio.PlaySfx(SfxId.UiClick), "SFX UI vẫn phát khi Tạm dừng.");
+
+            var pause = Object.FindObjectOfType<Poinpy.UI.PausePanel>(true);
+            pause.transform.Find("Card/ResumeButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            yield return new WaitForSecondsRealtime(0.6f);
+            Assert.IsFalse(audio.IsPaused);
+            Assert.AreEqual(1f, audio.DebugMusicDuck, 0.02f, "Tiếp tục: nhạc về mức thường.");
+
+            GameEvents.RaisePortalReached();
+            yield return PickBuff();
+            yield return WaitUntil(() => !Director.Transitioning && Director.Run.StageIndex == 1, "chưa sang ải 2.");
+            Assert.AreEqual(startsAtEntry, audio.DebugMusicStarts(MusicId.Gameplay), "Chuyển ải: nhạc không bị phát lại / đứt.");
+            AssertNoErrors();
+        }
+
         /// <summary>Phase 5b: run Băng Tuyết / Dung Nham dựng đúng màu nền, tint tile, quái + boss của biome đó.</summary>
         [UnityTest]
         public IEnumerator IceAndLavaRuns_BuildBiomeColorsEnemiesAndBoss([NUnit.Framework.Values(1, 2)] int biomeIndex)
