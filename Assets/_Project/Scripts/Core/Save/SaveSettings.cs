@@ -15,6 +15,8 @@ namespace Poinpy.Core
         public int graphicsQuality = 2;
         /// <summary>Hiện dòng mục tiêu ở đầu mỗi ải (mặc định bật).</summary>
         public bool showStageGoal = true;
+        /// <summary>Rung màn hình khi dẫm/dậm/chết/boss (mặc định bật). Không phải rung máy (haptic).</summary>
+        public bool screenShake = true;
 
         public static bool IsValidLanguage(string language) => language == LanguageVi || language == LanguageEn;
     }

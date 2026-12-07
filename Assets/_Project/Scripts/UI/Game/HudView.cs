@@ -12,6 +12,8 @@ namespace Poinpy.UI
     {
         [SerializeField] private TMP_Text scoreText;
         [SerializeField] private TMP_Text coinsText;
+        [Tooltip("Icon xu trên HUD: đích của coin bay (CoinFlyLayer) và nảy khi coin tới.")]
+        [SerializeField] private Image coinIcon;
         [SerializeField] private TMP_Text comboText;
         [Tooltip("Nền đục sau chữ combo; bật/tắt cùng chữ.")]
         [SerializeField] private GameObject comboBackdrop;
@@ -50,7 +52,15 @@ namespace Poinpy.UI
         private int stageBiome;
         private float comboMultiplier = 1f;
 
+        private float coinPunchElapsed = float.MaxValue;
+
         public event Action PauseClicked;
+
+        /// <summary>Icon xu (đích coin bay); null nếu scene chưa dựng lại UI.</summary>
+        public Image CoinIcon => coinIcon;
+
+        /// <summary>Icon xu nảy (coin vừa bay tới).</summary>
+        public void PunchCoinIcon() => coinPunchElapsed = 0f;
 
         private void Awake()
         {
@@ -62,6 +72,7 @@ namespace Poinpy.UI
 
         private void Update()
         {
+            UpdateCoinPunch();
             if (!timerWarning) return;
             // Theo thời gian thật (vẫn chạy khi Pause).
             var feel = FeelConfig.Current;
@@ -85,6 +96,18 @@ namespace Poinpy.UI
             var peak = pulseUrgent ? feel.timerUrgentPulseScale : feel.timerPulseScale;
             var seconds = pulseUrgent ? feel.timerUrgentPulseSeconds : feel.timerPulseSeconds;
             timerText.rectTransform.localScale = Vector3.one * TimerWarningRules.PulseScale(pulseElapsed, seconds, peak);
+        }
+
+        private void UpdateCoinPunch()
+        {
+            if (coinIcon == null || coinPunchElapsed == float.MaxValue) return;
+            var feel = FeelConfig.Current;
+            coinPunchElapsed += Time.unscaledDeltaTime;
+            var seconds = Mathf.Max(0.01f, feel.coinIconPunchSeconds);
+            var t = Mathf.Clamp01(coinPunchElapsed / seconds);
+            var scale = Mathf.Lerp(feel.coinIconPunch, 1f, t);
+            coinIcon.rectTransform.localScale = Vector3.one * scale;
+            if (t >= 1f) coinPunchElapsed = float.MaxValue;
         }
 
         /// <summary>Tắt mọi hiệu ứng cảnh báo: chữ số về màu/cỡ thường, khung về Pill tối.</summary>

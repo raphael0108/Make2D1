@@ -218,6 +218,7 @@ namespace Poinpy.Gameplay
                     break;
                 case BossPhase.Attack:
                     Attack(skill); // dùng hàng cảnh báo đã khoá để sinh sóng, rồi mới xoá
+                    GameEvents.RaiseBossSkillFired(transform.position);
                     ClearWarnings();
                     PlayLoop(AttackState);
                     break;

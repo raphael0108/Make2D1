@@ -7,7 +7,7 @@ namespace Poinpy.UI
 {
     /// <summary>
     /// Cài đặt (Hub): âm lượng Nhạc / Hiệu ứng (ghi save khi nhả tay hoặc đóng popup), ngôn ngữ vi/en (đổi chữ ngay + ghi save),
-    /// "Hiện mục tiêu ải" bật/tắt, và nút "Xem lại hướng dẫn" (HubController mở màn Tutorial Hub).
+    /// "Hiện mục tiêu ải" + "Rung màn hình" bật/tắt, và nút "Xem lại hướng dẫn" (HubController mở màn Tutorial Hub).
     /// </summary>
     public class SettingsPopup : MonoBehaviour
     {
@@ -19,6 +19,8 @@ namespace Poinpy.UI
         [SerializeField] private UiSkinElement enElement;
         [SerializeField] private Button goalButton;
         [SerializeField] private UiSwitch goalSwitch;
+        [SerializeField] private Button shakeButton;
+        [SerializeField] private UiSwitch shakeSwitch;
         [SerializeField] private Outline viOutline;
         [SerializeField] private Outline enOutline;
         [SerializeField] private TMP_Text viLabel;
@@ -34,6 +36,7 @@ namespace Poinpy.UI
         public Slider MusicSlider => musicSlider;
         public Slider SfxSlider => sfxSlider;
         public bool StageGoalOn { get; private set; } = true;
+        public bool ScreenShakeOn { get; private set; } = true;
 
         private static SaveSystem Save => SaveSystem.Instance;
 
@@ -53,6 +56,7 @@ namespace Poinpy.UI
             viButton.onClick.AddListener(() => SelectLanguage(SaveSettings.LanguageVi));
             enButton.onClick.AddListener(() => SelectLanguage(SaveSettings.LanguageEn));
             goalButton.onClick.AddListener(() => SetStageGoal(!StageGoalOn));
+            shakeButton.onClick.AddListener(() => SetScreenShake(!ScreenShakeOn));
         }
 
         /// <summary>Kéo slider: mixer đổi ngay (nghe được lúc đang kéo); save chỉ ghi khi nhả tay / đóng.</summary>
@@ -70,8 +74,10 @@ namespace Poinpy.UI
             sfxSlider.SetValueWithoutNotify(settings.sfxVolume);
             volumeDirty = false;
             StageGoalOn = settings.showStageGoal;
+            ScreenShakeOn = settings.screenShake;
             ShowLanguage(Localization.Language);
             ShowStageGoal();
+            ShowScreenShake();
         }
 
         private void OnDisable() => FlushVolumes();
@@ -103,6 +109,14 @@ namespace Poinpy.UI
             if (Save != null) Save.SetShowStageGoal(on);
         }
 
+        /// <summary>Bật/tắt rung màn hình (<see cref="Poinpy.Gameplay.CameraShake"/> đọc save); lưu ngay.</summary>
+        public void SetScreenShake(bool on)
+        {
+            ScreenShakeOn = on;
+            ShowScreenShake();
+            if (Save != null) Save.SetScreenShake(on);
+        }
+
         private void ShowLanguage(string language)
         {
             Style(viElement, viOutline, viLabel, language == SaveSettings.LanguageVi);
@@ -119,5 +133,7 @@ namespace Poinpy.UI
         }
 
         private void ShowStageGoal() => goalSwitch.SetIsOn(StageGoalOn, false);
+
+        private void ShowScreenShake() => shakeSwitch.SetIsOn(ScreenShakeOn, false);
     }
 }

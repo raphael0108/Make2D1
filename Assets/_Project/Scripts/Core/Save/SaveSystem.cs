@@ -133,6 +133,13 @@ namespace Poinpy.Core
             Commit();
         }
 
+        public void SetScreenShake(bool on)
+        {
+            Data.settings ??= new SaveSettings();
+            Data.settings.screenShake = on;
+            Commit();
+        }
+
         public static float ClampVolume(float value) => float.IsNaN(value) ? 1f : Mathf.Clamp01(value);
 
         /// <summary>

@@ -68,6 +68,17 @@ namespace Poinpy.Tests
         }
 
         [Test]
+        public void SetScreenShake_DefaultsOn_Persists_AndOldSaveWithoutFieldStaysOn()
+        {
+            Assert.IsTrue(new SaveSettings().screenShake, "Mặc định bật.");
+            Assert.IsTrue(JsonUtility.FromJson<SaveSettings>("{\"musicVolume\":0.5}").screenShake, "Save cũ chưa có trường → bật.");
+            system.SetScreenShake(false);
+            Assert.IsFalse(Reload().settings.screenShake);
+            system.SetScreenShake(true);
+            Assert.IsTrue(Reload().settings.screenShake);
+        }
+
+        [Test]
         public void Settings_RaiseChanged_SoCodeDrawnScreensRefresh()
         {
             var changed = 0;

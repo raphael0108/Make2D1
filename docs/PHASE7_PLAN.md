@@ -1,7 +1,7 @@
 # PHASE 7 – Làm đẹp (UI kit, âm thanh, juice, dịch vụ)
 
 > Trạng thái: **đang làm** (2026-12-06). Phase 4 đã test tay OK. Q1–Q19 đã chốt (Q10 duyệt ở 7i) – xem §7 và GDD_v2 §10 #71–#73.
-> **Tiến độ:** 7a ✅ (+ chỉnh kit sau test tay: lề popup, nút icon, Pressed tối hơn) · 7b ✅ (test tay OK + chỉnh icon/Gacha 2026-12-06) · 7c ✅ (test tay 2026-12-07 → 3 chỉnh: Point cho pixel-art lớn, căn giữa thẻ buff, cảnh báo đồng hồ) · 7d ✅ code + test tự động xong 2026-12-07 – **chờ người dùng test tay 7d + 3 chỉnh 7c** · 7e–7j chưa làm.
+> **Tiến độ:** 7a ✅ (+ chỉnh kit sau test tay: lề popup, nút icon, Pressed tối hơn) · 7b ✅ (test tay OK + chỉnh icon/Gacha 2026-12-06) · 7c ✅ (test tay 2026-12-07 → 3 chỉnh: Point cho pixel-art lớn, căn giữa thẻ buff, cảnh báo đồng hồ) · 7d ✅ (test tay OK 2026-12-07) · 7e ✅ code + test tự động xong 2026-12-07 – **chờ người dùng test tay 7e** · 7f–7j chưa làm.
 > Phase 5/6 (Co-op) **chưa làm** → mọi mục Phase 7 phụ thuộc dây/Co-op (Rope Trail theo skin, VFX cứu bạn, buff mở rộng dây) hoãn tới sau Phase 5 (Q14).
 
 ## 0. Hiện trạng (khảo sát code + art)
@@ -203,6 +203,18 @@ Mỗi phiên: plan ngắn → code → batchmode EditMode + PlayMode (0 lỗi) �
 - `FeelConfig`, `VfxPool`, squash/stretch, bụi phóng/đáp/dậm, VFX quả/coin/dẫm, coin bay về HUD, combo nảy, hit-stop (`TimeScaleService` ưu tiên), Cinemachine Impulse + toggle Rung; sửa logic camera đọc vị trí trước rung.
 - Test: `TimeScaleService` ưu tiên (thuần); PlayMode rung không làm chết oan / không lệch FallDeathLine; bot tutorial vẫn qua.
 - **Test tay:** cảm giác phóng/đáp "đã" nhưng không rối; hit-stop không làm mất cú kéo; rung tắt được.
+- **Đã làm (2026-12-07):**
+  - `FeelConfig` mở rộng (squash, hit-stop, rung, hạt, chữ nổi, coin bay) – mọi số liệu ở một chỗ, chỉnh trong `Data/Resources/FeelConfig.asset` không cần build.
+  - **Squash & stretch** (`PlayerFeel`, lò xo `SquashSpring`): nén dần theo lực kéo, kéo dài khi phóng (trục theo hướng phóng ngang/dọc) và dậm, bẹp rồi bật lại khi đáp (độ bẹp theo tốc độ rơi `FallSpeedTracker`). Chỉ đổi `localScale` của child `Visual` (chân là gốc nên không trượt); collider/rigidbody/scale root nguyên vẹn (test chứng minh).
+  - **Hạt** (`VfxPool` + `FeelDirector`, sprite vẽ bằng code `VfxSprites`, không phụ thuộc art): bụi phóng đất / vòng nhỏ phóng không / bụi đáp (nhiều theo tốc độ rơi) / dậm (bụi lớn + vòng sóng) / dẫm quái (khói tím + sao + vòng) / ăn quả (hạt theo màu quả `FruitColors`) / nhặt coin. Chất lượng Thấp: tắt sao + vòng, giảm nửa hạt (`VfxQuality`; map đủ 3 mức ở 7g).
+  - **Coin bay** (`CoinFlyLayer`): Bezier ~0.4s từ chỗ nhặt tới icon xu HUD, tới nơi icon nảy (`HudView.PunchCoinIcon`); tối đa `coinFlyMax` coin bay cùng lúc, coin thừa gộp (chỉ nảy icon). Số xu HUD vẫn cộng ngay (chưa làm đếm số chạy).
+  - **Hit-stop** trong `TimeScaleService` (`TimeScaleRules`: Tạm dừng > hit-stop > slow-mo; `HitStopTimer` đo thời gian thật, driver ẩn sống qua scene): dẫm 60ms **chỉ lần đầu của chuỗi chưa chạm đất** (`StompChain`, reset khi `PlayerImpact`/hồi sinh/sang ải), chết trúng đòn 120ms; rơi vực / hết giờ không hit-stop. Đồng hồ Speed Rush dùng `unscaledDeltaTime` nên không bị ảnh hưởng (test).
+  - **Rung camera**: KHÔNG dùng CinemachineImpulse (Impulse ghi vào transform camera → `FallDeathLine`/boss đọc `Camera.main` sẽ thấy vị trí rung). `CameraShake` cộng offset vào camera **chỉ trong khoảng render** (`beginCameraRendering`…`endCameraRendering`) rồi trả đúng vị trí đã lưu → mọi logic (Update/LateUpdate) luôn đọc vị trí không rung. Kiểu "trauma" (`ShakeTrauma`): dẫm nhẹ 0.25 < dậm 0.5 < chết 0.8; boss tung chiêu 0.3; đáp rất mạnh 0.15. Chết do rơi vực/hết giờ: không rung. Công tắc **"Rung màn hình"** (Hub + Tạm dừng, dùng chung `SettingsUiBuilder`), mặc định bật, lưu `SaveSettings.screenShake`.
+  - Chữ nổi điểm/combo đã có từ trước → thêm hiệu ứng bật to (pop) rồi bay; điểm quả tô theo màu quả; số liệu lấy từ `FeelConfig`.
+  - Sự kiện mới: `GameEvents.PlayerImpact(feet, fallSpeed, fromDive)`, `GameEvents.BossSkillFired`; `PlayerDive.Impacted`; `PlayerLauncher.AimStrength` / `LastLaunchVelocity`.
+  - Debug: menu `Poinpy/Debug/Set Stage Timer To 12s` (đang Play ở ải Speed Rush → đồng hồ còn 12s để xem cảnh báo ≤ 10s).
+  - Scene: `FeelDirector` (gốc scene "Feel", tự tạo VfxPool + gắn CameraShake vào camera + PlayerFeel vào player) và `CoinFlyLayer` thêm bởi `GameUiBuilder` (cả Game lẫn Tutorial) → chạy `Poinpy/Build/Rebuild All UI`.
+  - Test: `FeelLogicTests` (EditMode, 20+ ca thuần) + PlayMode `RunSmokeTests.Feel.cs` (rung chỉ ở render / không chết oan ở vạch rơi vực / boss không lệch / công tắc tắt; hit-stop không đụng đồng hồ Speed Rush + thứ tự ưu tiên; chuỗi dẫm; chết hit-stop, rơi vực không; chất lượng Thấp; squash chỉ đổi Visual; ngắm nén theo lực; coin bay + gộp) + `Settings_ScreenShakeToggle_Persists`.
 
 ### 7f – Juice 2: thế giới, chuyển cảnh, Hub
 - Checkpoint, khiên, chết/hồi sinh, Portal + iris wipe, boss impact, vignette; Hub hạt theo độ hiếm + props + nhún skin.

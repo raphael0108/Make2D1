@@ -17,6 +17,10 @@ namespace Poinpy.Core
         public static event Action AimStarted;
         /// <summary>Bắt đầu dậm xuống.</summary>
         public static event Action DiveStarted;
+        /// <summary>Player chạm đất: vị trí chân, tốc độ rơi ngay trước va chạm (units/s), vừa dậm xuống?</summary>
+        public static event Action<Vector3, float, bool> PlayerImpact;
+        /// <summary>Boss tung chiêu (bắt đầu pha Attack): vị trí boss.</summary>
+        public static event Action<Vector3> BossSkillFired;
         /// <summary>Player nảy khỏi tường.</summary>
         public static event Action WallBounced;
         /// <summary>Run kết thúc: true = thắng (qua Portal ải cuối), false = thua (hết hồi sinh).</summary>
@@ -66,6 +70,8 @@ namespace Poinpy.Core
         internal static void RaisePlayerLanded() => PlayerLanded?.Invoke();
         internal static void RaiseAimStarted() => AimStarted?.Invoke();
         internal static void RaiseDiveStarted() => DiveStarted?.Invoke();
+        internal static void RaisePlayerImpact(Vector3 feet, float fallSpeed, bool fromDive) => PlayerImpact?.Invoke(feet, fallSpeed, fromDive);
+        internal static void RaiseBossSkillFired(Vector3 position) => BossSkillFired?.Invoke(position);
         internal static void RaiseWallBounced() => WallBounced?.Invoke();
         internal static void RaiseRunEnded(bool won) => RunEnded?.Invoke(won);
         internal static void RaisePlayerDied(DeathCause cause) => PlayerDied?.Invoke(cause);

@@ -230,6 +230,25 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
+        /// <summary>7e: công tắc "Rung màn hình" – mặc định bật, lưu ngay, CameraShake đọc đúng giá trị.</summary>
+        [UnityTest]
+        public IEnumerator Settings_ScreenShakeToggle_Persists()
+        {
+            yield return RebootToHub();
+            OpenSettings();
+            var popup = Object.FindObjectOfType<SettingsPopup>(true);
+            Assert.IsTrue(popup.ScreenShakeOn, "Mặc định bật.");
+            Assert.IsTrue(Poinpy.Gameplay.CameraShake.Enabled);
+            Find<Button>("ScreenShakeToggle").onClick.Invoke();
+            Assert.IsFalse(popup.ScreenShakeOn);
+            Assert.IsFalse(Poinpy.Gameplay.CameraShake.Enabled);
+            StringAssert.Contains("\"screenShake\":false", SaveText());
+            Find<Button>("ScreenShakeToggle").onClick.Invoke();
+            Assert.IsTrue(Poinpy.Gameplay.CameraShake.Enabled);
+            StringAssert.Contains("\"screenShake\":true", SaveText());
+            AssertNoErrors();
+        }
+
         [UnityTest]
         public IEnumerator Settings_Replay_OpensTutorialHub_BackLayersInOrder()
         {

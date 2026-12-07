@@ -20,6 +20,8 @@ namespace Poinpy.Gameplay
 
         public bool IsDiving => state.IsDiving;
         public event Action DiveStarted;
+        /// <summary>Đáp đất khi đang dậm (trước khi thoát trạng thái dậm).</summary>
+        public event Action Impacted;
 
         private void Awake()
         {
@@ -30,20 +32,26 @@ namespace Poinpy.Gameplay
 
         private void OnEnable()
         {
-            ground.Landed += EndDive;
+            ground.Landed += OnGroundLanded;
             life.Died += OnDied;
             life.Respawned += EndDive;
         }
 
         private void OnDisable()
         {
-            ground.Landed -= EndDive;
+            ground.Landed -= OnGroundLanded;
             life.Died -= OnDied;
             life.Respawned -= EndDive;
             EndDive();
         }
 
         private void OnDied(DeathCause cause) => EndDive();
+
+        private void OnGroundLanded()
+        {
+            if (state.IsDiving) Impacted?.Invoke();
+            EndDive();
+        }
 
         public bool TryDive()
         {

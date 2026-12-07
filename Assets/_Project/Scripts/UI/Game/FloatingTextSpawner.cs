@@ -1,20 +1,22 @@
 using System.Collections.Generic;
 using Poinpy.Core;
+using Poinpy.Gameplay;
 using Poinpy.Run;
 using TMPro;
 using UnityEngine;
 
 namespace Poinpy.UI
 {
-    /// <summary>Chữ nổi "+10", "+Coin", "Combo x1.5" tại vị trí thế giới (pool, dùng thời gian thật).</summary>
+    /// <summary>
+    /// Chữ nổi "+10", "+Coin", "Combo x1.5" tại vị trí thế giới (pool, dùng thời gian thật): bật to (pop) rồi bay lên và mờ dần.
+    /// Quãng bay, thời gian sống, độ pop ở <see cref="FeelConfig"/>. Điểm quả tô theo màu quả, điểm dẫm quái vàng.
+    /// </summary>
     public class FloatingTextSpawner : MonoBehaviour
     {
         private const int PoolSize = 12;
 
         [SerializeField] private RectTransform layer;
         [SerializeField] private StageSession session;
-        [SerializeField] private float riseDistance = 140f;
-        [SerializeField] private float lifetime = 0.8f;
         [SerializeField] private int fontSize = 56;
 
         private class Entry
@@ -68,21 +70,23 @@ namespace Poinpy.UI
         private void OnFruit(FruitType type, Vector3 world)
         {
             var balance = GameContext.Balance;
-            if (balance != null) SpawnPoints(balance.fruitPoints, world);
+            if (balance != null) SpawnPoints(balance.fruitPoints, world, Color.Lerp(FruitColors.For(type), Color.white, 0.55f));
         }
 
         private void OnKill(Vector3 world)
         {
             var balance = GameContext.Balance;
-            if (balance != null) SpawnPoints(balance.enemyKillPoints, world);
+            if (balance != null) SpawnPoints(balance.enemyKillPoints, world, PointsColor);
         }
 
-        private void SpawnPoints(int basePoints, Vector3 world)
+        private static readonly Color PointsColor = new Color(1f, 0.95f, 0.45f);
+
+        private void SpawnPoints(int basePoints, Vector3 world, Color color)
         {
             if (basePoints <= 0) return;
             var multiplier = session != null ? session.Combo.Multiplier : 1f;
             var gained = System.Math.Round(basePoints * (double)multiplier, 2);
-            Spawn(Localization.Format("float.points", gained.ToString("0.##")), world, new Color(1f, 0.95f, 0.45f));
+            Spawn(Localization.Format("float.points", gained.ToString("0.##")), world, color);
         }
 
         private void OnCoin(Vector3 world) => Spawn(Localization.Get("float.coin"), world, new Color(1f, 0.8f, 0.2f));
@@ -116,6 +120,7 @@ namespace Poinpy.UI
         private void Update()
         {
             var dt = Time.unscaledDeltaTime;
+            var lifetime = Mathf.Max(0.05f, FeelConfig.Current.floatLifetime);
             foreach (var e in pool)
             {
                 if (!e.Active) continue;
@@ -134,10 +139,14 @@ namespace Poinpy.UI
         {
             if (cam == null) cam = Camera.main;
             if (cam == null) return;
+            var feel = FeelConfig.Current;
+            var lifetime = Mathf.Max(0.05f, feel.floatLifetime);
             var t = e.Age / lifetime;
             var screen = (Vector2)cam.WorldToScreenPoint(e.World);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(layer, screen, null, out var local);
-            e.Text.rectTransform.anchoredPosition = local + Vector2.up * (riseDistance * t);
+            e.Text.rectTransform.anchoredPosition = local + Vector2.up * (feel.floatRiseDistance * t);
+            var pop = e.Age < feel.floatPopSeconds ? Mathf.Lerp(feel.floatPopScale, 1f, e.Age / Mathf.Max(0.01f, feel.floatPopSeconds)) : 1f;
+            e.Text.rectTransform.localScale = Vector3.one * pop;
             var c = e.Color;
             c.a = 1f - t * t;
             e.Text.color = c;

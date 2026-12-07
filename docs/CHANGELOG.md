@@ -196,3 +196,9 @@
 - 7d: `AudioManager` (crossfade nhạc, pool SFX, throttle, pitch ngẫu nhiên, Tạm dừng hạ nhạc/dừng SFX gameplay), `Poinpy.mixer` (Music/SFX nối 2 slider Cài đặt, áp ngay + áp từ save), `AudioLibrary` (kéo thả file thật, không sửa code), 32 SFX + 5 nhạc placeholder tự sinh (`Poinpy/Audio/Build All Audio`), `AudioEventBridge` + 4 event mới, import rule audio, `docs/AUDIO_CREDITS.md` + bảng tên file trong ASSET_MAP.
 - Kiểm tra: 730 EditMode + 70 PlayMode pass, 0 `error CS`; scene dựng lại bằng `Poinpy/Build/Rebuild All UI`.
 
+
+## 2026-12-07 – Phase 7 (phiên 7e: juice gameplay 1)
+- Squash & stretch (`PlayerFeel`, chỉ child Visual), hạt/bụi (`VfxPool`: phóng, đáp, dậm + vòng sóng, dẫm quái, ăn quả theo màu quả, coin), coin bay về icon xu HUD (`CoinFlyLayer`), chữ nổi có pop; số liệu ở `FeelConfig`; chất lượng Thấp tắt hạt phụ.
+- Hit-stop trong `TimeScaleService` (Tạm dừng > hit-stop > slow-mo): dẫm 60ms chỉ lần đầu của chuỗi chưa chạm đất, chết 120ms; không đụng đồng hồ Speed Rush. Rung camera `CameraShake` chỉ ở lớp render (không dùng CinemachineImpulse) nên vạch rơi vực/boss không bị lệch; công tắc "Rung màn hình" (Hub + Tạm dừng, lưu save, mặc định bật).
+- Debug: `Poinpy/Debug/Set Stage Timer To 12s`. Dựng lại scene bằng `Poinpy/Build/Rebuild All UI`.
+- Kiểm tra: 752 EditMode + 79 PlayMode pass, 0 `error CS`. Lưu ý test: batchmode không tự render camera → test rung gọi `Camera.Render()`.

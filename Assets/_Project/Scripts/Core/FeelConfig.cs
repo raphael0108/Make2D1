@@ -47,6 +47,73 @@ namespace Poinpy.Core
         [Tooltip("Trần pitch tiếng ăn quả theo combo (×).")]
         public float comboPitchMax = 2f;
 
+        [Header("Squash & stretch (chỉ child Visual, không đụng collider)")]
+        [Tooltip("Độ nén tối đa khi kéo ngắm hết lực (0.25 = cao 75%, rộng 125%).")]
+        public float squashAimMax = 0.25f;
+        [Tooltip("Độ kéo dài khi phóng (0.35 = cao 135%, hẹp 65%).")]
+        public float squashLaunchStretch = 0.35f;
+        [Tooltip("Độ bẹp khi đáp: nhẹ nhất (rơi chậm) → mạnh nhất (rơi ≥ squashLandRefSpeed).")]
+        public float squashLandMin = 0.12f;
+        public float squashLandMax = 0.4f;
+        public float squashLandRefSpeed = 18f;
+        [Tooltip("Độ bẹp khi dậm xuống chạm đất.")]
+        public float squashDiveLand = 0.5f;
+        [Tooltip("Lò xo đưa hình về dạng thường: tần số (rad/s) và hệ số tắt (0..1, nhỏ = nảy nhiều).")]
+        public float squashSpringOmega = 22f;
+        [Range(0.05f, 1f)] public float squashSpringDamping = 0.45f;
+
+        [Header("Hit-stop (giây thời gian thật; không đụng đồng hồ Speed Rush)")]
+        public float hitStopStompSeconds = 0.06f;
+        public float hitStopDeathSeconds = 0.12f;
+        [Tooltip("Time.timeScale trong lúc hit-stop (0 = đứng hình).")]
+        [Range(0f, 0.5f)] public float hitStopTimeScale = 0f;
+
+        [Header("Rung màn hình (trauma 0..1; offset = maxOffset × trauma²)")]
+        public float shakeMaxOffset = 0.4f;
+        public float shakeFrequency = 26f;
+        [Tooltip("Trauma giảm bấy nhiêu mỗi giây.")]
+        public float shakeDecayPerSecond = 2.4f;
+        public float shakeStomp = 0.25f;
+        public float shakeDive = 0.5f;
+        public float shakeDeath = 0.8f;
+        public float shakeBossSkill = 0.3f;
+        [Tooltip("Đáp rất nhẹ: chỉ khi tốc độ rơi ≥ shakeHardLandSpeed.")]
+        public float shakeHardLand = 0.15f;
+        public float shakeHardLandSpeed = 16f;
+
+        [Header("Hạt / bụi (số hạt gốc; nhân theo Chất lượng đồ hoạ)")]
+        public int particlesLaunch = 6;
+        public int particlesLand = 8;
+        public int particlesDive = 18;
+        public int particlesStomp = 12;
+        public int particlesFruit = 10;
+        public int particlesCoin = 5;
+        public float particleLifetime = 0.45f;
+        public float particleSpeed = 3.2f;
+        public float particleSize = 0.16f;
+        public float ringSeconds = 0.35f;
+        public float ringRadiusDive = 1.7f;
+        public float ringRadiusStomp = 1.1f;
+        public Color dustColor = new Color(0.93f, 0.9f, 0.82f, 0.9f);
+        public Color stompSmokeColor = new Color(0.7f, 0.55f, 0.95f, 0.9f);
+        public Color starColor = new Color(1f, 0.92f, 0.35f, 1f);
+
+        [Header("Chữ nổi điểm/combo")]
+        public float floatRiseDistance = 140f;
+        public float floatLifetime = 0.8f;
+        [Tooltip("Lúc mới hiện chữ phóng tới hệ số này rồi thu về 1.")]
+        public float floatPopScale = 1.35f;
+        public float floatPopSeconds = 0.15f;
+
+        [Header("Coin bay về HUD")]
+        public float coinFlySeconds = 0.4f;
+        public float coinFlySize = 64f;
+        [Tooltip("Icon xu trên HUD nảy tới hệ số này khi coin tới.")]
+        public float coinIconPunch = 1.3f;
+        public float coinIconPunchSeconds = 0.18f;
+        [Tooltip("Tối đa coin bay cùng lúc (nhặt dồn: coin thừa chỉ nảy icon).")]
+        public int coinFlyMax = 10;
+
         private static FeelConfig current;
 
         /// <summary>Config dùng lúc chạy (Resources/FeelConfig); không có asset → bản mặc định trong bộ nhớ. Không bao giờ null.</summary>

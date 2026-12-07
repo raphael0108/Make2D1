@@ -15,7 +15,7 @@ namespace Poinpy.Tests.PlayMode
     /// Smoke test đường đi thật: Boot → Hub → (RunLauncher) → Game. Fail nếu có bất kỳ LogType.Error/Exception/Assert.
     /// Bắt lỗi thứ tự khởi tạo (Awake/Start) mà EditMode test không thấy.
     /// </summary>
-    public class RunSmokeTests
+    public partial class RunSmokeTests
     {
         private const float RunSeconds = 3f;
 

@@ -66,6 +66,8 @@ namespace Poinpy.Gameplay
 
         /// <summary>Tham số: phóng từ mặt đất?</summary>
         public event Action<bool> Launched;
+        /// <summary>Vận tốc vừa đặt cho lần phóng gần nhất (hướng + độ lớn), để juice quay theo hướng phóng.</summary>
+        public Vector2 LastLaunchVelocity { get; private set; }
         public event Action AimStarted;
 
         /// <summary>
@@ -311,6 +313,7 @@ namespace Poinpy.Gameplay
 
             if (dive != null) dive.EndDive(); // phóng huỷ trạng thái dậm
             rb.velocity = LaunchVelocity(drag);
+            LastLaunchVelocity = rb.velocity;
             ground.SuppressAfterLaunch();
 
             Launched?.Invoke(fromGround);
@@ -332,6 +335,11 @@ namespace Poinpy.Gameplay
             TimeScaleService.ClearSlowMo();
             if (aimView != null) aimView.Hide();
         }
+
+        /// <summary>Lực kéo hiện tại 0..1 (độ kéo / maxDragDistance); 0 nếu không ngắm. Dùng cho squash khi ngắm.</summary>
+        public float AimStrength => aiming && balance != null && cam != null && balance.maxDragDistance > 0f
+            ? Mathf.Clamp01(DragVector().magnitude / balance.maxDragDistance)
+            : 0f;
 
         /// <summary>Hướng đang ngắm (để quay mặt nhân vật), zero nếu không ngắm.</summary>
         public Vector2 AimDirection => aiming && balance != null && cam != null ? DragVector() : Vector2.zero;

@@ -19,6 +19,7 @@ namespace Poinpy.Editor.Build
     {
         private const string UiRootName = "GameUI";
         private const string FlowRootName = "GameFlow";
+        private const string FeelRootName = "Feel";
         /// <summary>HUD luôn trên mọi thứ: canvas Overlay vẽ sau toàn bộ sprite thế giới; số lớn để cũng thắng canvas khác.</summary>
         private const int HudSortingOrder = 100;
 
@@ -54,7 +55,7 @@ namespace Poinpy.Editor.Build
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             foreach (var root in scene.GetRootGameObjects())
             {
-                if (root.name == UiRootName || root.name == FlowRootName) Object.DestroyImmediate(root);
+                if (root.name == UiRootName || root.name == FlowRootName || root.name == FeelRootName) Object.DestroyImmediate(root);
                 else GameObjectUtility.RemoveMonoBehavioursWithMissingScript(root);
             }
 
@@ -70,7 +71,7 @@ namespace Poinpy.Editor.Build
             var uiRoot = canvas.transform;
 
             var hud = BuildHud(uiRoot, roles);
-            BuildFloatingLayer(uiRoot, session);
+            BuildFloatingLayer(uiRoot, session, hud);
             BuildStageGoalBanner(uiRoot);
             var pause = BuildPause(uiRoot, roles);
             var revive = BuildRevive(uiRoot, roles);
@@ -134,7 +135,7 @@ namespace Poinpy.Editor.Build
             var canvas = UiFactory.CreateCanvas("TutorialUI", HudSortingOrder);
             var root = canvas.transform;
             var hud = BuildHud(root, roles);
-            BuildFloatingLayer(root, session);
+            BuildFloatingLayer(root, session, hud);
             var buff = BuildBuffChoice(root, roles);
             var fader = BuildFader(root);
             hud.transform.SetAsFirstSibling();
@@ -257,6 +258,7 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(hud, "catalog", AssetDatabase.LoadAssetAtPath<BiomeCatalog>(BiomeCatalog.AssetPath));
             EditorSerialized.Set(hud, "scoreText", score);
             EditorSerialized.Set(hud, "coinsText", coins);
+            EditorSerialized.Set(hud, "coinIcon", coinIcon);
             EditorSerialized.Set(hud, "comboText", combo);
             EditorSerialized.Set(hud, "comboBackdrop", comboPlate.gameObject);
             EditorSerialized.Set(hud, "launchesText", launches);
@@ -479,13 +481,29 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(bar, "tickTemplate", tickRt);
         }
 
-        private static void BuildFloatingLayer(Transform parent, StageSession session)
+        private static void BuildFloatingLayer(Transform parent, StageSession session, HudView hud)
         {
             var layer = UiFactory.Rect(parent, "FloatingLayer");
             UiFactory.Stretch(layer);
             var spawner = layer.gameObject.AddComponent<FloatingTextSpawner>();
             EditorSerialized.Set(spawner, "layer", layer);
             EditorSerialized.Set(spawner, "session", session);
+
+            // Coin bay về icon xu HUD: lớp riêng (trên chữ nổi) để coin không bị chữ che.
+            var coinLayer = UiFactory.Rect(parent, "CoinFlyLayer");
+            UiFactory.Stretch(coinLayer);
+            var fly = coinLayer.gameObject.AddComponent<CoinFlyLayer>();
+            EditorSerialized.Set(fly, "layer", coinLayer);
+            EditorSerialized.Set(fly, "hud", hud);
+
+            AddFeelDirector();
+        }
+
+        /// <summary>Gốc scene "Feel" (ngoài canvas, vì hạt là SpriteRenderer thế giới): <see cref="FeelDirector"/> tự tạo VfxPool + CameraShake + PlayerFeel lúc chạy.</summary>
+        private static void AddFeelDirector()
+        {
+            foreach (var old in Object.FindObjectsOfType<FeelDirector>(true)) Object.DestroyImmediate(old.gameObject);
+            new GameObject(FeelRootName).AddComponent<FeelDirector>();
         }
 
         // ---------- Dòng mục tiêu đầu ải ----------

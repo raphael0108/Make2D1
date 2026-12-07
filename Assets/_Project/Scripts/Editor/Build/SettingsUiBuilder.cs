@@ -7,7 +7,7 @@ namespace Poinpy.Editor.Build
 {
     /// <summary>
     /// Popup Cài đặt dùng chung cho Hub (có "Xem lại hướng dẫn") và menu Tạm dừng trong trận (Q4: ẩn mục đó).
-    /// Gồm nhạc, hiệu ứng, ngôn ngữ vi/en, "Hiện mục tiêu ải" và nút Đóng; logic ở <see cref="SettingsPopup"/>.
+    /// Gồm nhạc, hiệu ứng, ngôn ngữ vi/en, "Hiện mục tiêu ải", "Rung màn hình" và nút Đóng; logic ở <see cref="SettingsPopup"/>.
     /// </summary>
     internal static class SettingsUiBuilder
     {
@@ -56,10 +56,20 @@ namespace Poinpy.Editor.Build
             goalButton.targetGraphic = goalSwitch.GetComponent<Image>();
             goalButton.transition = Selectable.Transition.None;
 
+            var shake = Row(card.transform, "ScreenShakeRow", 110f);
+            RowLabel(shake, "settings.screen_shake", 520f);
+            var shakeSwitch = UiFactory.Switch(shake, "ScreenShakeToggle", new Vector2(160f, 80f), true);
+            UiFactory.Place(shakeSwitch.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(160f, 80f));
+            shakeSwitch.GetComponent<RectTransform>().pivot = new Vector2(1f, 0.5f);
+            EditorSerialized.SetBool(shakeSwitch, "autoToggle", false);
+            var shakeButton = shakeSwitch.gameObject.AddComponent<Button>();
+            shakeButton.targetGraphic = shakeSwitch.GetComponent<Image>();
+            shakeButton.transition = Selectable.Transition.None;
+
             close = UiFactory.Button(card.transform, "CloseButton", "common.close", UiFactory.Blue, new Vector2(500f, 130f));
             var rows = new System.Collections.Generic.List<RectTransform> { title.rectTransform };
             if (replayTutorial != null) rows.Add((RectTransform)replayTutorial.transform);
-            rows.AddRange(new[] { music, sfx, language, goal, (RectTransform)close.transform });
+            rows.AddRange(new[] { music, sfx, language, goal, shake, (RectTransform)close.transform });
             UiFactory.Stack(card.rectTransform, 30f, 50f, 50f, rows.ToArray());
 
             var popup = overlay.gameObject.AddComponent<SettingsPopup>();
@@ -71,6 +81,8 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(popup, "enElement", en.GetComponent<UiSkinElement>());
             EditorSerialized.Set(popup, "goalButton", goalButton);
             EditorSerialized.Set(popup, "goalSwitch", goalSwitch);
+            EditorSerialized.Set(popup, "shakeButton", shakeButton);
+            EditorSerialized.Set(popup, "shakeSwitch", shakeSwitch);
             EditorSerialized.Set(popup, "viOutline", viOutline);
             EditorSerialized.Set(popup, "enOutline", enOutline);
             EditorSerialized.Set(popup, "viLabel", vi.GetComponentInChildren<TMP_Text>());
