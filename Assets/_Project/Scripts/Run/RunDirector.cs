@@ -115,7 +115,15 @@ namespace Poinpy.Run
             var hasNext = Run.CompleteStage(session.Coins, session.Score.Total);
             // Điểm/coin ải vừa qua đã cộng vào RunState: session chuyển sang "tổng run" ngay để không tính hai lần.
             session.BeginStage(Run.CompletedCoins, Run.CompletedScore);
-            if (hasNext) StartCoroutine(AdvanceRoutine());
+            StartCoroutine(AfterPortalRoutine(hasNext));
+        }
+
+        /// <summary>Chờ hiệu ứng Portal hút player (FeelDirector, thời gian thật) rồi mới chọn buff / chốt thắng run.</summary>
+        private IEnumerator AfterPortalRoutine(bool hasNext)
+        {
+            var pull = FeelConfig.Current.portalPullSeconds;
+            if (pull > 0f) yield return new WaitForSecondsRealtime(pull);
+            if (hasNext) yield return AdvanceRoutine();
             else RunWon?.Invoke();
         }
 

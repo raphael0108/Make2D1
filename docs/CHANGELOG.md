@@ -202,3 +202,9 @@
 - Hit-stop trong `TimeScaleService` (Tạm dừng > hit-stop > slow-mo): dẫm 60ms chỉ lần đầu của chuỗi chưa chạm đất, chết 120ms; không đụng đồng hồ Speed Rush. Rung camera `CameraShake` chỉ ở lớp render (không dùng CinemachineImpulse) nên vạch rơi vực/boss không bị lệch; công tắc "Rung màn hình" (Hub + Tạm dừng, lưu save, mặc định bật).
 - Debug: `Poinpy/Debug/Set Stage Timer To 12s`. Dựng lại scene bằng `Poinpy/Build/Rebuild All UI`.
 - Kiểm tra: 752 EditMode + 79 PlayMode pass, 0 `error CS`. Lưu ý test: batchmode không tự render camera → test rung gọi `Camera.Render()`.
+
+
+## 2026-12-07 – Phase 7 (sửa lỗi 7e + phiên 7f: juice môi trường, chuyển cảnh, sảnh)
+- Sửa lỗi "Script error: OnPreCull/OnPostRender – The message may not have any parameters": bỏ `OnPreCull/OnPostRender` + `Camera.onPreCull/onPostRender` khỏi `CameraShake`, chỉ dùng `RenderPipelineManager.begin/endCameraRendering` (URP). Thêm test reflection chữ ký message Unity + test PlayMode "vào Play không log lỗi, rung chạy qua URP".
+- 7f: số xu HUD đếm chạy (`CoinRollup`); chuyển cảnh wipe thống nhất ~0.4s (`SceneTransition` cho `SceneLoader` + `ScreenFader`); chết = chớp trắng + vignette đỏ; khiên vỡ có mảnh; hồi sinh có vòng sáng; Portal xoáy hạt + hút player (chốt thắng run/chọn buff chờ ~0.4s); chọn buff: thẻ chọn sáng, 2 thẻ kia mờ; sảnh có props Khu Vườn, mây trôi, hạt lấp lánh, khung buff thu gọn khi không có buff; Chất lượng Thấp tắt hạt phụ/mây. Số liệu ở `FeelConfig`.
+- Kiểm tra: 760 EditMode + 87 PlayMode pass, 0 `error CS`, 0 `Script error`. Dựng lại scene bằng `Poinpy/Build/Rebuild All UI`.

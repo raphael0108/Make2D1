@@ -53,6 +53,11 @@ namespace Poinpy.UI
         private float comboMultiplier = 1f;
 
         private float coinPunchElapsed = float.MaxValue;
+        private readonly CoinRollup coinRoll = new CoinRollup();
+
+        /// <summary>Số xu đang hiển thị (đếm lên dần sau khi coin bay tới) và số xu thật.</summary>
+        public int ShownCoins => coinRoll.Shown;
+        public int TargetCoins => coinRoll.Target;
 
         public event Action PauseClicked;
 
@@ -73,6 +78,7 @@ namespace Poinpy.UI
         private void Update()
         {
             UpdateCoinPunch();
+            UpdateCoinRoll();
             if (!timerWarning) return;
             // Theo thời gian thật (vẫn chạy khi Pause).
             var feel = FeelConfig.Current;
@@ -208,7 +214,19 @@ namespace Poinpy.UI
 
         private void OnScore(int score) => scoreText.text = score.ToString();
 
-        private void OnCoins(int coins) => coinsText.text = CoinFormat.Short(coins);
+        private void OnCoins(int coins)
+        {
+            // Có icon đích (coin bay) → số đếm lên SAU khi coin tới; không có (scene cũ/Tutorial không coin bay) → cộng ngay.
+            var feel = FeelConfig.Current;
+            coinRoll.Set(coins, coinIcon != null ? feel.coinRollDelaySeconds : -1f, feel.coinRollSeconds);
+            coinsText.text = CoinFormat.Short(coinRoll.Shown);
+        }
+
+        private void UpdateCoinRoll()
+        {
+            if (coinsText == null || !coinRoll.Step(Time.unscaledDeltaTime)) return;
+            coinsText.text = CoinFormat.Short(coinRoll.Shown);
+        }
 
         private void OnCombo(int count, float multiplier) => SetCombo(multiplier);
 

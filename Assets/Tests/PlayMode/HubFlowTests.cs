@@ -643,5 +643,57 @@ namespace Poinpy.Tests.PlayMode
             }
             AssertNoErrors();
         }
+
+        /// <summary>7f: props Khu Vườn cố định, mây + lấp lánh (tắt ở Thấp), nhân vật idle chuyển động, khung buff thu gọn khi không có buff.</summary>
+        [UnityTest]
+        public IEnumerator Hub_Props_Ambience_Idle_AndCollapsedBuffPanel()
+        {
+            yield return EnterHub();
+            var save = SaveSystem.Instance;
+            saveSnapshot = JsonUtility.ToJson(save.Data);
+            save.Data.settings.graphicsQuality = 1;
+
+            var props = GameObject.Find("PreviewRoot")?.transform.Find("HubProps");
+            Assert.IsNotNull(props, "Hub thiếu HubProps – chạy Poinpy/Build/Rebuild All UI.");
+            Assert.GreaterOrEqual(props.childCount, 4, "Cần vài prop Khu Vườn.");
+            var ambience = Object.FindObjectOfType<HubAmbience>();
+            Assert.IsNotNull(ambience, "Hub thiếu HubAmbience – chạy Poinpy/Build/Rebuild All UI.");
+
+            // Idle: sprite của nhân vật phải đổi theo thời gian (animation đang chạy).
+            var preview = Object.FindObjectOfType<HubSkinPreview>();
+            var renderer = preview.GetComponent<SpriteRenderer>();
+            var seen = new HashSet<Sprite>();
+            var end = Time.realtimeSinceStartup + 2.5f;
+            var sparkled = false;
+            while (Time.realtimeSinceStartup < end)
+            {
+                seen.Add(renderer.sprite);
+                sparkled |= ambience.VisibleSparkles > 0;
+                yield return null;
+            }
+            Assert.GreaterOrEqual(seen.Count, 2, "Nhân vật giữa sảnh phải có idle animation (sprite không đổi).");
+            Assert.Greater(ambience.VisibleClouds, 0, "Vừa/Cao: có mây trôi.");
+            Assert.IsTrue(sparkled, "Vừa/Cao: có hạt lấp lánh.");
+
+            // Khung buff: không có buff thì thấp hơn khung có buff.
+            var panel = Object.FindObjectOfType<SkinBuffPanel>();
+            var catalog = Bootstrap.SkinCatalog;
+            Assert.IsTrue(save.Transact(d => { SkinInventory.Grant(d, "Classic_Cat"); SkinInventory.Grant(d, "Golden_King"); return true; }));
+            Assert.IsTrue(save.TryEquipSkin(catalog, "Classic_Cat"));
+            yield return null;
+            var none = panel.Height;
+            Assert.IsTrue(save.TryEquipSkin(catalog, "Golden_King"));
+            yield return null;
+            var full = panel.Height;
+            Assert.Less(none, full * 0.6f, $"Không có buff phải thu gọn (none={none}, 3 dòng={full}).");
+
+            // Chất lượng Thấp: tắt mây + hạt phụ.
+            save.Data.settings.graphicsQuality = 0;
+            yield return null;
+            yield return null;
+            Assert.AreEqual(0, ambience.VisibleClouds, "Thấp: tắt mây.");
+            Assert.AreEqual(0, ambience.VisibleSparkles, "Thấp: tắt hạt lấp lánh.");
+            AssertNoErrors();
+        }
     }
 }

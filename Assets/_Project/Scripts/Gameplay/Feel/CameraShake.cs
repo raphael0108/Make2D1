@@ -52,16 +52,12 @@ namespace Poinpy.Gameplay
         {
             RenderPipelineManager.beginCameraRendering += OnBeginSrp;
             RenderPipelineManager.endCameraRendering += OnEndSrp;
-            Camera.onPreCull += OnPreCull;
-            Camera.onPostRender += OnPostRender;
         }
 
         private void OnDisable()
         {
             RenderPipelineManager.beginCameraRendering -= OnBeginSrp;
             RenderPipelineManager.endCameraRendering -= OnEndSrp;
-            Camera.onPreCull -= OnPreCull;
-            Camera.onPostRender -= OnPostRender;
             Restore();
         }
 
@@ -89,15 +85,10 @@ namespace Poinpy.Gameplay
             trauma.Decay(Time.unscaledDeltaTime, FeelConfig.Current.shakeDecayPerSecond);
         }
 
-        // Scriptable Render Pipeline (URP): sự kiện bắn trước khi dựng camera.
+        // URP: sự kiện bắn trước/sau khi dựng camera. KHÔNG đặt tên OnPreCull/OnPostRender (Unity coi là message MonoBehaviour và báo lỗi nếu có tham số).
         private void OnBeginSrp(ScriptableRenderContext context, Camera rendering) => Apply(rendering);
 
         private void OnEndSrp(ScriptableRenderContext context, Camera rendering) => Restore(rendering);
-
-        // Pipeline tích hợp (dự phòng, không bắn khi dùng SRP).
-        private void OnPreCull(Camera rendering) => Apply(rendering);
-
-        private void OnPostRender(Camera rendering) => Restore(rendering);
 
         private void Apply(Camera rendering)
         {

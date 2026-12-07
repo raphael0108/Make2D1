@@ -12,6 +12,9 @@ namespace Poinpy.Gameplay
 
         public bool Reached { get; private set; }
 
+        /// <summary>Tâm hình Portal (thế giới) – nơi hạt xoáy và hút player.</summary>
+        public Vector3 Center => spriteRenderer != null ? spriteRenderer.bounds.center : transform.position;
+
         public void Configure(Sprite idle, Sprite active)
         {
             idleSprite = idle;

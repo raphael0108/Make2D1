@@ -172,6 +172,7 @@ namespace Poinpy.Editor.Build
 
             var panel = BuildBuffPanel(home, "BuffPanel", 44, 64f, new RectOffset(30, 30, 24, 24), 10f);
             UiFactory.Place((RectTransform)panel.transform, new Vector2(0.5f, 0f), new Vector2(0f, buffBottom), new Vector2(640f, buffHeight));
+            EditorSerialized.SetBool(panel, "collapseToContent", true); // 7f: "Không có buff" không để khung 280px trống
 
             var info = home.gameObject.AddComponent<HubSkinInfo>();
             EditorSerialized.Set(info, "nameText", nameText);

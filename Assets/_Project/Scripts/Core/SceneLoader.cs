@@ -1,3 +1,4 @@
+using Poinpy.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -42,22 +43,21 @@ namespace Poinpy.Core
                 return false;
             }
 
-            IsLoading = true;
-            GameEvents.RaiseSceneLoadStarted(id);
-
-            var op = SceneManager.LoadSceneAsync(GetSceneName(id), LoadSceneMode.Single);
-            if (op == null)
+            if (!Application.CanStreamedLevelBeLoaded(GetSceneName(id)))
             {
-                IsLoading = false;
                 Debug.LogError($"[SceneLoader] Không load được scene {id} – đã có trong Build Settings chưa? (menu Poinpy/Setup/Build Scenes)");
                 return false;
             }
 
-            op.completed += _ =>
+            IsLoading = true;
+            GameEvents.RaiseSceneLoadStarted(id);
+
+            // Mọi chuyển scene dùng chung một kiểu wipe (Phase 7f): đóng màn → load → mở màn.
+            SceneTransition.Ensure().LoadScene(id, () =>
             {
                 IsLoading = false;
                 GameEvents.RaiseSceneLoaded(id);
-            };
+            }, () => IsLoading = false);
             return true;
         }
 

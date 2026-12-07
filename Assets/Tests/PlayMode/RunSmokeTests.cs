@@ -645,6 +645,8 @@ namespace Poinpy.Tests.PlayMode
                 yield return null;
             }
             Assert.IsTrue(director.Run.Won);
+            // 7f: Portal hút player ~0.4s rồi mới chốt thắng run → chờ chốt thưởng.
+            yield return WaitUntil(() => save.Data.badges != badgesBefore, "thắng run không chốt Huy hiệu.");
             Assert.AreEqual(badgesBefore + Bootstrap.Balance.badgesPerFullRun, save.Data.badges, "thắng run phải cộng Huy hiệu (vào save test).");
             save.AddCoins(9_700_000);
 

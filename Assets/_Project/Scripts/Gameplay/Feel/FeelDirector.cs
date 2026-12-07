@@ -1,3 +1,4 @@
+using System.Collections;
 using Poinpy.Core;
 using UnityEngine;
 
@@ -18,14 +19,24 @@ namespace Poinpy.Gameplay
         private readonly StompChain stompChain = new StompChain();
         private VfxPool pool;
         private Transform player;
+        private ScreenFxLayer screenFx;
+        private PlayerFeel playerFeel;
+        private Coroutine pullRoutine;
 
         public StompChain Chain => stompChain;
+
+        /// <summary>Lớp chớp trắng / vignette đỏ toàn màn (test).</summary>
+        public ScreenFxLayer ScreenFx => screenFx;
 
         private void Awake()
         {
             var poolGo = new GameObject("VfxPool");
             poolGo.transform.SetParent(transform, false);
             pool = poolGo.AddComponent<VfxPool>();
+
+            var fxGo = new GameObject("ScreenFx");
+            fxGo.transform.SetParent(transform, false);
+            screenFx = fxGo.AddComponent<ScreenFxLayer>();
 
             var cam = Camera.main;
             if (cam != null && cam.GetComponent<CameraShake>() == null) cam.gameObject.AddComponent<CameraShake>();
@@ -34,8 +45,10 @@ namespace Poinpy.Gameplay
             if (launcher != null)
             {
                 player = launcher.transform;
-                if (launcher.GetComponent<PlayerFeel>() == null) launcher.gameObject.AddComponent<PlayerFeel>();
+                playerFeel = launcher.GetComponent<PlayerFeel>();
+                if (playerFeel == null) playerFeel = launcher.gameObject.AddComponent<PlayerFeel>();
             }
+            AttachPortalSwirls();
         }
 
         private void OnEnable()
@@ -46,7 +59,9 @@ namespace Poinpy.Gameplay
             GameEvents.FruitCollected += OnFruit;
             GameEvents.CoinCollected += OnCoin;
             GameEvents.PlayerDied += OnDied;
-            GameEvents.PlayerRespawned += OnRespawned;
+            GameEvents.PlayerRespawned += OnPlayerRespawned;
+            GameEvents.ShieldBroken += OnShieldBroken;
+            GameEvents.PortalReached += OnPortalReached;
             GameEvents.BossSkillFired += OnBossSkill;
             GameEvents.StageStarted += OnStageStarted;
         }
@@ -59,7 +74,9 @@ namespace Poinpy.Gameplay
             GameEvents.FruitCollected -= OnFruit;
             GameEvents.CoinCollected -= OnCoin;
             GameEvents.PlayerDied -= OnDied;
-            GameEvents.PlayerRespawned -= OnRespawned;
+            GameEvents.PlayerRespawned -= OnPlayerRespawned;
+            GameEvents.ShieldBroken -= OnShieldBroken;
+            GameEvents.PortalReached -= OnPortalReached;
             GameEvents.BossSkillFired -= OnBossSkill;
             GameEvents.StageStarted -= OnStageStarted;
             TimeScaleService.ClearHitStop();
@@ -196,22 +213,119 @@ namespace Poinpy.Gameplay
 
         private void OnDied(DeathCause cause)
         {
-            // Rơi vực / hết giờ: không hit-stop, không rung (không phải "trúng đòn").
-            if (cause == DeathCause.Fall || cause == DeathCause.TimeUp) return;
             var feel = FeelConfig.Current;
+            screenFx.RedVignette(feel.deathVignetteColor, feel.deathVignetteSeconds);
+            // Rơi vực / hết giờ: không hit-stop, không rung, không chớp trắng (không phải "trúng đòn"); vignette đỏ vẫn có.
+            if (cause == DeathCause.Fall || cause == DeathCause.TimeUp) return;
+            screenFx.Flash(feel.deathFlashColor, feel.deathFlashSeconds);
             TimeScaleService.HitStop(feel.hitStopDeathSeconds);
             CameraShake.Add(feel.shakeDeath);
         }
 
         private void OnBossSkill(Vector3 position) => CameraShake.Add(FeelConfig.Current.shakeBossSkill);
 
-        private void OnRespawned()
+        // ---------- Khiên / hồi sinh / Portal (Phase 7f) ----------
+
+        /// <summary>Khiên vỡ: mảnh vỡ xanh bắn ra mọi hướng (+ vòng sóng ở chất lượng Vừa/Cao). Tiếng đã có ở AudioEventBridge.</summary>
+        private void OnShieldBroken(Vector3 position)
+        {
+            var feel = FeelConfig.Current;
+            var center = position + Vector3.up * 0.6f;
+            pool.Emit(new VfxBurst
+            {
+                Position = center, Count = VfxQuality.Count(feel.particlesShieldShards, Quality), Color = feel.shieldShardColor, Shape = VfxShape.Square,
+                Speed = feel.particleSpeed * 1.5f, Lifetime = feel.particleLifetime * 1.3f, Size = feel.particleSize * 1.6f,
+                AngleDegrees = 90f, SpreadDegrees = 360f, Gravity = 6f, SpeedJitter = 0.4f,
+            });
+            if (VfxQuality.ExtrasEnabled(Quality)) pool.Ring(center, feel.shieldShardColor, feel.shieldRingRadius, feel.ringSeconds);
+            CameraShake.Add(feel.shakeStomp);
+        }
+
+        /// <summary>Hồi sinh: vòng sáng nở ra + cột hạt bay lên (nhấp nháy bất tử do PlayerLife đảm nhiệm).</summary>
+        private void OnPlayerRespawned()
+        {
+            ResetTransient();
+            var feel = FeelConfig.Current;
+            var center = PlayerFeetFallback + Vector3.up * 0.6f;
+            pool.Ring(center, feel.reviveRingColor, feel.reviveRingRadius, feel.ringSeconds * 1.6f);
+            pool.Emit(new VfxBurst
+            {
+                Position = center, Count = VfxQuality.Count(feel.particlesReviveBeam, Quality), Color = feel.reviveRingColor, Shape = VfxShape.Star,
+                Speed = feel.particleSpeed * 1.3f, Lifetime = feel.particleLifetime * 1.5f, Size = feel.particleSize * 2f,
+                AngleDegrees = 90f, SpreadDegrees = 30f, Gravity = -1f, SpeedJitter = 0.3f, SpawnWidth = 0.4f,
+            });
+        }
+
+        /// <summary>Chạm Portal: nổ hạt + vòng sáng ở tâm, hình player bị hút vào tâm (chỉ child Visual) trong <c>portalPullSeconds</c>.</summary>
+        private void OnPortalReached()
+        {
+            var portal = FindReachedPortal();
+            if (portal == null) return;
+            var feel = FeelConfig.Current;
+            var center = portal.Center;
+            pool.Emit(new VfxBurst
+            {
+                Position = center, Count = VfxQuality.Count(feel.particlesPortalBurst, Quality), Color = feel.portalSwirlColor, Shape = VfxShape.Star,
+                Speed = feel.particleSpeed * 1.4f, Lifetime = feel.particleLifetime * 1.4f, Size = feel.particleSize * 2.2f,
+                AngleDegrees = 90f, SpreadDegrees = 360f, SpeedJitter = 0.4f,
+            });
+            if (VfxQuality.ExtrasEnabled(Quality)) pool.Ring(center, feel.reviveRingColor, feel.reviveRingRadius, feel.ringSeconds * 1.6f);
+            if (playerFeel == null) return;
+            if (pullRoutine != null) StopCoroutine(pullRoutine);
+            pullRoutine = StartCoroutine(PullPlayer(center, feel.portalPullSeconds));
+        }
+
+        private IEnumerator PullPlayer(Vector3 target, float seconds)
+        {
+            var t = 0f;
+            seconds = Mathf.Max(0.05f, seconds);
+            while (t < seconds)
+            {
+                t += Time.unscaledDeltaTime; // chọn buff / Tạm dừng có thể đứng timeScale
+                playerFeel.SetPull(target, t / seconds);
+                yield return null;
+            }
+            playerFeel.SetPull(target, 1f);
+            pullRoutine = null;
+        }
+
+        private static Portal FindReachedPortal()
+        {
+            foreach (var portal in FindObjectsOfType<Portal>())
+            {
+                if (portal.Reached) return portal;
+            }
+            return null;
+        }
+
+        /// <summary>Xoáy hạt cho mọi Portal chưa có (không có ở Chất lượng Thấp). Gọi lúc vào scene + mỗi khi bắt đầu ải.</summary>
+        private void AttachPortalSwirls()
+        {
+            if (!VfxQuality.ExtrasEnabled(Quality)) return;
+            foreach (var portal in FindObjectsOfType<Portal>())
+            {
+                if (portal.GetComponent<PortalSwirl>() == null) portal.gameObject.AddComponent<PortalSwirl>();
+            }
+        }
+
+        private void ResetTransient()
         {
             stompChain.Reset();
+            if (pullRoutine != null)
+            {
+                StopCoroutine(pullRoutine);
+                pullRoutine = null;
+            }
+            if (playerFeel != null) playerFeel.ClearPull();
             if (CameraShake.Instance != null) CameraShake.Instance.Clear();
             pool.Clear();
         }
 
-        private void OnStageStarted(int index, int total, StageType type, int biome) => OnRespawned();
+        private void OnStageStarted(int index, int total, StageType type, int biome)
+        {
+            ResetTransient();
+            screenFx.Hide();
+            AttachPortalSwirls();
+        }
     }
 }

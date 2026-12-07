@@ -24,6 +24,11 @@ namespace Poinpy.Gameplay
         private Collider2D body;
         private Transform visual;
         private Vector3 baseScale = Vector3.one;
+        private Vector3 baseLocalPosition;
+        private Quaternion baseLocalRotation = Quaternion.identity;
+        private float pullT;
+        private Vector3 pullFrom;
+        private Vector3 pullTo;
         private bool horizontal;
         private bool pendingLand;
         private bool pendingDiveImpact;
@@ -42,14 +47,43 @@ namespace Poinpy.Gameplay
             body = GetComponent<Collider2D>();
             var sprite = GetComponentInChildren<SpriteRenderer>();
             if (sprite != null) visual = sprite.transform;
-            if (visual != null) baseScale = visual.localScale;
+            if (visual != null)
+            {
+                baseScale = visual.localScale;
+                baseLocalPosition = visual.localPosition;
+                baseLocalRotation = visual.localRotation;
+            }
         }
+
+        /// <summary>Portal hút: hình player (chỉ child Visual) bay về <paramref name="worldTarget"/>, thu nhỏ + xoay theo <c>t</c> 0..1. Collider/rigidbody không đổi.</summary>
+        public void SetPull(Vector3 worldTarget, float t)
+        {
+            if (visual == null) return;
+            if (pullT <= 0f && t > 0f)
+            {
+                pullFrom = visual.position;
+                pullTo = worldTarget;
+            }
+            pullT = Mathf.Clamp01(t);
+        }
+
+        /// <summary>Hết hút (ải mới / hồi sinh): hình về chỗ cũ.</summary>
+        public void ClearPull()
+        {
+            pullT = 0f;
+            if (visual == null) return;
+            visual.localPosition = baseLocalPosition;
+            visual.localRotation = baseLocalRotation;
+        }
+
+        public bool Pulling => pullT > 0f;
 
         private void OnEnable()
         {
             launcher.Launched += OnLaunched;
             ground.Landed += OnLanded;
             life.Respawned += OnRespawned;
+            GameEvents.StageStarted += OnStageStarted;
             GameEvents.EnemyKilled += OnStomp;
             if (dive != null)
             {
@@ -63,6 +97,7 @@ namespace Poinpy.Gameplay
             launcher.Launched -= OnLaunched;
             ground.Landed -= OnLanded;
             life.Respawned -= OnRespawned;
+            GameEvents.StageStarted -= OnStageStarted;
             GameEvents.EnemyKilled -= OnStomp;
             if (dive != null)
             {
@@ -97,8 +132,11 @@ namespace Poinpy.Gameplay
             pendingDiveImpact = false;
         }
 
+        private void OnStageStarted(int index, int total, Core.StageType type, int biome) => ClearPull();
+
         private void OnRespawned()
         {
+            ClearPull();
             spring.Reset();
             fall.Clear();
             pendingLand = pendingDiveImpact = false;
@@ -148,13 +186,22 @@ namespace Poinpy.Gameplay
         {
             if (visual == null) return;
             CurrentSquash = SquashMath.Scale(spring.Value, horizontal);
-            visual.localScale = new Vector3(baseScale.x * CurrentSquash.x, baseScale.y * CurrentSquash.y, baseScale.z);
+            var scale = new Vector3(baseScale.x * CurrentSquash.x, baseScale.y * CurrentSquash.y, baseScale.z);
+            if (pullT > 0f)
+            {
+                var eased = pullT * pullT; // chậm lúc đầu rồi hút vào
+                visual.position = Vector3.Lerp(pullFrom, pullTo, eased);
+                visual.rotation = baseLocalRotation * Quaternion.Euler(0f, 0f, 540f * eased);
+                scale *= Mathf.Lerp(1f, 0.1f, eased);
+            }
+            visual.localScale = scale;
         }
 
         private void ResetVisual()
         {
             spring.Reset();
             CurrentSquash = Vector2.one;
+            ClearPull();
             if (visual != null) visual.localScale = baseScale;
         }
     }

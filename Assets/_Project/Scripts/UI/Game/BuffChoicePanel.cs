@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Poinpy.Core;
 using Poinpy.Run;
@@ -29,6 +30,17 @@ namespace Poinpy.UI
 
         private readonly List<RoguelikeBuff> shown = new List<RoguelikeBuff>();
         private Action<RoguelikeBuff> onPicked;
+        private Coroutine pickRoutine;
+        private Color[] baseColors;
+
+        /// <summary>Thẻ vừa chọn (-1 = chưa chọn) – thẻ đó sáng lên + phóng nhẹ, các thẻ khác mờ đi (test).</summary>
+        public int PickedIndex { get; private set; } = -1;
+
+        /// <summary>Độ mờ hiện tại của thẻ i (1 = rõ; test).</summary>
+        public float CardAlpha(int index) => cards[index].button.TryGetComponent<CanvasGroup>(out var group) ? group.alpha : 1f;
+
+        /// <summary>Hệ số phóng hiện tại của thẻ i (test).</summary>
+        public float CardScale(int index) => cards[index].button.transform.localScale.x;
 
         public IReadOnlyList<RoguelikeBuff> Pool => pool;
         /// <summary>Buff đang hiện trên các thẻ (theo thứ tự thẻ).</summary>
@@ -49,6 +61,7 @@ namespace Poinpy.UI
         public void Show(IReadOnlyList<RoguelikeBuff> choices, BuffRules rules, Action<RoguelikeBuff> picked)
         {
             onPicked = picked;
+            ResetCards();
             shown.Clear();
             shown.AddRange(choices);
             for (var i = 0; i < cards.Length; i++)
@@ -69,7 +82,28 @@ namespace Poinpy.UI
         public void Hide()
         {
             onPicked = null;
+            if (pickRoutine != null) StopCoroutine(pickRoutine);
+            pickRoutine = null;
             gameObject.SetActive(false);
+        }
+
+        private void ResetCards()
+        {
+            PickedIndex = -1;
+            if (pickRoutine != null) StopCoroutine(pickRoutine);
+            pickRoutine = null;
+            if (baseColors == null) baseColors = new Color[cards.Length];
+            for (var i = 0; i < cards.Length; i++)
+            {
+                var graphic = cards[i].button.targetGraphic;
+                if (graphic != null)
+                {
+                    if (baseColors[i].a > 0f) graphic.color = baseColors[i]; // khôi phục màu gốc (lần chọn trước đã làm sáng)
+                    else baseColors[i] = graphic.color;
+                }
+                cards[i].button.transform.localScale = Vector3.one;
+                if (cards[i].button.TryGetComponent<CanvasGroup>(out var group)) group.alpha = 1f;
+            }
         }
 
         /// <summary>Chọn thẻ thứ <paramref name="index"/> (nút bấm hoặc test).</summary>
@@ -79,7 +113,45 @@ namespace Poinpy.UI
             if (callback == null || index < 0 || index >= shown.Count) return;
             onPicked = null; // chống bấm đúp
             AudioManager.Play(SfxId.BuffPick);
+            PickedIndex = index;
+            // Hiệu ứng chọn chạy ~buffPickSeconds (thời gian thật: game đang đứng) rồi mới báo RunDirector.
+            pickRoutine = StartCoroutine(PickRoutine(index, callback));
+        }
+
+        private IEnumerator PickRoutine(int index, Action<RoguelikeBuff> callback)
+        {
+            var feel = FeelConfig.Current;
+            var seconds = Mathf.Max(0.01f, feel.buffPickSeconds);
+            var groups = new CanvasGroup[cards.Length];
+            for (var i = 0; i < cards.Length; i++)
+            {
+                var go = cards[i].button.gameObject;
+                groups[i] = go.TryGetComponent<CanvasGroup>(out var existing) ? existing : go.AddComponent<CanvasGroup>();
+            }
+
+            var t = 0f;
+            while (t < seconds)
+            {
+                t += Time.unscaledDeltaTime;
+                Animate(index, groups, Mathf.Clamp01(t / seconds), feel);
+                yield return null;
+            }
+            Animate(index, groups, 1f, feel);
+            pickRoutine = null;
             callback(shown[index]);
+        }
+
+        private void Animate(int picked, CanvasGroup[] groups, float u, FeelConfig feel)
+        {
+            for (var i = 0; i < cards.Length; i++)
+            {
+                if (!cards[i].button.gameObject.activeSelf) continue;
+                var chosen = i == picked;
+                groups[i].alpha = chosen ? 1f : Mathf.Lerp(1f, feel.buffDimAlpha, u);
+                cards[i].button.transform.localScale = Vector3.one * (chosen ? Mathf.Lerp(1f, feel.buffPickScale, u) : 1f);
+                var graphic = cards[i].button.targetGraphic;
+                if (chosen && graphic != null) graphic.color = Color.Lerp(baseColors[i], Color.white, 0.5f * u); // "bật sáng"
+            }
         }
     }
 }

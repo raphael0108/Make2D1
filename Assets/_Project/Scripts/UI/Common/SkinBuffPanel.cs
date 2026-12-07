@@ -2,6 +2,7 @@ using Poinpy.Core;
 using Poinpy.Meta;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Poinpy.UI
 {
@@ -10,6 +11,11 @@ namespace Poinpy.UI
     {
         [SerializeField] private TMP_Text[] lines;
         [SerializeField] private TMP_Text noneLine;
+        [Tooltip("Thu gọn chiều cao theo số dòng đang hiện (giữ nguyên mép TRÊN) – Home: không có buff thì khung chỉ cao 1 dòng.")]
+        [SerializeField] private bool collapseToContent;
+
+        private bool topCaptured;
+        private float topY;
 
         public int VisibleLines { get; private set; }
 
@@ -28,6 +34,25 @@ namespace Poinpy.UI
                 noneLine.gameObject.SetActive(buffs.Count == 0);
                 noneLine.text = Localization.Get("buff.skin.none");
             }
+            if (collapseToContent) FitHeight();
+        }
+
+        /// <summary>Chiều cao khung hiện tại (test).</summary>
+        public float Height => ((RectTransform)transform).sizeDelta.y;
+
+        private void FitHeight()
+        {
+            var rt = (RectTransform)transform;
+            if (!topCaptured)
+            {
+                topY = rt.anchoredPosition.y + (1f - rt.pivot.y) * rt.sizeDelta.y;
+                topCaptured = true;
+            }
+            LayoutRebuilder.ForceRebuildLayoutImmediate(rt);
+            var height = LayoutUtility.GetPreferredHeight(rt);
+            if (height <= 0f) return;
+            rt.sizeDelta = new Vector2(rt.sizeDelta.x, height);
+            rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, topY - (1f - rt.pivot.y) * height);
         }
     }
 }

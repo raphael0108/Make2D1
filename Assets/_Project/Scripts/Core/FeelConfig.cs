@@ -114,6 +114,59 @@ namespace Poinpy.Core
         [Tooltip("Tối đa coin bay cùng lúc (nhặt dồn: coin thừa chỉ nảy icon).")]
         public int coinFlyMax = 10;
 
+        [Header("Số xu HUD đếm lên (roll-up)")]
+        [Tooltip("Chờ bấy nhiêu giây (≈ thời gian coin bay) rồi mới đếm; coin bay tới thì số chạy lên.")]
+        public float coinRollDelaySeconds = 0.4f;
+        public float coinRollSeconds = 0.35f;
+
+        [Header("Chuyển cảnh (wipe thống nhất: Hub ↔ Game ↔ Tutorial + giữa các ải)")]
+        [Tooltip("Mỗi chiều (đóng / mở) – tổng một lần chuyển ≈ 2 × giá trị này.")]
+        public float wipeSeconds = 0.2f;
+        public Color wipeColor = new Color(0.18f, 0.1f, 0.36f, 1f);
+        public Color wipeEdgeColor = new Color(1f, 0.91f, 0.66f, 1f);
+        [Tooltip("Dải viền kem ở mép tấm màn (px canvas).")]
+        public float wipeEdgeSize = 28f;
+
+        [Header("Chết: chớp trắng + vignette đỏ")]
+        public Color deathFlashColor = new Color(1f, 1f, 1f, 0.8f);
+        public float deathFlashSeconds = 0.14f;
+        public Color deathVignetteColor = new Color(0.85f, 0.04f, 0.06f, 0.85f);
+        public float deathVignetteSeconds = 0.7f;
+
+        [Header("Khiên vỡ / hồi sinh")]
+        public int particlesShieldShards = 14;
+        public Color shieldShardColor = new Color(0.55f, 0.85f, 1f, 1f);
+        public float shieldRingRadius = 1.6f;
+        public Color reviveRingColor = new Color(1f, 0.95f, 0.6f, 1f);
+        public float reviveRingRadius = 2.2f;
+        public int particlesReviveBeam = 10;
+
+        [Header("Portal: xoáy hạt + hút player")]
+        public int portalSwirlDots = 8;
+        public float portalSwirlRadius = 1.1f;
+        [Tooltip("Độ/giây.")]
+        public float portalSwirlSpeed = 160f;
+        public float portalDotSize = 0.2f;
+        public Color portalSwirlColor = new Color(0.75f, 0.6f, 1f, 1f);
+        [Tooltip("Thời gian hình player bị hút vào tâm Portal và thu nhỏ.")]
+        public float portalPullSeconds = 0.4f;
+        public int particlesPortalBurst = 16;
+
+        [Header("Chọn buff")]
+        public float buffPickSeconds = 0.25f;
+        [Tooltip("Thẻ được chọn phóng tới hệ số này; 2 thẻ còn lại mờ về buffDimAlpha.")]
+        public float buffPickScale = 1.08f;
+        [Range(0f, 1f)] public float buffDimAlpha = 0.3f;
+
+        [Header("Sảnh (Hub)")]
+        public int hubCloudCount = 4;
+        [Tooltip("Đơn vị thế giới / giây.")]
+        public float hubCloudSpeed = 0.35f;
+        public int hubSparkleMax = 14;
+        public float hubSparkleInterval = 0.3f;
+        public float hubSparkleLifetime = 1.6f;
+        public Color hubSparkleColor = new Color(1f, 0.95f, 0.7f, 0.9f);
+
         private static FeelConfig current;
 
         /// <summary>Config dùng lúc chạy (Resources/FeelConfig); không có asset → bản mặc định trong bộ nhớ. Không bao giờ null.</summary>

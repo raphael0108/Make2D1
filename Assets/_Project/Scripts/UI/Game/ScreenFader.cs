@@ -1,43 +1,32 @@
 using System.Collections;
+using Poinpy.Core;
 using UnityEngine;
 
 namespace Poinpy.UI
 {
-    /// <summary>Phủ đen toàn màn hình để che việc dựng ải (PHASE2_PLAN §2). Dùng thời gian thật nên chạy được khi game đóng băng.</summary>
+    /// <summary>
+    /// Cửa vào chuyển cảnh trong scene (giữa các ải, hồi sinh Tutorial): uỷ quyền cho <see cref="SceneTransition"/> để mọi nơi dùng CÙNG một kiểu wipe
+    /// (PHASE7_PLAN 7f). Thời lượng lấy từ <c>FeelConfig.wipeSeconds</c> (tham số giây của lời gọi cũ bị bỏ qua). Dùng thời gian thật.
+    /// Component giữ lại để scene cũ không phải dựng lại; lớp phủ đen cũ luôn trong suốt.
+    /// </summary>
     [RequireComponent(typeof(CanvasGroup))]
     public class ScreenFader : MonoBehaviour
     {
         private CanvasGroup group;
 
-        public bool IsBlack => group != null && group.alpha >= 0.999f;
+        public bool IsBlack => SceneTransition.Existing != null && SceneTransition.Existing.IsClosed;
 
         private void Awake()
         {
             group = GetComponent<CanvasGroup>();
+            group.alpha = 0f;
             group.blocksRaycasts = false;
         }
 
-        public void SetBlack(bool black)
-        {
-            if (group == null) group = GetComponent<CanvasGroup>();
-            group.alpha = black ? 1f : 0f;
-            group.blocksRaycasts = black;
-        }
+        public void SetBlack(bool black) => SceneTransition.Ensure().SetClosed(black);
 
-        public IEnumerator FadeTo(float targetAlpha, float seconds)
-        {
-            group.blocksRaycasts = true;
-            var start = group.alpha;
-            var t = 0f;
-            while (t < seconds)
-            {
-                t += Time.unscaledDeltaTime;
-                group.alpha = Mathf.Lerp(start, targetAlpha, Mathf.Clamp01(t / seconds));
-                yield return null;
-            }
-            group.alpha = targetAlpha;
-            group.blocksRaycasts = targetAlpha > 0.001f;
-        }
+        public IEnumerator FadeTo(float targetAlpha, float seconds) =>
+            SceneTransition.Ensure().Animate(targetAlpha >= 0.5f ? 1f : 0f, FeelConfig.Current.wipeSeconds);
 
         public IEnumerator FadeOut(float seconds) => FadeTo(1f, seconds);
 
