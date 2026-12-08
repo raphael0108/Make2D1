@@ -65,6 +65,7 @@ Kế hoạch chi tiết + chia phiên 4a–4d: `docs/archive/PHASE4_PLAN.md` (11
 
 ## Phase 5 – Co-op 1 thiết bị
 **Xong khi:** hai người thật chơi được trên một điện thoại ngang, dây hoạt động, camera zoom đúng, kéo bạn lên được.
+Kế hoạch chi tiết + chia phiên 5a–5f (và 6a–6d): `docs/PHASE5_PLAN.md` (Q1–Q20 chờ chốt).
 - [ ] Hỗ trợ đa chạm: 2 vùng joystick độc lập (P1 trái, P2 phải), multi-touch ID tracking.
 - [ ] `RopeLink`: DistanceJoint2D (maxDistanceOnly) + lực lò xo khi căng; render bằng LineRenderer nhiều đoạn / sprite COOP_Rope, căng–chùng liền mạch; điểm neo dây chung mọi skin.
 - [ ] Cứu bạn: người rơi được kéo lên nếu người kia bám platform; chỉ thua khi cả hai cùng rơi (mặc định).

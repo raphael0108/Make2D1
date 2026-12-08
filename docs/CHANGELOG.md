@@ -240,3 +240,6 @@
 ## 2026-12-08 – Hồi sinh hết lượt quảng cáo đứng yên + ổn định test Ftue
 - `GameFlowController`: chỉ đếm ngược khi còn nút quảng cáo (`reviveCountdownRunning`); hết lượt → popup chờ người chơi bấm Chơi lại / Về sảnh, không tự sang Game Over. PlayMode `AssertPopupWaitsForPlayer` chờ quá thời gian đếm ngược mà state vẫn Reviving.
 - Test Ftue: tái hiện được lỗi khi ép 30 fps (bot chờ đỉnh quỹ đạo / giữ ngắm theo frame) → `TutorialFlowPlayTests` + `SettingsFlowTests` ghim `Time.captureFramerate = 60`; Settings trả `targetFrameRate` về mặc định sau test; `EnterTutorial` chờ TutorialDirector thay vì assert ngay; assert `ftueCompleted` có chẩn đoán (scene/mode/instance/save). Chưa tái hiện được lần fail cuối ở 60 fps (1 trong 5 lượt đủ bộ), xem commit message.
+
+## 2026-12-08 – Phase 5/6 (lập kế hoạch Co-op, chưa code)
+- Thêm `docs/PHASE5_PLAN.md`: tóm tắt Co-op theo GDD, so sánh NGO+UGS / PUN 2 / Fusion / local (đề xuất: Phase 5 local, Phase 6 PUN 2 sau `ICoopTransport` + Loopback), kiến trúc host-authority + seam `PlayerRoster` (Solo không đổi), cách test 1 máy, chia phiên 5a–5f + 6a–6d, rủi ro, câu hỏi Q1–Q20 chờ chốt.
