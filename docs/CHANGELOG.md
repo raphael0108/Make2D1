@@ -221,3 +221,7 @@
 ## 2026-12-08 – Phase 7h+ (Bird/Flower/outline quái)
 - Bird tô băng, Flower màu nguy hiểm + nhún idle, hoa trang trí nhạt + validator, outline + idle mọi quái. 7i còn dở (wip trên nhánh).
 - Kiểm tra: 845 EditMode + 103 PlayMode pass, 0 `error CS`.
+
+## 2026-12-08 – Phase 7i (Xếp hạng + Thành tựu)
+- Q10 duyệt: giữ bảng thưởng (tổng 7.700 xu). Game chỉ có 1 skin Legendary nên `collector` hạ 8 → 7 skin (thưởng giữ 2.000). Menu `Poinpy/Debug/Grant achievement progress (test save)`.
+- Test thêm: `RankingLayoutTests` (4 tỉ lệ, chữ dài vi/en), `AchievementTableAssetTests`. Chấm đỏ Hub + nhận thưởng đúng 1 lần đã có PlayMode.

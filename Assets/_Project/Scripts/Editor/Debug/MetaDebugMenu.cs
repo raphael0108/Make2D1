@@ -72,7 +72,7 @@ namespace Poinpy.Editor.DebugTools
         /// Sửa save: đang Play với save TEST (thư mục khác save thật) → sửa luôn; còn lại là save THẬT → hỏi xác nhận,
         /// sao lưu <c>save.json</c> thành <c>.debug.bak</c> rồi mới sửa.
         /// </summary>
-        private static void GuardedEdit(string what, Action<SaveData> edit)
+        internal static void GuardedEdit(string what, Action<SaveData> edit)
         {
             var live = EditorApplication.isPlaying ? SaveSystem.Instance : null;
             if (live != null && !SavePaths.SamePath(System.IO.Path.GetDirectoryName(live.FilePath), SavePaths.RealDirectory))

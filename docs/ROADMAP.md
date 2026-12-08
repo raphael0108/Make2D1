@@ -79,7 +79,7 @@ Kế hoạch chi tiết + chia phiên 4a–4d: `docs/archive/PHASE4_PLAN.md` (11
 - [ ] Đồng bộ seed sinh màn, quả/coin đã ăn, checkpoint, hồi sinh, kết thúc run.
 
 ## Phase 7 – Nội dung, VFX, âm thanh, dịch vụ
-Kế hoạch chi tiết + chia phiên 7a–7j: `docs/PHASE7_PLAN.md` (Q1–Q19 đã chốt, Q10 duyệt ở 7i). Làm trước Phase 5/6; mục phụ thuộc Co-op hoãn.
+Kế hoạch chi tiết + chia phiên 7a–7j: `docs/PHASE7_PLAN.md` (Q1–Q19 đã chốt, Q10 đã duyệt ở 7i; **7i ✅ xong code 2026-12-08**, chờ test tay). Làm trước Phase 5/6; mục phụ thuộc Co-op hoãn.
 - [ ] Đủ 8 quái phân theo biome; VFX thu thập, va chạm, rơi vực, cứu, hồi sinh, mở Gacha.
 - [ ] Chất lượng đồ hoạ (Thấp/Vừa/Cao) + Cài đặt trong menu Tạm dừng (âm lượng/ngôn ngữ vi/en đã có ở Hub từ Phase 4d); AudioManager + SFX đọc `musicVolume`/`sfxVolume`; `TutorialWorldFx` + khung dừng cảnh báo bẫy.
 - [ ] Bảng xếp hạng (cục bộ) & Thành tựu + popup nhận thưởng.

@@ -270,9 +270,11 @@ Mỗi phiên: plan ngắn → code → batchmode EditMode + PlayMode (0 lỗi) �
 - 2 PlayMode fail ở lần chạy trước (`Ftue_FlyPastHazardZone_StillReachesPortalBuffAndHub`, `Ftue_FullRun_ByBot` báo không có TutorialDirector) **không tái hiện**: chạy riêng 14/14 pass, chạy đủ bộ 103/103 pass. Tutorial dùng chunk cố định, không đi qua `EnemyRules`/`DecorTone`; nhiều khả năng lần đó chạy trên scene/prefab đang dựng dở khi phiên bị ngắt. Chưa tìm được nguyên nhân gốc khác – nếu còn fail ngẫu nhiên, nghi bot phụ thuộc thời gian (`TutorialBot`).
 - Test: EditMode 845 · PlayMode 103 pass, 0 `error CS`.
 
-### 7i dở dang (để nguyên trên nhánh)
-- Đã có code: `PlayerStats`, `LeaderboardEntry`, `LocalLeaderboard`, `AchievementService/Tracker/Table/RunRecorder`, `Achievements.csv`, `RankingScreen` + row view, `AchievementPopupLayer`, `HubRankingUiBuilder`, save migrate, nối vào `GameFlowController.Settle`, "Kỷ lục mới!" ở Game Over/Run Complete, EditMode `LeaderboardAchievementTests`, PlayMode `RunSmokeTests.Records7i`. Test hiện pass.
-- Còn thiếu: người dùng duyệt bảng thưởng Q10 (số xu ở `Achievements.csv` là bản nháp), test tay (popup không che HUD, cuộn mượt, tiếng Anh đủ), chấm đỏ Hub kiểm lại, ghi CHANGELOG/tick ROADMAP cho 7i.
+### 7i – ✅ xong code (2026-12-08), chờ test tay
+- Code: `PlayerStats`, `LeaderboardEntry`, `LocalLeaderboard`, `AchievementService/Tracker/Table/RunRecorder`, `Achievements.csv`, `RankingScreen` + row view, `AchievementPopupLayer`, `HubRankingUiBuilder`, save migrate, nối vào `GameFlowController.Settle`, "Kỷ lục mới!" ở Game Over/Run Complete.
+- **Q10 đã duyệt:** bảng thưởng trong `Achievements.csv` giữ nguyên, tổng 7.700 xu / 14 mục. Kiểm tra skin: game có đúng 8 skin nhưng chỉ 1 Legendary (Golden_King) → "sở hữu 8" bắt buộc Legendary, nên **hạ threshold `collector` 8 → 7** (thưởng 2.000 giữ nguyên; mô tả "Sở hữu 7 skin" / "Own 7 skins").
+- Chấm đỏ Hub (`HubController.RefreshRankingDot`, nghe `SaveSystem.Changed`): PlayMode `Achievements_ListAll14_...` kiểm hiện khi có thưởng chưa nhận, tắt sau khi nhận. Popup `AchievementPopupLayer` (canvas riêng, không raycast) không chặn chơi.
+- Thêm: menu `Poinpy/Debug/Grant achievement progress (test save)` (`AchievementDebugMenu`, dùng chung bảo vệ save thật), EditMode `RankingLayoutTests` (4 tỉ lệ 9:16/9:19.5/9:20/3:4, dòng thành tựu chữ dài vi + en) và `AchievementTableAssetTests` (tổng 7.700, collector không cần Legendary).
 
 ### 7j – AdMob (mock + adapter)
 - Mở rộng `IRewardedAdService`, `FakeRewardedAd` nhiều chế độ, `AdConfig`, adapter `POINPY_ADMOB`, trạng thái "chưa có quảng cáo" ở bảng hồi sinh/hết giờ.
@@ -293,7 +295,7 @@ Mỗi phiên: plan ngắn → code → batchmode EditMode + PlayMode (0 lỗi) �
 | Q7 | Số bản nhạc | (a) Hub, Gameplay chung, Boss, jingle Thắng/Thua; (b) mỗi biome 1 bản riêng | **(a)**, (b) khi có file | ✔ dùng mặc định |
 | Q8 | Hit-stop | Dẫm quái ~60ms, chết ~120ms; hay không dùng | **Dùng**, chỉnh sau test tay | ✔ Có hit-stop. **Dẫm liên tiếp trong combo (không chạm đất giữa các lần dẫm) chỉ hit-stop lần dẫm đầu tiên**; chết vẫn ~120ms |
 | Q9 | Bảng xếp hạng cục bộ | (a) 1 bảng top 10 điểm run (ghi biome/skin/ngày) + chỉ số cá nhân; (b) tách theo biome | **(a)** | ✔ dùng mặc định |
-| Q10 | Danh sách thành tựu + thưởng xu | Bảng nháp §5.2 (14 mục, 100–2.000 xu) | **Bảng nháp** – xin duyệt số | ⏳ **Duyệt số ở phiên 7i** (khi đó trình bày bảng để người dùng duyệt, chưa code số thưởng trước đó) |
+| Q10 | Danh sách thành tựu + thưởng xu | Bảng nháp §5.2 (14 mục, 100–2.000 xu) | **Bảng nháp** – xin duyệt số | ✔ **Duyệt 2026-12-08:** giữ nguyên số (tổng 7.700 xu); chỉ hạ `collector` 8 → 7 skin vì chỉ có 1 Legendary |
 | Q11 | UMP consent (GDPR) cho AdMob | (a) Phase 8 cùng build; (b) làm khung ở 7j | **(a)** | ✔ dùng mặc định |
 | Q12 | Quảng cáo chưa sẵn sàng | Nút mờ "Chưa có quảng cáo", không mất lượt, đếm ngược tiếp | **Như bên trái** | ✔ dùng mặc định |
 | Q13 | Gán Flower, Bird | Flower = Khu Vườn (đứng yên trên platform, dẫm được); Bird = Băng Tuyết (bay ngang như Bat) | **Như bên trái** | ✔ dùng mặc định |
