@@ -618,12 +618,35 @@ namespace Poinpy.Editor.Build
             UiFactory.Stack(card.rectTransform, 36f, 60f, 70f, title.rectTransform, score.rectTransform, coins.rectTransform,
                 (RectTransform)restart.transform, (RectTransform)home.transform);
 
+            var record = BuildNewRecordBadge(card.rectTransform);
+
             EditorSerialized.Set(panel, "scoreText", score);
             EditorSerialized.Set(panel, "coinsText", coins);
             EditorSerialized.Set(panel, "restartButton", restart);
             EditorSerialized.Set(panel, "homeButton", home);
+            EditorSerialized.Set(panel, "newRecordBadge", record);
             overlay.gameObject.SetActive(false);
             return panel;
+        }
+
+        /// <summary>
+        /// Ruy băng "Kỷ lục mới!" (7i) nằm NGAY TRÊN mép trên thẻ (không thuộc VerticalLayoutGroup của thẻ → không đổi chiều cao thẻ,
+        /// không đè tiêu đề). Mặc định tắt; Show(newRecord) bật.
+        /// </summary>
+        private static GameObject BuildNewRecordBadge(RectTransform card)
+        {
+            var pill = UiFactory.Pill(card, "NewRecordBadge");
+            UiFactory.Place(pill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 110f), new Vector2(620f, 96f));
+            pill.raycastTarget = false;
+            pill.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            var label = UiFactory.Text(pill.transform, "Label", "record.new", 56, new Color(1f, 0.85f, 0.3f));
+            UiFactory.Stretch(label.rectTransform);
+            label.enableAutoSizing = true;
+            label.fontSizeMax = 56;
+            label.fontSizeMin = 30;
+            label.margin = new Vector4(20f, 0f, 20f, 0f);
+            pill.gameObject.SetActive(false);
+            return pill.gameObject;
         }
 
         // ---------- Thắng trọn run ----------
@@ -651,9 +674,12 @@ namespace Poinpy.Editor.Build
 
             EditorSerialized.Set(panel, "scoreText", score);
             EditorSerialized.Set(panel, "coinsText", coins);
+            var record = BuildNewRecordBadge(card.rectTransform);
+
             EditorSerialized.Set(panel, "badgesText", badges);
             EditorSerialized.Set(panel, "restartButton", restart);
             EditorSerialized.Set(panel, "homeButton", home);
+            EditorSerialized.Set(panel, "newRecordBadge", record);
             overlay.gameObject.SetActive(false);
             return panel;
         }

@@ -29,7 +29,14 @@ namespace Poinpy.Core
                 changed = true;
             }
 
-            // Tương lai: if (data.version < 3) { ...; data.version = 3; changed = true; }
+            // v2 → v3 (7i): thêm stats / leaderboard / thành tựu – trường thiếu đã nhận giá trị rỗng từ JsonUtility, chỉ cần nâng version.
+            if (data.version < 3)
+            {
+                data.version = 3;
+                changed = true;
+            }
+
+            // Tương lai: if (data.version < 4) { ...; data.version = 4; changed = true; }
 
             changed |= Repair(data, defaultSkinId);
             return changed;
@@ -63,6 +70,13 @@ namespace Poinpy.Core
             if (quality != data.settings.graphicsQuality) { data.settings.graphicsQuality = quality; changed = true; }
 
             if (string.IsNullOrEmpty(data.settings.language)) { data.settings.language = SaveSettings.LanguageVi; changed = true; }
+
+            if (data.stats == null) { data.stats = new PlayerStats(); changed = true; }
+            changed |= data.stats.Repair();
+            if (data.achievementsUnlocked == null) { data.achievementsUnlocked = new System.Collections.Generic.List<string>(); changed = true; }
+            if (data.achievementsClaimed == null) { data.achievementsClaimed = new System.Collections.Generic.List<string>(); changed = true; }
+            changed |= Poinpy.Meta.LocalLeaderboard.Repair(data);
+            if (data.lastRunTicks < 0) { data.lastRunTicks = 0; changed = true; }
             return changed;
         }
     }

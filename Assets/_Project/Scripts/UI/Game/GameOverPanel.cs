@@ -13,9 +13,13 @@ namespace Poinpy.UI
         [SerializeField] private TMP_Text coinsText;
         [SerializeField] private Button restartButton;
         [SerializeField] private Button homeButton;
+        [Tooltip("Ruy băng 'Kỷ lục mới!' (7i) – chỉ hiện khi run vừa chơi phá kỷ lục điểm.")]
+        [SerializeField] private GameObject newRecordBadge;
 
         public event Action RestartClicked;
         public event Action HomeClicked;
+
+        public bool NewRecordVisible => newRecordBadge != null && newRecordBadge.activeSelf;
 
         private void Awake()
         {
@@ -23,10 +27,11 @@ namespace Poinpy.UI
             homeButton.onClick.AddListener(() => HomeClicked?.Invoke());
         }
 
-        public void Show(int score, int coins)
+        public void Show(int score, int coins, bool newRecord = false)
         {
             scoreText.text = $"{Localization.Get("gameover.score")}: {score}";
             coinsText.text = $"{Localization.Get("gameover.coins")}: {coins}";
+            if (newRecordBadge != null) newRecordBadge.SetActive(newRecord);
             gameObject.SetActive(true);
         }
 

@@ -37,6 +37,7 @@ namespace Poinpy.Editor.Build
             var shop = HubCollectionUiBuilder.BuildShop(root, roles, catalog, theme, balance, out var shopBack);
             var wardrobe = HubCollectionUiBuilder.BuildWardrobe(root, roles, catalog, theme, balance, out var wardrobeBack);
             var tutorial = HubTutorialUiBuilder.Build(root, out var tutorialBack);
+            var ranking = HubRankingUiBuilder.Build(root, roles, out var rankingBack);
 
             var safe = UiFactory.Rect(root, "SafeArea");
             UiFactory.Stretch(safe);
@@ -56,8 +57,13 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(hub, "topBar", topBar);
             EditorSerialized.Set(hub, "bottomBar", bottomBar.gameObject);
             EditorSerialized.Set(hub, "previewRoot", previewRoot);
-            EditorSerialized.SetObjects(hub, "screens", new Object[] { home.gameObject, gacha, shop, wardrobe, tutorial });
-            EditorSerialized.SetObjects(hub, "backButtons", new Object[] { gachaBack, shopBack, wardrobeBack, tutorialBack });
+            EditorSerialized.SetObjects(hub, "screens", new Object[] { home.gameObject, gacha, shop, wardrobe, tutorial, ranking });
+            EditorSerialized.SetObjects(hub, "backButtons", new Object[] { gachaBack, shopBack, wardrobeBack, tutorialBack, rankingBack });
+            var rankingDot = UiFactory.Panel(tabs[4].transform, "NotifyDot", new Color(0.95f, 0.15f, 0.2f), true);
+            rankingDot.raycastTarget = false;
+            UiFactory.Place(rankingDot.rectTransform, new Vector2(1f, 1f), new Vector2(-8f, -8f), Vector2.one * 32f);
+            rankingDot.gameObject.SetActive(false);
+            EditorSerialized.Set(hub, "rankingDot", rankingDot.gameObject);
             EditorSerialized.Set(hub, "gachaTab", tabs[0]);
             EditorSerialized.Set(hub, "shopTab", tabs[1]);
             EditorSerialized.Set(hub, "playButton", tabs[2]);
@@ -79,6 +85,7 @@ namespace Poinpy.Editor.Build
             shop.SetActive(false);
             wardrobe.SetActive(false);
             tutorial.SetActive(false);
+            ranking.SetActive(false);
             mode.gameObject.SetActive(false);
             settings.gameObject.SetActive(false);
             confirm.gameObject.SetActive(false);

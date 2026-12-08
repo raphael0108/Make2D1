@@ -7,6 +7,7 @@ namespace Poinpy.UI
         Gacha,
         Shop,
         Wardrobe,
-        Tutorial
+        Tutorial,
+        Ranking
     }
 }

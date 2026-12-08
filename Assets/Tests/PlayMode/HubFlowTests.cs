@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Poinpy.Core;
 using Poinpy.Meta;
@@ -143,15 +144,154 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
+        // ---------- 7i: Xếp hạng + Thành tựu ----------
+
+        private static Rect ScreenRect(RectTransform rt)
+        {
+            var corners = new Vector3[4];
+            rt.GetWorldCorners(corners); // canvas Overlay: world = pixel
+            return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
+        }
+
+        /// <summary>Save test sạch phần 7i (xếp hạng, thống kê, thành tựu) để mọi test bắt đầu từ cùng một trạng thái.</summary>
+        private SaveSystem PrepareRankingSave(int coins, System.Action<SaveData> seed = null)
+        {
+            var save = PrepareSave(coins);
+            Assert.IsTrue(save.Transact(d =>
+            {
+                d.stats = new PlayerStats();
+                d.leaderboard = new List<LeaderboardEntry>();
+                d.lastRunTicks = 0;
+                d.achievementsUnlocked = new List<string>();
+                d.achievementsClaimed = new List<string>();
+                d.unlockedBiomeCount = 1;
+                seed?.Invoke(d);
+                return true;
+            }));
+            return save;
+        }
+
         [UnityTest]
-        public IEnumerator Ranking_ShowsComingSoonToast()
+        public IEnumerator Ranking_EmptyBoard_ShowsEmptyMessage_ThenBackToHome()
         {
             yield return EnterHub();
+            PrepareRankingSave(0);
             ButtonNamed("RankingButton").onClick.Invoke();
             yield return null;
-            Assert.IsTrue(hub.Toast.IsShowing);
-            Assert.AreEqual(Localization.Get("hub.coming_soon"), hub.Toast.CurrentText);
+            Assert.AreEqual(HubScreen.Ranking, hub.CurrentScreen, "Nút Xếp hạng phải mở màn Xếp hạng (không còn Toast 'Sắp ra mắt').");
+            Assert.IsFalse(ButtonNamed("PlayButton").gameObject.activeInHierarchy, "Bottom bar ẩn ở màn con.");
+            var screen = Object.FindObjectOfType<RankingScreen>(true);
+            Assert.IsTrue(screen.BoardVisible, "Mở từ nút Xếp hạng → tab Xếp hạng trước.");
+            Assert.IsTrue(screen.EmptyVisible);
+            Assert.AreEqual(0, screen.BoardRows.Count);
+            Assert.IsTrue(hub.HandleBack());
             Assert.AreEqual(HubScreen.Home, hub.CurrentScreen);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Ranking_ListsTopRuns_Descending_HighlightsLatest_ShowsBiomeSkinDate()
+        {
+            yield return EnterHub();
+            var ticks = new System.DateTime(2026, 12, 8, 12, 0, 0, System.DateTimeKind.Utc).Ticks;
+            PrepareRankingSave(0, d =>
+            {
+                d.leaderboard.Add(new LeaderboardEntry { score = 5400, biomeIndex = 1, won = true, skinId = "Classic_Cat", dateTicks = ticks + 3 });
+                d.leaderboard.Add(new LeaderboardEntry { score = 3100, biomeIndex = 0, won = false, skinId = "Classic_Cat", dateTicks = ticks + 2 });
+                d.leaderboard.Add(new LeaderboardEntry { score = 900, biomeIndex = 2, won = false, skinId = "Classic_Cat", dateTicks = ticks + 1 });
+                d.lastRunTicks = ticks + 2; // run vừa chơi = dòng thứ hai
+            });
+            var language = Localization.Language;
+            Localization.SetLanguage(SaveSettings.LanguageVi);
+            ButtonNamed("RankingButton").onClick.Invoke();
+            yield return null;
+            var screen = Object.FindObjectOfType<RankingScreen>(true);
+            Assert.IsFalse(screen.EmptyVisible);
+            Assert.AreEqual(3, screen.BoardRows.Count);
+            CollectionAssert.AreEqual(new[] { "5.400", "3.100", "900" }, screen.BoardRows.Select(r => r.Score).ToArray());
+            Assert.IsFalse(screen.BoardRows[0].IsHighlighted);
+            Assert.IsTrue(screen.BoardRows[1].IsHighlighted, "Run vừa chơi phải được tô sáng.");
+            Assert.IsFalse(screen.BoardRows[2].IsHighlighted);
+            StringAssert.Contains(Localization.Get("biome.ice"), screen.BoardRows[0].Info, "Hiện biome.");
+            StringAssert.Contains("08/12/2026", screen.BoardRows[0].Info, "Hiện ngày.");
+            StringAssert.Contains(Localization.Get("skin.Classic_Cat.name"), screen.BoardRows[0].Info, "Hiện skin.");
+            Localization.SetLanguage(language);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Achievements_ListAll14_ClaimPaysOnce_DotsClear_LayoutDoesNotOverlap()
+        {
+            yield return EnterHub();
+            var table = AchievementTable.Current;
+            Assert.AreEqual(14, table.Count);
+            var save = PrepareRankingSave(1000, d =>
+            {
+                d.stats.runsPlayed = 1;
+                d.achievementsUnlocked.Add("first_run");
+            });
+            yield return null;
+            Assert.IsTrue(hub.RankingDotVisible, "Có thưởng chưa nhận → chấm đỏ ở ô Xếp hạng.");
+
+            ButtonNamed("RankingButton").onClick.Invoke();
+            yield return null;
+            var screen = Object.FindObjectOfType<RankingScreen>(true);
+            screen.AchievementTab.onClick.Invoke();
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            Assert.IsTrue(screen.AchievementsVisible);
+            Assert.AreEqual(14, screen.AchievementRows.Count);
+            Assert.IsTrue(screen.AchievementDotVisible, "Chấm đỏ ở tab Thành tựu.");
+
+            var first = screen.AchievementRows[0];
+            Assert.AreEqual("first_run", first.Id, "Thành tựu nhận được xếp lên đầu.");
+            Assert.IsTrue(first.ClaimVisible);
+            Assert.IsFalse(first.ClaimedVisible);
+            Assert.AreEqual(1f, first.Progress01, 1e-4f);
+            Assert.IsFalse(screen.AchievementRows[1].ClaimVisible, "Thành tựu chưa đạt không có nút Nhận.");
+            Assert.Less(screen.AchievementRows[1].Progress01, 1f);
+
+            // Bố cục dòng: tên / thưởng / tiến độ / nút Nhận không chồng nhau.
+            var row = first.transform;
+            var name = ScreenRect((RectTransform)row.Find("Name"));
+            var reward = ScreenRect((RectTransform)row.Find("Reward"));
+            var progress = ScreenRect((RectTransform)row.Find("ProgressText"));
+            var claim = ScreenRect((RectTransform)row.Find("ClaimButton"));
+            Assert.IsFalse(name.Overlaps(reward), "Tên đè chữ thưởng.");
+            Assert.IsFalse(name.Overlaps(claim), "Tên đè nút Nhận.");
+            Assert.IsFalse(progress.Overlaps(claim), "Tiến độ đè nút Nhận.");
+            Assert.IsFalse(reward.Overlaps(claim), "Thưởng đè nút Nhận.");
+
+            first.ClaimButton.onClick.Invoke();
+            yield return null;
+            Assert.AreEqual(1000 + 100, save.Data.coins, "Nhận first_run = +100 xu.");
+            Assert.IsTrue(AchievementTracker.IsClaimed(save.Data, "first_run"));
+            var claimedRow = screen.AchievementRows.First(r => r.Id == "first_run");
+            Assert.IsTrue(claimedRow.ClaimedVisible);
+            Assert.IsFalse(claimedRow.ClaimVisible);
+            Assert.AreEqual(screen.AchievementRows.Count - 1, screen.AchievementRows.ToList().IndexOf(claimedRow), "Đã nhận xuống cuối danh sách.");
+            Assert.IsFalse(screen.AchievementDotVisible);
+
+            Assert.AreEqual(0, AchievementService.Claim("first_run"), "Nhận lần hai trả 0.");
+            Assert.AreEqual(1100, save.Data.coins, "Xu không đổi khi nhận lần hai.");
+            hub.HandleBack();
+            yield return null;
+            Assert.IsFalse(hub.RankingDotVisible, "Hết thưởng → tắt chấm đỏ ở Hub.");
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator Stats_AreNotCountedOutsideTheGameScene()
+        {
+            yield return EnterHub();
+            PrepareRankingSave(0);
+            var service = AchievementService.Instance;
+            Assert.IsNotNull(service, "Bootstrap phải tạo AchievementService.");
+            GameEvents.RaiseFruitCollected(FruitType.Grape, Vector3.zero);
+            GameEvents.RaiseEnemyKilled(Vector3.zero);
+            GameEvents.RaiseComboChanged(12, 2f);
+            GameEvents.RaiseHeightProgressChanged(400f, 400f);
+            Assert.IsTrue(service.Pending.IsEmpty, "Ngoài scene Game (Hub/Tutorial/Lesson) không tính chỉ số.");
             AssertNoErrors();
         }
 

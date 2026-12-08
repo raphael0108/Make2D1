@@ -1,5 +1,6 @@
 using Poinpy.Core;
 using Poinpy.Gameplay;
+using Poinpy.Meta;
 using Poinpy.UI;
 using UnityEngine;
 
@@ -35,6 +36,8 @@ namespace Poinpy.Run
         [SerializeField] private FakeRewardedAd ads;
 
         private readonly RunRewards rewards = new RunRewards();
+        /// <summary>Kết quả ghi sổ của run vừa chốt (hạng, kỷ lục mới) – panel Game Over / Kết quả đọc để hiện "Kỷ lục mới!".</summary>
+        private RunRecordResult record = new RunRecordResult();
         private IRewardedAdService adService;
         private GameBalance balance;
         private float reviveElapsed;
@@ -247,7 +250,7 @@ namespace Poinpy.Run
             Settle(out var coins, out var badges);
             ApplyPanels();
             GameEvents.RaiseRunEnded(true);
-            if (runCompletePanel != null) runCompletePanel.Show(session.RunDisplayScore, coins, badges);
+            if (runCompletePanel != null) runCompletePanel.Show(session.RunDisplayScore, coins, badges, record.NewRecord);
             else Leave(SceneId.Hub); // scene cũ chưa có panel: về sảnh, thưởng đã chốt
         }
 
@@ -260,7 +263,7 @@ namespace Poinpy.Run
             Settle(out var coins, out _);
             ApplyPanels();
             GameEvents.RaiseRunEnded(false);
-            gameOverPanel.Show(session.RunDisplayScore, coins);
+            gameOverPanel.Show(session.RunDisplayScore, coins, record.NewRecord);
         }
 
         /// <summary>
@@ -314,6 +317,12 @@ namespace Poinpy.Run
                     BiomeProgress.OnRunWon(run.BiomeIndex, save.Data.unlockedBiomeCount, director.BiomeCount));
             else
                 save.AddCoins(coins);
+
+            // 7i: ghi sổ run (chỉ số, bảng xếp hạng, thành tựu) – cùng chỗ chốt coin nên đúng một lần mỗi run, mọi lối thoát.
+            var service = AchievementService.Instance;
+            if (service != null)
+                record = service.RecordRunEnd(new RunSummary(session.RunDisplayScore, run.BiomeIndex, run.Won,
+                    !string.IsNullOrEmpty(run.Skin.SkinId) ? run.Skin.SkinId : save.Data.equippedSkin));
         }
 
         private int PointsPerFruitCoin => balance != null ? balance.pointsPerFruitCoin : 100;

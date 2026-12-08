@@ -188,3 +188,47 @@ stage.goal.speedrush,Về đích trước khi hết giờ!,Reach the finish befo
 stage.goal.survival,Né bẫy và vượt chướng ngại để về đích!,Dodge traps and clear obstacles to reach the finish!
 stage.goal.hybrid,"Ăn quả, né bẫy và về đích!","Collect fruit, dodge traps and reach the finish!"
 stage.goal.boss,Né đòn của Boss và về đích!,Dodge the Boss's attacks and reach the finish!
+# Xếp hạng + Thành tựu (7i)
+record.new,Kỷ lục mới!,New record!
+rank.title,Xếp hạng & Thành tựu,Ranking & Achievements
+rank.tab.board,Xếp hạng,Ranking
+rank.tab.ach,Thành tựu,Achievements
+rank.empty,Chưa có run nào.\nHãy chơi một run!,No runs yet.\nPlay a run!
+rank.won,Thắng,Won
+rank.lost,Thua,Lost
+rank.latest,Vừa chơi,Latest
+rank.stats,Độ cao cao nhất: {0}u  ·  Combo cao nhất: {1},Best height: {0}u  ·  Best combo: {1}
+rank.line,{0} · {1} · {2},{0} · {1} · {2}
+ach.popup,Đạt thành tựu!,Achievement unlocked!
+ach.claim,Nhận,Claim
+ach.claimed,Đã nhận,Claimed
+ach.progress,{0}/{1},{0}/{1}
+ach.claimed_toast,Nhận được +{0} xu,You received +{0} coins
+ach.first_run.name,Khởi đầu,First Steps
+ach.first_run.desc,Chơi xong 1 run,Finish 1 run
+ach.first_win.name,Chiến thắng đầu tiên,First Victory
+ach.first_win.desc,Thắng trọn 1 run,Win a full run
+ach.fruit_100.name,Hái quả,Fruit Picker
+ach.fruit_100.desc,Ăn 100 quả,Collect 100 fruits
+ach.fruit_1000.name,Vua trái cây,Fruit King
+ach.fruit_1000.desc,"Ăn 1.000 quả","Collect 1,000 fruits"
+ach.stomp_50.name,Thợ săn quái,Monster Hunter
+ach.stomp_50.desc,Dẫm 50 quái,Stomp 50 enemies
+ach.stomp_500.name,Kẻ hủy diệt,Stomp Master
+ach.stomp_500.desc,Dẫm 500 quái,Stomp 500 enemies
+ach.combo_10.name,Chuỗi combo,Combo Chain
+ach.combo_10.desc,Đạt combo 10 lần phóng liên tiếp,Reach a 10-launch combo
+ach.height_300.name,Chạm mây,Sky High
+ach.height_300.desc,Leo 300 đơn vị trong một ải,Climb 300 units in one stage
+ach.biome_ice.name,Đến Băng Tuyết,Frozen Explorer
+ach.biome_ice.desc,Mở khoá Băng Tuyết,Unlock the Frozen Realm
+ach.biome_lava.name,Đến Dung Nham,Lava Explorer
+ach.biome_lava.desc,Mở khoá Dung Nham,Unlock Lava Land
+ach.boss_all.name,Diệt cả ba Boss,Boss Slayer
+ach.boss_all.desc,Vượt ải Boss của cả 3 biome,Beat the boss of all 3 biomes
+ach.gacha_10.name,Mê Gacha,Gacha Fan
+ach.gacha_10.desc,Quay Gacha 10 lượt,Pull the Gacha 10 times
+ach.legendary.name,Huyền thoại,Legend
+ach.legendary.desc,Sở hữu 1 skin Legendary,Own a Legendary skin
+ach.collector.name,Nhà sưu tập,Collector
+ach.collector.desc,Sở hữu đủ 8 skin,Own all 8 skins

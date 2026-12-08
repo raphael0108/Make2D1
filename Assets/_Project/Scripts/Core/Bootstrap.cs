@@ -1,4 +1,5 @@
 using Poinpy.Meta;
+using Poinpy.UI;
 using UnityEngine;
 
 namespace Poinpy.Core
@@ -43,6 +44,8 @@ namespace Poinpy.Core
             Localization.SetLanguage(save.Data.settings.language);
             GraphicsQualityService.ApplySaved(); // 30/60 fps theo Chất lượng đồ hoạ đã lưu
             AudioManager.Create(gameObject, save.Data.settings); // áp âm lượng từ save trước khi phát nhạc (Start → SceneLoader.Load)
+            AchievementService.Create(gameObject); // thành tựu + chỉ số + bảng xếp hạng (7i)
+            AchievementPopupLayer.Create(gameObject); // popup "Đạt thành tựu!" nhỏ, không chặn chơi (7i)
         }
 
         private void Start()

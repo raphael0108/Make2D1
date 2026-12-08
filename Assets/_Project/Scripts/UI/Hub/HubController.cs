@@ -14,7 +14,7 @@ namespace Poinpy.UI
         [SerializeField] private HubTopBar topBar;
         [SerializeField] private GameObject bottomBar;
         [SerializeField] private GameObject previewRoot;
-        [Tooltip("Home, Gacha, Shop, Wardrobe, Tutorial – đúng thứ tự enum HubScreen.")]
+        [Tooltip("Home, Gacha, Shop, Wardrobe, Tutorial, Ranking – đúng thứ tự enum HubScreen.")]
         [SerializeField] private GameObject[] screens;
         [SerializeField] private Button[] backButtons;
 
@@ -24,6 +24,8 @@ namespace Poinpy.UI
         [SerializeField] private Button playButton;
         [SerializeField] private Button wardrobeTab;
         [SerializeField] private Button rankingTab;
+        [Tooltip("Chấm đỏ trên ô Xếp hạng khi có thành tựu đã đạt mà chưa nhận thưởng (7i).")]
+        [SerializeField] private GameObject rankingDot;
 
         [Header("Popup")]
         [SerializeField] private PopupAnimator modePopup;
@@ -48,6 +50,26 @@ namespace Poinpy.UI
         public Toast Toast => toast;
         public bool IsModePopupOpen => modePopup.IsOpen;
         public bool IsSettingsOpen => settingsPopup.IsOpen;
+        public bool RankingDotVisible => rankingDot != null && rankingDot.activeSelf;
+
+        private void OnEnable()
+        {
+            RefreshRankingDot();
+            if (SaveSystem.Instance != null) SaveSystem.Instance.Changed += RefreshRankingDot;
+        }
+
+        private void OnDisable()
+        {
+            if (SaveSystem.Instance != null) SaveSystem.Instance.Changed -= RefreshRankingDot;
+        }
+
+        /// <summary>Chấm đỏ ở ô Xếp hạng: còn thành tựu đã đạt chưa nhận thưởng.</summary>
+        private void RefreshRankingDot()
+        {
+            if (rankingDot == null) return;
+            var data = SaveSystem.Instance != null ? SaveSystem.Instance.Data : null;
+            rankingDot.SetActive(data != null && Meta.AchievementTracker.ClaimableCount(data, Meta.AchievementTable.Current) > 0);
+        }
 
         private void Awake()
         {
@@ -55,7 +77,7 @@ namespace Poinpy.UI
             gachaTab.onClick.AddListener(() => Show(HubScreen.Gacha));
             shopTab.onClick.AddListener(() => Show(HubScreen.Shop));
             wardrobeTab.onClick.AddListener(() => Show(HubScreen.Wardrobe));
-            rankingTab.onClick.AddListener(() => toast.ShowKey("hub.coming_soon"));
+            rankingTab.onClick.AddListener(() => Show(HubScreen.Ranking));
             playButton.onClick.AddListener(modePopup.Open);
             modeCloseButton.onClick.AddListener(modePopup.Close);
             soloButton.onClick.AddListener(StartSolo);

@@ -60,6 +60,8 @@ namespace Poinpy.Meta
             }
 
             data.gachaPity = pity;
+            data.stats ??= new PlayerStats();
+            data.stats.gachaPulls = (int)Math.Min((long)data.stats.gachaPulls + count, int.MaxValue); // thành tựu "Quay Gacha N lượt" (7i)
             data.coins = (int)Math.Min((long)data.coins - cost + r.TotalRefund, int.MaxValue);
             r.PityAfter = pity;
             r.CoinsAfter = data.coins;

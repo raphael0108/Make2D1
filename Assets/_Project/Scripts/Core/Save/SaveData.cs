@@ -10,7 +10,7 @@ namespace Poinpy.Core
     [Serializable]
     public class SaveData
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
         public const string DefaultSkinId = "Classic_Cat";
 
         public int version;
@@ -26,6 +26,18 @@ namespace Poinpy.Core
         public int gachaPity;
         public bool ftueCompleted;
         public SaveSettings settings = new SaveSettings();
+
+        // 7i
+        /// <summary>Bộ đếm trọn đời (thành tựu + chỉ số cá nhân).</summary>
+        public PlayerStats stats = new PlayerStats();
+        /// <summary>Top 10 run theo tổng điểm, giảm dần (hoà điểm: run cũ đứng trước).</summary>
+        public List<LeaderboardEntry> leaderboard = new List<LeaderboardEntry>();
+        /// <summary><see cref="LeaderboardEntry.dateTicks"/> của run vừa chốt gần nhất (highlight ở màn Xếp hạng), 0 = chưa có.</summary>
+        public long lastRunTicks;
+        /// <summary>Id thành tựu đã đạt (đạt rồi thì giữ, kể cả sau này bộ đếm đổi).</summary>
+        public List<string> achievementsUnlocked = new List<string>();
+        /// <summary>Id thành tựu đã nhận thưởng xu (mỗi thành tựu một lần).</summary>
+        public List<string> achievementsClaimed = new List<string>();
 
         public static SaveData CreateDefault(string defaultSkinId = DefaultSkinId)
         {
