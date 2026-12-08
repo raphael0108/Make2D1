@@ -15,7 +15,7 @@ MonoBehaviour:
   buffId: RopeRange
   nameKey: buff.roperange.name
   descriptionKey: buff.roperange.desc
-  icon: {fileID: 21300000, guid: a1b812ce706909849b44ef63312d7161, type: 3}
+  icon: {fileID: 21300000, guid: 9b5f698cadbd78c4c908156a36a3cf1f, type: 3}
   effect: 5
   soloAllowed: 0
   coopAllowed: 1

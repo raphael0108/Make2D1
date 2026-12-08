@@ -162,6 +162,11 @@ namespace Poinpy.Core
         public int hubCloudCount = 4;
         [Tooltip("Đơn vị thế giới / giây.")]
         public float hubCloudSpeed = 0.35f;
+        [Tooltip("Hệ số cỡ mây pixel-art (1 = 3.5 × 1.25 unit).")]
+        public float hubCloudScale = 1f;
+        [Range(0f, 1f)] public float hubCloudAlpha = 0.5f;
+        [Tooltip("Dải cao độ mây theo tỉ lệ nửa chiều cao camera (0 = giữa màn, 1 = mép trên): nằm trên đầu nhân vật, dưới thanh trên cùng.")]
+        public Vector2 hubCloudBand = new Vector2(0.55f, 0.8f);
         public int hubSparkleMax = 14;
         public float hubSparkleInterval = 0.3f;
         public float hubSparkleLifetime = 1.6f;

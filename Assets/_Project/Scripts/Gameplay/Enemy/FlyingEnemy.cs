@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Poinpy.Gameplay
 {
     /// <summary>
-    /// Quái bay (Bat, Ghost): bay ngang qua lại giữa hai tường, lượn sin theo trục dọc (<see cref="FlyerMotion"/>).
+    /// Quái bay (Bat, Ghost, Bird): bay ngang qua lại giữa hai tường, lượn sin theo trục dọc (<see cref="FlyerMotion"/>).
     /// Kinematic: không rơi, không bị player đẩy lệch; vẫn va chạm với player để <see cref="PlayerStomp"/> xử lý.
     /// </summary>
     public class FlyingEnemy : EnemyBase
@@ -16,6 +16,8 @@ namespace Poinpy.Gameplay
         [SerializeField] private float hoverHeight = 1f;
         [SerializeField] private float wallCheckDistance = 0.1f;
         [SerializeField] private float turnCooldown = 0.3f;
+        [Tooltip("Dùng số liệu Bird (birdSpeed/birdWaveAmplitude) thay vì Bat (flyerSpeed/flyerWaveAmplitude).")]
+        [SerializeField] private bool useBirdStats;
 
         private float speed = 1.2f;
         private float amplitude = 0.5f;
@@ -23,6 +25,8 @@ namespace Poinpy.Gameplay
         private float phase;
         private int direction = -1;
         private float nextTurnTime;
+
+        public override EnemyBehavior Behavior => EnemyBehavior.Flyer;
 
         protected override void Awake()
         {
@@ -36,8 +40,8 @@ namespace Poinpy.Gameplay
             var balance = GameContext.Balance;
             if (balance != null)
             {
-                speed = balance.flyerSpeed;
-                amplitude = balance.flyerWaveAmplitude;
+                speed = useBirdStats ? balance.birdSpeed : balance.flyerSpeed;
+                amplitude = useBirdStats ? balance.birdWaveAmplitude : balance.flyerWaveAmplitude;
             }
             baseY = transform.position.y + hoverHeight;
             phase = transform.position.x * 1.7f; // lệch pha theo vị trí: các quái không lượn đồng bộ

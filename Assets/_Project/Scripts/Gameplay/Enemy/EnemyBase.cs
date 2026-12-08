@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Linq;
+using Poinpy.Core;
 using UnityEngine;
 
 namespace Poinpy.Gameplay
@@ -24,6 +25,9 @@ namespace Poinpy.Gameplay
         protected Rigidbody2D rb;
 
         public bool IsDead { get; private set; }
+
+        /// <summary>Hành vi để sinh map biết (xem <see cref="EnemyBehavior"/>).</summary>
+        public virtual EnemyBehavior Behavior => EnemyBehavior.Patrol;
 
         protected virtual void Awake()
         {

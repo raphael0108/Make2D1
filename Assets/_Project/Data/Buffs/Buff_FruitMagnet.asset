@@ -15,7 +15,7 @@ MonoBehaviour:
   buffId: FruitMagnet
   nameKey: buff.fruitmagnet.name
   descriptionKey: buff.fruitmagnet.desc
-  icon: {fileID: 21300000, guid: 1492b3785a2314d49b684980dcba695b, type: 3}
+  icon: {fileID: 21300000, guid: 1dbcec41b81b39e4a8e2174dc8b3b4b0, type: 3}
   effect: 1
   soloAllowed: 1
   coopAllowed: 1

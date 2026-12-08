@@ -48,11 +48,34 @@ namespace Poinpy.UI
                 topY = rt.anchoredPosition.y + (1f - rt.pivot.y) * rt.sizeDelta.y;
                 topCaptured = true;
             }
-            LayoutRebuilder.ForceRebuildLayoutImmediate(rt);
-            var height = LayoutUtility.GetPreferredHeight(rt);
+            var height = ContentHeight();
             if (height <= 0f) return;
             rt.sizeDelta = new Vector2(rt.sizeDelta.x, height);
             rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, topY - (1f - rt.pivot.y) * height);
+        }
+
+        /// <summary>
+        /// Chiều cao cần cho các dòng đang hiện, tính từ số liệu của layout (đệm + chiều cao dòng + khe) thay vì hỏi hệ thống layout:
+        /// lần hiện đầu (Hub vừa load, khung còn tắt) layout bỏ qua mọi thành phần chưa bật nên trả 0 và khung giữ nguyên 280px.
+        /// </summary>
+        private float ContentHeight()
+        {
+            var group = GetComponent<VerticalLayoutGroup>();
+            if (group == null) return LayoutUtility.GetPreferredHeight((RectTransform)transform);
+            var total = (float)group.padding.vertical;
+            var count = 0;
+            foreach (Transform child in transform)
+            {
+                if (!child.gameObject.activeSelf) continue;
+                var element = child.GetComponent<LayoutElement>();
+                var text = child.GetComponent<TMP_Text>();
+                var line = element != null && element.preferredHeight > 0f ? element.preferredHeight
+                    : text != null ? text.preferredHeight : ((RectTransform)child).sizeDelta.y;
+                total += line;
+                count++;
+            }
+            if (count > 1) total += group.spacing * (count - 1);
+            return count == 0 ? 0f : total;
         }
     }
 }

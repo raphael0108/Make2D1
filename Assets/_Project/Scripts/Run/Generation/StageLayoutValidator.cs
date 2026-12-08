@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Poinpy.Core;
 using Poinpy.Gameplay;
 using UnityEngine;
 
@@ -146,6 +147,16 @@ namespace Poinpy.Run
                         break;
                 }
                 if (spawn.OccupiesSurface) occupied.Add(cell);
+            }
+
+            // Quái đứng yên (Flower) chặn đường đi bộ: đoạn platform của nó phải còn thêm StationaryExtraLandingCells ô trống.
+            foreach (var spawn in layout.Spawns)
+            {
+                if (spawn.Kind != SpawnKind.Enemy || spawn.Behavior != EnemyBehavior.Stationary) continue;
+                var free = EnemyRules.FreeCellsInRun(layout, occupied, spawn.Cell);
+                var required = EnemyRules.RequiredFreeCells(EnemyBehavior.Stationary, rules);
+                if (free < required)
+                    errors.Add($"{where} quái đứng yên {spawn.Cell} chặn platform: chỉ còn {free} ô trống < {required}.");
             }
 
             // Luôn còn chỗ đáp: mỗi đoạn platform có quái/bẫy còn ≥ safeLandingCells ô trống.

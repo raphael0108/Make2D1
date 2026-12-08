@@ -338,29 +338,36 @@ namespace Poinpy.Editor.Build
 
         // ---------- Quái ----------
 
-        /// <summary>Quái theo biome (Q7): Vườn = Slime + Snail, Băng = Bat + Ghost (bay), Dung Nham = Mushroom (tint đỏ) + Cactus.</summary>
+        /// <summary>
+        /// Quái theo biome (Q7 + Q13): Vườn = Slime + Snail + Flower (đứng yên), Băng = Bat + Ghost + Bird (bay),
+        /// Dung Nham = Mushroom (tint đỏ) + Cactus.
+        /// </summary>
         public static readonly EnemySpec[] Enemies =
         {
-            new EnemySpec("Slime", false, Color.white),
-            new EnemySpec("Snail", false, Color.white),
-            new EnemySpec("Bat", true, Color.white),
-            new EnemySpec("Ghost", true, Color.white),
-            new EnemySpec("Mushroom", false, new Color(1f, 0.55f, 0.5f, 1f)),
-            new EnemySpec("Cactus", false, Color.white),
+            new EnemySpec("Slime", EnemyBehavior.Patrol, Color.white),
+            new EnemySpec("Snail", EnemyBehavior.Patrol, Color.white),
+            new EnemySpec("Flower", EnemyBehavior.Stationary, Color.white),
+            new EnemySpec("Bat", EnemyBehavior.Flyer, Color.white),
+            new EnemySpec("Ghost", EnemyBehavior.Flyer, Color.white),
+            new EnemySpec("Bird", EnemyBehavior.Flyer, Color.white),
+            new EnemySpec("Mushroom", EnemyBehavior.Patrol, new Color(1f, 0.55f, 0.5f, 1f)),
+            new EnemySpec("Cactus", EnemyBehavior.Patrol, Color.white),
         };
 
         public readonly struct EnemySpec
         {
             public readonly string Name;
-            public readonly bool Flying;
+            public readonly EnemyBehavior Behavior;
             public readonly Color Tint;
 
-            public EnemySpec(string name, bool flying, Color tint)
+            public EnemySpec(string name, EnemyBehavior behavior, Color tint)
             {
                 Name = name;
-                Flying = flying;
+                Behavior = behavior;
                 Tint = tint;
             }
+
+            public bool Flying => Behavior == EnemyBehavior.Flyer;
 
             public string PrefabPath => $"{PrefabDir}/{Name}.prefab";
         }
@@ -380,7 +387,7 @@ namespace Poinpy.Editor.Build
             try
             {
                 var rb = root.AddComponent<Rigidbody2D>();
-                rb.bodyType = spec.Flying ? RigidbodyType2D.Kinematic : RigidbodyType2D.Dynamic;
+                rb.bodyType = spec.Behavior == EnemyBehavior.Patrol ? RigidbodyType2D.Dynamic : RigidbodyType2D.Kinematic;
                 rb.mass = SlimeMass;
                 rb.freezeRotation = true;
                 rb.interpolation = RigidbodyInterpolation2D.Interpolate;
@@ -415,8 +422,21 @@ namespace Poinpy.Editor.Build
                 animator.runtimeAnimatorController =
                     AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(AnimationGenerator.Enemy.OverridePath(spec.Name));
 
-                EnemyBase enemy = spec.Flying ? root.AddComponent<FlyingEnemy>() : root.AddComponent<PatrolEnemy>();
-                EditorSerialized.SetMask(enemy, "groundMask", LayerSetup.MaskOf(LayerSetup.Ground, LayerSetup.Wall));
+                EnemyBase enemy;
+                switch (spec.Behavior)
+                {
+                    case EnemyBehavior.Flyer:
+                        enemy = root.AddComponent<FlyingEnemy>();
+                        if (spec.Name == "Bird") EditorSerialized.SetBool(enemy, "useBirdStats", true);
+                        break;
+                    case EnemyBehavior.Stationary:
+                        enemy = root.AddComponent<StationaryEnemy>();
+                        break;
+                    default:
+                        enemy = root.AddComponent<PatrolEnemy>();
+                        break;
+                }
+                if (spec.Behavior != EnemyBehavior.Stationary) EditorSerialized.SetMask(enemy, "groundMask", LayerSetup.MaskOf(LayerSetup.Ground, LayerSetup.Wall));
                 EditorSerialized.Set(enemy, "bodyCollider", collider);
                 EditorSerialized.Set(enemy, "animator", animator);
                 EditorSerialized.Set(enemy, "spriteRenderer", sr);

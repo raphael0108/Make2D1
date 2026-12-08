@@ -15,7 +15,7 @@ MonoBehaviour:
   buffId: LaunchHeight
   nameKey: buff.launchheight.name
   descriptionKey: buff.launchheight.desc
-  icon: {fileID: 21300000, guid: e4dab22366ddb4f4bba430d751c79a43, type: 3}
+  icon: {fileID: 21300000, guid: 9fbbf2a871ad1f54ab6a8dde6090bcbf, type: 3}
   effect: 0
   soloAllowed: 1
   coopAllowed: 1

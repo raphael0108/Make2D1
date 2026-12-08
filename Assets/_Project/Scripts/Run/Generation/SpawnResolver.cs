@@ -115,6 +115,9 @@ namespace Poinpy.Run
                         break;
                 }
             }
+
+            // Lượt 3 (7h): chọn kiểu quái theo biome, quái đứng yên không đặt ở chỗ chật.
+            EnemyRules.Assign(layout, rules);
         }
 
         /// <summary>

@@ -189,6 +189,9 @@ MonoBehaviour:
   cameraFallMargin: 1.5
   flyerSpeed: 1.2
   flyerWaveAmplitude: 0.5
+  birdSpeed: 1.8
+  birdWaveAmplitude: 0.35
+  stationaryExtraLandingCells: 1
   speedRushWarningSeconds: 10
   bosses:
   - bossId: King_Slime

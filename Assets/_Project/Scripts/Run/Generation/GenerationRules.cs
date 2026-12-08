@@ -21,6 +21,14 @@ namespace Poinpy.Run
         public float HazardRate;
         public float MovingHazardShare;
         public int MovingHazardTravelCells = 2;
+        /// <summary>Ô trống đáp tối thiểu thêm cho đoạn platform có quái đứng yên (Flower).</summary>
+        public int StationaryExtraLandingCells = 1;
+
+        /// <summary>
+        /// Hành vi của từng prefab quái của biome (cùng thứ tự <c>BiomeConfig.enemyPrefabs</c>). Null/rỗng = không biết → coi mọi quái là đi tuần
+        /// (test, Tutorial). Có giá trị thì <see cref="SpawnResolver"/> chọn quái theo ô và tránh đặt quái đứng yên ở chỗ chật.
+        /// </summary>
+        public EnemyBehavior[] EnemyBehaviors;
 
         /// <summary>x nhỏ nhất của lòng màn; tường trái ở <c>MinX − 1</c>.</summary>
         public int MinX => -(ChunkWidthCells / 2);
@@ -46,6 +54,7 @@ namespace Poinpy.Run
                 HazardRate = stage.hazardRate,
                 MovingHazardShare = balance.GetMovingHazardShare(type),
                 MovingHazardTravelCells = balance.movingHazardTravelCells,
+                StationaryExtraLandingCells = balance.stationaryExtraLandingCells,
             };
         }
     }

@@ -653,6 +653,11 @@ namespace Poinpy.Tests.PlayMode
             saveSnapshot = JsonUtility.ToJson(save.Data);
             save.Data.settings.graphicsQuality = 1;
 
+            // Lần hiện ĐẦU sau khi load Hub (skin mặc định, không buff): khung phải đã thu về 1 dòng, không phải 280px.
+            var firstPanel = Object.FindObjectOfType<SkinBuffPanel>();
+            Assert.AreEqual(0, firstPanel.VisibleLines, "Skin mặc định không có buff.");
+            Assert.Less(firstPanel.Height, 150f, $"Không có buff: khung chỉ cao 1 dòng (đang {firstPanel.Height}).");
+
             var props = GameObject.Find("PreviewRoot")?.transform.Find("HubProps");
             Assert.IsNotNull(props, "Hub thiếu HubProps – chạy Poinpy/Build/Rebuild All UI.");
             Assert.GreaterOrEqual(props.childCount, 4, "Cần vài prop Khu Vườn.");
@@ -674,6 +679,17 @@ namespace Poinpy.Tests.PlayMode
             Assert.GreaterOrEqual(seen.Count, 2, "Nhân vật giữa sảnh phải có idle animation (sprite không đổi).");
             Assert.Greater(ambience.VisibleClouds, 0, "Vừa/Cao: có mây trôi.");
             Assert.IsTrue(sparkled, "Vừa/Cao: có hạt lấp lánh.");
+
+            // Mây: pixel-art (Point), nhỏ, nhạt, nằm trên vùng nhân vật.
+            var cloudSprites = ambience.transform.Find("Clouds").GetComponentsInChildren<SpriteRenderer>();
+            Assert.Greater(cloudSprites.Length, 0);
+            foreach (var cloud in cloudSprites)
+            {
+                Assert.AreEqual(FilterMode.Point, cloud.sprite.texture.filterMode, "Mây phải là pixel-art (Point filter).");
+                Assert.LessOrEqual(cloud.color.a, 0.6f, "Mây phải nhạt.");
+                Assert.LessOrEqual(cloud.bounds.size.x, 4.5f, "Mây phải nhỏ (≈ nửa cỡ cũ).");
+                Assert.Greater(cloud.bounds.min.y, 2.5f, "Mây không được đè vùng nhân vật / bảng tên.");
+            }
 
             // Khung buff: không có buff thì thấp hơn khung có buff.
             var panel = Object.FindObjectOfType<SkinBuffPanel>();

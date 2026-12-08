@@ -263,6 +263,12 @@ namespace Poinpy.Core
         [Header("Quái bay / HUD Speed Rush (khởi đầu – Claude đặt)")]
         public float flyerSpeed = 1.2f;
         public float flyerWaveAmplitude = 0.5f;
+        [Header("Quái mới – Phase 7h (khởi đầu – Claude đặt, chỉnh sau test tay)")]
+        [Tooltip("Bird (Băng Tuyết): bay ngang nhanh hơn Bat (flyerSpeed) nhưng lượn nông hơn.")]
+        public float birdSpeed = 1.8f;
+        public float birdWaveAmplitude = 0.35f;
+        [Tooltip("Flower (Khu Vườn) đứng yên chặn đường: đoạn platform có Flower phải còn thêm ngần này ô trống ngoài safeLandingCells.")]
+        public int stationaryExtraLandingCells = 1;
         [Tooltip("Đồng hồ Speed Rush đổi màu cảnh báo khi còn ≤ N giây.")]
         public float speedRushWarningSeconds = 10f;
 

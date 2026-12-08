@@ -225,3 +225,4 @@ MonoBehaviour:
   hoverHeight: 1
   wallCheckDistance: 0.1
   turnCooldown: 0.3
+  useBirdStats: 0

@@ -64,6 +64,7 @@ namespace Poinpy.Editor.DebugTools
             var balance = AssetDatabase.LoadAssetAtPath<GameBalance>(GameBalance.AssetPath);
             var biome = catalog.biomes[biomeIndex];
             var rules = GenerationRules.FromBalance(balance, stageType);
+            rules.EnemyBehaviors = biome.EnemyBehaviors();
             var layout = StageGenerator.Generate(pool.chunks, stageType, biomeIndex, rules, seed);
             var errors = StageLayoutValidator.Validate(layout, rules);
 

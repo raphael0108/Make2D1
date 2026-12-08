@@ -75,7 +75,8 @@ namespace Poinpy.Editor.Art
                 .ToList();
         }
 
-        private static byte[] BuildSheet(List<string> files)
+        /// <summary>Ghép các PNG thành một ảnh lưới; <paramref name="labels"/> (nếu có, cùng thứ tự) thay cho tên file làm nhãn.</summary>
+        public static byte[] BuildSheet(List<string> files, IList<string> labels = null)
         {
             var labelHeight = PixelFont.LineHeight(FontScale) * LabelLines + Padding;
             var cellH = CellSize + labelHeight;
@@ -88,7 +89,7 @@ namespace Poinpy.Editor.Art
             {
                 var cx = (i % Columns) * CellSize;
                 var cellTop = height - (i / Columns) * cellH; // exclusive
-                DrawCell(pixels, width, height, files[i], cx, cellTop, labelHeight);
+                DrawCell(pixels, width, height, files[i], labels != null ? labels[i] : null, cx, cellTop, labelHeight);
             }
 
             var sheet = new Texture2D(width, height, TextureFormat.RGBA32, false);
@@ -99,7 +100,7 @@ namespace Poinpy.Editor.Art
             return png;
         }
 
-        private static void DrawCell(Color32[] pixels, int width, int height, string file, int cx, int cellTop, int labelHeight)
+        private static void DrawCell(Color32[] pixels, int width, int height, string file, string label, int cx, int cellTop, int labelHeight)
         {
             // Nền ô ảnh (ô cờ để thấy vùng trong suốt) + dải nhãn.
             var imageBottom = cellTop - labelHeight - CellSize;
@@ -110,7 +111,7 @@ namespace Poinpy.Editor.Art
                 pixels[y * width + x] = inLabel ? LabelBg : (((x / 8) + (y / 8)) % 2 == 0 ? CheckerA : CheckerB);
             }
 
-            var name = Path.GetFileNameWithoutExtension(file);
+            var name = label ?? Path.GetFileNameWithoutExtension(file);
             var perLine = (CellSize - Padding) / PixelFont.Advance(FontScale);
             for (var line = 0; line < LabelLines; line++)
             {

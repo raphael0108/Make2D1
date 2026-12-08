@@ -202,6 +202,7 @@ namespace Poinpy.Run
 
             var type = Run.CurrentStageType;
             var rules = GenerationRules.FromBalance(balance, type);
+            rules.EnemyBehaviors = Biome.EnemyBehaviors();
             StageLayout layout = null;
             for (var attempt = 0; attempt < MaxGenerateAttempts; attempt++)
             {

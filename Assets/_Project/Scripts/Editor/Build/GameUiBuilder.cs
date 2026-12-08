@@ -285,7 +285,7 @@ namespace Poinpy.Editor.Build
 
             // Khiên Legendary: mục đầu hàng, cùng kiểu icon + xN; HudView bật/tắt (ẩn hẳn khi x0).
             var shield = BuildChip(row, "ShieldChip");
-            shield.transform.Find("Icon").GetComponent<Image>().sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ShieldIconPath);
+            shield.transform.Find("Icon").GetComponent<Image>().sprite = IconChoices.Require(IconChoices.ShieldSlot);
             shield.transform.SetAsFirstSibling();
             EditorSerialized.Set(hud, "shieldChip", shield.gameObject);
         }
@@ -305,7 +305,6 @@ namespace Poinpy.Editor.Build
             return chip;
         }
 
-        private const string ShieldIconPath = "Assets/Art/Poinpy/Items_Fruits/ITM_R2_C7.png";
 
         // ---------- Chọn buff (sau ải 1–3) ----------
 

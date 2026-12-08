@@ -320,6 +320,22 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
+        /// <summary>Lỗi test tay 7g: lần mở ĐẦU ngay sau khi load Hub, vùng cuộn bị co ~0. Không gọi Fit bằng tay – đo đúng như người chơi.</summary>
+        [UnityTest]
+        public IEnumerator Settings_FirstOpenRightAfterHubLoad_HasRealViewport()
+        {
+            yield return RebootToHub();
+            OpenSettings();
+            yield return null;
+            SettingsLayoutAssert.Check(Find<ScrollablePopupFitter>("SettingsPopup"), "Hub, lần mở đầu");
+            Find<ScrollablePopupFitter>("SettingsPopup").transform.Find("Card/CloseButton").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            OpenSettings();
+            yield return null;
+            SettingsLayoutAssert.Check(Find<ScrollablePopupFitter>("SettingsPopup"), "Hub, mở lần hai");
+            AssertNoErrors();
+        }
+
         /// <summary>Q19: khung dừng cảnh báo bẫy luôn có – kể cả bài luyện tập (Lesson) và Replay.</summary>
         [UnityTest]
         public IEnumerator HazardWarnFreeze_AlsoInLessonAndReplay()

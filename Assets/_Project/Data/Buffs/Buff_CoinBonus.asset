@@ -15,7 +15,7 @@ MonoBehaviour:
   buffId: CoinBonus
   nameKey: buff.coinbonus.name
   descriptionKey: buff.coinbonus.desc
-  icon: {fileID: 21300000, guid: 197107ee5bcee3641be8dd5b4c5bae16, type: 3}
+  icon: {fileID: 21300000, guid: 0a7a467e48559004ea39606f92b56660, type: 3}
   effect: 4
   soloAllowed: 1
   coopAllowed: 1

@@ -13,14 +13,10 @@ namespace Poinpy.UI
     {
         private const int CloudSortingOrder = 1;
         private const int SparkleSortingOrder = 12;
-        private const int DotsPerCloud = 4;
 
         [Tooltip("Tâm vùng lấp lánh (thường = giữa bệ).")]
         [SerializeField] private Vector2 sparkleCenter = new Vector2(0f, -1f);
         [SerializeField] private Vector2 sparkleExtent = new Vector2(2.4f, 2.6f);
-        [Tooltip("Dải cao độ (thế giới) cho mây.")]
-        [SerializeField] private Vector2 cloudHeightRange = new Vector2(2.5f, 5.5f);
-
         private struct Cloud
         {
             public Transform Root;
@@ -78,22 +74,26 @@ namespace Poinpy.UI
 
         private Cloud BuildCloud(int index, int count)
         {
+            // Mây pixel-art (Point, cạnh cứng) – một sprite mỗi đám, 2 kiểu xen kẽ, lật ngang cho đỡ lặp.
+            var feel = FeelConfig.Current;
             var root = new GameObject("Cloud" + index).transform;
             root.SetParent(cloudRoot, false);
             var rng = new System.Random(1000 + index); // cố định: sảnh luôn trông giống nhau
-            for (var d = 0; d < DotsPerCloud; d++)
-            {
-                var go = new GameObject("Puff");
-                go.transform.SetParent(root, false);
-                var sr = go.AddComponent<SpriteRenderer>();
-                sr.sprite = VfxSprites.Dot;
-                sr.color = new Color(1f, 1f, 1f, 0.8f);
-                sr.sortingOrder = CloudSortingOrder;
-                var size = 1.6f + (float)rng.NextDouble() * 0.9f;
-                go.transform.localScale = new Vector3(size * 1.5f, size, 1f);
-                go.transform.localPosition = new Vector3((d - (DotsPerCloud - 1) * 0.5f) * 0.9f, (float)(rng.NextDouble() - 0.5) * 0.4f, 0f);
-            }
-            var height = Mathf.Lerp(cloudHeightRange.x, cloudHeightRange.y, count <= 1 ? 0.5f : index / (float)(count - 1));
+            var go = new GameObject("Puff");
+            go.transform.SetParent(root, false);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = VfxSprites.PixelCloud(index);
+            sr.color = new Color(1f, 1f, 1f, feel.hubCloudAlpha);
+            sr.sortingOrder = CloudSortingOrder;
+            var scale = feel.hubCloudScale * (0.8f + (float)rng.NextDouble() * 0.4f);
+            go.transform.localScale = new Vector3(index % 3 == 1 ? -scale : scale, scale, 1f);
+
+            // Dải cao: trên đầu nhân vật, dưới thanh trên cùng (theo cỡ camera, không đè bệ / bảng tên).
+            var camY = cam != null ? cam.transform.position.y : 0f;
+            var ortho = cam != null ? cam.orthographicSize : 6f;
+            var low = camY + ortho * feel.hubCloudBand.x;
+            var high = camY + ortho * feel.hubCloudBand.y;
+            var height = Mathf.Lerp(low, high, count <= 1 ? 0.5f : index / (float)(count - 1));
             var x = Mathf.Lerp(-halfWidth, halfWidth, ((index * 0.37f) + 0.1f) % 1f);
             root.localPosition = new Vector3(x, height, 0f);
             return new Cloud { Root = root, Speed = (0.7f + (float)rng.NextDouble() * 0.6f) };

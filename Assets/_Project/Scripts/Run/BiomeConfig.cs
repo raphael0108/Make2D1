@@ -1,3 +1,4 @@
+using Poinpy.Core;
 using Poinpy.Gameplay;
 using UnityEngine;
 
@@ -35,5 +36,18 @@ namespace Poinpy.Run
         [Tooltip("Chướng ngại di động (Phiên 3).")]
         public GameObject[] movingHazardPrefabs;
         public BossDefinition boss;
+
+        /// <summary>Hành vi của từng prefab quái (cùng thứ tự <see cref="enemyPrefabs"/>) cho sinh map; prefab thiếu/không phải quái → đi tuần.</summary>
+        public EnemyBehavior[] EnemyBehaviors()
+        {
+            if (enemyPrefabs == null) return new EnemyBehavior[0];
+            var result = new EnemyBehavior[enemyPrefabs.Length];
+            for (var i = 0; i < result.Length; i++)
+            {
+                var enemy = enemyPrefabs[i] != null ? enemyPrefabs[i].GetComponent<EnemyBase>() : null;
+                result[i] = enemy != null ? enemy.Behavior : EnemyBehavior.Patrol;
+            }
+            return result;
+        }
     }
 }

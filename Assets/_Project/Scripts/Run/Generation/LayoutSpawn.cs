@@ -18,6 +18,8 @@ namespace Poinpy.Run
         public FruitType Fruit;
         /// <summary>TutorialZone = zoneId; quái/bẫy = chỉ số prefab biome + 1 (0 = tự chọn).</summary>
         public int Tag;
+        /// <summary>Hành vi của quái đã chọn (chỉ Enemy; mặc định đi tuần). Đặt bởi <see cref="SpawnResolver"/> khi biết biome.</summary>
+        public EnemyBehavior Behavior;
 
         public LayoutSpawn(SpawnKind kind, Vector2Int cell, MarkerAnchor anchor)
         {

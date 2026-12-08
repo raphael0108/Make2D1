@@ -19,6 +19,10 @@ namespace Poinpy.Editor.Art
         public const string AnimationsRoot = "Assets/_Project/Animations";
         /// <summary>Ngoài Assets/ → Unity không import; .gitignore bỏ qua.</summary>
         public const string ContactSheetDir = "ContactSheets~";
+        /// <summary>Contact sheet cần người dùng duyệt (được commit, khác <see cref="ContactSheetDir"/> là thư mục tạm).</summary>
+        public const string DocsContactSheetDir = "docs/contact_sheets";
+        /// <summary>Bản gốc PNG boss trước khi dọn viền (Q16) – ngoài Assets/ nên Unity không import.</summary>
+        public const string BossBackupDir = "ArtSource~/BossOriginal";
 
         public static string Normalize(string path) => path.Replace('\\', '/');
 

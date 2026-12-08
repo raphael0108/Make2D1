@@ -247,6 +247,7 @@ namespace Poinpy.Tests.PlayMode
                 yield return null;
                 Assert.IsTrue(settings.gameObject.activeSelf, "Nút Cài đặt phải mở popup.");
                 Assert.IsTrue(pause.IsSettingsOpen);
+                SettingsLayoutAssert.Check(settings.GetComponent<Poinpy.UI.ScrollablePopupFitter>(), "Tạm dừng, lần mở đầu");
                 Assert.Greater(settings.transform.GetSiblingIndex(), pause.transform.GetSiblingIndex(), "Cài đặt phải vẽ trên bảng Tạm dừng.");
                 Assert.AreEqual(0f, Time.timeScale, "Mở Cài đặt không được chạy lại game.");
 

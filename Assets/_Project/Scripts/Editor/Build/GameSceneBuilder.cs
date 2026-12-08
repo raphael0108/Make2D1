@@ -149,6 +149,7 @@ namespace Poinpy.Editor.Build
             foreach (var type in (StageType[])System.Enum.GetValues(typeof(StageType)))
             {
                 var rules = GenerationRules.FromBalance(balance, type);
+                rules.EnemyBehaviors = biome.EnemyBehaviors();
                 var layout = StageGenerator.Generate(pool.chunks, type, 0, rules, ValidationSeed);
                 if (layout.Errors.Count > 0)
                 {

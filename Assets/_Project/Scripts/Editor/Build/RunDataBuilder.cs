@@ -200,7 +200,7 @@ namespace Poinpy.Editor.Build
                 if (asset.movingHazardPrefabs == null || asset.movingHazardPrefabs.Length == 0)
                     asset.movingHazardPrefabs = new[] { AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.HazardPrefab(spec.Id, true)) };
                 // Quái theo biome (Phiên 3b, Q7): thay danh sách trống hoặc placeholder cũ (chỉ Slime); không đè lựa chọn tay khác.
-                if (IsPlaceholder(asset.enemyPrefabs, slime))
+                if (IsPlaceholder(asset.enemyPrefabs, slime) || IsPreviousDefault(asset.enemyPrefabs, spec.Id))
                     asset.enemyPrefabs = System.Array.ConvertAll(BiomeEnemies(spec.Id), n => AssetDatabase.LoadAssetAtPath<GameObject>(GameplayPrefabBuilder.EnemyPrefabPath(n)));
                 // Màu riêng biome (placeholder đổi màu, Phase 5b): Băng/Dung Nham luôn lấy lại preset khi chạy menu,
                 // để chỉnh số ở đây là thấy ngay. Khu Vườn là gốc – không đè.
@@ -243,10 +243,21 @@ namespace Poinpy.Editor.Build
         {
             switch (biomeId)
             {
-                case "Ice": return new[] { "Bat", "Ghost" };
+                case "Ice": return new[] { "Bat", "Ghost", "Bird" };
                 case "Lava": return new[] { "Mushroom", "Cactus" };
-                default: return new[] { "Slime", "Snail" };
+                default: return new[] { "Slime", "Snail", "Flower" };
             }
+        }
+
+        /// <summary>7h: danh sách mặc định cũ (Vườn = Slime+Snail, Băng = Bat+Ghost, chưa Flower/Bird) → nâng lên bộ mới; lựa chọn tay khác giữ nguyên.</summary>
+        private static bool IsPreviousDefault(GameObject[] prefabs, string biomeId)
+        {
+            if (prefabs == null) return false;
+            string[] old = biomeId == "Ice" ? new[] { "Bat", "Ghost" } : biomeId == "Garden" ? new[] { "Slime", "Snail" } : null;
+            if (old == null || prefabs.Length != old.Length) return false;
+            for (var i = 0; i < old.Length; i++)
+                if (prefabs[i] == null || prefabs[i].name != old[i]) return false;
+            return true;
         }
 
         private static bool IsPlaceholder(GameObject[] prefabs, GameObject slime) =>
@@ -265,22 +276,23 @@ namespace Poinpy.Editor.Build
         private static void BuildBuffs(System.Collections.Generic.IReadOnlyDictionary<string, string> roles)
         {
             // Pool Solo: 5 buff; RopeRange chỉ Co-op (Phase 5). Độ lớn nằm trong GameBalance.
-            // Icon tạm lấy từ sprite có sẵn (chưa có art buff riêng – Phase 7).
-            Buff(roles, "LaunchHeight", BuffEffect.LaunchHeight, "UI_Icon_Star", solo: true, coop: true);
-            Buff(roles, "FruitMagnet", BuffEffect.FruitMagnet, "Fruit_Grape", true, true);
-            Buff(roles, "ExtraLife", BuffEffect.ExtraLife, "Fruit_Strawberry", true, true);
-            Buff(roles, "ExtraLaunch", BuffEffect.ExtraLaunch, "UI_Icon_Play", true, true);
-            Buff(roles, "CoinBonus", BuffEffect.CoinBonus, "UI_Icon_Coin", true, true);
-            Buff(roles, "RopeRange", BuffEffect.RopeRange, "Fruit_Orange", false, true);
+            // Icon theo IconChoices.csv (7h, Q15): đổi số ứng viên ở đó rồi chạy Poinpy/Art/Apply Icon Choices.
+            Buff(roles, "LaunchHeight", BuffEffect.LaunchHeight, solo: true, coop: true);
+            Buff(roles, "FruitMagnet", BuffEffect.FruitMagnet, true, true);
+            Buff(roles, "ExtraLife", BuffEffect.ExtraLife, true, true);
+            Buff(roles, "ExtraLaunch", BuffEffect.ExtraLaunch, true, true);
+            Buff(roles, "CoinBonus", BuffEffect.CoinBonus, true, true);
+            Buff(roles, "RopeRange", BuffEffect.RopeRange, false, true);
         }
 
         private static void Buff(System.Collections.Generic.IReadOnlyDictionary<string, string> roles, string id, BuffEffect effect,
-            string iconRole, bool solo, bool coop)
+            bool solo, bool coop)
         {
             var asset = LoadOrCreate<RoguelikeBuff>($"{BuffsDir}/Buff_{id}.asset", out var created);
-            if (asset.icon == null)
+            var icon = IconChoices.Require(IconChoices.BuffSlot(id));
+            if (asset.icon != icon)
             {
-                asset.icon = SpriteRoles.RequireAt(roles, iconRole);
+                asset.icon = icon;
                 EditorUtility.SetDirty(asset);
             }
             if (!created) return;

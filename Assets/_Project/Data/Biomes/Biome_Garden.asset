@@ -42,6 +42,7 @@ MonoBehaviour:
   enemyPrefabs:
   - {fileID: 1193845620952237203, guid: a9bf1bcb13a1b454985d057c7d884c40, type: 3}
   - {fileID: 4531820889058519783, guid: b86b41135d136634682bc7673fa90bae, type: 3}
+  - {fileID: 8355538612289793001, guid: b8fccb29cf369bb4ebec4265ffefad6b, type: 3}
   staticHazardPrefabs:
   - {fileID: 2760257908727870844, guid: a0c75c0f5b241dc42b7c32f188fd4e8e, type: 3}
   movingHazardPrefabs:

@@ -27,12 +27,47 @@ namespace Poinpy.UI
         public RectTransform Content => content;
         public ScrollRect Scroll => scroll;
 
-        private void OnEnable() => Refit();
+        private float lastPreferred = -1f;
 
-        private void Update()
+        private void OnEnable()
         {
-            var size = CanvasSize();
-            if (size != lastCanvasSize) Refit();
+            lastPreferred = -1f;
+            Refit();
+        }
+
+        // Lần kích hoạt đầu, OnEnable của popup chạy TRƯỚC OnEnable của các hàng con (chữ localize, kit sprite, canvas chưa
+        // có cỡ) nên số đo lúc đó có thể sai (vùng cuộn co về ~0). Tự đo lại mỗi frame: đổi cỡ canvas, đổi chiều cao nội dung,
+        // hoặc vùng nhìn lệch so với kết quả đã tính → tính lại. Khi ổn định thì chỉ tốn một phép đo nhẹ.
+        private void LateUpdate()
+        {
+            if (!NeedsRefit()) return;
+            Refit();
+        }
+
+        private bool NeedsRefit()
+        {
+            if (CanvasSize() != lastCanvasSize) return true;
+            if (Mathf.Abs(PreferredContentHeight() - lastPreferred) > 0.5f) return true;
+            return Mathf.Abs(viewport.rect.height - Last.ViewportHeight) > 0.5f;
+        }
+
+        /// <summary>
+        /// Chiều cao nội dung tính thẳng từ các hàng đang hiện (đệm + chiều cao hàng + khe của VerticalLayoutGroup). Không hỏi hệ thống layout:
+        /// ở lần kích hoạt đầu nó chưa chạy nên trả 0 / giữ giá trị mặc định 100px (lỗi thật đã gặp).
+        /// </summary>
+        private float PreferredContentHeight()
+        {
+            var group = content.GetComponent<VerticalLayoutGroup>();
+            if (group == null) return LayoutUtility.GetPreferredHeight(content);
+            var total = (float)group.padding.vertical;
+            var count = 0;
+            foreach (RectTransform row in content)
+            {
+                if (!row.gameObject.activeSelf) continue;
+                total += row.rect.height;
+                count++;
+            }
+            return total + (count > 1 ? group.spacing * (count - 1) : 0f);
         }
 
         private Vector2 CanvasSize()
@@ -45,6 +80,7 @@ namespace Poinpy.UI
         /// <summary>Tính lại theo canvas hiện tại.</summary>
         public void Refit()
         {
+            Canvas.ForceUpdateCanvases(); // canvas + CanvasScaler có cỡ thật trước khi đo
             var size = CanvasSize();
             lastCanvasSize = size;
             if (size.y > 0f) Fit(size.y);
@@ -53,8 +89,10 @@ namespace Poinpy.UI
         /// <summary>Tính lại với chiều cao canvas cho trước (test các tỉ lệ màn).</summary>
         public PopupFitResult Fit(float canvasHeight)
         {
+            lastPreferred = PreferredContentHeight();
+            content.sizeDelta = new Vector2(content.sizeDelta.x, lastPreferred); // đừng chờ ContentSizeFitter
             LayoutRebuilder.ForceRebuildLayoutImmediate(content);
-            Last = PopupFit.Compute(content.rect.height, header, footer, canvasHeight * maxScreenFraction);
+            Last = PopupFit.Compute(lastPreferred, header, footer, canvasHeight * maxScreenFraction);
             card.sizeDelta = new Vector2(card.sizeDelta.x, Last.CardHeight);
             viewport.sizeDelta = new Vector2(viewport.sizeDelta.x, Last.ViewportHeight);
             scroll.vertical = Last.Scrollable;

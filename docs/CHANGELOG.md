@@ -213,3 +213,7 @@
 - Chất lượng đồ hoạ Thấp/Vừa/Cao trong Cài đặt (Hub + Tạm dừng): `GraphicsQuality` + `GraphicsQualityService` (Thấp 30 fps + tắt hạt phụ/mây/xoáy/vòng sóng/sao; Vừa 60 fps hạt 50%; Cao đủ), mặc định Vừa, đổi ngay, lưu save; save v1 → v2 đưa về Vừa. Popup Cài đặt chia vùng cuộn (`ScrollablePopupFitter`) nên vừa màn 9:16/9:19.5/9:20/3:4 cả vi/en.
 - Tutorial: `TutorialWorldFx` (TUT_Hazard_Warning / Fruit_Collect / Stage_Clear) + khung dừng cảnh báo bẫy (timeScale 0.05 trong 1s thật, chạm bỏ qua; luôn có ở Ftue/Lesson/Replay – Q19). Menu debug `Unlock All Skins (test save)`, `Equip Legendary Skin (test shield break)` (save thật: xác nhận + sao lưu). Sửa `ScreenFxLayer` để alpha về 0 khi hết hiệu ứng.
 - Kiểm tra: 773 EditMode + 92 PlayMode pass, 0 `error CS`. Dựng lại scene bằng `Poinpy/Build/Rebuild All UI`.
+
+## 2026-12-08 – Phase 7h (+ sửa lỗi test tay 7g)
+- Sửa: Cài đặt lần mở đầu vùng cuộn co 100px (đo layout lúc chưa chạy), khung "Không có buff" không thu gọn lần hiện đầu, mây Hub → pixel-art nhỏ/nhạt trên đầu nhân vật. Test PlayMode bắt đúng lỗi.
+- 7h: Flower (đứng yên, Khu Vườn) + Bird (bay, Băng Tuyết) với luật sinh map `EnemyRules` + validator; dọn viền boss Bat_King/Lava_Golem (gốc ở `ArtSource~/BossOriginal/`, hitbox giữ nguyên); icon buff/khiên chọn qua `IconChoices.csv` + contact sheet ở `docs/contact_sheets/`. EditMode 796 + PlayMode 96 pass.

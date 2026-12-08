@@ -1,7 +1,7 @@
 # PHASE 7 – Làm đẹp (UI kit, âm thanh, juice, dịch vụ)
 
 > Trạng thái: **đang làm** (2026-12-06). Phase 4 đã test tay OK. Q1–Q19 đã chốt (Q10 duyệt ở 7i) – xem §7 và GDD_v2 §10 #71–#73.
-> **Tiến độ:** 7a ✅ (+ chỉnh kit sau test tay: lề popup, nút icon, Pressed tối hơn) · 7b ✅ (test tay OK + chỉnh icon/Gacha 2026-12-06) · 7c ✅ (test tay 2026-12-07 → 3 chỉnh: Point cho pixel-art lớn, căn giữa thẻ buff, cảnh báo đồng hồ) · 7d ✅ (test tay OK 2026-12-07) · 7e ✅ (test tay 2026-12-07 → sửa lỗi rung URP, xem 7f) · 7f ✅ (test tay OK 2026-12-08) · 7g ✅ code + test tự động xong 2026-12-08 – **chờ người dùng test tay 7g** · 7h–7j chưa làm.
+> **Tiến độ:** 7a ✅ (+ chỉnh kit sau test tay: lề popup, nút icon, Pressed tối hơn) · 7b ✅ (test tay OK + chỉnh icon/Gacha 2026-12-06) · 7c ✅ (test tay 2026-12-07 → 3 chỉnh: Point cho pixel-art lớn, căn giữa thẻ buff, cảnh báo đồng hồ) · 7d ✅ (test tay OK 2026-12-07) · 7e ✅ (test tay 2026-12-07 → sửa lỗi rung URP, xem 7f) · 7f ✅ (test tay OK 2026-12-08) · 7g ✅ (test tay 2026-12-08 → 3 lỗi, sửa ở đầu 7h) · 7h ✅ code + test tự động xong 2026-12-08 – **chờ người dùng test tay 7h + duyệt contact sheet** · 7i–7j chưa làm.
 > Phase 5/6 (Co-op) **chưa làm** → mọi mục Phase 7 phụ thuộc dây/Co-op (Rope Trail theo skin, VFX cứu bạn, buff mở rộng dây) hoãn tới sau Phase 5 (Q14).
 
 ## 0. Hiện trạng (khảo sát code + art)
@@ -249,6 +249,16 @@ Mỗi phiên: plan ngắn → code → batchmode EditMode + PlayMode (0 lỗi) �
 ### 7h – Nội dung & art: Flower/Bird, dọn viền boss, art khiên, icon buff
 - Prefab + gán biome; `Clean Boss Edges` + contact sheet; sprite khiên/buff theo duyệt.
 - **Test tay:** 2 quái mới dẫm/chết đúng; boss không còn viền lem; icon buff dễ hiểu.
+- **Sửa lỗi test tay 7g (2026-12-08):**
+  1. Cài đặt lần mở ĐẦU vùng cuộn co ~100px (Hub + Tạm dừng): `ScrollablePopupFitter` hỏi layout system lúc `OnEnable` – lúc đó nó chưa chạy nên nội dung còn 100px mặc định (test cũ gọi `Fit()` bằng tay nên không thấy). Nay tính chiều cao từ các hàng (đệm + hàng + khe), gán thẳng `content.sizeDelta`, và tự tính lại mỗi frame khi canvas/nội dung/vùng nhìn lệch. Test: `Settings_FirstOpenRightAfterHubLoad_HasRealViewport`, kiểm lần mở đầu trong test Pause (`SettingsLayoutAssert`); cả hai fail đúng 100px trước khi sửa.
+  2. Khung "Không có buff" vẫn 280px: `SkinBuffPanel` hỏi layout lúc khung còn tắt → 0 → bỏ qua. Nay tự tính (đệm + dòng + khe). Test kiểm ngay lúc load Hub (< 150px).
+  3. Mây: sprite mây pixel-art vẽ bằng code (`VfxSprites.PixelCloud`, Point, 2 kiểu; gói không có sprite mây), ~3.5×1.25u, alpha 0.5, dải cao theo camera (`FeelConfig.hubCloudScale/Alpha/Band`) – trên đầu nhân vật, dưới thanh trên cùng.
+- **Đã làm 7h (2026-12-08):**
+  - **Quái mới (Q13):** `EnemyBehavior {Patrol, Flyer, Stationary}`; **Flower** = `StationaryEnemy` (kinematic, đứng yên, Idle, dẫm được) ở Khu Vườn (Slime/Snail/Flower); **Bird** = `FlyingEnemy` + `useBirdStats` ở Băng Tuyết (Bat/Ghost/Bird). `GameBalance`: `birdSpeed` 1.8, `birdWaveAmplitude` 0.35 (Bat 1.2/0.5), `stationaryExtraLandingCells` 1 – số khởi đầu, chỉnh sau test tay.
+  - **Sinh map:** `EnemyRules.Assign` (lượt 3 của `SpawnResolver`) gán `Tag`/`Behavior` cho mọi quái bằng đúng công thức của `StageBuilder.Pick`; Flower ở đoạn platform sau khi đặt còn < `safeLandingCells` + 1 ô trống → đổi sang quái khác của biome (không có thì bỏ). `StageLayoutValidator` thêm kiểm "quái đứng yên chặn platform". `RunDirector`/preview/`GameSceneBuilder` nạp `BiomeConfig.EnemyBehaviors()`. `EnemyBehaviors` rỗng (Tutorial, test cũ) = hành vi cũ.
+  - **Dọn viền boss (Q16):** `Poinpy/Art/Clean Boss Edges` (`EdgeCleanup` thuần): alpha < 48 → 0, cụm rời < 16px xoá, TRỪ cụm quyết định hình chữ nhật đặc (nên hitbox y nguyên). 12 PNG Bat_King + Lava_Golem ghi đè (giữ `.meta`), gốc ở `ArtSource~/BossOriginal/` (chạy lại luôn từ bản gốc). Test so bounds từng frame với bản gốc + collider frame Idle đầu.
+  - **Icon buff + khiên (Q15):** 43 ứng viên đánh số (`IconCandidates`); lựa chọn MẶC ĐỊNH ở MỘT chỗ `Assets/_Project/Scripts/Editor/Art/IconChoices.csv` (cột `candidate`): LaunchHeight 12 cánh · FruitMagnet 5 nam châm · ExtraLife 20 tim · ExtraLaunch 13 sao bứt tốc · CoinBonus 8 xu · RopeRange 15 phao · Shield 14 (giữ ITM_R2_C7). Đổi số rồi chạy `Poinpy/Art/Apply Icon Choices` (gán 6 buff + dựng lại chip khiên HUD). Sheet: `docs/contact_sheets/7h_icon_candidates.png`, `7h_icon_choices.png`, `7h_boss_edges_before_after.png` (`Poinpy/Art/Build Icon Choice Sheets`). Bong bóng khiên trong trận vẫn vẽ bằng code.
+  - Test: EditMode 796 (+23: `EnemyBehaviorTests`, `ArtCleanupAndChoicesTests`) · PlayMode 96 (+4: Flower/Bird/biome, lần mở đầu Cài đặt) pass, 0 `error CS`. Thứ tự dựng: Gameplay Prefabs → Run Data → Clean Boss Edges → Apply Icon Choices → Rebuild All UI.
 
 ### 7i – Bảng xếp hạng + Thành tựu
 - `LocalLeaderboard`, `PlayerStats`, `AchievementTracker`, SO thành tựu (theo Q10), màn 2 tab, chấm đỏ Hub, popup trong trận, "Kỷ lục mới!".
