@@ -181,6 +181,12 @@ namespace Poinpy.Core
         public float particleScaleMedium = 0.5f;
         public float particleScaleHigh = 1f;
 
+        [Header("Quái đứng yên (Flower): nhún theo nhịp để nổi hơn hoa trang trí – chỉ đổi scale child Visual")]
+        [Tooltip("Một nhịp nhún (giây).")]
+        public float stationaryBobSeconds = 0.7f;
+        [Tooltip("Biên độ: cao ×(1 + x), rộng ×(1 − x/2) – đáy (pivot) đứng yên.")]
+        public float stationaryBobAmount = 0.14f;
+
         [Header("Tutorial: cảnh báo bẫy + hiệu ứng thế giới (TutorialWorldFx)")]
         public float tutorialWarnFps = 8f;
         [Tooltip("Cỡ hình cảnh báo so với bẫy (1 = vừa khít).")]

@@ -193,7 +193,10 @@ namespace Poinpy.Editor.Art
             return UiGroups.Any(g => g.Equals(top, StringComparison.OrdinalIgnoreCase));
         }
 
-        private static AnimationClip BuildClip(StripEntry strip)
+        private static AnimationClip BuildClip(StripEntry strip) => BuildClipAt(strip, ClipPath(strip));
+
+        /// <summary>Dựng clip từ một dải đã cắt, ghi vào <paramref name="path"/> (dải variant nằm ngoài Animation_Strips).</summary>
+        public static AnimationClip BuildClipAt(StripEntry strip, string path)
         {
             var sprites = AssetDatabase.LoadAllAssetsAtPath(strip.AssetPath).OfType<Sprite>()
                 .ToDictionary(s => s.name, s => s);
@@ -207,7 +210,6 @@ namespace Poinpy.Editor.Art
                 }
             }
 
-            var path = ClipPath(strip);
             EnsureFolder(Path.GetDirectoryName(path));
 
             var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);

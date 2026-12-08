@@ -217,3 +217,7 @@
 ## 2026-12-08 – Phase 7h (+ sửa lỗi test tay 7g)
 - Sửa: Cài đặt lần mở đầu vùng cuộn co 100px (đo layout lúc chưa chạy), khung "Không có buff" không thu gọn lần hiện đầu, mây Hub → pixel-art nhỏ/nhạt trên đầu nhân vật. Test PlayMode bắt đúng lỗi.
 - 7h: Flower (đứng yên, Khu Vườn) + Bird (bay, Băng Tuyết) với luật sinh map `EnemyRules` + validator; dọn viền boss Bat_King/Lava_Golem (gốc ở `ArtSource~/BossOriginal/`, hitbox giữ nguyên); icon buff/khiên chọn qua `IconChoices.csv` + contact sheet ở `docs/contact_sheets/`. EditMode 796 + PlayMode 96 pass.
+
+## 2026-12-08 – Phase 7h+ (Bird/Flower/outline quái)
+- Bird tô băng, Flower màu nguy hiểm + nhún idle, hoa trang trí nhạt + validator, outline + idle mọi quái. 7i còn dở (wip trên nhánh).
+- Kiểm tra: 845 EditMode + 103 PlayMode pass, 0 `error CS`.

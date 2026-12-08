@@ -57,7 +57,18 @@ namespace Poinpy.Editor.Art
 
         private enum SliceResult { Sliced, AlreadyCorrect, Failed }
 
-        private static SliceResult Slice(SpriteDataProviderFactories factory, StripEntry strip)
+        /// <summary>Cắt một dải ngoài pipeline manifest (ví dụ variant quái): alignment lấy từ <paramref name="strip"/>.</summary>
+        public static bool SliceOne(StripEntry strip)
+        {
+            var factory = new SpriteDataProviderFactories();
+            factory.Init();
+            return Slice(factory, strip, strip.Alignment) != SliceResult.Failed;
+        }
+
+        private static SliceResult Slice(SpriteDataProviderFactories factory, StripEntry strip) =>
+            Slice(factory, strip, PoinpyAssetPostprocessor.Rules.Resolve(strip.AssetPath).Alignment);
+
+        private static SliceResult Slice(SpriteDataProviderFactories factory, StripEntry strip, SpriteAlignment alignment)
         {
             if (!(AssetImporter.GetAtPath(strip.AssetPath) is TextureImporter importer))
             {
@@ -70,8 +81,7 @@ namespace Poinpy.Editor.Art
                 return SliceResult.Failed;
             }
 
-            var settings = PoinpyAssetPostprocessor.Rules.Resolve(strip.AssetPath);
-            var wanted = BuildRects(strip, settings.Alignment);
+            var wanted = BuildRects(strip, alignment);
 
             var provider = factory.GetSpriteEditorDataProviderFromObject(importer);
             provider.InitSpriteEditorDataProvider();

@@ -47,13 +47,24 @@ namespace Poinpy.Run
         public static Sprite Sprite(Sprite src, TileTheme t, string key)
         {
             if (!IsActive(t) || src == null) return src;
-            var k = $"S|{key}|{src.GetInstanceID()}";
+            return Build(src, $"S|{key}|{src.GetInstanceID()}", key, px => MapPixels(px, t));
+        }
+
+        /// <summary>Sprite trang trí đã lùi về nền (palette swap nếu có + giảm bão hoà/sáng, <see cref="DecorTone"/>), cache theo biome.</summary>
+        public static Sprite DecorSprite(Sprite src, TileTheme t, string key)
+        {
+            if (src == null || DecorTone.IsIdentity(t)) return src;
+            return Build(src, $"D|{key}|{src.GetInstanceID()}", key, px => DecorTone.MapPixels(px, t));
+        }
+
+        private static Sprite Build(Sprite src, string k, string key, System.Func<Color[], Color[]> map)
+        {
             if (Cache.TryGetValue(k, out var cached) && cached != null) return (Sprite)cached;
 
             var r = src.textureRect;
             int x = (int)r.x, y = (int)r.y, w = (int)r.width, h = (int)r.height;
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
-            tex.SetPixels(MapPixels(ReadPixels(src.texture, x, y, w, h), t));
+            tex.SetPixels(map(ReadPixels(src.texture, x, y, w, h)));
             tex.Apply(false, false);
             var sprite = UnityEngine.Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(src.pivot.x / w, src.pivot.y / h),
                 src.pixelsPerUnit, 0, SpriteMeshType.FullRect);

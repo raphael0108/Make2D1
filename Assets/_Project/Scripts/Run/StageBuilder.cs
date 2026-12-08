@@ -110,8 +110,8 @@ namespace Poinpy.Run
 
         private static Sprite[] Themed(BiomeConfig biome, Sprite[] sprites)
         {
-            if (sprites == null || !TileRecolor.IsActive(biome.tiles)) return sprites;
-            return System.Array.ConvertAll(sprites, s => TileRecolor.Sprite(s, biome.tiles, biome.biomeId));
+            if (sprites == null || DecorTone.IsIdentity(biome.tiles)) return sprites;
+            return System.Array.ConvertAll(sprites, s => TileRecolor.DecorSprite(s, biome.tiles, biome.biomeId));
         }
 
         private static TileBase TileFor(TileTheme tiles, TileKind kind)

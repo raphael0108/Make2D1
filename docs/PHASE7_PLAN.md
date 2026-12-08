@@ -1,7 +1,7 @@
 # PHASE 7 – Làm đẹp (UI kit, âm thanh, juice, dịch vụ)
 
 > Trạng thái: **đang làm** (2026-12-06). Phase 4 đã test tay OK. Q1–Q19 đã chốt (Q10 duyệt ở 7i) – xem §7 và GDD_v2 §10 #71–#73.
-> **Tiến độ:** 7a ✅ (+ chỉnh kit sau test tay: lề popup, nút icon, Pressed tối hơn) · 7b ✅ (test tay OK + chỉnh icon/Gacha 2026-12-06) · 7c ✅ (test tay 2026-12-07 → 3 chỉnh: Point cho pixel-art lớn, căn giữa thẻ buff, cảnh báo đồng hồ) · 7d ✅ (test tay OK 2026-12-07) · 7e ✅ (test tay 2026-12-07 → sửa lỗi rung URP, xem 7f) · 7f ✅ (test tay OK 2026-12-08) · 7g ✅ (test tay 2026-12-08 → 3 lỗi, sửa ở đầu 7h) · 7h ✅ code + test tự động xong 2026-12-08 – **chờ người dùng test tay 7h + duyệt contact sheet** · 7i–7j chưa làm.
+> **Tiến độ:** 7a ✅ (+ chỉnh kit sau test tay: lề popup, nút icon, Pressed tối hơn) · 7b ✅ (test tay OK + chỉnh icon/Gacha 2026-12-06) · 7c ✅ (test tay 2026-12-07 → 3 chỉnh: Point cho pixel-art lớn, căn giữa thẻ buff, cảnh báo đồng hồ) · 7d ✅ (test tay OK 2026-12-07) · 7e ✅ (test tay 2026-12-07 → sửa lỗi rung URP, xem 7f) · 7f ✅ (test tay OK 2026-12-08) · 7g ✅ (test tay 2026-12-08 → 3 lỗi, sửa ở đầu 7h) · 7h ✅ code + test tự động xong 2026-12-08 – **chờ người dùng test tay 7h + duyệt contact sheet** · 7h+ (sửa Bird/Flower/outline quái, 2026-12-08) ✅ code + test tự động xong, chờ test tay · 7i 🚧 code DỞ trên nhánh (commit `wip(7i)`, chưa duyệt Q10/chưa test tay, xem mục "7i dở dang") · 7j chưa làm.
 > Phase 5/6 (Co-op) **chưa làm** → mọi mục Phase 7 phụ thuộc dây/Co-op (Rope Trail theo skin, VFX cứu bạn, buff mở rộng dây) hoãn tới sau Phase 5 (Q14).
 
 ## 0. Hiện trạng (khảo sát code + art)
@@ -264,6 +264,15 @@ Mỗi phiên: plan ngắn → code → batchmode EditMode + PlayMode (0 lỗi) �
 - `LocalLeaderboard`, `PlayerStats`, `AchievementTracker`, SO thành tựu (theo Q10), màn 2 tab, chấm đỏ Hub, popup trong trận, "Kỷ lục mới!".
 - Test: EditMode đủ logic + migrate save; PlayMode chơi run → có dòng xếp hạng, thành tựu first_run mở, nhận thưởng cộng xu đúng 1 lần.
 - **Test tay:** popup thành tựu không che HUD/không chặn thao tác; danh sách cuộn mượt; tiếng Anh đủ.
+
+### 7h+ – Sửa Bird/Flower/outline quái (2026-12-08)
+- (a) Bird tô màu băng, (b) Flower màu nguy hiểm + idle nhún (`StationaryEnemy.BobScale`), hoa trang trí nhạt đi (`DecorTone`/`ColorDominance`/`TileRecolor.DecorSprite`) + quy tắc/validator (`DecorEnemyValidator`), (c) outline + idle cho mọi quái (`EnemyArtPainter`, `EnemyVariantBuilder`, override controller `EnemyVar_*`).
+- 2 PlayMode fail ở lần chạy trước (`Ftue_FlyPastHazardZone_StillReachesPortalBuffAndHub`, `Ftue_FullRun_ByBot` báo không có TutorialDirector) **không tái hiện**: chạy riêng 14/14 pass, chạy đủ bộ 103/103 pass. Tutorial dùng chunk cố định, không đi qua `EnemyRules`/`DecorTone`; nhiều khả năng lần đó chạy trên scene/prefab đang dựng dở khi phiên bị ngắt. Chưa tìm được nguyên nhân gốc khác – nếu còn fail ngẫu nhiên, nghi bot phụ thuộc thời gian (`TutorialBot`).
+- Test: EditMode 845 · PlayMode 103 pass, 0 `error CS`.
+
+### 7i dở dang (để nguyên trên nhánh)
+- Đã có code: `PlayerStats`, `LeaderboardEntry`, `LocalLeaderboard`, `AchievementService/Tracker/Table/RunRecorder`, `Achievements.csv`, `RankingScreen` + row view, `AchievementPopupLayer`, `HubRankingUiBuilder`, save migrate, nối vào `GameFlowController.Settle`, "Kỷ lục mới!" ở Game Over/Run Complete, EditMode `LeaderboardAchievementTests`, PlayMode `RunSmokeTests.Records7i`. Test hiện pass.
+- Còn thiếu: người dùng duyệt bảng thưởng Q10 (số xu ở `Achievements.csv` là bản nháp), test tay (popup không che HUD, cuộn mượt, tiếng Anh đủ), chấm đỏ Hub kiểm lại, ghi CHANGELOG/tick ROADMAP cho 7i.
 
 ### 7j – AdMob (mock + adapter)
 - Mở rộng `IRewardedAdService`, `FakeRewardedAd` nhiều chế độ, `AdConfig`, adapter `POINPY_ADMOB`, trạng thái "chưa có quảng cáo" ở bảng hồi sinh/hết giờ.

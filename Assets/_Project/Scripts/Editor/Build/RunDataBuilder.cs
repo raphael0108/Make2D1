@@ -35,6 +35,9 @@ namespace Poinpy.Editor.Build
             public Color FarTint;
             public Color NearTint;
             public string BossId;
+            /// <summary>Trang trí lùi về nền (7h): giảm bão hoà + tối nhẹ – xem <c>DecorTone</c>; Băng tối hơn vì Bird sáng.</summary>
+            public float DecorSaturation;
+            public float DecorBrightness;
         }
 
         // Băng Tuyết / Dung Nham: đổi màu tileset + nền trước (ROADMAP Phase 2), art riêng sau.
@@ -45,18 +48,21 @@ namespace Poinpy.Editor.Build
                 Id = "Garden", NameKey = "biome.garden", PortalRolePrefix = "Portal_Garden",
                 Sky = new Color(0.62f, 0.85f, 0.98f), TileTint = Color.white,
                 FarTint = new Color(1f, 1f, 1f, 0.55f), NearTint = new Color(1f, 1f, 1f, 0.8f), BossId = "King_Slime",
+                DecorSaturation = 0.5f, DecorBrightness = 0.8f,
             },
             new BiomeSpec
             {
                 Id = "Ice", NameKey = "biome.ice", PortalRolePrefix = "Portal_Ice",
                 Sky = new Color(0.45f, 0.62f, 0.85f), TileTint = Color.white, GradientMap = true,
                 FarTint = new Color(1f, 1f, 1f, 0.6f), NearTint = new Color(1f, 1f, 1f, 0.85f), BossId = "Bat_King",
+                DecorSaturation = 0.5f, DecorBrightness = 0.7f,
             },
             new BiomeSpec
             {
                 Id = "Lava", NameKey = "biome.lava", PortalRolePrefix = "Portal_Lava",
                 Sky = new Color(0.4f, 0.15f, 0.12f), TileTint = new Color(1f, 0.62f, 0.45f),
                 FarTint = new Color(1f, 0.55f, 0.4f, 0.6f), NearTint = new Color(1f, 0.62f, 0.45f, 0.85f), BossId = "Lava_Golem",
+                DecorSaturation = 0.5f, DecorBrightness = 0.8f,
             },
         };
 
@@ -212,6 +218,9 @@ namespace Poinpy.Editor.Build
                     asset.parallaxFarTint = spec.FarTint;
                     asset.parallaxNearTint = spec.NearTint;
                 }
+                // Trang trí lùi về nền (7h): dữ liệu mới nên áp cho cả Khu Vườn.
+                asset.tiles.decorSaturation = spec.DecorSaturation;
+                asset.tiles.decorBrightness = spec.DecorBrightness;
                 EditorUtility.SetDirty(asset);
                 if (!created) continue;
 
@@ -225,6 +234,8 @@ namespace Poinpy.Editor.Build
                     platformTop = Load<TileBase>(GameplayPrefabBuilder.TilePlatformTop),
                     wall = Load<TileBase>(GameplayPrefabBuilder.TileWall),
                     tint = spec.TileTint,
+                    decorSaturation = spec.DecorSaturation,
+                    decorBrightness = spec.DecorBrightness,
                 };
                 asset.parallaxFar = Sprites(roles, "BG_Garden_Far", 4);
                 asset.parallaxNear = Sprites(roles, "BG_Garden_Near", 4);

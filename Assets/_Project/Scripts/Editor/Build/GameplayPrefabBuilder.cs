@@ -94,6 +94,9 @@ namespace Poinpy.Editor.Build
             EditorUtility.DisplayDialog("Poinpy", $"Đã tạo prefab trong {PrefabDir}\nvà tile trong {TileDir}.", "OK");
         }
 
+        /// <summary>Batchmode: <c>-executeMethod Poinpy.Editor.Build.GameplayPrefabBuilder.BuildAllBatch</c>.</summary>
+        public static void BuildAllBatch() => BuildAll();
+
         public static bool AllExist() =>
             File.Exists(WallMaterial) && File.Exists(PlayerPrefab) && File.Exists(FruitCoinPrefab) && File.Exists(SlimePrefab) && EnemyPrefabsExist() && Array.TrueForAll(BossNames, n => File.Exists(BossPrefab(n)))
             && File.Exists(CheckpointPrefab) && File.Exists(PortalPrefab) && HazardPrefabsExist() && File.Exists(TileGroundTop) && File.Exists(TileWall)
@@ -374,10 +377,11 @@ namespace Poinpy.Editor.Build
 
         public static string EnemyPrefabPath(string name) => $"{PrefabDir}/{name}.prefab";
 
-        private static bool EnemyPrefabsExist() => Array.TrueForAll(Enemies, e => File.Exists(e.PrefabPath));
+        private static bool EnemyPrefabsExist() => Array.TrueForAll(Enemies, e => File.Exists(e.PrefabPath)) && EnemyVariantBuilder.AllExist();
 
         private static void BuildEnemies()
         {
+            if (!EnemyVariantBuilder.AllExist()) EnemyVariantBuilder.BuildBatch();
             foreach (var spec in Enemies) BuildEnemy(spec);
         }
 
@@ -415,12 +419,12 @@ namespace Poinpy.Editor.Build
                 var visual = new GameObject("Visual");
                 visual.transform.SetParent(root.transform, false);
                 var sr = visual.AddComponent<SpriteRenderer>();
-                sr.sprite = idle;
+                sr.sprite = EnemyVariantBuilder.IdleSprite(spec.Name); // bản có viền tối 1px (+ tô lại Bird/Flower); collider vẫn tính từ bản gốc
                 sr.color = spec.Tint;
                 sr.sortingOrder = 8;
                 var animator = visual.AddComponent<Animator>();
                 animator.runtimeAnimatorController =
-                    AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(AnimationGenerator.Enemy.OverridePath(spec.Name));
+                    AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(EnemyVariantBuilder.OverridePath(spec.Name));
 
                 EnemyBase enemy;
                 switch (spec.Behavior)

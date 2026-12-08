@@ -57,6 +57,37 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
+        /// <summary>Chỉnh sau test tay 7h: Flower phải "sống" (nhún theo nhịp) để không bị nhầm với hoa trang trí đứng yên – chỉ đổi scale child hình.</summary>
+        [UnityTest]
+        public IEnumerator Flower_BobsItsVisual_NotTheRootOrCollider_AndStopsWhenDead()
+        {
+            yield return EnterGameReady();
+            var life = Object.FindObjectOfType<PlayerLife>();
+            var flowerGo = Object.Instantiate(LoadEnemyPrefab("Flower"), life.transform.position + new Vector3(3f, 0f, 0f), Quaternion.identity);
+            var flower = flowerGo.GetComponent<EnemyBase>();
+            var visual = flowerGo.GetComponentInChildren<SpriteRenderer>().transform;
+            var collider = flowerGo.GetComponent<CapsuleCollider2D>();
+            var size = collider.size;
+            float min = float.MaxValue, max = float.MinValue;
+            var feel = FeelConfig.Current;
+            var frames = Mathf.CeilToInt(feel.stationaryBobSeconds * 2f / Mathf.Max(0.005f, Time.unscaledDeltaTime)) + 30;
+            for (var i = 0; i < frames; i++)
+            {
+                yield return null;
+                min = Mathf.Min(min, visual.localScale.y);
+                max = Mathf.Max(max, visual.localScale.y);
+            }
+            Assert.Greater(max - min, feel.stationaryBobAmount * 1.2f, $"Flower phải nhún rõ (cao {min:0.00}..{max:0.00}).");
+            Assert.AreEqual(Vector3.one, flowerGo.transform.localScale, "Scale root (vật lý) không được đổi.");
+            Assert.AreEqual(size, collider.size, "Collider không được đổi.");
+
+            flower.Kill();
+            yield return null;
+            yield return null;
+            if (visual != null) Assert.AreEqual(Vector3.one, visual.localScale, "Chết rồi thì về scale gốc, thôi nhún (clip Hurt/Die không bị méo).");
+            AssertNoErrors();
+        }
+
         [UnityTest]
         public IEnumerator Flower_StaysPut_AndStompKillsIt()
         {
