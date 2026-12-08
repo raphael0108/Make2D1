@@ -19,6 +19,8 @@ namespace Poinpy.Editor.Build
         public const float AchievementRowHeight = 176f;
         public const float RowSpacing = 14f;
         public const float FooterHeight = 80f;
+        public const float HighlightBorder = 5f;
+        public const float HintHeight = 70f;
 
         private static readonly Color Gold = new Color(1f, 0.85f, 0.3f);
         private static readonly Color Soft = new Color(1f, 1f, 1f, 0.78f);
@@ -53,6 +55,12 @@ namespace Poinpy.Editor.Build
             UiFactory.Stretch(boardPanel);
             var boardList = BuildList(boardPanel, listTop, FooterHeight + 24f, out var boardContent);
             var boardTemplate = BuildBoardRow(boardContent);
+            // Gợi ý khi bảng chưa đầy (con của Content → nằm cuối danh sách).
+            var hint = UiFactory.Text(boardContent, "FewRunsHint", "rank.more", 36, new Color(1f, 1f, 1f, 0.5f));
+            hint.enableWordWrapping = true;
+            hint.raycastTarget = false;
+            hint.gameObject.AddComponent<LayoutElement>().preferredHeight = HintHeight;
+            hint.gameObject.SetActive(false);
             var empty = UiFactory.Text(boardPanel, "EmptyLabel", "rank.empty", 52, Soft);
             empty.enableWordWrapping = true;
             UiFactory.Place(empty.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(800f, 240f));
@@ -79,6 +87,7 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(component, "boardContent", boardContent);
             EditorSerialized.Set(component, "boardTemplate", boardTemplate);
             EditorSerialized.Set(component, "emptyLabel", empty.gameObject);
+            EditorSerialized.Set(component, "fewRunsHint", hint.gameObject);
             EditorSerialized.Set(component, "statsText", stats);
             EditorSerialized.Set(component, "achievementContent", achievementContent);
             EditorSerialized.Set(component, "achievementTemplate", achievementTemplate);
@@ -132,15 +141,16 @@ namespace Poinpy.Editor.Build
             row.raycastTarget = false;
             row.gameObject.AddComponent<LayoutElement>().preferredHeight = BoardRowHeight;
 
-            var highlight = UiFactory.Panel(row.transform, "Highlight", new Color(1f, 0.82f, 0.25f, 0.4f), true);
+            // Viền vàng = ô bo góc vàng phủ kín dòng + một Pill tối (cùng kiểu dòng) thụt vào 5px → nền dòng giữ tối, chữ không đổi tương phản.
+            var highlight = UiFactory.Panel(row.transform, "Highlight", Gold, true);
             highlight.raycastTarget = false;
             UiFactory.Stretch(highlight.rectTransform);
-            highlight.rectTransform.offsetMin = new Vector2(-6f, -6f);
-            highlight.rectTransform.offsetMax = new Vector2(6f, 6f);
+            var inner = UiFactory.Pill(highlight.transform, "Inner");
+            inner.raycastTarget = false;
+            UiFactory.Stretch(inner.rectTransform);
+            inner.rectTransform.offsetMin = new Vector2(HighlightBorder, HighlightBorder);
+            inner.rectTransform.offsetMax = new Vector2(-HighlightBorder, -HighlightBorder);
             highlight.rectTransform.SetAsFirstSibling();
-            var outline = highlight.gameObject.AddComponent<Outline>();
-            outline.effectColor = Gold;
-            outline.effectDistance = new Vector2(4f, -4f);
 
             var rank = UiFactory.Text(row.transform, "Rank", null, 60, Color.white);
             rank.fontStyle = FontStyles.Bold;
@@ -156,9 +166,16 @@ namespace Poinpy.Editor.Build
             var outcome = UiFactory.Text(row.transform, "Outcome", null, 44, Color.white, TextAlignmentOptions.MidlineRight);
             outcome.fontStyle = FontStyles.Bold;
             UiFactory.Place(outcome.rectTransform, new Vector2(1f, 1f), new Vector2(-24f, -24f), new Vector2(190f, 56f));
-            var latest = UiFactory.Text(row.transform, "LatestTag", null, 30, Gold, TextAlignmentOptions.MidlineRight);
+            // Nhãn "Vừa chơi": pill vàng đặc + chữ tím đậm (tương phản cao), không dựa vào nền dòng.
+            var latestPill = UiFactory.Panel(row.transform, "LatestPill", Gold, true);
+            latestPill.raycastTarget = false;
+            UiFactory.Place(latestPill.rectTransform, new Vector2(1f, 0f), new Vector2(-24f, 14f), new Vector2(190f, 40f));
+            var latest = UiFactory.Text(latestPill.transform, "LatestTag", null, 28, new Color(0.16f, 0.07f, 0.34f), TextAlignmentOptions.Center);
             latest.fontStyle = FontStyles.Bold;
-            UiFactory.Place(latest.rectTransform, new Vector2(1f, 0f), new Vector2(-24f, 18f), new Vector2(190f, 38f));
+            latest.enableAutoSizing = true;
+            latest.fontSizeMax = 28;
+            latest.fontSizeMin = 18;
+            UiFactory.Stretch(latest.rectTransform);
 
             var view = row.gameObject.AddComponent<LeaderboardRowView>();
             EditorSerialized.Set(view, "rankText", rank);
@@ -166,7 +183,9 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(view, "infoText", info);
             EditorSerialized.Set(view, "outcomeText", outcome);
             EditorSerialized.Set(view, "latestTag", latest);
+            EditorSerialized.Set(view, "latestPill", latestPill.gameObject);
             EditorSerialized.Set(view, "highlight", highlight.gameObject);
+            EditorSerialized.Set(view, "highlightBorder", highlight);
             row.gameObject.SetActive(false);
             return view;
         }

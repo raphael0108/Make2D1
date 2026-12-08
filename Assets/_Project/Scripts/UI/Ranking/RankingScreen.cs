@@ -27,6 +27,7 @@ namespace Poinpy.UI
         [SerializeField] private RectTransform boardContent;
         [SerializeField] private LeaderboardRowView boardTemplate;
         [SerializeField] private GameObject emptyLabel;
+        [SerializeField] private GameObject fewRunsHint;
         [SerializeField] private TMP_Text statsText;
         [SerializeField] private RectTransform achievementContent;
         [SerializeField] private AchievementRowView achievementTemplate;
@@ -40,6 +41,7 @@ namespace Poinpy.UI
         public IReadOnlyList<LeaderboardRowView> BoardRows => boardRows;
         public IReadOnlyList<AchievementRowView> AchievementRows => achievementRows;
         public bool EmptyVisible => emptyLabel != null && emptyLabel.activeSelf;
+        public bool FewRunsHintVisible => fewRunsHint != null && fewRunsHint.activeSelf;
         public bool AchievementDotVisible => achievementTabDot != null && achievementTabDot.activeSelf;
         public Button BoardTab => boardTab;
         public Button AchievementTab => achievementTab;
@@ -81,10 +83,11 @@ namespace Poinpy.UI
         private static void Style(Button tab, bool selected)
         {
             var element = tab.GetComponent<UiSkinElement>();
-            element.ConfigureButton(selected ? UiButtonStyle.Orange : UiButtonStyle.Gray, UiButtonShape.Large);
+            // Chưa chọn = tím của kit (xám chỉ dành cho Disabled thật, tránh nhầm với nút bị khoá).
+            element.ConfigureButton(selected ? UiButtonStyle.Orange : UiButtonStyle.Purple, UiButtonShape.Large);
             element.Apply(UiSkin.Current);
             var label = tab.GetComponentInChildren<TMP_Text>();
-            if (label != null) label.color = selected ? Color.white : new Color(1f, 1f, 1f, 0.7f);
+            if (label != null) label.color = Color.white;
         }
 
         public void Refresh()
@@ -102,6 +105,7 @@ namespace Poinpy.UI
             Clear(boardRows);
             var board = data.leaderboard ?? new List<LeaderboardEntry>();
             emptyLabel.SetActive(board.Count == 0);
+            if (fewRunsHint != null) fewRunsHint.SetActive(board.Count > 0 && board.Count < LocalLeaderboard.MaxEntries);
             for (var i = 0; i < board.Count; i++)
             {
                 var entry = board[i];
@@ -113,6 +117,7 @@ namespace Poinpy.UI
                     Localization.Get(entry.won ? "rank.won" : "rank.lost"), entry.won ? Won : Lost, latest, Localization.Get("rank.latest"));
                 boardRows.Add(row);
             }
+            if (fewRunsHint != null) fewRunsHint.transform.SetAsLastSibling();
             var stats = data.stats ?? new PlayerStats();
             statsText.text = Localization.Format("rank.stats", Mathf.FloorToInt(stats.bestHeight + 1e-3f), stats.bestCombo);
         }

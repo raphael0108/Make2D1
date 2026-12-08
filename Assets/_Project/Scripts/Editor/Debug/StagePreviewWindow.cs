@@ -80,7 +80,7 @@ namespace Poinpy.Editor.DebugTools
             lastOk = errors.Count == 0;
             report = $"{biome.biomeId} / {stageType} / seed {seed}\n" +
                      $"Chữ ký: {StageSignature.Of(layout)}\n" +
-                     $"{layout.Placements.Count} chunk, cao {layout.TotalHeight}u, Portal cao {layout.PortalHeight:0}u, " +
+                     $"{layout.Placements.Count} chunk, cao {layout.TotalHeight}m, Portal cao {layout.PortalHeight:0}m, " +
                      $"{result.Checkpoints.Count} checkpoint, {layout.Spawns.Count} đối tượng, {layout.Ground.Count} ô Ground.\n" +
                      (lastOk ? "Validator: OK" : "Validator: " + errors.Count + " lỗi (xem Console)\n" + string.Join("\n", errors.Take(3)));
             foreach (var error in errors) Debug.LogError($"[StagePreview] {error}");
