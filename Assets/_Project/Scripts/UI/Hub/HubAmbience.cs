@@ -48,14 +48,7 @@ namespace Poinpy.UI
         public int VisibleClouds { get; private set; }
         public int VisibleSparkles { get; private set; }
 
-        private static int Quality
-        {
-            get
-            {
-                var save = SaveSystem.Instance;
-                return save != null && save.Data != null && save.Data.settings != null ? save.Data.settings.graphicsQuality : 1;
-            }
-        }
+        private static int Quality => GraphicsQualityService.Current;
 
         private void Awake()
         {

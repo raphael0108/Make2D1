@@ -776,6 +776,16 @@ namespace Poinpy.Tests.PlayMode
             rb.simulated = false;
             life.transform.position = new Vector3(life.transform.position.x, 30f, 0f);
             yield return WaitUntil(() => Mathf.Abs(cam.transform.position.y - 30f) < 0.3f, "camera không đi lên theo player.");
+            // Chờ camera dừng hẳn (damping chạy theo thời gian thật; có giới hạn fps thì 10 frame dài hơn trước nhiều) rồi mới đo mép dưới.
+            var lastY = float.NaN;
+            var still = 0;
+            yield return WaitUntil(() =>
+            {
+                var y = cam.transform.position.y;
+                still = Mathf.Abs(y - lastY) < 0.001f ? still + 1 : 0;
+                lastY = y;
+                return still >= 5;
+            }, "camera không dừng lại sau khi lên theo player.");
             var bottom = cam.transform.position.y - cam.orthographicSize;
 
             // Rơi xuống tầng dưới còn trong khung + lề: sống, và camera không đi xuống.

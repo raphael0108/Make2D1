@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Text;
 using Poinpy.Core;
 using Poinpy.Meta;
@@ -34,6 +35,61 @@ namespace Poinpy.Editor.DebugTools
                 d.equippedSkin = skinId;
             });
             Debug.Log($"[MetaDebugMenu] Đã cấp + trang bị {skinId}.");
+        }
+
+        // ---------- Có bảo vệ (7g): chỉ tự chạy trên save test, save thật phải xác nhận + được sao lưu ----------
+
+        [MenuItem("Poinpy/Debug/Unlock All Skins (test save)", priority = 58)]
+        private static void UnlockAllGuarded()
+        {
+            var catalog = LoadCatalog();
+            if (catalog == null) return;
+            GuardedEdit("mở khoá TOÀN BỘ skin", d =>
+            {
+                foreach (var s in catalog.Skins) SkinInventory.Grant(d, s.skinId);
+            });
+        }
+
+        [MenuItem("Poinpy/Debug/Equip Legendary Skin (test shield break)", priority = 59)]
+        private static void EquipLegendaryGuarded()
+        {
+            var catalog = LoadCatalog();
+            if (catalog == null) return;
+            var legendary = catalog.ByRarity(Rarity.Legendary).FirstOrDefault();
+            if (legendary == null)
+            {
+                Debug.LogError("[MetaDebugMenu] Catalog không có skin Legendary.");
+                return;
+            }
+            GuardedEdit($"cấp + trang bị skin Legendary {legendary.skinId} (có khiên – thử khiên vỡ)", d =>
+            {
+                SkinInventory.Grant(d, legendary.skinId);
+                d.equippedSkin = legendary.skinId;
+            });
+        }
+
+        /// <summary>
+        /// Sửa save: đang Play với save TEST (thư mục khác save thật) → sửa luôn; còn lại là save THẬT → hỏi xác nhận,
+        /// sao lưu <c>save.json</c> thành <c>.debug.bak</c> rồi mới sửa.
+        /// </summary>
+        private static void GuardedEdit(string what, Action<SaveData> edit)
+        {
+            var live = EditorApplication.isPlaying ? SaveSystem.Instance : null;
+            if (live != null && !SavePaths.SamePath(System.IO.Path.GetDirectoryName(live.FilePath), SavePaths.RealDirectory))
+            {
+                edit(live.Data);
+                live.Commit();
+                Debug.Log($"[MetaDebugMenu] (save test) Đã {what}.");
+                return;
+            }
+
+            var realPath = SaveDebugMenu.RealStore().FilePath;
+            if (!EditorUtility.DisplayDialog("Poinpy – Debug trên SAVE THẬT",
+                    $"Sắp {what} trên save thật:\n{realPath}\n\nSave hiện tại sẽ được sao lưu thành save.json.debug.bak.", "Sửa save thật", "Huỷ"))
+                return;
+            if (System.IO.File.Exists(realPath)) System.IO.File.Copy(realPath, realPath + ".debug.bak", true);
+            SaveDebugMenu.EditSave(edit);
+            Debug.Log($"[MetaDebugMenu] (save thật) Đã {what}. Bản sao lưu: {realPath}.debug.bak");
         }
 
         [MenuItem("Poinpy/Debug/Grant All Skins", priority = 60)]

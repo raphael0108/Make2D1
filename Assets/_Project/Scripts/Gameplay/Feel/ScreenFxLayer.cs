@@ -95,6 +95,8 @@ namespace Poinpy.Gameplay
             left -= dt;
             if (left <= 0f)
             {
+                color.a = 0f; // tắt hẳn: không để lại alpha của frame cuối (FlashAlpha/VignetteAlpha đọc được 0)
+                image.color = color;
                 image.enabled = false;
                 return;
             }

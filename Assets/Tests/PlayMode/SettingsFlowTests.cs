@@ -249,6 +249,109 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
+        /// <summary>7g: mặc định Vừa (60 fps); đổi Thấp/Cao có hiệu lực ngay (fps, mây sảnh), ghi save và còn sau khởi động lại.</summary>
+        [UnityTest]
+        public IEnumerator Settings_GraphicsQuality_DefaultsMedium_ChangesAtOnce_AndPersistsAcrossBoot()
+        {
+            yield return RebootToHub();
+            Assert.AreEqual(GraphicsQuality.Medium, SaveSystem.Instance.Data.settings.graphicsQuality, "Mặc định Vừa.");
+            Assert.AreEqual(60, Application.targetFrameRate);
+            var ambience = Object.FindObjectOfType<HubAmbience>();
+
+            OpenSettings();
+            Find<Button>("QualityLowButton").onClick.Invoke();
+            Assert.AreEqual(30, Application.targetFrameRate, "Thấp: 30 fps, không cần khởi động lại.");
+            Assert.AreEqual(GraphicsQuality.Low, SaveSystem.Instance.Data.settings.graphicsQuality);
+            StringAssert.Contains("\"graphicsQuality\":0", SaveText());
+            yield return null;
+            yield return null;
+            Assert.AreEqual(0, ambience.VisibleClouds, "Thấp: tắt mây ngay.");
+            Assert.IsFalse(Find<Outline>("QualityMediumButton").enabled);
+            Assert.IsTrue(Find<Outline>("QualityLowButton").enabled, "Nút đang chọn có viền.");
+
+            Find<Button>("QualityHighButton").onClick.Invoke();
+            Assert.AreEqual(60, Application.targetFrameRate);
+            yield return null;
+            yield return null;
+            Assert.Greater(ambience.VisibleClouds, 0, "Cao: mây hiện lại ngay.");
+            Assert.AreEqual(GraphicsQuality.High, SaveSystem.Instance.Data.settings.graphicsQuality);
+
+            Find<Button>("QualityLowButton").onClick.Invoke();
+            yield return RebootToHub();
+            Assert.AreEqual(GraphicsQuality.Low, SaveSystem.Instance.Data.settings.graphicsQuality, "Còn sau khởi động lại.");
+            Assert.AreEqual(30, Application.targetFrameRate, "Boot áp lại 30 fps.");
+            OpenSettings();
+            Assert.IsTrue(Find<Outline>("QualityLowButton").enabled, "Mở Cài đặt: nút Thấp đang chọn.");
+            AssertNoErrors();
+        }
+
+        /// <summary>7g: Cài đặt nhiều hàng không tràn ở 9:16, 9:19.5, 9:20, 3:4 – cả tiếng Việt lẫn tiếng Anh (vừa màn hoặc cuộn được).</summary>
+        [UnityTest]
+        public IEnumerator Settings_Popup_FitsEveryAspect_BothLanguages_ScrollsWhenNeeded()
+        {
+            yield return RebootToHub();
+            OpenSettings();
+            var fitter = Find<ScrollablePopupFitter>("SettingsPopup");
+            var aspects = new[] { 9f / 16f, 9f / 19.5f, 9f / 20f, 3f / 4f };
+            foreach (var language in new[] { SaveSettings.LanguageVi, SaveSettings.LanguageEn })
+            {
+                Find<Button>(language == SaveSettings.LanguageVi ? "ViButton" : "EnButton").onClick.Invoke();
+                yield return null;
+                foreach (var aspect in aspects)
+                {
+                    // Canvas ScaleWithScreenSize 1080×1920, match 0.5: cao = 1440 / √(tỉ lệ), rộng = tỉ lệ × cao.
+                    var height = 1440f / Mathf.Sqrt(aspect);
+                    var width = aspect * height;
+                    var fit = fitter.Fit(height);
+                    var tag = $"{language} {aspect:0.000} (canvas {width:0}×{height:0})";
+                    Assert.LessOrEqual(fitter.Card.rect.height, height * 0.92f + 0.5f, $"Thẻ cao quá màn: {tag}");
+                    Assert.LessOrEqual(fitter.Card.rect.width, width, $"Thẻ rộng quá màn: {tag}");
+                    var viewportHeight = ((RectTransform)fitter.Scroll.transform).rect.height;
+                    if (fit.Scrollable) Assert.IsTrue(fitter.Scroll.vertical && fitter.Content.rect.height > viewportHeight, $"Thiếu cuộn: {tag}");
+                    else Assert.LessOrEqual(fitter.Content.rect.height, viewportHeight + 0.5f, $"Nội dung tràn mà không cuộn: {tag}");
+                }
+                // Mọi chữ trong popup đủ chỗ (không bị cắt/tràn khung chữ của nó).
+                foreach (var text in fitter.GetComponentsInChildren<TMP_Text>(true))
+                {
+                    text.ForceMeshUpdate();
+                    Assert.IsFalse(text.isTextOverflowing, $"Chữ tràn: {text.name} = '{text.text}' ({language})");
+                }
+            }
+            AssertNoErrors();
+        }
+
+        /// <summary>Q19: khung dừng cảnh báo bẫy luôn có – kể cả bài luyện tập (Lesson) và Replay.</summary>
+        [UnityTest]
+        public IEnumerator HazardWarnFreeze_AlsoInLessonAndReplay()
+        {
+            yield return RebootToHub();
+            OpenSettings();
+            Find<Button>("ReplayTutorialButton").onClick.Invoke();
+            Find<Button>("Lesson_4").onClick.Invoke();
+            yield return WaitForScene(SceneId.Tutorial);
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            Assert.AreEqual(TutorialMode.Lesson, director.Mode);
+            yield return WaitUntil(() => director.Ready, "Intro Stage chưa sẵn sàng.");
+            director.Flow.Begin((int)TutorialStepId.Hazard, TutorialSteps.StepCount - 1);
+            yield return null;
+            Assert.IsTrue(director.HazardWarnActive, "Lesson: vẫn có khung dừng bẫy.");
+            director.Skip();
+            yield return WaitForScene(SceneId.Hub);
+
+            Find<Button>("PlayAllButton").onClick.Invoke();
+            yield return WaitForScene(SceneId.Tutorial);
+            director = Object.FindObjectOfType<TutorialDirector>();
+            Assert.AreEqual(TutorialMode.Replay, director.Mode);
+            yield return WaitUntil(() => director.Ready, "Intro Stage chưa sẵn sàng.");
+            director.Flow.Begin((int)TutorialStepId.Hazard, TutorialSteps.StepCount - 1);
+            yield return null;
+            Assert.IsTrue(director.HazardWarnActive, "Replay: vẫn có khung dừng bẫy.");
+            director.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            Assert.AreEqual(1f, Time.timeScale, 0.001f);
+            AssertNoErrors();
+        }
+
         [UnityTest]
         public IEnumerator Settings_Replay_OpensTutorialHub_BackLayersInOrder()
         {

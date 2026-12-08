@@ -186,14 +186,14 @@ namespace Poinpy.Tests
         // ---------- Hạt ----------
 
         [Test]
-        public void VfxQuality_LowDisablesExtrasAndHalvesCount_HighGrowsCount()
+        public void VfxQuality_LowDisablesExtras_CountScalesLowMediumHigh()
         {
             Assert.IsFalse(VfxQuality.ExtrasEnabled(0));
             Assert.IsTrue(VfxQuality.ExtrasEnabled(1));
             Assert.IsTrue(VfxQuality.ExtrasEnabled(2));
-            Assert.AreEqual(5, VfxQuality.Count(10, 0));
-            Assert.AreEqual(10, VfxQuality.Count(10, 1));
-            Assert.Greater(VfxQuality.Count(10, 2), 10);
+            Assert.AreEqual(5, VfxQuality.Count(20, 0), "Thấp: ít hạt chính (25%).");
+            Assert.AreEqual(10, VfxQuality.Count(20, 1), "Vừa: 50%.");
+            Assert.AreEqual(20, VfxQuality.Count(20, 2), "Cao: đủ.");
             Assert.AreEqual(1, VfxQuality.Count(1, 0), "Có hạt thì tối thiểu 1.");
             Assert.AreEqual(0, VfxQuality.Count(0, 2));
         }

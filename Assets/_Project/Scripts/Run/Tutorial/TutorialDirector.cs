@@ -35,6 +35,8 @@ namespace Poinpy.Run
         [SerializeField] private BuffChoicePanel buffPanel;
         [SerializeField] private HudView hud;
         [SerializeField] private TutorialOverlay overlay;
+        [Tooltip("Hiệu ứng thế giới (cảnh báo bẫy, ăn quả, chạm Cổng). Không bắt buộc.")]
+        [SerializeField] private TutorialWorldFx worldFx;
         [Tooltip("3 buff cố định của bước Chọn buff.")]
         [SerializeField] private RoguelikeBuff[] buffs;
 
@@ -54,6 +56,7 @@ namespace Poinpy.Run
         private bool buffStarted;
         private bool finaleShown;
         private bool divePromptOn;
+        private bool hazardWarnOn;
         private bool diveDoneInStep;
         private bool pendingEnemyHint;
         private int furthestZone;
@@ -81,6 +84,8 @@ namespace Poinpy.Run
         public bool SkipPromptOpen => overlay != null && overlay.IsSkipPromptOpen;
         /// <summary>Đang hiện vòng chạm + slow-mo nhẹ của bước Dậm xuống.</summary>
         public bool DivePromptActive => divePromptOn;
+        /// <summary>Đang trong khung dừng cảnh báo bẫy (slow-mo gần như đứng hình, chạm để bỏ qua).</summary>
+        public bool HazardWarnActive => hazardWarnOn;
         /// <summary>Số lần đặt lại player (chết/rơi).</summary>
         public int RespawnCount { get; private set; }
         /// <summary>Thoát scene xong (đã ghi save nếu cần, đã gọi load Hub).</summary>
@@ -95,6 +100,7 @@ namespace Poinpy.Run
             ResolveRange(request);
 
             Flow = new TutorialFlow(steps) { StrictNotes = Mode == TutorialMode.Lesson };
+            if (worldFx != null) worldFx.Bind(Flow);
             buffRules = balance != null ? BuffRules.FromBalance(balance) : default;
             runBuffs = new RunBuffs(buffRules);
             if (balance != null && launcher != null) buffApplier = new RunBuffApplier(launcher, balance, SkinLoadout.None(null));
@@ -184,6 +190,7 @@ namespace Poinpy.Run
             }
             TimeScaleService.SetPaused(false);
             TimeScaleService.ClearSlowMo();
+            EndHazardWarn();
         }
 
         private void Start() => StartCoroutine(BeginRoutine());
@@ -312,6 +319,44 @@ namespace Poinpy.Run
             if (!respawning) Flow.Tick(Time.unscaledDeltaTime);
             UpdateDivePrompt();
             UpdatePassThroughHint();
+            UpdateHazardWarn();
+        }
+
+        /// <summary>
+        /// Đầu bước Bẫy (mọi chế độ – Q19: kể cả Replay/Lesson): <see cref="TimeScaleService.BeginPrompt"/> làm game gần như đứng hình
+        /// <c>tutorialHazardWarnSeconds</c> giây thật, <see cref="TutorialWorldFx"/> nhấp TUT_Hazard_Warning trên từng bẫy, viền sáng của bước lo phần zone.
+        /// Chạm màn hình để bỏ qua sớm; hết giờ / hết bước / chết / thoát thì trả timeScale.
+        /// </summary>
+        private void BeginHazardWarn()
+        {
+            if (!Ready || respawning || balance == null || balance.tutorialHazardWarnSeconds <= 0f) return;
+            hazardWarnOn = true;
+            TimeScaleService.BeginPrompt(balance.tutorialPromptTimeScale, balance.tutorialHazardWarnSeconds);
+        }
+
+        private void UpdateHazardWarn()
+        {
+            if (!hazardWarnOn) return;
+            var step = Flow.Current;
+            if (step == null || step.id != TutorialStepId.Hazard || !TimeScaleService.PromptActive) EndHazardWarn();
+            else if (Input.GetMouseButtonDown(0) || HasTouchBegan()) EndHazardWarn();
+        }
+
+        private static bool HasTouchBegan()
+        {
+            for (var i = 0; i < Input.touchCount; i++)
+                if (Input.GetTouch(i).phase == TouchPhase.Began) return true;
+            return false;
+        }
+
+        /// <summary>Bỏ qua khung dừng ngay (chạm màn hình; test gọi trực tiếp).</summary>
+        public void DismissHazardWarn() => EndHazardWarn();
+
+        private void EndHazardWarn()
+        {
+            if (!hazardWarnOn) return;
+            hazardWarnOn = false;
+            TimeScaleService.ClearPrompt();
         }
 
         /// <summary>
@@ -351,6 +396,8 @@ namespace Poinpy.Run
         {
             launcher.Gate = step.gate;
             diveDoneInStep = false;
+            EndHazardWarn();
+            if (step.id == TutorialStepId.Hazard) BeginHazardWarn();
             if (overlay != null)
             {
                 if (step.isFinale)
@@ -368,6 +415,7 @@ namespace Poinpy.Run
         private void OnStepCompleted(TutorialStepSpec step)
         {
             if (overlay != null) overlay.ClearVisuals();
+            EndHazardWarn();
             diveDoneInStep = true; // chặn vòng chạm của bước cũ
             if (Ready) UpdateDivePrompt();
         }
@@ -551,6 +599,7 @@ namespace Poinpy.Run
             if (respawning) yield break;
             respawning = true;
             launcher.InputEnabled = false;
+            EndHazardWarn();
             if (divePromptOn)
             {
                 divePromptOn = false;
@@ -593,6 +642,7 @@ namespace Poinpy.Run
             if (overlay != null && !finaleShown) overlay.HideAll(); // màn kết ở lại tới khi Hub nạp xong (không lộ ải phía sau)
             TimeScaleService.SetPaused(false);
             TimeScaleService.ClearSlowMo();
+            EndHazardWarn();
             if (Mode == TutorialMode.Ftue)
             {
                 if (SaveSystem.Instance != null) SaveSystem.Instance.SetFtueCompleted(true); // JSON + PlayerPrefs, trước khi load Hub

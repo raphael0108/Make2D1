@@ -1,7 +1,7 @@
 # PHASE 7 – Làm đẹp (UI kit, âm thanh, juice, dịch vụ)
 
 > Trạng thái: **đang làm** (2026-12-06). Phase 4 đã test tay OK. Q1–Q19 đã chốt (Q10 duyệt ở 7i) – xem §7 và GDD_v2 §10 #71–#73.
-> **Tiến độ:** 7a ✅ (+ chỉnh kit sau test tay: lề popup, nút icon, Pressed tối hơn) · 7b ✅ (test tay OK + chỉnh icon/Gacha 2026-12-06) · 7c ✅ (test tay 2026-12-07 → 3 chỉnh: Point cho pixel-art lớn, căn giữa thẻ buff, cảnh báo đồng hồ) · 7d ✅ (test tay OK 2026-12-07) · 7e ✅ (test tay 2026-12-07 → sửa lỗi rung URP, xem 7f) · 7f ✅ code + test tự động xong 2026-12-07 – **chờ người dùng test tay 7f** · 7g–7j chưa làm.
+> **Tiến độ:** 7a ✅ (+ chỉnh kit sau test tay: lề popup, nút icon, Pressed tối hơn) · 7b ✅ (test tay OK + chỉnh icon/Gacha 2026-12-06) · 7c ✅ (test tay 2026-12-07 → 3 chỉnh: Point cho pixel-art lớn, căn giữa thẻ buff, cảnh báo đồng hồ) · 7d ✅ (test tay OK 2026-12-07) · 7e ✅ (test tay 2026-12-07 → sửa lỗi rung URP, xem 7f) · 7f ✅ (test tay OK 2026-12-08) · 7g ✅ code + test tự động xong 2026-12-08 – **chờ người dùng test tay 7g** · 7h–7j chưa làm.
 > Phase 5/6 (Co-op) **chưa làm** → mọi mục Phase 7 phụ thuộc dây/Co-op (Rope Trail theo skin, VFX cứu bạn, buff mở rộng dây) hoãn tới sau Phase 5 (Q14).
 
 ## 0. Hiện trạng (khảo sát code + art)
@@ -236,6 +236,15 @@ Mỗi phiên: plan ngắn → code → batchmode EditMode + PlayMode (0 lỗi) �
 - `GraphicsQualityService` + mục Cài đặt; `TutorialWorldFx`; khung dừng bước Bẫy.
 - Test: map chất lượng (thuần), bot FTUE qua cả khung dừng, chuyển chất lượng không lỗi.
 - **Test tay:** Thấp/Vừa/Cao khác nhau thấy được; khung dừng bẫy rõ mà không phiền; Replay hành vi đúng Q19.
+- **Đã làm (2026-12-08):**
+  - **Chất lượng đồ hoạ (Q3)**: `GraphicsQuality` (logic thuần: Thấp 30 fps / Vừa 60 / Cao 60; hạt chính 25% / 50% / 100%; hạt phụ tắt ở Thấp) + `GraphicsQualityService` (áp `Application.targetFrameRate`, `vSyncCount = 0`; gọi ở `Bootstrap` và khi đổi trong Cài đặt; event `Changed`). Số liệu ở `FeelConfig` (nhóm "Chất lượng đồ hoạ"). **Mặc định Vừa**; save v1 → v2 (`SaveMigrator`) đưa `graphicsQuality` của mọi save cũ về Vừa (trước đó mặc định 2 và chưa có UI chọn); giá trị lạ trong save → Vừa. Không đổi `QualitySettings` level (6 mức của project không khác gì với 2D/URP). Đổi giữa trận có hiệu lực ngay: `VfxQuality`/`FeelDirector`/`HubAmbience` đọc mức mỗi lần dùng, `PortalSwirl` tự ẩn/hiện, `FeelDirector` gắn xoáy khi nâng từ Thấp.
+  - **Cài đặt**: hàng "Đồ hoạ" 3 nút Thấp/Vừa/Cao (nút chọn cam + viền trắng như ngôn ngữ), dùng chung Hub + Tạm dừng. Popup giờ gồm tiêu đề cố định + vùng cuộn + nút Đóng cố định; `ScrollablePopupFitter` (+ `PopupFit` thuần) cho thẻ ≤ 92% chiều cao canvas, nội dung dài hơn thì cuộn. Đã kiểm 9:16, 9:19.5, 9:20, 3:4 × vi/en bằng test.
+  - **Khung dừng cảnh báo bẫy (Q19)**: đầu bước Bẫy, mọi chế độ (Ftue/Lesson/Replay), `TimeScaleService.BeginPrompt` đặt timeScale = `tutorialPromptTimeScale` (0.05) trong `tutorialHazardWarnSeconds` (1.0 s thật). Ưu tiên: Tạm dừng > hit-stop > khung dừng > slow-mo ngắm (`TimeScaleRules`). Chạm màn hình để bỏ qua; hết bước / chết / thoát cũng trả tốc độ.
+  - **`TutorialWorldFx`**: `TUT_Hazard_Warning` nhấp trên từng bẫy suốt bước Bẫy (bám bẫy di động), `TUT_Fruit_Collect` khi ăn quả, `TUT_Stage_Clear` khi chạm Cổng; chạy theo thời gian thật (vẫn nhấp khi game gần đứng). Là hiệu ứng hướng dẫn nên KHÔNG tắt theo chất lượng. Dựng bởi `TutorialSceneBuilder` (strip nạp bằng code, `Rebuild All UI`).
+  - **Debug**: `Poinpy/Debug/Unlock All Skins (test save)` và `Poinpy/Debug/Equip Legendary Skin (test shield break)` – chỉ tự chạy khi đang Play với save test; save thật thì hỏi xác nhận + sao lưu `save.json.debug.bak` trước.
+  - **Sửa lỗi gốc phát hiện khi chạy lại test**: `ScreenFxLayer.Fade` tắt ảnh nhưng để lại alpha của frame cuối (≈0.002) → alpha về 0 hẳn. Test `FallLine_…` chờ camera dừng hẳn rồi mới đo (damping theo thời gian thật; giờ có giới hạn 60 fps nên 10 frame dài hơn trước).
+  - **Chưa làm (không có trong yêu cầu 7g):** tắt trail + parallax lớp xa ở Thấp (kế hoạch Q12 cũ có nhắc; hiện chưa có trail nào, parallax chưa tách mức).
+  - Test: EditMode 773 (+13 `GraphicsQualityTests`) · PlayMode 92 (+5: khung dừng bẫy Ftue, `TutorialWorldFx`, Lesson+Replay giữ khung dừng, đổi chất lượng/persist, Cài đặt vừa màn mọi tỉ lệ) pass, 0 `error CS`. Dựng lại scene: `Poinpy/Build/Rebuild All UI`.
 
 ### 7h – Nội dung & art: Flower/Bird, dọn viền boss, art khiên, icon buff
 - Prefab + gán biome; `Clean Boss Edges` + contact sheet; sprite khiên/buff theo duyệt.

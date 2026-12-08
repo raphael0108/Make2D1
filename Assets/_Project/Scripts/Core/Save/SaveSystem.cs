@@ -140,6 +140,14 @@ namespace Poinpy.Core
             Commit();
         }
 
+        /// <summary>Chất lượng đồ hoạ (0..2, giá trị lạ → Vừa). Chỉ ghi save; áp lên máy là việc của <see cref="GraphicsQualityService"/>.</summary>
+        public void SetGraphicsQuality(int level)
+        {
+            Data.settings ??= new SaveSettings();
+            Data.settings.graphicsQuality = GraphicsQuality.Normalize(level);
+            Commit();
+        }
+
         public static float ClampVolume(float value) => float.IsNaN(value) ? 1f : Mathf.Clamp01(value);
 
         /// <summary>

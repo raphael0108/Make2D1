@@ -470,6 +470,77 @@ namespace Poinpy.Tests.PlayMode
             AssertNoErrors();
         }
 
+        /// <summary>7g: đầu bước Bẫy game gần như đứng hình ~1s thật (viền + cảnh báo trên từng bẫy), chạm bỏ qua sớm, hết giờ tự trả tốc độ.</summary>
+        [UnityTest]
+        public IEnumerator HazardWarnFreeze_SlowsBriefly_ShowsWarnings_TapSkips_AndExpires()
+        {
+            yield return EnterTutorial();
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            var balance = GameContext.Balance;
+            var fx = Object.FindObjectOfType<TutorialWorldFx>();
+            Assert.IsNotNull(fx, "Tutorial thiếu TutorialWorldFx – chạy Poinpy/Build/Rebuild All UI.");
+            Assert.IsFalse(director.HazardWarnActive, "Chưa tới bước Bẫy: không có khung dừng.");
+
+            director.Flow.Begin((int)TutorialStepId.Hazard, TutorialSteps.StepCount - 1);
+            yield return null;
+            Assert.IsTrue(director.HazardWarnActive, "Đầu bước Bẫy phải có khung dừng.");
+            Assert.AreEqual(balance.tutorialPromptTimeScale, Time.timeScale, 0.001f, "Game gần như đứng hình.");
+            var hazards = Object.FindObjectsOfType<Hazard>().Length;
+            Assert.Greater(hazards, 0, "Khu bẫy phải có bẫy.");
+            Assert.AreEqual(hazards, fx.WarningCount, "Mỗi bẫy một hình TUT_Hazard_Warning.");
+
+            var warn = fx.GetComponentInChildren<SpriteRenderer>();
+            var first = warn.sprite;
+            var changed = false;
+            var until = Time.unscaledTime + 0.6f;
+            while (Time.unscaledTime < until)
+            {
+                changed |= warn.sprite != first;
+                yield return null;
+            }
+            Assert.IsTrue(changed, "Cảnh báo nhấp (đổi frame) kể cả khi timeScale ≈ 0.");
+
+            director.DismissHazardWarn(); // chạm để bỏ qua
+            Assert.IsFalse(director.HazardWarnActive);
+            Assert.AreEqual(1f, Time.timeScale, 0.001f, "Chạm bỏ qua: trả tốc độ ngay.");
+
+            director.Flow.Begin((int)TutorialStepId.Hazard, TutorialSteps.StepCount - 1);
+            yield return null;
+            Assert.IsTrue(director.HazardWarnActive);
+            yield return RealSeconds(balance.tutorialHazardWarnSeconds + 0.4f);
+            Assert.IsFalse(director.HazardWarnActive, "Hết giờ tự tắt.");
+            Assert.AreEqual(1f, Time.timeScale, 0.001f, "Hết giờ: tốc độ bình thường.");
+
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        /// <summary>7g: TUT_Fruit_Collect khi ăn quả, TUT_Stage_Clear khi chạm Cổng; bước khác không có cảnh báo bẫy.</summary>
+        [UnityTest]
+        public IEnumerator WorldFx_FruitAndPortal_SpawnStrips_NoWarningOutsideHazardStep()
+        {
+            yield return EnterTutorial();
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            var fx = Object.FindObjectOfType<TutorialWorldFx>();
+            Assert.IsNotNull(fx);
+            Assert.AreEqual(0, fx.WarningCount, "Ngoài bước Bẫy không có cảnh báo.");
+
+            var at = director.Life.transform.position + Vector3.up * 2f;
+            GameEvents.RaiseFruitCollected(FruitType.Strawberry, at);
+            Assert.AreEqual(1, fx.FruitFxCount);
+            Assert.GreaterOrEqual(fx.ActiveCount, 1);
+            yield return RealSeconds(FeelConfig.Current.tutorialFxSeconds + 0.4f);
+            Assert.AreEqual(0, fx.ActiveCount, "Hiệu ứng ăn quả tự biến mất.");
+
+            GameEvents.RaisePortalReached();
+            Assert.AreEqual(1, fx.ClearFxCount, "Chạm Cổng: TUT_Stage_Clear.");
+
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
         [UnityTest]
         public IEnumerator DivePrompt_OnlyWhileAirborne_WithGentleSlowMo()
         {

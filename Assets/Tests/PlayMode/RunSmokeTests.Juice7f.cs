@@ -100,7 +100,7 @@ namespace Poinpy.Tests.PlayMode
                 var before = pool.TotalEmitted;
                 GameEvents.RaiseShieldBroken(life.transform.position);
                 var mid = pool.TotalEmitted - before;
-                Assert.GreaterOrEqual(mid, FeelConfig.Current.particlesShieldShards + 1, "Khiên vỡ: mảnh vỡ + vòng sóng.");
+                Assert.GreaterOrEqual(mid, VfxQuality.Count(FeelConfig.Current.particlesShieldShards, 1) + 1, "Khiên vỡ: mảnh vỡ + vòng sóng.");
 
                 settings.graphicsQuality = 0;
                 before = pool.TotalEmitted;

@@ -6,7 +6,7 @@ namespace Poinpy.Core
     /// <summary>
     /// Nguồn duy nhất đặt <see cref="Time.timeScale"/>: timeScale = (tạm dừng ? 0 : slow-mo),
     /// <see cref="Time.fixedDeltaTime"/> scale theo để vật lý mượt khi slow-mo (ý từ GameManager cũ).
-    /// Ưu tiên (<see cref="TimeScaleRules"/>): Tạm dừng &gt; hit-stop &gt; slow-mo ngắm. Hit-stop đo bằng thời gian thật
+    /// Ưu tiên (<see cref="TimeScaleRules"/>): Tạm dừng &gt; hit-stop &gt; khung dừng hướng dẫn &gt; slow-mo ngắm. Hit-stop đo bằng thời gian thật
     /// nên không đụng đồng hồ Speed Rush (dùng unscaledDeltaTime) hay timer thời gian thật khác.
     /// </summary>
     public static class TimeScaleService
@@ -15,6 +15,9 @@ namespace Poinpy.Core
         private static float slowMo = 1f;
         private static bool paused;
         private static HitStopTimer hitStop;
+        private static HitStopTimer prompt;
+        private static float promptScale = 1f;
+        private static bool promptApplied;
         private static HitStopDriver driver;
         private static bool hitStopApplied;
 
@@ -32,6 +35,8 @@ namespace Poinpy.Core
             paused = false;
             hitStop.Clear();
             hitStopApplied = false;
+            prompt.Clear();
+            promptApplied = false;
             driver = null;
         }
 
@@ -54,6 +59,28 @@ namespace Poinpy.Core
             Apply();
         }
 
+        public static bool PromptActive => prompt.IsActive(Time.unscaledTimeAsDouble);
+
+        /// <summary>
+        /// Khung dừng hướng dẫn: timeScale = <paramref name="scale"/> trong <paramref name="seconds"/> giây thời gian thật (bước Bẫy của Tutorial).
+        /// Thắng slow-mo ngắm, thua Tạm dừng và hit-stop. <see cref="ClearPrompt"/> bỏ sớm (chạm để bỏ qua).
+        /// </summary>
+        public static void BeginPrompt(float scale, float seconds)
+        {
+            if (seconds <= 0f) return;
+            EnsureDriver();
+            prompt.Clear();
+            prompt.Begin(Time.unscaledTimeAsDouble, seconds);
+            promptScale = Mathf.Max(0f, scale);
+            Apply();
+        }
+
+        public static void ClearPrompt()
+        {
+            prompt.Clear();
+            Apply();
+        }
+
         /// <summary>Huỷ hit-stop đang chạy (đổi scene, test).</summary>
         public static void ClearHitStop()
         {
@@ -65,7 +92,7 @@ namespace Poinpy.Core
         internal static void Tick()
         {
             // Chỉ khi hit-stop vừa hết hạn (không ghi đè timeScale mà test/công cụ khác tự đặt).
-            if (hitStopApplied && !HitStopActive) Apply();
+            if ((hitStopApplied && !HitStopActive) || (promptApplied && !PromptActive)) Apply();
         }
 
         public static void SetPaused(bool value)
@@ -79,12 +106,13 @@ namespace Poinpy.Core
         private static void Apply()
         {
             hitStopApplied = HitStopActive;
+            promptApplied = PromptActive;
             Time.timeScale = ResolvedScale();
             Time.fixedDeltaTime = baseFixedDeltaTime * slowMo;
         }
 
         private static float ResolvedScale() =>
-            TimeScaleRules.Resolve(paused, HitStopActive, FeelConfig.Current.hitStopTimeScale, slowMo);
+            TimeScaleRules.Resolve(paused, HitStopActive, FeelConfig.Current.hitStopTimeScale, PromptActive, promptScale, slowMo);
 
         private static void EnsureDriver()
         {

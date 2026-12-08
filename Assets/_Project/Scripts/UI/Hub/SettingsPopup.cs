@@ -7,7 +7,7 @@ namespace Poinpy.UI
 {
     /// <summary>
     /// Cài đặt (Hub): âm lượng Nhạc / Hiệu ứng (ghi save khi nhả tay hoặc đóng popup), ngôn ngữ vi/en (đổi chữ ngay + ghi save),
-    /// "Hiện mục tiêu ải" + "Rung màn hình" bật/tắt, và nút "Xem lại hướng dẫn" (HubController mở màn Tutorial Hub).
+    /// Chất lượng đồ hoạ (Thấp/Vừa/Cao, đổi ngay), "Hiện mục tiêu ải" + "Rung màn hình" bật/tắt, và nút "Xem lại hướng dẫn" (HubController mở màn Tutorial Hub).
     /// </summary>
     public class SettingsPopup : MonoBehaviour
     {
@@ -26,6 +26,11 @@ namespace Poinpy.UI
         [SerializeField] private TMP_Text viLabel;
         [SerializeField] private TMP_Text enLabel;
         [SerializeField] private Button replayButton;
+        [Tooltip("Ba nút Thấp / Vừa / Cao (theo thứ tự GraphicsQuality).")]
+        [SerializeField] private Button[] qualityButtons;
+        [SerializeField] private UiSkinElement[] qualityElements;
+        [SerializeField] private Outline[] qualityOutlines;
+        [SerializeField] private TMP_Text[] qualityLabels;
 
         private static readonly Color IdleText = new Color(1f, 1f, 1f, 0.6f);
 
@@ -37,6 +42,8 @@ namespace Poinpy.UI
         public Slider SfxSlider => sfxSlider;
         public bool StageGoalOn { get; private set; } = true;
         public bool ScreenShakeOn { get; private set; } = true;
+        /// <summary>Mức chất lượng đồ hoạ đang chọn (0 Thấp / 1 Vừa / 2 Cao).</summary>
+        public int GraphicsQualityLevel { get; private set; } = GraphicsQuality.Default;
 
         private static SaveSystem Save => SaveSystem.Instance;
 
@@ -57,6 +64,11 @@ namespace Poinpy.UI
             enButton.onClick.AddListener(() => SelectLanguage(SaveSettings.LanguageEn));
             goalButton.onClick.AddListener(() => SetStageGoal(!StageGoalOn));
             shakeButton.onClick.AddListener(() => SetScreenShake(!ScreenShakeOn));
+            for (var i = 0; i < qualityButtons.Length; i++)
+            {
+                var level = i;
+                qualityButtons[i].onClick.AddListener(() => SetGraphicsQuality(level));
+            }
         }
 
         /// <summary>Kéo slider: mixer đổi ngay (nghe được lúc đang kéo); save chỉ ghi khi nhả tay / đóng.</summary>
@@ -75,9 +87,11 @@ namespace Poinpy.UI
             volumeDirty = false;
             StageGoalOn = settings.showStageGoal;
             ScreenShakeOn = settings.screenShake;
+            GraphicsQualityLevel = GraphicsQuality.Normalize(settings.graphicsQuality);
             ShowLanguage(Localization.Language);
             ShowStageGoal();
             ShowScreenShake();
+            ShowGraphicsQuality();
         }
 
         private void OnDisable() => FlushVolumes();
@@ -115,6 +129,20 @@ namespace Poinpy.UI
             ScreenShakeOn = on;
             ShowScreenShake();
             if (Save != null) Save.SetScreenShake(on);
+        }
+
+        /// <summary>Đổi chất lượng đồ hoạ: áp ngay (fps, hạt, mây, xoáy – không cần khởi động lại) và ghi save.</summary>
+        public void SetGraphicsQuality(int level)
+        {
+            GraphicsQualityLevel = GraphicsQuality.Normalize(level);
+            ShowGraphicsQuality();
+            GraphicsQualityService.Set(GraphicsQualityLevel);
+        }
+
+        private void ShowGraphicsQuality()
+        {
+            for (var i = 0; i < qualityButtons.Length; i++)
+                Style(qualityElements[i], qualityOutlines[i], qualityLabels[i], i == GraphicsQualityLevel);
         }
 
         private void ShowLanguage(string language)

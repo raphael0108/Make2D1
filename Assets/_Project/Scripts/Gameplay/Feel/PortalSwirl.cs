@@ -40,6 +40,12 @@ namespace Poinpy.Gameplay
 
         private void Update()
         {
+            // Đổi chất lượng giữa trận (Tạm dừng → Cài đặt): Thấp ẩn xoáy ngay, Vừa/Cao hiện lại.
+            var on = VfxQuality.ExtrasEnabled(GraphicsQualityService.Current);
+            if (dots[0].gameObject.activeSelf != on)
+                foreach (var dot in dots) dot.gameObject.SetActive(on);
+            if (!on) return;
+
             var feel = FeelConfig.Current;
             var speed = portal.Reached ? ReachedSpeedup : 1f;
             clock += Time.deltaTime * speed;

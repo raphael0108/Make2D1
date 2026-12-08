@@ -177,6 +177,10 @@ settings.lang_vi,Tiếng Việt,Tiếng Việt
 settings.lang_en,English,English
 settings.show_stage_goal,Hiện mục tiêu ải,Show stage goals
 settings.screen_shake,Rung màn hình,Screen shake
+settings.graphics,Đồ hoạ,Graphics
+settings.quality_low,Thấp,Low
+settings.quality_medium,Vừa,Medium
+settings.quality_high,Cao,High
 settings.on,Bật,On
 settings.off,Tắt,Off
 # Dòng mục tiêu đầu ải

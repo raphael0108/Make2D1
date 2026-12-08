@@ -167,6 +167,22 @@ namespace Poinpy.Core
         public float hubSparkleLifetime = 1.6f;
         public Color hubSparkleColor = new Color(1f, 0.95f, 0.7f, 0.9f);
 
+        [Header("Chất lượng đồ hoạ (0 Thấp / 1 Vừa / 2 Cao)")]
+        public int qualityLowFps = 30;
+        public int qualityMediumFps = 60;
+        public int qualityHighFps = 60;
+        [Tooltip("Hệ số số hạt chính theo mức (Thấp còn tắt hạt phụ: sao, vòng sóng, xoáy Portal, mây/hạt sảnh).")]
+        public float particleScaleLow = 0.25f;
+        public float particleScaleMedium = 0.5f;
+        public float particleScaleHigh = 1f;
+
+        [Header("Tutorial: cảnh báo bẫy + hiệu ứng thế giới (TutorialWorldFx)")]
+        public float tutorialWarnFps = 8f;
+        [Tooltip("Cỡ hình cảnh báo so với bẫy (1 = vừa khít).")]
+        public float tutorialWarnScale = 1.3f;
+        [Tooltip("Thời gian hiện hiệu ứng ăn quả / chạm Cổng của Tutorial (giây).")]
+        public float tutorialFxSeconds = 0.75f;
+
         private static FeelConfig current;
 
         /// <summary>Config dùng lúc chạy (Resources/FeelConfig); không có asset → bản mặc định trong bộ nhớ. Không bao giờ null.</summary>

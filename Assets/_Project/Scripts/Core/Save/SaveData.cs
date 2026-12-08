@@ -10,7 +10,7 @@ namespace Poinpy.Core
     [Serializable]
     public class SaveData
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
         public const string DefaultSkinId = "Classic_Cat";
 
         public int version;

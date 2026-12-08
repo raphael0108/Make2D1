@@ -20,7 +20,16 @@ namespace Poinpy.Core
                 changed = true;
             }
 
-            // Tương lai: if (data.version < 2) { ...; data.version = 2; changed = true; }
+            // v1 → v2 (7g): trước đây graphicsQuality mặc định 2 và chưa có UI chọn → mọi save cũ đưa về Vừa (mặc định mới, Q3).
+            if (data.version < 2)
+            {
+                data.settings ??= new SaveSettings();
+                data.settings.graphicsQuality = GraphicsQuality.Default;
+                data.version = 2;
+                changed = true;
+            }
+
+            // Tương lai: if (data.version < 3) { ...; data.version = 3; changed = true; }
 
             changed |= Repair(data, defaultSkinId);
             return changed;
@@ -49,6 +58,9 @@ namespace Poinpy.Core
             if (data.gachaPity < 0) { data.gachaPity = 0; changed = true; }
             if (data.unlockedBiomeCount < 1) { data.unlockedBiomeCount = 1; changed = true; }
             if (data.lastBiomeIndex < -1) { data.lastBiomeIndex = -1; changed = true; }
+
+            var quality = GraphicsQuality.Normalize(data.settings.graphicsQuality);
+            if (quality != data.settings.graphicsQuality) { data.settings.graphicsQuality = quality; changed = true; }
 
             if (string.IsNullOrEmpty(data.settings.language)) { data.settings.language = SaveSettings.LanguageVi; changed = true; }
             return changed;

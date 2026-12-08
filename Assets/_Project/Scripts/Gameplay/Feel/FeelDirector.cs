@@ -64,6 +64,7 @@ namespace Poinpy.Gameplay
             GameEvents.PortalReached += OnPortalReached;
             GameEvents.BossSkillFired += OnBossSkill;
             GameEvents.StageStarted += OnStageStarted;
+            GraphicsQualityService.Changed += OnQualityChanged;
         }
 
         private void OnDisable()
@@ -79,17 +80,13 @@ namespace Poinpy.Gameplay
             GameEvents.PortalReached -= OnPortalReached;
             GameEvents.BossSkillFired -= OnBossSkill;
             GameEvents.StageStarted -= OnStageStarted;
+            GraphicsQualityService.Changed -= OnQualityChanged;
             TimeScaleService.ClearHitStop();
         }
 
-        private static int Quality
-        {
-            get
-            {
-                var save = SaveSystem.Instance;
-                return save != null && save.Data != null && save.Data.settings != null ? save.Data.settings.graphicsQuality : 1;
-            }
-        }
+        private static int Quality => GraphicsQualityService.Current;
+
+        private void OnQualityChanged(int level) => AttachPortalSwirls(); // Thấp → Vừa/Cao giữa trận: xoáy hiện ngay
 
         private Vector3 PlayerFeetFallback => player != null ? player.position : Vector3.zero;
 

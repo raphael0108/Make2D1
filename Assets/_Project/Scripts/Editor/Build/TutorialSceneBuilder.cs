@@ -77,6 +77,12 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(director, "buffPanel", ui.BuffChoice);
             EditorSerialized.Set(director, "hud", ui.Hud);
             EditorSerialized.Set(director, "overlay", overlay);
+            var worldFx = new GameObject("TutorialWorldFx").AddComponent<TutorialWorldFx>();
+            worldFx.transform.SetParent(systems.transform, false);
+            EditorSerialized.SetSprites(worldFx, "hazardWarning", LoadStrip($"{EffectStrips}/TUT_Hazard_Warning_Strip_4f_64px.png"));
+            EditorSerialized.SetSprites(worldFx, "fruitCollect", LoadStrip($"{EffectStrips}/TUT_Fruit_Collect_Strip_6f_64px.png"));
+            EditorSerialized.SetSprites(worldFx, "stageClear", LoadStrip($"{StageStrips}/TUT_Stage_Clear_Strip_6f_96px.png"));
+            EditorSerialized.Set(director, "worldFx", worldFx);
             EditorSerialized.SetObjects(director, "buffs", TutorialBuffAssets
                 .Select(n => AssetDatabase.LoadAssetAtPath<RoguelikeBuff>($"{RunDataBuilder.BuffsDir}/{n}.asset")).ToArray());
             EditorSerialized.Set(fall, "viewCamera", cam);
@@ -139,6 +145,8 @@ namespace Poinpy.Editor.Build
         }
 
         private const string HandStrips = ArtPaths.TutorialStripsRoot + "/Hand";
+        private const string EffectStrips = ArtPaths.TutorialStripsRoot + "/Effects";
+        private const string StageStrips = ArtPaths.TutorialStripsRoot + "/Stage";
         private static readonly Color DimColor = new Color(0.03f, 0.02f, 0.1f, 0.55f);
         private static readonly Vector2 PanelSize = TutorialPanelPlacement.PanelSize;
         private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
