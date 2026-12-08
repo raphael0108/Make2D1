@@ -173,7 +173,7 @@
 - Test: 5 EditMode mới (`TutorialFlowTests`), PlayMode `Ftue_FlyPastHazardZone_StillReachesPortalBuffAndHub` (bot bay vượt khu bẫy).
 
 ## 2026-12-06 – Phase 7 (lập kế hoạch, chưa code)
-- Người dùng xác nhận test tay Phase 4 OK. Thêm `docs/PHASE7_PLAN.md`: kiểm kê UI (mọi màn vẫn là UI tạm `UiFactory`; art panel/popup trong gói đều có chữ vẽ sẵn → đề xuất sinh `UiSkin` 9-slice bằng code, icon/VFX lấy từ gói), mục hoãn (chất lượng đồ hoạ, Cài đặt trong Pause, `TutorialWorldFx`, khung dừng bẫy, viền boss), âm thanh (mixer + placeholder tự sinh), juice, Xếp hạng/Thành tựu, AdMob sau define `POINPY_ADMOB`; chia phiên 7a–7j, câu hỏi Q1–Q19.
+- Người dùng xác nhận test tay Phase 4 OK. Thêm `docs/archive/PHASE7_PLAN.md`: kiểm kê UI (mọi màn vẫn là UI tạm `UiFactory`; art panel/popup trong gói đều có chữ vẽ sẵn → đề xuất sinh `UiSkin` 9-slice bằng code, icon/VFX lấy từ gói), mục hoãn (chất lượng đồ hoạ, Cài đặt trong Pause, `TutorialWorldFx`, khung dừng bẫy, viền boss), âm thanh (mixer + placeholder tự sinh), juice, Xếp hạng/Thành tựu, AdMob sau define `POINPY_ADMOB`; chia phiên 7a–7j, câu hỏi Q1–Q19.
 
 ## 2026-12-06 – Phase 7 (chốt câu hỏi + phiên 7a: UI kit nền)
 - Chốt Q1–Q19 vào `PHASE7_PLAN.md` §7 + GDD_v2 §10 #71–#73: mặc định cho phần lớn; chất lượng đồ hoạ 3 mức **mặc định Vừa**; hit-stop có nhưng **dẫm liên tiếp trong combo chỉ hit-stop lần dẫm đầu**; Q10 (thành tựu + số thưởng) duyệt ở 7i.
@@ -225,3 +225,9 @@
 ## 2026-12-08 – Phase 7i (Xếp hạng + Thành tựu)
 - Q10 duyệt: giữ bảng thưởng (tổng 7.700 xu). Game chỉ có 1 skin Legendary nên `collector` hạ 8 → 7 skin (thưởng giữ 2.000). Menu `Poinpy/Debug/Grant achievement progress (test save)`.
 - Test thêm: `RankingLayoutTests` (4 tỉ lệ, chữ dài vi/en), `AchievementTableAssetTests`. Chấm đỏ Hub + nhận thưởng đúng 1 lần đã có PlayMode.
+
+## 2026-12-08 – Phase 7j (lớp quảng cáo) + chỉnh Xếp hạng 7i · đóng Phase 7
+- Xếp hạng: dòng vừa chơi = nền tối + viền vàng nhấp + pill "Vừa chơi"; độ cao `u` → `m`; tab chưa chọn tím; gợi ý khi bảng < 10 run.
+- 7j: `IAdService` + `MockAdService` (5 chế độ, menu `Poinpy/Debug/Ad Mode`) + `AdMobAdService` sau `POINPY_ADMOB` (tắt, chưa biên dịch thật) + `AdConfig` (ID test Google). Hồi sinh: nút mờ "Chưa có quảng cáo" khi chưa sẵn sàng, lỗi/đóng giữa chừng không mất lượt, vòng đếm ngược. SDK/ID thật/UMP → checklist Phase 8 (ROADMAP).
+- `PHASE7_PLAN.md` → `docs/archive/`. Kiểm tra: 854 EditMode + 106 PlayMode pass, 0 `error CS`.
+

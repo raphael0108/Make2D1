@@ -138,9 +138,9 @@ namespace Poinpy.Tests.PlayMode
             yield return EnterGameFromHub();
             Director = Object.FindObjectOfType<RunDirector>();
             Assert.IsNotNull(Director, "Scene Game không có RunDirector.");
-            var ad = Object.FindObjectOfType<FakeRewardedAd>();
+            var ad = Object.FindObjectOfType<MockAdService>();
             if (ad != null)
-                typeof(FakeRewardedAd).GetField("watchSeconds", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                typeof(MockAdService).GetField("watchSeconds", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
                     ?.SetValue(ad, 0.05f);
             var director = Director;
             yield return WaitUntil(() => director.Stage != null && !director.Transitioning, "ải đầu chưa sẵn sàng.");

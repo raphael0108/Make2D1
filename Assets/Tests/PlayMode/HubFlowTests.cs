@@ -184,6 +184,7 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsTrue(screen.BoardVisible, "Mở từ nút Xếp hạng → tab Xếp hạng trước.");
             Assert.IsTrue(screen.EmptyVisible);
             Assert.AreEqual(0, screen.BoardRows.Count);
+            Assert.IsFalse(screen.FewRunsHintVisible, "Bảng rỗng đã có chữ riêng, không thêm gợi ý.");
             Assert.IsTrue(hub.HandleBack());
             Assert.AreEqual(HubScreen.Home, hub.CurrentScreen);
             AssertNoErrors();
@@ -212,6 +213,8 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsFalse(screen.BoardRows[0].IsHighlighted);
             Assert.IsTrue(screen.BoardRows[1].IsHighlighted, "Run vừa chơi phải được tô sáng.");
             Assert.IsFalse(screen.BoardRows[2].IsHighlighted);
+            Assert.IsTrue(screen.BoardRows[1].LatestPillVisible && !screen.BoardRows[0].LatestPillVisible, "Nhãn 'Vừa chơi' chỉ ở dòng run vừa chơi.");
+            Assert.IsTrue(screen.FewRunsHintVisible, "Bảng < 10 run → gợi ý chơi thêm.");
             StringAssert.Contains(Localization.Get("biome.ice"), screen.BoardRows[0].Info, "Hiện biome.");
             StringAssert.Contains("08/12/2026", screen.BoardRows[0].Info, "Hiện ngày.");
             StringAssert.Contains(Localization.Get("skin.Classic_Cat.name"), screen.BoardRows[0].Info, "Hiện skin.");

@@ -13,9 +13,13 @@ namespace Poinpy.UI
         [SerializeField] private Image overlay;
         [SerializeField] private TMP_Text messageText;
         [SerializeField] private TMP_Text countdownText;
+        [SerializeField] private Image countdownRing;
         [SerializeField] private Button reviveButton;
         [SerializeField] private Button restartButton;
         [SerializeField] private Button homeButton;
+
+        private bool adReady = true;
+        private bool busy;
 
         public event Action ReviveClicked;
         public event Action RestartClicked;
@@ -28,27 +32,57 @@ namespace Poinpy.UI
             homeButton.onClick.AddListener(() => HomeClicked?.Invoke());
         }
 
-        public void Show(DeathCause cause, bool canAdRevive, float overlayAlpha)
+        /// <summary>Nút Hồi sinh đang bấm được (quảng cáo sẵn sàng và không bận).</summary>
+        public bool ReviveInteractable => reviveButton.gameObject.activeSelf && reviveButton.interactable;
+
+        /// <summary>Nút Hồi sinh đang hiện chữ "Chưa có quảng cáo".</summary>
+        public bool ShowsNoAd => !adReady;
+
+        public float RingFill => countdownRing != null ? countdownRing.fillAmount : 1f;
+
+        public void Show(DeathCause cause, bool canAdRevive, float overlayAlpha, bool adReady = true)
         {
             var c = overlay.color;
             c.a = overlayAlpha;
             overlay.color = c;
             messageText.text = Localization.Get(ReviveRules.MessageKey(cause));
             reviveButton.gameObject.SetActive(canAdRevive);
+            this.adReady = adReady;
             SetButtonsInteractable(true);
             gameObject.SetActive(true);
         }
 
         public void Hide() => gameObject.SetActive(false);
 
-        public void SetCountdown(float secondsLeft) => countdownText.text = Mathf.CeilToInt(secondsLeft).ToString();
+        /// <param name="totalSeconds">Tổng thời gian đếm ngược (&gt; 0 → vòng tròn rút dần theo tỉ lệ còn lại).</param>
+        public void SetCountdown(float secondsLeft, float totalSeconds = 0f)
+        {
+            countdownText.text = Mathf.CeilToInt(secondsLeft).ToString();
+            if (countdownRing != null && totalSeconds > 0f) countdownRing.fillAmount = Mathf.Clamp01(secondsLeft / totalSeconds);
+        }
+
+        /// <summary>Quảng cáo chưa sẵn sàng (Q12) → nút Hồi sinh mờ + "Chưa có quảng cáo"; không ảnh hưởng đếm ngược / lượt quảng cáo.</summary>
+        public void SetAdReady(bool value)
+        {
+            if (adReady == value) return;
+            adReady = value;
+            ApplyReviveButton();
+        }
 
         /// <summary>Khoá nút trong lúc quảng cáo đang chạy.</summary>
         public void SetButtonsInteractable(bool value)
         {
-            reviveButton.interactable = value;
+            busy = !value;
             restartButton.interactable = value;
             homeButton.interactable = value;
+            ApplyReviveButton();
+        }
+
+        private void ApplyReviveButton()
+        {
+            reviveButton.interactable = !busy && adReady;
+            var label = reviveButton.GetComponentInChildren<LocalizedText>(true);
+            if (label != null) label.Key = adReady ? "revive.watch" : "revive.noad";
         }
     }
 }

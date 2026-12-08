@@ -90,9 +90,9 @@ namespace Poinpy.Editor.Build
             // Panel phải nằm SAU HUD trong thứ tự sibling để lớp nền tối phủ (và chặn bấm) cả nút Pause.
             hud.transform.SetAsFirstSibling();
 
-            // FakeRewardedAd chạy coroutine nên không được nằm trên panel (panel tắt khi không xem video).
+            // MockAdService chạy coroutine nên không được nằm trên panel (panel tắt khi không xem video).
             var flowGo = new GameObject(FlowRootName);
-            var ad = flowGo.AddComponent<FakeRewardedAd>();
+            var ad = flowGo.AddComponent<MockAdService>();
             EditorSerialized.Set(ad, "panel", adPanel);
             var flow = flowGo.AddComponent<GameFlowController>();
             EditorSerialized.Set(flow, "life", life);
@@ -579,6 +579,20 @@ namespace Poinpy.Editor.Build
             message.rectTransform.sizeDelta = new Vector2(820f, 160f);
             var countdown = UiFactory.Text(card.transform, "Countdown", null, 220, new Color(1f, 0.85f, 0.3f));
             countdown.rectTransform.sizeDelta = new Vector2(500f, 260f);
+            // Vòng đếm ngược (7j): nền mờ + vòng vàng rút dần theo giây còn lại; nằm quanh con số (con của ô số nên Stack không đụng tới).
+            var ringTrack = UiFactory.Panel(countdown.transform, "RingTrack", new Color(1f, 1f, 1f, 0.16f), false);
+            ringTrack.sprite = VfxSprites.Ring;
+            ringTrack.raycastTarget = false;
+            UiFactory.Place(ringTrack.rectTransform, Center, Vector2.zero, Vector2.one * 300f);
+            var ring = UiFactory.Panel(countdown.transform, "Ring", new Color(1f, 0.85f, 0.3f), false);
+            ring.sprite = VfxSprites.Ring;
+            ring.raycastTarget = false;
+            ring.type = Image.Type.Filled;
+            ring.fillMethod = Image.FillMethod.Radial360;
+            ring.fillOrigin = (int)Image.Origin360.Top;
+            ring.fillClockwise = false;
+            ring.fillAmount = 1f;
+            UiFactory.Place(ring.rectTransform, Center, Vector2.zero, Vector2.one * 300f);
 
             // Cả 3 nút cùng bề rộng; chữ tự co nếu dài.
             var revive = UiFactory.Button(card.transform, "ReviveButton", "revive.watch", UiFactory.Orange, ReviveButtonSize);
@@ -590,6 +604,7 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(panel, "overlay", overlay);
             EditorSerialized.Set(panel, "messageText", message);
             EditorSerialized.Set(panel, "countdownText", countdown);
+            EditorSerialized.Set(panel, "countdownRing", ring);
             EditorSerialized.Set(panel, "reviveButton", revive);
             EditorSerialized.Set(panel, "restartButton", restart);
             EditorSerialized.Set(panel, "homeButton", home);

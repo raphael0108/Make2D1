@@ -1,7 +1,7 @@
 # PHASE 7 – Làm đẹp (UI kit, âm thanh, juice, dịch vụ)
 
-> Trạng thái: **đang làm** (2026-12-06). Phase 4 đã test tay OK. Q1–Q19 đã chốt (Q10 duyệt ở 7i) – xem §7 và GDD_v2 §10 #71–#73.
-> **Tiến độ:** 7a ✅ (+ chỉnh kit sau test tay: lề popup, nút icon, Pressed tối hơn) · 7b ✅ (test tay OK + chỉnh icon/Gacha 2026-12-06) · 7c ✅ (test tay 2026-12-07 → 3 chỉnh: Point cho pixel-art lớn, căn giữa thẻ buff, cảnh báo đồng hồ) · 7d ✅ (test tay OK 2026-12-07) · 7e ✅ (test tay 2026-12-07 → sửa lỗi rung URP, xem 7f) · 7f ✅ (test tay OK 2026-12-08) · 7g ✅ (test tay 2026-12-08 → 3 lỗi, sửa ở đầu 7h) · 7h ✅ code + test tự động xong 2026-12-08 – **chờ người dùng test tay 7h + duyệt contact sheet** · 7h+ (sửa Bird/Flower/outline quái, 2026-12-08) ✅ code + test tự động xong, chờ test tay · 7i 🚧 code DỞ trên nhánh (commit `wip(7i)`, chưa duyệt Q10/chưa test tay, xem mục "7i dở dang") · 7j chưa làm.
+> Trạng thái: **✅ ĐÓNG 2026-12-08** (đã chuyển vào `docs/archive/`). Phase 4 đã test tay OK. Q1–Q19 đã chốt (Q10 duyệt ở 7i) – xem §7 và GDD_v2 §10 #71–#73.
+> **Tiến độ:** 7a ✅ (+ chỉnh kit sau test tay: lề popup, nút icon, Pressed tối hơn) · 7b ✅ (test tay OK + chỉnh icon/Gacha 2026-12-06) · 7c ✅ (test tay 2026-12-07 → 3 chỉnh: Point cho pixel-art lớn, căn giữa thẻ buff, cảnh báo đồng hồ) · 7d ✅ (test tay OK 2026-12-07) · 7e ✅ (test tay 2026-12-07 → sửa lỗi rung URP, xem 7f) · 7f ✅ (test tay OK 2026-12-08) · 7g ✅ (test tay 2026-12-08 → 3 lỗi, sửa ở đầu 7h) · 7h ✅ code + test tự động xong 2026-12-08 – **chờ người dùng test tay 7h + duyệt contact sheet** · 7h+ (sửa Bird/Flower/outline quái, 2026-12-08) ✅ code + test tự động xong, chờ test tay · 7i ✅ (test tay OK 2026-12-08 → 4 chỉnh màn Xếp hạng, xem cuối 7i) · 7j ✅ code + test tự động xong 2026-12-08, chờ test tay.
 > Phase 5/6 (Co-op) **chưa làm** → mọi mục Phase 7 phụ thuộc dây/Co-op (Rope Trail theo skin, VFX cứu bạn, buff mở rộng dây) hoãn tới sau Phase 5 (Q14).
 
 ## 0. Hiện trạng (khảo sát code + art)
@@ -270,15 +270,26 @@ Mỗi phiên: plan ngắn → code → batchmode EditMode + PlayMode (0 lỗi) �
 - 2 PlayMode fail ở lần chạy trước (`Ftue_FlyPastHazardZone_StillReachesPortalBuffAndHub`, `Ftue_FullRun_ByBot` báo không có TutorialDirector) **không tái hiện**: chạy riêng 14/14 pass, chạy đủ bộ 103/103 pass. Tutorial dùng chunk cố định, không đi qua `EnemyRules`/`DecorTone`; nhiều khả năng lần đó chạy trên scene/prefab đang dựng dở khi phiên bị ngắt. Chưa tìm được nguyên nhân gốc khác – nếu còn fail ngẫu nhiên, nghi bot phụ thuộc thời gian (`TutorialBot`).
 - Test: EditMode 845 · PlayMode 103 pass, 0 `error CS`.
 
-### 7i – ✅ xong code (2026-12-08), chờ test tay
+### 7i – ✅ (2026-12-08, test tay OK)
 - Code: `PlayerStats`, `LeaderboardEntry`, `LocalLeaderboard`, `AchievementService/Tracker/Table/RunRecorder`, `Achievements.csv`, `RankingScreen` + row view, `AchievementPopupLayer`, `HubRankingUiBuilder`, save migrate, nối vào `GameFlowController.Settle`, "Kỷ lục mới!" ở Game Over/Run Complete.
 - **Q10 đã duyệt:** bảng thưởng trong `Achievements.csv` giữ nguyên, tổng 7.700 xu / 14 mục. Kiểm tra skin: game có đúng 8 skin nhưng chỉ 1 Legendary (Golden_King) → "sở hữu 8" bắt buộc Legendary, nên **hạ threshold `collector` 8 → 7** (thưởng 2.000 giữ nguyên; mô tả "Sở hữu 7 skin" / "Own 7 skins").
 - Chấm đỏ Hub (`HubController.RefreshRankingDot`, nghe `SaveSystem.Changed`): PlayMode `Achievements_ListAll14_...` kiểm hiện khi có thưởng chưa nhận, tắt sau khi nhận. Popup `AchievementPopupLayer` (canvas riêng, không raycast) không chặn chơi.
 - Thêm: menu `Poinpy/Debug/Grant achievement progress (test save)` (`AchievementDebugMenu`, dùng chung bảo vệ save thật), EditMode `RankingLayoutTests` (4 tỉ lệ 9:16/9:19.5/9:20/3:4, dòng thành tựu chữ dài vi + en) và `AchievementTableAssetTests` (tổng 7.700, collector không cần Legendary).
 
-### 7j – AdMob (mock + adapter)
-- Mở rộng `IRewardedAdService`, `FakeRewardedAd` nhiều chế độ, `AdConfig`, adapter `POINPY_ADMOB`, trạng thái "chưa có quảng cáo" ở bảng hồi sinh/hết giờ.
-- Test: PlayMode 4 chế độ giả lập (sẵn sàng/chưa tải/lỗi/huỷ) – lượt quảng cáo run chỉ trừ khi xem xong.
+#### Chỉnh sau test tay 7i (2026-12-08)
+1. Dòng run vừa chơi: bỏ nền vàng (chữ vàng/xanh trên vàng không đọc được) → nền tối như dòng khác + **viền vàng nhấp nhẹ** (ô vàng bo góc + Pill tối thụt 5px) + nhãn "Vừa chơi" là **pill vàng đặc, chữ tím đậm**.
+2. Đơn vị độ cao `u` → **`m`** (chân màn Xếp hạng vi/en, mô tả thành tựu `height_300`, cửa sổ Stage Preview).
+3. Tab chưa chọn = **tím** của kit (xám chỉ cho Disabled thật).
+4. Bảng 1–9 run: dòng gợi ý nhạt "Chơi thêm để lấp đầy bảng!" cuối danh sách (`rank.more`).
+
+### 7j – AdMob (mock + adapter) ✅ (2026-12-08, chờ test tay)
+- **Chưa import SDK** (chưa có máy Android; tránh EDM/Gradle) → cài SDK dời sang Phase 8 (checklist ở ROADMAP).
+- `IAdService` (Rewarded + Interstitial; `IsRewardedReady`, `LoadRewarded`, `ShowRewarded(onRewarded,onFailed)`) thay `IRewardedAdService`; `MockAdService` (đổi tên từ `FakeRewardedAd`, giữ GUID) 5 chế độ qua `Poinpy/Debug/Ad Mode/*` (lưu EditorPrefs, có dấu tick): Luôn thành công · Luôn thất bại · Chưa sẵn sàng · Đóng giữa chừng (không thưởng) · Trễ 3s. `AdMobAdService` trong `#if POINPY_ADMOB` (mặc định TẮT; **chưa từng biên dịch** – dựa API plugin v8/9, đối chiếu khi bật). `AdServiceFactory`: thiết bị + define → AdMob, còn lại → Mock. `AdConfig` SO (`Data/Resources/AdConfig.asset`, menu `Poinpy/Build/Ad Config`): ID test Google (Rewarded `…/5224354917`, Interstitial `…/1033173712`, App ID `…~3347511713`), ID thật để trống; `useTestIds` tắt + ID thật trống → không có quảng cáo (không rơi về ID test).
+- Chỗ dùng quảng cáo theo GDD: chỉ **bảng Hồi sinh** (rơi/chết) và **hết giờ Speed Rush** (cùng bảng) – #23/#18. Interstitial: GDD chưa có vị trí → API có sẵn, chưa nối.
+- Q12: chưa sẵn sàng → nút Hồi sinh mờ + "Chưa có quảng cáo" (`revive.noad`), tự sáng lại khi sẵn sàng, đếm ngược vẫn chạy; lỗi/đóng giữa chừng → về bảng, `adRevivesUsed` chỉ tăng khi xem đủ. Đang xem: đếm ngược tạm dừng (như cũ).
+- **Vòng đếm ngược** (hoãn từ 7c): vòng vàng `RevivePanel.countdownRing` (Image Filled Radial360, sprite `VfxSprites.Ring`) rút dần quanh số.
+- Q11 UMP/GDPR: để Phase 8 (TODO trong `AdMobAdService` + ROADMAP).
+- Test: EditMode `AdConfigTests` (asset ID test, ID thật trống không rơi về test, mock NotReady/Fail); PlayMode `RunSmokeTests.Ads7j` (NotReady: nút mờ + đếm ngược chạy + sáng lại; Fail/CloseEarly: không thưởng, không mất lượt, sau đó thành công vẫn hồi sinh; Delay3s) + 3 khẳng định mới ở `HubFlowTests`. EditMode 854 · PlayMode 106 pass, 0 `error CS`.
 - **Test tay (Editor):** từng chế độ qua menu debug; (sau khi import plugin) quảng cáo placeholder Editor chạy, không lỗi compile khi bỏ define.
 
 **Xong Phase 7 khi:** mọi màn dùng UI kit mới, có nhạc + SFX theo 2 slider, juice §4 hoạt động và tắt rung được, 3 mức chất lượng, Cài đặt trong Pause, 8 quái, boss sạch viền, Xếp hạng + Thành tựu chạy, AdMob compile được sau define với test ID; test tự động pass; người dùng xác nhận checklist test tay.

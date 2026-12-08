@@ -33,12 +33,12 @@ namespace Poinpy.Run
         [SerializeField] private RevivePanel revivePanel;
         [SerializeField] private GameOverPanel gameOverPanel;
         [SerializeField] private RunCompletePanel runCompletePanel;
-        [SerializeField] private FakeRewardedAd ads;
+        [SerializeField] private MockAdService ads;
 
         private readonly RunRewards rewards = new RunRewards();
         /// <summary>Kết quả ghi sổ của run vừa chốt (hạng, kỷ lục mới) – panel Game Over / Kết quả đọc để hiện "Kỷ lục mới!".</summary>
         private RunRecordResult record = new RunRecordResult();
-        private IRewardedAdService adService;
+        private IAdService adService;
         private GameBalance balance;
         private float reviveElapsed;
         private int adRevivesUsed;
@@ -47,12 +47,13 @@ namespace Poinpy.Run
 
         private void Awake()
         {
-            adService = ads;
+            adService = AdServiceFactory.Resolve(ads);
         }
 
         private void Start()
         {
             balance = GameContext.Balance;
+            adService?.LoadRewarded(); // tải trước để bảng Hồi sinh có sẵn quảng cáo
             ApplyPanels();
         }
 
@@ -188,8 +189,10 @@ namespace Poinpy.Run
                 ? ReviveRules.OverlayAlpha(balance.reviveOverlayAlpha, balance.reviveOverlayAlphaMin, balance.reviveOverlayAlphaMax)
                 : 0.6f;
             ApplyPanels();
-            revivePanel.Show(cause, adService != null && ReviveRules.CanOfferAdRevive(adRevivesUsed, maxAdRevives), alpha);
-            revivePanel.SetCountdown(ReviveCountdownSeconds);
+            adService?.LoadRewarded();
+            revivePanel.Show(cause, adService != null && ReviveRules.CanOfferAdRevive(adRevivesUsed, maxAdRevives), alpha,
+                adService != null && adService.IsRewardedReady);
+            revivePanel.SetCountdown(ReviveCountdownSeconds, ReviveCountdownSeconds);
         }
 
         private float ReviveCountdownSeconds => balance != null ? balance.reviveCountdownSeconds : 5f;
@@ -199,15 +202,17 @@ namespace Poinpy.Run
             if (adService != null && adService.IsShowing) return; // xem quảng cáo: tạm dừng đếm ngược
 
             reviveElapsed += Time.unscaledDeltaTime;
-            revivePanel.SetCountdown(ReviveRules.Remaining(ReviveCountdownSeconds, reviveElapsed));
+            revivePanel.SetCountdown(ReviveRules.Remaining(ReviveCountdownSeconds, reviveElapsed), ReviveCountdownSeconds);
+            if (adService != null) revivePanel.SetAdReady(adService.IsRewardedReady); // Q12: chưa sẵn sàng → nút mờ, đếm ngược vẫn chạy
             if (ReviveRules.IsExpired(ReviveCountdownSeconds, reviveElapsed)) ShowGameOver();
         }
 
         private void OnReviveClicked()
         {
-            if (State != GameFlowState.Reviving || adService == null || adService.IsShowing) return;
+            if (State != GameFlowState.Reviving || adService == null || adService.IsShowing || !adService.IsRewardedReady) return;
             revivePanel.SetButtonsInteractable(false);
-            adService.Show(onRewarded: DoRevive, onFailed: () =>
+            // Lượt quảng cáo của run chỉ bị trừ trong DoRevive (xem đủ). Lỗi / đóng giữa chừng → quay lại bảng, không mất lượt, đếm ngược tiếp.
+            adService.ShowRewarded(onRewarded: DoRevive, onFailed: () =>
             {
                 if (State == GameFlowState.Reviving) revivePanel.SetButtonsInteractable(true);
             });

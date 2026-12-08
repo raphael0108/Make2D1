@@ -79,16 +79,24 @@ Kế hoạch chi tiết + chia phiên 4a–4d: `docs/archive/PHASE4_PLAN.md` (11
 - [ ] Đồng bộ seed sinh màn, quả/coin đã ăn, checkpoint, hồi sinh, kết thúc run.
 
 ## Phase 7 – Nội dung, VFX, âm thanh, dịch vụ
-Kế hoạch chi tiết + chia phiên 7a–7j: `docs/PHASE7_PLAN.md` (Q1–Q19 đã chốt, Q10 đã duyệt ở 7i; **7i ✅ xong code 2026-12-08**, chờ test tay). Làm trước Phase 5/6; mục phụ thuộc Co-op hoãn.
-- [ ] Đủ 8 quái phân theo biome; VFX thu thập, va chạm, rơi vực, cứu, hồi sinh, mở Gacha.
-- [ ] Chất lượng đồ hoạ (Thấp/Vừa/Cao) + Cài đặt trong menu Tạm dừng (âm lượng/ngôn ngữ vi/en đã có ở Hub từ Phase 4d); AudioManager + SFX đọc `musicVolume`/`sfxVolume`; `TutorialWorldFx` + khung dừng cảnh báo bẫy.
-- [ ] Bảng xếp hạng (cục bộ) & Thành tựu + popup nhận thưởng.
-- [ ] AdMob Rewarded thật thay FakeRewardedAd (người dùng tự import plugin + ID).
-- [ ] UI kit nút 3 trạng thái (Sprite Swap) + popup 9-slice (dời từ Phase 3, #58). **7a xong** (bộ kit + `UiFactory`, menu `Poinpy/Debug/UI Kit Preview`); 7b/7c áp vào từng màn.
-- [ ] Hạt ở sảnh theo độ hiếm, Rope Trail theo skin, props trang trí.
-- [ ] Làm sạch viền pixel lẻ của frame boss Bat_King, Lava_Golem (art tự động bị lem).
+Kế hoạch chi tiết + chia phiên 7a–7j: `docs/archive/PHASE7_PLAN.md` (Q1–Q19 đã chốt). **Phase 7 đóng 2026-12-08** (7a–7j xong). Mục phụ thuộc Co-op (Rope Trail theo skin, VFX cứu bạn) hoãn tới sau Phase 5.
+- [x] Đủ 8 quái phân theo biome; VFX thu thập, va chạm, rơi vực, hồi sinh, mở Gacha. (VFX cứu bạn → sau Phase 5.)
+- [x] Chất lượng đồ hoạ (Thấp/Vừa/Cao) + Cài đặt trong menu Tạm dừng (âm lượng/ngôn ngữ vi/en đã có ở Hub từ Phase 4d); AudioManager + SFX đọc `musicVolume`/`sfxVolume`; `TutorialWorldFx` + khung dừng cảnh báo bẫy.
+- [x] Bảng xếp hạng (cục bộ) & Thành tựu + popup nhận thưởng.
+- [x] Lớp quảng cáo (7j): `IAdService` + `MockAdService` (5 chế độ, menu `Poinpy/Debug/Ad Mode`) + `AdMobAdService` sau `POINPY_ADMOB` (mặc định tắt) + `AdConfig` (ID test Google). **Cài SDK + ID thật + máy thật → Phase 8** (checklist bên dưới).
+- [x] UI kit nút 3 trạng thái (Sprite Swap) + popup 9-slice (dời từ Phase 3, #58). **7a xong** (bộ kit + `UiFactory`, menu `Poinpy/Debug/UI Kit Preview`); 7b/7c áp vào từng màn.
+- [x] Hạt ở sảnh theo độ hiếm, props trang trí. (Rope Trail theo skin → sau Phase 5.)
+- [x] Làm sạch viền pixel lẻ của frame boss Bat_King, Lava_Golem (art tự động bị lem).
 
 ## Phase 8 – Cân bằng, tối ưu, build
 - [ ] Bảng cân bằng (độ khó theo ải/biome, tốc độ kiếm coin vs giá Gacha).
 - [ ] Profile trên máy Android tầm trung (60 fps), sprite atlas, pooling.
 - [ ] Build Android (và iOS nếu cần), checklist test tay toàn bộ luồng.
+- [ ] **AdMob thật (từ 7j; làm trên máy Android):**
+  1. Tải **Google Mobile Ads Unity plugin** (.unitypackage từ developers.google.com/admob/unity) → Import; cho phép **External Dependency Manager** resolve (Android Resolver → Force Resolve) – cần Gradle/JDK của Unity Hub.
+  2. Assets → Google Mobile Ads → Settings: nhập **App ID Android** (ID test: `ca-app-pub-3940256099942544~3347511713`; ID thật khi phát hành). Thiếu App ID là app crash lúc mở.
+  3. Player Settings → Scripting Define Symbols (Android): thêm **`POINPY_ADMOB`**. Lần đầu `AdMobAdService.cs` được biên dịch thật: đối chiếu API với bản plugin đã cài (file chưa từng được biên dịch – xem ghi chú đầu file).
+  4. Điền `Data/Resources/AdConfig.asset`: bỏ chọn `useTestIds`, nhập App ID / Rewarded / Interstitial **thật** (ô "ID thật"). Để trống = build không có quảng cáo (không tự rơi về ID test). **Không build phát hành bằng ID test.**
+  5. Test trên máy thật: quảng cáo test hiện + thưởng đúng; tắt mạng → nút "Chưa có quảng cáo", đếm ngược vẫn chạy; đóng quảng cáo giữa chừng → không hồi sinh, không mất lượt; xoay/thoát app giữa quảng cáo; mạng chậm.
+  6. **TODO Q11 – UMP/GDPR:** thêm `ConsentInformation` (UMP, có trong plugin) hỏi đồng ý TRƯỚC `MobileAds.Initialize` (chỗ đánh dấu TODO trong `AdMobAdService` constructor) + mục "Quyền riêng tư" trong Cài đặt; khai báo Data safety trên Play Console.
+  7. Interstitial đã có API nhưng GDD chưa có vị trí nào dùng – chỉ nối nếu thiết kế thêm.
