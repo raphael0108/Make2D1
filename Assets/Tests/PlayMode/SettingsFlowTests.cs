@@ -30,6 +30,7 @@ namespace Poinpy.Tests.PlayMode
         public void SetUp()
         {
             errors.Clear();
+            Time.captureFramerate = 60; // TutorialBot phụ thuộc frame: ghim 60 fps cố định (xem TutorialFlowPlayTests)
             LogAssert.ignoreFailingMessages = true;
             Application.logMessageReceived += OnLog;
 #if UNITY_EDITOR
@@ -51,6 +52,8 @@ namespace Poinpy.Tests.PlayMode
             Application.logMessageReceived -= OnLog;
             LogAssert.ignoreFailingMessages = false;
             TutorialDirector.AspectOverride = null;
+            Time.captureFramerate = 0;
+            GraphicsQualityService.Apply(GraphicsQuality.Default); // test đổi Chất lượng không được rò targetFrameRate sang fixture sau
             Time.timeScale = 1f;
             HubLaunchIntent.Clear();
             TutorialProgress.Clear();

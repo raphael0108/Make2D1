@@ -42,6 +42,7 @@ namespace Poinpy.Run
         private GameBalance balance;
         private float reviveElapsed;
         private int adRevivesUsed;
+        private bool reviveCountdownRunning;
 
         public GameFlowState State { get; private set; } = GameFlowState.Playing;
 
@@ -190,8 +191,9 @@ namespace Poinpy.Run
                 : 0.6f;
             ApplyPanels();
             adService?.LoadRewarded();
-            revivePanel.Show(cause, adService != null && ReviveRules.CanOfferAdRevive(adRevivesUsed, maxAdRevives), alpha,
-                adService != null && adService.IsRewardedReady);
+            var adOffered = adService != null && ReviveRules.CanOfferAdRevive(adRevivesUsed, maxAdRevives);
+            reviveCountdownRunning = adOffered; // hết lượt quảng cáo: không đếm (kể cả ngầm), popup chờ người chơi chọn
+            revivePanel.Show(cause, adOffered, alpha, adService != null && adService.IsRewardedReady);
             revivePanel.SetCountdown(ReviveCountdownSeconds, ReviveCountdownSeconds);
         }
 
@@ -199,6 +201,7 @@ namespace Poinpy.Run
 
         private void TickReviveCountdown()
         {
+            if (!reviveCountdownRunning) return;
             if (adService != null && adService.IsShowing) return; // xem quảng cáo: tạm dừng đếm ngược
 
             reviveElapsed += Time.unscaledDeltaTime;

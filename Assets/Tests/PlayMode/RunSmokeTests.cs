@@ -116,6 +116,19 @@ namespace Poinpy.Tests.PlayMode
             yield return WaitForScene(SceneId.Game.ToString());
         }
 
+        /// <summary>Hết lượt quảng cáo: không đếm ngầm – quá thời gian đếm ngược mà popup vẫn đứng yên, vòng/số ẩn, chưa sang Game Over.</summary>
+        private static IEnumerator AssertPopupWaitsForPlayer(GameFlowController flow, Poinpy.UI.RevivePanel revive)
+        {
+            var ring = revive.transform.Find("Card/CountdownRoot");
+            Assert.IsNotNull(ring);
+            Assert.IsFalse(ring.gameObject.activeSelf, "Hết lượt quảng cáo: không hiện vòng/số đếm.");
+            var wait = Bootstrap.Balance.reviveCountdownSeconds + 2f;
+            var end = Time.unscaledTime + wait;
+            while (Time.unscaledTime < end) yield return null;
+            Assert.AreEqual(GameFlowState.Reviving, flow.State, "Hết lượt quảng cáo: popup phải chờ người chơi bấm, không tự sang Game Over.");
+            Assert.IsTrue(revive.gameObject.activeSelf);
+        }
+
         private static IEnumerator WaitUntil(System.Func<bool> condition, string what) =>
             WaitUntil(condition, () => what);
 
@@ -836,6 +849,7 @@ namespace Poinpy.Tests.PlayMode
             yield return WaitUntil(() => life.IsDead, "hết giờ lần 2 mà player không chết.");
             Assert.AreEqual(DeathCause.TimeUp, life.LastCause);
             Assert.IsFalse(reviveButton.gameObject.activeSelf, "Quảng cáo chỉ 1 lần cho cả run (#18/#23) – lần 2 không có nút.");
+            yield return AssertPopupWaitsForPlayer(flow, revive);
             AssertNoErrors();
         }
 
@@ -975,6 +989,7 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsTrue(life.Die(DeathCause.Hazard));
             yield return WaitUntil(() => flow.State == GameFlowState.Reviving, () => $"bảng hồi sinh không mở ở ải 2. state={flow.State} dead={life.IsDead} invuln={life.IsInvulnerable} transitioning={director.Transitioning} stage={director.Run.StageIndex} timeScale={Time.timeScale} adUsed={reviveButton.gameObject.activeSelf}");
             Assert.IsFalse(reviveButton.gameObject.activeSelf, "Đã dùng quảng cáo ở ải 1 → ải 2 không còn nút quảng cáo (#23).");
+            yield return AssertPopupWaitsForPlayer(flow, revive);
             AssertNoErrors();
         }
 

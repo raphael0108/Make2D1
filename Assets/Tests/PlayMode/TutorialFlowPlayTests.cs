@@ -20,6 +20,7 @@ namespace Poinpy.Tests.PlayMode
         private const int MaxWaitFrames = 1800;
         private const float MinWaitSeconds = 8f;
         private const float BotTimeoutSeconds = 300f;
+        private const int BotFrameRate = 60;
 
         private readonly List<string> errors = new List<string>();
         private string saveDir;
@@ -28,6 +29,9 @@ namespace Poinpy.Tests.PlayMode
         public void SetUp()
         {
             errors.Clear();
+            // TutorialBot chờ đỉnh quỹ đạo / giữ ngắm theo từng frame: ở 30 fps (Chất lượng Thấp, targetFrameRate) hoặc khi máy tải nặng
+            // nó phóng lệch và 2 test Ftue fail ngẫu nhiên. Ghim 60 frame/s cố định (captureFramerate: mỗi frame = 1/60 s, không phụ thuộc tải máy).
+            Time.captureFramerate = BotFrameRate;
             LogAssert.ignoreFailingMessages = true;
             Application.logMessageReceived += OnLog;
 #if UNITY_EDITOR
@@ -46,6 +50,7 @@ namespace Poinpy.Tests.PlayMode
             Application.logMessageReceived -= OnLog;
             LogAssert.ignoreFailingMessages = false;
             TutorialDirector.AspectOverride = null;
+            Time.captureFramerate = 0;
             Time.timeScale = 1f;
             HubLaunchIntent.Clear();
 
@@ -107,8 +112,8 @@ namespace Poinpy.Tests.PlayMode
         {
             yield return Reboot();
             yield return WaitForScene(SceneId.Tutorial);
-            var director = Object.FindObjectOfType<TutorialDirector>();
-            Assert.IsNotNull(director, "Tutorial không có TutorialDirector.");
+            TutorialDirector director = null;
+            yield return WaitUntil(() => (director = Object.FindObjectOfType<TutorialDirector>()) != null, "Tutorial không có TutorialDirector.");
             yield return WaitUntil(() => director.Ready, "Intro Stage chưa sẵn sàng.");
         }
 
@@ -162,6 +167,8 @@ namespace Poinpy.Tests.PlayMode
             }
             GameEvents.PlayerLanded += OnLanded;
 
+            var saveAtStart = SaveSystem.Instance;
+            var bootstrapAtStart = Bootstrap.Instance;
             var bot = new TutorialBot(director) { FlyPastHazard = true };
             yield return bot.Run(BotTimeoutSeconds);
             GameEvents.PlayerLanded -= OnLanded;
@@ -171,7 +178,9 @@ namespace Poinpy.Tests.PlayMode
             CollectionAssert.Contains(completed, TutorialStepId.Hazard, "Bước Né bẫy phải tự hoàn thành khi lên cao hơn khu bẫy.");
             CollectionAssert.Contains(started, TutorialStepId.Portal);
             yield return WaitForScene(SceneId.Hub);
-            Assert.IsTrue(SaveSystem.Instance.Data.ftueCompleted);
+            Assert.IsTrue(SaveSystem.Instance.Data.ftueCompleted,
+                $"DIAG scene={SceneManager.GetActiveScene().name} mode={director.Mode} finished={director.Finished} sameSave={ReferenceEquals(SaveSystem.Instance, saveAtStart)} " +
+                $"bootstrapSame={ReferenceEquals(Bootstrap.Instance, bootstrapAtStart)} frame={Time.frameCount} save={SaveText()}");
             AssertNoErrors();
         }
 

@@ -236,3 +236,7 @@
 - Lỗi ô vuông vàng: sprite vòng là sprite sinh lúc chạy (`VfxSprites.Ring`) nên không lưu được vào scene → null. Thêm `UiSkinSlot.Ring` (vành tròn vẽ bằng code vào UI kit, `Ring.png`); `CountdownRoot` chứa vòng nền + vòng Filled Radial360 + số (vẽ sau cùng, giữa vòng, cỡ 170 đậm).
 - Hết lượt quảng cáo: ẩn vòng + số, `RevivePanel.RefreshLayout` co thẻ vừa các khối đang hiện (`ReviveRules.CardHeight`).
 - Test mới `ReviveRingLayoutTests`: validator Image Filled phải có sprite asset ở 4 scene; thẻ Hồi sinh vừa nội dung ở 2 trạng thái. PlayMode ghim `MockAdMode.AlwaysSucceed` (EditorPrefs rò từ test tay làm 2 test quảng cáo fail). 861 EditMode + 106 PlayMode pass.
+
+## 2026-12-08 – Hồi sinh hết lượt quảng cáo đứng yên + ổn định test Ftue
+- `GameFlowController`: chỉ đếm ngược khi còn nút quảng cáo (`reviveCountdownRunning`); hết lượt → popup chờ người chơi bấm Chơi lại / Về sảnh, không tự sang Game Over. PlayMode `AssertPopupWaitsForPlayer` chờ quá thời gian đếm ngược mà state vẫn Reviving.
+- Test Ftue: tái hiện được lỗi khi ép 30 fps (bot chờ đỉnh quỹ đạo / giữ ngắm theo frame) → `TutorialFlowPlayTests` + `SettingsFlowTests` ghim `Time.captureFramerate = 60`; Settings trả `targetFrameRate` về mặc định sau test; `EnterTutorial` chờ TutorialDirector thay vì assert ngay; assert `ftueCompleted` có chẩn đoán (scene/mode/instance/save). Chưa tái hiện được lần fail cuối ở 60 fps (1 trong 5 lượt đủ bộ), xem commit message.
