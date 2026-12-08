@@ -577,34 +577,41 @@ namespace Poinpy.Editor.Build
             var message = UiFactory.Text(card.transform, "Message", null, 64, Color.white);
             message.enableWordWrapping = true;
             message.rectTransform.sizeDelta = new Vector2(820f, 160f);
-            var countdown = UiFactory.Text(card.transform, "Countdown", null, 220, new Color(1f, 0.85f, 0.3f));
-            countdown.rectTransform.sizeDelta = new Vector2(500f, 260f);
-            // Vòng đếm ngược (7j): nền mờ + vòng vàng rút dần theo giây còn lại; nằm quanh con số (con của ô số nên Stack không đụng tới).
-            var ringTrack = UiFactory.Panel(countdown.transform, "RingTrack", new Color(1f, 1f, 1f, 0.16f), false);
-            ringTrack.sprite = VfxSprites.Ring;
+            // Vòng đếm ngược (7j): nền mờ + vòng vàng rút dần theo giây còn lại, số nằm GIỮA vòng và vẽ sau cùng (trên cùng).
+            // Sprite vòng là asset trong UI kit (sprite sinh lúc chạy không lưu được vào scene → Unity vẽ ô vuông đặc).
+            var countdownRoot = UiFactory.Rect(card.transform, "CountdownRoot");
+            countdownRoot.sizeDelta = Vector2.one * 320f;
+            var ringSprite = UiFactory.Skin.Get(UiSkinSlot.Ring);
+            var ringTrack = UiFactory.Panel(countdownRoot, "RingTrack", new Color(1f, 1f, 1f, 0.16f), false);
+            ringTrack.sprite = ringSprite;
             ringTrack.raycastTarget = false;
-            UiFactory.Place(ringTrack.rectTransform, Center, Vector2.zero, Vector2.one * 300f);
-            var ring = UiFactory.Panel(countdown.transform, "Ring", new Color(1f, 0.85f, 0.3f), false);
-            ring.sprite = VfxSprites.Ring;
+            UiFactory.Place(ringTrack.rectTransform, Center, Vector2.zero, Vector2.one * 320f);
+            var ring = UiFactory.Panel(countdownRoot, "Ring", new Color(1f, 0.85f, 0.3f), false);
+            ring.sprite = ringSprite;
             ring.raycastTarget = false;
             ring.type = Image.Type.Filled;
             ring.fillMethod = Image.FillMethod.Radial360;
             ring.fillOrigin = (int)Image.Origin360.Top;
             ring.fillClockwise = false;
             ring.fillAmount = 1f;
-            UiFactory.Place(ring.rectTransform, Center, Vector2.zero, Vector2.one * 300f);
+            UiFactory.Place(ring.rectTransform, Center, Vector2.zero, Vector2.one * 320f);
+            var countdown = UiFactory.Text(countdownRoot, "Countdown", null, 170, Color.white);
+            UiFactory.Place(countdown.rectTransform, Center, Vector2.zero, Vector2.one * 220f);
+            countdown.fontStyle = FontStyles.Bold;
 
             // Cả 3 nút cùng bề rộng; chữ tự co nếu dài.
             var revive = UiFactory.Button(card.transform, "ReviveButton", "revive.watch", UiFactory.Orange, ReviveButtonSize);
             var restart = UiFactory.Button(card.transform, "RestartButton", "revive.restart", UiFactory.Purple, ReviveButtonSize);
             var home = UiFactory.Button(card.transform, "HomeButton", "revive.home", UiFactory.Blue, ReviveButtonSize);
-            UiFactory.Stack(card.rectTransform, 30f, 50f, 60f, message.rectTransform, countdown.rectTransform,
+            UiFactory.Stack(card.rectTransform, 30f, 50f, 60f, message.rectTransform, countdownRoot,
                 (RectTransform)revive.transform, (RectTransform)restart.transform, (RectTransform)home.transform);
 
             EditorSerialized.Set(panel, "overlay", overlay);
             EditorSerialized.Set(panel, "messageText", message);
             EditorSerialized.Set(panel, "countdownText", countdown);
             EditorSerialized.Set(panel, "countdownRing", ring);
+            EditorSerialized.Set(panel, "countdownRoot", countdownRoot.gameObject);
+            EditorSerialized.Set(panel, "card", card.rectTransform);
             EditorSerialized.Set(panel, "reviveButton", revive);
             EditorSerialized.Set(panel, "restartButton", restart);
             EditorSerialized.Set(panel, "homeButton", home);

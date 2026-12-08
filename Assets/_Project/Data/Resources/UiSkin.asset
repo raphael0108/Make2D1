@@ -27,6 +27,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: cd2bcefd2f154da46a5c11c7bf8530fb, type: 3}
   - {fileID: 21300000, guid: fe9c9316109f47b4f86b22d08851cbcb, type: 3}
   - {fileID: 21300000, guid: dbb2da3bf1e2795408b34b2c6f866033, type: 3}
+  - {fileID: 21300000, guid: 5172f4f18f78d234eb6bfa590607e2b2, type: 3}
   largeButtons:
   - normal: {fileID: 21300000, guid: e05b640006aa6d546a9d3cdb0184cae2, type: 3}
     pressed: {fileID: 21300000, guid: 894bba4a6fa89c746bf62fbbcc2afa73, type: 3}

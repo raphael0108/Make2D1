@@ -61,6 +61,18 @@ namespace Poinpy.Editor.Art
         public void FillCircle(float cx, float cy, float radius, Func<float, Color> colorAtY) =>
             FillRoundRect(cx - radius, cy - radius, cx + radius, cy + radius, radius, colorAtY);
 
+        /// <summary>Vành tròn (khử răng cưa cả mép trong lẫn mép ngoài) giữa hai bán kính.</summary>
+        public void FillRing(float cx, float cy, float outerRadius, float innerRadius, Color color)
+        {
+            for (var y = 0; y < Height; y++)
+            for (var x = 0; x < Width; x++)
+            {
+                var distance = new Vector2(x + 0.5f - cx, y + 0.5f - cy).magnitude;
+                var coverage = Mathf.Clamp01(outerRadius - distance + 0.5f) * Mathf.Clamp01(distance - innerRadius + 0.5f);
+                if (coverage > 0f) Blend(x, y, color, coverage);
+            }
+        }
+
         /// <summary>Đoạn thẳng đầu tròn (nét vẽ icon).</summary>
         public void FillSegment(Vector2 a, Vector2 b, float halfWidth, Color color)
         {

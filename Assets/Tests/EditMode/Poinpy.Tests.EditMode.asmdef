@@ -5,6 +5,7 @@
         "Poinpy.Runtime",
         "Poinpy.Editor",
         "Unity.2D.Sprite.Editor",
+        "Unity.TextMeshPro",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

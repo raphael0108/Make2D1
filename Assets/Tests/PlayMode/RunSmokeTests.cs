@@ -46,9 +46,14 @@ namespace Poinpy.Tests.PlayMode
             CollectionAssert.AreEqual(realSaveSnapshot, File.ReadAllBytes(realSavePath), $"Nội dung save thật bị đổi: {realSavePath}.");
         }
 
+        private Poinpy.Core.MockAdMode savedAdMode;
+
         [SetUp]
         public void SetUp()
         {
+            // MockAdService.Mode nằm trong EditorPrefs (menu Poinpy/Debug/Ad Mode): test tay để CloseEarly/NotReady sẽ làm hỏng test → ghim AlwaysSucceed, trả lại sau test.
+            savedAdMode = Poinpy.Core.MockAdService.Mode;
+            Poinpy.Core.MockAdService.Mode = Poinpy.Core.MockAdMode.AlwaysSucceed;
             errors.Clear();
             FtueRouter.TestOverride = SceneId.Hub; // save test mới có ftueCompleted = false → Boot sẽ vào Tutorial
             LogAssert.ignoreFailingMessages = true; // tự gom lỗi bên dưới để báo gộp, đủ nội dung
@@ -63,6 +68,7 @@ namespace Poinpy.Tests.PlayMode
         public void TearDown()
         {
             Application.logMessageReceived -= OnLog;
+            Poinpy.Core.MockAdService.Mode = savedAdMode;
             FtueRouter.TestOverride = null;
             LogAssert.ignoreFailingMessages = false;
             Time.timeScale = 1f;

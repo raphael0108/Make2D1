@@ -17,5 +17,6 @@ namespace Poinpy.UI
         SwitchKnob,
         IconTick,
         IconCross,
+        Ring,
     }
 }

@@ -14,6 +14,8 @@ namespace Poinpy.UI
         [SerializeField] private TMP_Text messageText;
         [SerializeField] private TMP_Text countdownText;
         [SerializeField] private Image countdownRing;
+        [SerializeField] private GameObject countdownRoot;
+        [SerializeField] private RectTransform card;
         [SerializeField] private Button reviveButton;
         [SerializeField] private Button restartButton;
         [SerializeField] private Button homeButton;
@@ -47,9 +49,26 @@ namespace Poinpy.UI
             overlay.color = c;
             messageText.text = Localization.Get(ReviveRules.MessageKey(cause));
             reviveButton.gameObject.SetActive(canAdRevive);
+            // Hết lượt hồi sinh: không có gì để đếm ngược cho → ẩn vòng + số, thẻ co lại theo số nút còn lại.
+            if (countdownRoot != null) countdownRoot.SetActive(canAdRevive);
             this.adReady = adReady;
             SetButtonsInteractable(true);
             gameObject.SetActive(true);
+            RefreshLayout();
+        }
+
+        /// <summary>Đặt chiều cao thẻ vừa các khối đang hiện (VerticalLayoutGroup bỏ qua khối bị tắt nhưng không tự đổi cỡ thẻ).</summary>
+        private void RefreshLayout()
+        {
+            if (card == null) return;
+            var group = card.GetComponent<VerticalLayoutGroup>();
+            var heights = new System.Collections.Generic.List<float>();
+            foreach (RectTransform child in card)
+                if (child.gameObject.activeSelf) heights.Add(child.sizeDelta.y);
+            var height = ReviveRules.CardHeight(group != null ? group.padding.top : 0, group != null ? group.padding.bottom : 0,
+                group != null ? group.spacing : 0f, heights);
+            card.sizeDelta = new Vector2(card.sizeDelta.x, height);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(card);
         }
 
         public void Hide() => gameObject.SetActive(false);

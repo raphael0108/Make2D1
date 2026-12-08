@@ -188,6 +188,15 @@ namespace Poinpy.Editor.Art
             return canvas;
         }
 
+        /// <summary>Vành tròn trắng (tô màu bằng Image.color) cho vòng đếm ngược Filled/Radial360.</summary>
+        public static UiPaintCanvas Ring()
+        {
+            const int size = 256;
+            var canvas = new UiPaintCanvas(size, size, Vector4.zero);
+            canvas.FillRing(size * 0.5f, size * 0.5f, size * 0.5f - 2f, size * 0.5f - 26f, Color.white);
+            return canvas;
+        }
+
         // ---------- Icon ----------
 
         public static UiPaintCanvas Tick()

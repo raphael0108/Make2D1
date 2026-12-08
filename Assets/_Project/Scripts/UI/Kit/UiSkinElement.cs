@@ -49,7 +49,7 @@ namespace Poinpy.UI
             var sprite = skin.Get(slot);
             if (sprite == null) return;
             image.sprite = sprite;
-            var isIcon = slot == UiSkinSlot.IconTick || slot == UiSkinSlot.IconCross || slot == UiSkinSlot.SliderKnob
+            var isIcon = slot == UiSkinSlot.IconTick || slot == UiSkinSlot.IconCross || slot == UiSkinSlot.Ring || slot == UiSkinSlot.SliderKnob
                          || slot == UiSkinSlot.SwitchKnob;
             image.type = isIcon ? Image.Type.Simple : Image.Type.Sliced;
             image.preserveAspect = isIcon;

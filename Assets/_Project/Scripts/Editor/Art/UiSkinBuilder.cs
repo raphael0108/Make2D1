@@ -76,6 +76,7 @@ namespace Poinpy.Editor.Art
             Write("SwitchKnob", UiSkinPainter.Knob(56));
             Write("IconTick", UiSkinPainter.Tick());
             Write("IconCross", UiSkinPainter.Cross());
+            Write("Ring", UiSkinPainter.Ring());
 
             foreach (UiButtonShape shape in Enum.GetValues(typeof(UiButtonShape)))
             foreach (UiButtonStyle style in Enum.GetValues(typeof(UiButtonStyle)))
@@ -102,6 +103,7 @@ namespace Poinpy.Editor.Art
             skin.Set(UiSkinSlot.SwitchKnob, Load("SwitchKnob"));
             skin.Set(UiSkinSlot.IconTick, Load("IconTick"));
             skin.Set(UiSkinSlot.IconCross, Load("IconCross"));
+            skin.Set(UiSkinSlot.Ring, Load("Ring"));
 
             foreach (UiButtonShape shape in Enum.GetValues(typeof(UiButtonShape)))
             foreach (UiButtonStyle style in Enum.GetValues(typeof(UiButtonStyle)))
