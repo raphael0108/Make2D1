@@ -17,16 +17,26 @@ namespace Poinpy.Gameplay
         private const int GraceFrames = 3;
 
         private int ignoreUntilFrame;
+        private PlayerRoster roster;
+
+        /// <summary>Người chơi bị xét rơi vực; mặc định roster Solo quanh <c>life</c>. Co-op gán roster 2 người (và thay luật bằng death policy ở 5e).</summary>
+        public PlayerRoster Roster
+        {
+            get => roster ??= PlayerRoster.Solo(life);
+            set => roster = value;
+        }
+
+        private void Awake() => roster ??= PlayerRoster.Solo(life);
 
         private void OnEnable()
         {
-            life.Respawned += OnTeleported;
+            foreach (var p in Roster.Players) p.Life.Respawned += OnTeleported;
             GameEvents.StageStarted += OnStageStarted;
         }
 
         private void OnDisable()
         {
-            life.Respawned -= OnTeleported;
+            foreach (var p in Roster.Players) p.Life.Respawned -= OnTeleported;
             GameEvents.StageStarted -= OnStageStarted;
         }
 
@@ -37,11 +47,17 @@ namespace Poinpy.Gameplay
 
         private void LateUpdate()
         {
-            if (Time.frameCount < ignoreUntilFrame || life.IsDead || viewCamera == null || (director != null && director.Transitioning)) return;
+            if (Time.frameCount < ignoreUntilFrame || viewCamera == null || (director != null && director.Transitioning)) return;
             var balance = GameContext.Balance;
             var margin = balance != null ? balance.cameraFallMargin : 1.5f;
             var bottom = viewCamera.transform.position.y - viewCamera.orthographicSize;
-            if (FallRules.IsFallen(life.transform.position.y, bottom, margin)) life.Die(DeathCause.Fall);
+            var players = Roster.Players;
+            for (var i = 0; i < players.Count; i++)
+            {
+                var life = players[i].Life;
+                if (life.IsDead) continue;
+                if (FallRules.IsFallen(life.transform.position.y, bottom, margin)) life.Die(DeathCause.Fall);
+            }
         }
     }
 }

@@ -41,7 +41,7 @@ namespace Poinpy.Gameplay
             var cam = Camera.main;
             if (cam != null && cam.GetComponent<CameraShake>() == null) cam.gameObject.AddComponent<CameraShake>();
 
-            var launcher = FindObjectOfType<PlayerLauncher>();
+            var launcher = PlayerRoster.FromScene().Primary?.Launcher; // hiệu ứng bám người chơi chính (P1)
             if (launcher != null)
             {
                 player = launcher.transform;

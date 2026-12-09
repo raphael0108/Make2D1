@@ -13,6 +13,7 @@ namespace Poinpy.Run
     {
         [SerializeField] private Transform player;
 
+        private PlayerRoster roster;
         private float startY;
         private int carriedCoins;
         private double carriedScore;
@@ -23,6 +24,15 @@ namespace Poinpy.Run
         /// <summary>Coin nhặt trong ải hiện tại.</summary>
         public int Coins { get; private set; }
         public Transform PlayerTransform => player;
+
+        /// <summary>Người chơi của ải; độ cao tính theo người chính (Co-op tính riêng từng người ở 5e). Mặc định: roster Solo quanh <c>player</c>.</summary>
+        public PlayerRoster Roster
+        {
+            get => roster ??= PlayerRoster.Solo(player != null ? player.GetComponent<PlayerLife>() : null);
+            set => roster = value;
+        }
+
+        private Transform HeightSource => Roster.Primary != null ? Roster.Primary.Transform : player;
 
         /// <summary>Điểm hiển thị = tổng run (các ải đã qua + ải này, Q10).</summary>
         public int RunDisplayScore => (int)System.Math.Floor(carriedScore + Score.Total + 1e-6);
@@ -37,7 +47,7 @@ namespace Poinpy.Run
 
         private void Start()
         {
-            if (player != null) startY = player.position.y;
+            if (HeightSource != null) startY = HeightSource.position.y;
             RaiseAll();
         }
 
@@ -72,7 +82,8 @@ namespace Poinpy.Run
 
         private void Update()
         {
-            if (player != null && Score.UpdateHeight(player.position.y - startY))
+            var source = HeightSource;
+            if (source != null && Score.UpdateHeight(source.position.y - startY))
                 GameEvents.RaiseScoreChanged(RunDisplayScore);
         }
 
@@ -88,7 +99,7 @@ namespace Poinpy.Run
             Coins = 0;
             carriedCoins = runCoins;
             carriedScore = runScore;
-            if (player != null) startY = player.position.y;
+            if (HeightSource != null) startY = HeightSource.position.y;
             RaiseAll();
         }
 

@@ -35,6 +35,10 @@ namespace Poinpy.Run
         [SerializeField] private RunCompletePanel runCompletePanel;
         [SerializeField] private MockAdService ads;
 
+        private PlayerRoster roster;
+        private readonly System.Collections.Generic.List<(PlayerLife life, System.Action<DeathCause> handler)> deathHandlers =
+            new System.Collections.Generic.List<(PlayerLife, System.Action<DeathCause>)>();
+
         private readonly RunRewards rewards = new RunRewards();
         /// <summary>Kết quả ghi sổ của run vừa chốt (hạng, kỷ lục mới) – panel Game Over / Kết quả đọc để hiện "Kỷ lục mới!".</summary>
         private RunRecordResult record = new RunRecordResult();
@@ -46,8 +50,19 @@ namespace Poinpy.Run
 
         public GameFlowState State { get; private set; } = GameFlowState.Playing;
 
+        /// <summary>Người chơi của run; mặc định roster Solo quanh <c>life</c>. Gán trước khi component bật (OnEnable nối event Died của từng người).</summary>
+        public PlayerRoster Roster
+        {
+            get => roster ??= PlayerRoster.Solo(life);
+            set => roster = value;
+        }
+
+        /// <summary>Luật "ai chết thì đội thua". Solo: <see cref="SoloDeathPolicy"/> (chết = mở hồi sinh như cũ).</summary>
+        public IDeathPolicy DeathPolicy { get; set; } = SoloDeathPolicy.Instance;
+
         private void Awake()
         {
+            roster ??= PlayerRoster.Solo(life);
             adService = AdServiceFactory.Resolve(ads);
         }
 
@@ -60,7 +75,13 @@ namespace Poinpy.Run
 
         private void OnEnable()
         {
-            life.Died += OnPlayerDied;
+            foreach (var p in Roster.Players)
+            {
+                var handle = p;
+                System.Action<DeathCause> handler = cause => OnPlayerDied(handle, cause);
+                handle.Life.Died += handler;
+                deathHandlers.Add((handle.Life, handler));
+            }
             hud.PauseClicked += Pause;
             pausePanel.ResumeClicked += Resume;
             pausePanel.RestartClicked += Restart;
@@ -81,7 +102,8 @@ namespace Poinpy.Run
 
         private void OnDisable()
         {
-            life.Died -= OnPlayerDied;
+            foreach (var (l, handler) in deathHandlers) l.Died -= handler;
+            deathHandlers.Clear();
             hud.PauseClicked -= Pause;
             pausePanel.ResumeClicked -= Resume;
             pausePanel.RestartClicked -= Restart;
@@ -170,9 +192,10 @@ namespace Poinpy.Run
 
         // ---------- Chết → hồi sinh ----------
 
-        private void OnPlayerDied(DeathCause cause)
+        private void OnPlayerDied(PlayerHandle who, DeathCause cause)
         {
             if (State != GameFlowState.Playing) return;
+            if (DeathPolicy.Decide(Roster, who, cause) != DeathDecision.TeamDown) return;
             // Mạng dự phòng (#11) dùng trước: tự hồi, không mở bảng, không tính vào lượt quảng cáo của ải.
             if (director != null && director.TryUseExtraLife())
             {
@@ -235,16 +258,18 @@ namespace Poinpy.Run
         private System.Collections.IEnumerator AutoRevive()
         {
             yield return null;
-            if (State == GameFlowState.Playing && life.IsDead) RespawnAfterDeath();
+            if (State == GameFlowState.Playing && Roster.AnyDead) RespawnAfterDeath();
         }
 
         private void RespawnAfterDeath()
         {
             // Hết giờ Speed Rush (#18): hồi sinh = +15s tại chỗ, không lùi về checkpoint. Còn lại: checkpoint gần nhất, bất tử vài giây.
-            var timeUp = life.LastCause == DeathCause.TimeUp;
+            var lead = Roster.Primary.Life;
+            var timeUp = lead.LastCause == DeathCause.TimeUp;
             if (timeUp && speedRushClock != null) speedRushClock.ExtendAfterAd();
-            var point = timeUp ? life.transform.position : respawn.Point;
-            life.RespawnAt(point, balance != null ? balance.reviveInvulnerableSeconds : 2f);
+            var point = timeUp ? lead.transform.position : respawn.Point;
+            var invulnerable = balance != null ? balance.reviveInvulnerableSeconds : 2f;
+            foreach (var p in Roster.Players) p.Life.RespawnAt(point, invulnerable);
         }
 
         // ---------- Thắng run ----------

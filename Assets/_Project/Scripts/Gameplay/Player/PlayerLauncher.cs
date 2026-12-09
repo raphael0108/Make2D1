@@ -44,6 +44,8 @@ namespace Poinpy.Gameplay
         /// <summary>Hệ số lực từ buff (skin Epic +5%, roguelike +10%/lần – #30). Phase 1 = 1.</summary>
         public float ForceMultiplier { get; set; } = 1f;
         public bool InputEnabled { get; set; } = true;
+        /// <summary>Chỉ số người chơi (0 = P1/Solo). Co-op gán lúc dựng scene; kèm vào event <c>*Indexed</c>.</summary>
+        public int PlayerIndex { get; set; }
         /// <summary>Nguồn input (mặc định Input Manager). Test/tutorial bot gán nguồn giả lập.</summary>
         public IPointerSource PointerSource { get; set; } = new LegacyPointerSource();
 
@@ -132,7 +134,10 @@ namespace Poinpy.Gameplay
         {
             // Landing hồi đầy + reset combo (StageSession nghe PlayerLanded). Đáp sau khi dậm cũng đi qua đây.
             if (LaunchRefillRules.Apply(RefillSource.Landing, Charges, 0))
+            {
                 GameEvents.RaisePlayerLanded();
+                GameEvents.RaisePlayerLandedIndexed(PlayerIndex);
+            }
         }
 
         /// <summary>Ải mới: huỷ ngắm, reset sensor đất, hồi đầy lượt.</summary>
@@ -318,6 +323,7 @@ namespace Poinpy.Gameplay
 
             Launched?.Invoke(fromGround);
             GameEvents.RaisePlayerLaunched(fromGround);
+            GameEvents.RaisePlayerLaunchedIndexed(PlayerIndex, fromGround);
         }
 
         public void CancelAim()

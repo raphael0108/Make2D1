@@ -15,12 +15,22 @@ namespace Poinpy.Run
         [SerializeField] private RunDirector director;
 
         private StageTimer timer;
+        private PlayerRoster roster;
         private GameBalance balance;
         private int shownSeconds = -1;
         private bool shownWarning;
 
         public bool Active => timer != null;
         public float Remaining => timer != null ? timer.Remaining : 0f;
+
+        /// <summary>Người chơi chịu đồng hồ chung; mặc định roster Solo quanh <c>life</c>.</summary>
+        public PlayerRoster Roster
+        {
+            get => roster ??= PlayerRoster.Solo(life);
+            set => roster = value;
+        }
+
+        private void Awake() => roster ??= PlayerRoster.Solo(life);
 
         private void OnEnable() => GameEvents.StageStarted += OnStageStarted;
 
@@ -37,12 +47,13 @@ namespace Poinpy.Run
         private void Update()
         {
             if (timer == null) return;
-            if (TimeScaleService.Paused || life.IsDead || (director != null && director.Transitioning)) return;
+            if (TimeScaleService.Paused || Roster.AllDead || (director != null && director.Transitioning)) return;
 
             var justExpired = timer.Tick(Time.unscaledDeltaTime);
             Publish();
             // Còn sống mà đồng hồ đã 0 (vừa chết hết giờ rồi hồi sinh trong lúc bất tử…): chết lại.
-            if (justExpired || timer.IsExpired) life.Die(DeathCause.TimeUp);
+            if (!justExpired && !timer.IsExpired) return;
+            foreach (var p in Roster.Players) p.Life.Die(DeathCause.TimeUp);
         }
 
         /// <summary>Quảng cáo hồi sinh sau khi hết giờ: +<c>speedRushReviveBonusSeconds</c> giây (đồng hồ còn đúng bấy nhiêu).</summary>

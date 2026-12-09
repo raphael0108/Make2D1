@@ -28,6 +28,7 @@ namespace Poinpy.Run
         [SerializeField] private BiomeCatalog catalog;
         [SerializeField] private PlayerLife life;
         [SerializeField] private PlayerLauncher launcher;
+        private PlayerRoster roster;
         [SerializeField] private RespawnService respawn;
         [SerializeField] private StageSession session;
         [SerializeField] private GameCameraRig cameraRig;
@@ -60,8 +61,16 @@ namespace Poinpy.Run
         /// <summary>Qua Portal ải cuối (<see cref="RunState.Won"/> = true). <see cref="GameFlowController"/> chốt thưởng.</summary>
         public event Action RunWon;
 
+        /// <summary>Người chơi của run; mặc định roster Solo quanh <c>life</c>/<c>launcher</c>. Khiên/buff roguelike vẫn gắn người chính (Co-op: 5e).</summary>
+        public PlayerRoster Roster
+        {
+            get => roster ??= PlayerRoster.Solo(life, launcher);
+            set => roster = value;
+        }
+
         private void Awake()
         {
+            roster ??= PlayerRoster.Solo(life, launcher);
             balance = GameContext.Balance;
             var request = RunLauncher.TryConsume(out var pending) ? pending : new RunRequest(0, RunLauncher.NewSeed());
             var seed = debugSeed >= 0 ? debugSeed : request.Seed;
@@ -93,8 +102,9 @@ namespace Poinpy.Run
 
         private void Update()
         {
-            if (Transitioning || Stage == null || life == null || life.IsDead) return;
-            var height = life.transform.position.y - Stage.PlayerStart.y;
+            var lead = Roster.Primary;
+            if (Transitioning || Stage == null || lead == null || lead.Life.IsDead) return;
+            var height = lead.Transform.position.y - Stage.PlayerStart.y;
             if (height <= bestHeight) return;
             bestHeight = Mathf.Min(height, Framing.TargetHeight);
             if (bestHeight - lastRaisedHeight < ProgressStep && bestHeight < Framing.TargetHeight) return;
@@ -106,10 +116,10 @@ namespace Poinpy.Run
 
         private void OnPortalReached()
         {
-            if (Transitioning || Run == null || Run.Finished || life.IsDead) return;
+            if (Transitioning || Run == null || Run.Finished || Roster.AllDead) return;
             Transitioning = true;
-            launcher.InputEnabled = false;
-            life.Freeze();
+            Roster.SetInputEnabled(false);
+            foreach (var p in Roster.Players) p.Life.Freeze();
             TimeScaleService.ClearSlowMo();
 
             var hasNext = Run.CompleteStage(session.Coins, session.Score.Total);
@@ -177,7 +187,7 @@ namespace Poinpy.Run
         private IEnumerator StageRoutine(bool first)
         {
             Transitioning = true;
-            launcher.InputEnabled = false;
+            Roster.SetInputEnabled(false);
             if (fader != null)
             {
                 if (first) fader.SetBlack(true);
@@ -191,7 +201,7 @@ namespace Poinpy.Run
             }
 
             if (fader != null) yield return fader.FadeIn(FadeSeconds);
-            launcher.InputEnabled = true;
+            Roster.SetInputEnabled(true);
             Transitioning = false;
             GameEvents.RaiseStageRevealed();
         }
@@ -222,10 +232,10 @@ namespace Poinpy.Run
             Stage = builder.Build(layout, Biome);
             Framing = StageFraming.For(Stage, type == StageType.Boss ? BossTopAbovePortal() : StageFraming.TopAbovePortal);
 
-            life.ResetForStage(Stage.PlayerStart);
+            foreach (var p in Roster.Players) p.Life.ResetForStage(Stage.PlayerStart);
             Shield?.ResetForStage(Run.Skin.ShieldsPerStage); // hồi khiên khi sang ải (#10); hồi sinh trong cùng ải không đi qua đây
             buffApplier?.Apply(Run.Buffs); // trước ResetForStage để hồi đầy theo số lượt tối đa mới
-            launcher.ResetForStage();
+            foreach (var p in Roster.Players) if (p.Launcher != null) p.Launcher.ResetForStage();
             respawn.ResetForStage(Stage.PlayerStart);
             session.BeginStage(Run.CompletedCoins, Run.CompletedScore);
             ApplyFraming();

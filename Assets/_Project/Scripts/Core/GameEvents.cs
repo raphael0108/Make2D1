@@ -13,6 +13,9 @@ namespace Poinpy.Core
         /// <summary>Tham số: phóng từ mặt đất?</summary>
         public static event Action<bool> PlayerLaunched;
         public static event Action PlayerLanded;
+        /// <summary>Song song <see cref="PlayerLaunched"/>/<see cref="PlayerLanded"/> nhưng kèm chỉ số người chơi (Co-op); Solo luôn index 0. Event Solo cũ vẫn bắn như trước.</summary>
+        public static event Action<int, bool> PlayerLaunchedIndexed;
+        public static event Action<int> PlayerLandedIndexed;
         /// <summary>Bắt đầu kéo ngắm (hiện đường ngắm + slow-mo).</summary>
         public static event Action AimStarted;
         /// <summary>Bắt đầu dậm xuống.</summary>
@@ -68,6 +71,8 @@ namespace Poinpy.Core
 
         internal static void RaisePlayerLaunched(bool fromGround) => PlayerLaunched?.Invoke(fromGround);
         internal static void RaisePlayerLanded() => PlayerLanded?.Invoke();
+        internal static void RaisePlayerLaunchedIndexed(int index, bool fromGround) => PlayerLaunchedIndexed?.Invoke(index, fromGround);
+        internal static void RaisePlayerLandedIndexed(int index) => PlayerLandedIndexed?.Invoke(index);
         internal static void RaiseAimStarted() => AimStarted?.Invoke();
         internal static void RaiseDiveStarted() => DiveStarted?.Invoke();
         internal static void RaisePlayerImpact(Vector3 feet, float fallSpeed, bool fromDive) => PlayerImpact?.Invoke(feet, fallSpeed, fromDive);

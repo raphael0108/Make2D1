@@ -40,8 +40,12 @@ namespace Poinpy.Core
             driver = null;
         }
 
+        /// <summary>Co-op tắt slow-mo khi ngắm (Q3): false → <see cref="SetSlowMo"/> bị bỏ qua (clear vẫn chạy). Solo luôn true.</summary>
+        public static bool SlowMoAllowed { get; set; } = true;
+
         public static void SetSlowMo(float scale)
         {
+            if (!SlowMoAllowed && scale < 1f) scale = 1f;
             slowMo = Mathf.Clamp(scale, 0.01f, 1f);
             Apply();
         }
