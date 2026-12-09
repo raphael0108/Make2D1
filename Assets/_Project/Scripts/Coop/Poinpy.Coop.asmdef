@@ -1,0 +1,16 @@
+{
+    "name": "Poinpy.Coop",
+    "rootNamespace": "Poinpy.Coop",
+    "references": [
+        "Poinpy.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -30,7 +30,7 @@ namespace Poinpy.Tests.PlayMode
         public void SetUp()
         {
             errors.Clear();
-            Time.captureFramerate = 60; // TutorialBot phụ thuộc frame: ghim 60 fps cố định (xem TutorialFlowPlayTests)
+            Time.captureFramerate = TutorialFlowPlayTests.BotFrameRate; // TutorialBot phụ thuộc frame: ghim 60 fps cố định (xem TutorialFlowPlayTests)
             LogAssert.ignoreFailingMessages = true;
             Application.logMessageReceived += OnLog;
 #if UNITY_EDITOR

@@ -1,7 +1,16 @@
 # PHASE 5 (+6) – Kế hoạch Co-op
 
-> Trạng thái: **kế hoạch, chưa code** (2026-12-08). Chờ người dùng chốt Q1–Q20 ở §7, sau đó ghi quyết định vào GDD_v2 §10 (#75…) và bắt đầu phiên 5a.
+> Trạng thái: **Q1–Q20 đã chốt theo mặc định (2026-12-09, ghi ở GDD_v2 §10 #75)**; đang làm Phase 5. PUN 2 v2.55 đã kiểm tra còn trên Asset Store (hỗ trợ Unity 2022).
 > Phạm vi: Phase 5 = Co-op **1 thiết bị** (ROADMAP), Phase 6 = Co-op **2 thiết bị** (mạng). Mục Phase 7 đã hoãn (Rope Trail theo skin, VFX cứu bạn) gộp vào đây.
+
+---
+## Tiến độ
+- [x] **5a – Dữ liệu & logic thuần (2026-12-09).** Assembly `Poinpy.Coop` (tham chiếu `Poinpy.Runtime`; test EditMode tham chiếu thêm); nhóm `coop*` trong `GameBalance` (+ menu `Poinpy/Build/Apply Coop Balance`, đã ghi 15 trường vào asset); `RopeRules`, `RescueTracker`, `CoopDeathPolicy`, `TeamScore`, `CoopRewards`, `BossTargetSelector`; `BuffRules.RopeRangeCap` + `RunBuffs` chặn RopeRange ở trần (pool `BuffMode.Coop` đã có RopeRange); chuỗi vi/en `coop.*`. Quyết định thực thi: rơi vực mà dây không giữ cũng là *gục* (hồi cạnh bạn sau 3s) thay vì chết hẳn, để khớp "chỉ thua khi cả hai cùng rơi/gục". 44 test EditMode mới (861 → 905) + 106 PlayMode pass (bot ở 60 và 30 fps, `POINPY_BOT_FPS`).
+- [ ] 5b – Seam đa người chơi trong Runtime
+- [ ] 5c – Dây + sandbox
+- [ ] 5d – Scene CoopGame ngang + camera + Hub
+- [ ] 5e – Luật đội + HUD + run trọn vẹn
+- [ ] 5f – Hoàn thiện + mục hoãn Phase 7
 
 ---
 ## 1. Tóm tắt Co-op theo GDD_v2

@@ -234,3 +234,21 @@ ach.legendary.name,Huyền thoại,Legend
 ach.legendary.desc,Sở hữu 1 skin Legendary,Own a Legendary skin
 ach.collector.name,Nhà sưu tập,Collector
 ach.collector.desc,Sở hữu 7 skin,Own 7 skins
+# Co-op (Phase 5, PHASE5_PLAN)
+coop.mode.one_device,2 người – 1 máy,2 players – 1 device
+coop.mode.two_devices,2 người – 2 máy,2 players – 2 devices
+coop.player1,Người chơi 1,Player 1
+coop.player2,Người chơi 2,Player 2
+coop.hud.team,Đội,Team
+coop.hud.multiplier,Đội ×{0},Team ×{0}
+coop.hud.rescues,Cứu bạn: {0},Rescues: {0}
+coop.rescue,Cứu bạn!,Saved!
+coop.downed,Gục!,Down!
+coop.revived_beside,Hồi cạnh bạn,Back by your partner
+coop.intro.line1,Mỗi người kéo thả trong vùng điều khiển của mình để phóng.,Each player drags and releases in their own control zone to launch.
+coop.intro.line2,Giữ dây để cứu bạn khi bạn rơi – cứu càng nhiều điểm đội càng cao!,Hold the rope to save your partner when they fall – more saves means a higher team score!
+coop.skin.pick_p2,Chọn skin Người chơi 2,Pick Player 2's skin
+coop.pause.online_note,Trận vẫn tiếp tục khi tạm dừng (online).,The match keeps running while paused (online).
+coop.reconnect.wait,Đang chờ bạn kết nối lại… {0}s,Waiting for your partner to reconnect… {0}s
+coop.reconnect.lost,Mất kết nối với bạn chơi – run kết thúc.,Lost connection to your partner – the run has ended.
+coop.result.team_score,Điểm đội,Team score

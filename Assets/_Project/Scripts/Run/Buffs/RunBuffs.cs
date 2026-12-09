@@ -35,6 +35,7 @@ namespace Poinpy.Run
             switch (effect)
             {
                 case BuffEffect.FruitMagnet: return Count(effect) == 0;
+                case BuffEffect.RopeRange: return Count(effect) < rules.RopeRangeCap;
                 case BuffEffect.ExtraLaunch:
                     return rules.ExtraLaunchPerStack > 0 && ExtraLaunches < rules.ExtraLaunchCap;
                 default: return true;
@@ -61,7 +62,7 @@ namespace Poinpy.Run
         /// <summary>+% coin cuối run (#21 – chỉ áp khi thắng).</summary>
         public float CoinBonus => Count(BuffEffect.CoinBonus) * rules.CoinBonusPerStack;
 
-        public float RopeRangeBonus => Count(BuffEffect.RopeRange) * rules.RopeRangePerStack;
+        public float RopeRangeBonus => Math.Min(Count(BuffEffect.RopeRange), rules.RopeRangeCap) * rules.RopeRangePerStack;
 
         public int ExtraLivesRemaining => Math.Max(0, Count(BuffEffect.ExtraLife) * rules.ExtraLifePerStack - extraLivesUsed);
 

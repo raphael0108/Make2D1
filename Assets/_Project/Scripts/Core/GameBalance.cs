@@ -316,6 +316,39 @@ namespace Poinpy.Core
         [Tooltip("Chỉ thua khi cả hai cùng rơi (mặc định ROADMAP Phase 5).")]
         public bool coopLoseOnlyWhenBothFall = true;
 
+        [Header("Co-op – dây (PHASE5_PLAN Q5, #75; số khởi đầu – chỉnh sau test tay; lưu vào asset qua menu Poinpy/Build/Apply Coop Balance)")]
+        [Tooltip("Độ dài dây tối đa, units (trước buff RopeRange).")]
+        public float coopRopeMaxLength = 4f;
+        [Tooltip("Dây bắt đầu căng (lò xo kéo) từ độ dài này, units. Phải < coopRopeMaxLength.")]
+        public float coopRopeSlackLength = 3.5f;
+        [Tooltip("Độ cứng lò xo khi dây vượt độ dài chùng (lực / unit vượt).")]
+        public float coopRopeSpringStiffness = 40f;
+        [Tooltip("Giảm chấn lò xo (lực / vận tốc tương đối dọc dây).")]
+        public float coopRopeSpringDamping = 4f;
+        [Tooltip("Người đang đáp đất làm điểm neo: khối lượng tạm nhân hệ số này để không bị kéo tuột.")]
+        public float coopRopeAnchorMassRatio = 3f;
+        [Tooltip("Người kia treo (dây căng, không đứng đất) bấy nhiêu giây thì dây bắt đầu tự cuộn kéo lên.")]
+        public float coopRopeReelDelay = 0.4f;
+        [Tooltip("Tốc độ tự cuộn kéo người treo lên, units/s.")]
+        public float coopRopeReelSpeed = 3f;
+        [Tooltip("Số lần chọn buff RopeRange tối đa trong một run (trần cộng dồn; zoom camera xa nhất phải chứa được dây ở trần này).")]
+        public int coopRopeRangeStackCap = 3;
+
+        [Header("Co-op – gục / hồi / camera (Q4, #75)")]
+        [Tooltip("Người chết do bẫy/quái/boss (hoặc rơi mà không được dây giữ) 'gục' bấy nhiêu giây rồi hồi cạnh bạn.")]
+        public float coopDownedSeconds = 3f;
+        [Tooltip("Bất tử sau khi hồi cạnh bạn / sau hồi sinh đội, giây.")]
+        public float coopRespawnInvulnerableSeconds = 2f;
+        [Tooltip("Lề dưới vạch rơi của nhóm so với đáy khung camera nhóm, units.")]
+        public float coopFallLineMargin = 1f;
+        [Tooltip("orthographicSize nhỏ nhất / lớn nhất của camera co-op (khung theo chiều cao).")]
+        public float coopZoomMin = 6f;
+        public float coopZoomMax = 10f;
+        [Tooltip("Lề thêm quanh khoảng cách dọc giữa hai người khi tính zoom, units.")]
+        public float coopZoomPadding = 3f;
+        [Tooltip("Online: chờ đối phương nối lại bấy nhiêu giây trước khi kết thúc run như thua (Q13).")]
+        public float coopReconnectGraceSeconds = 10f;
+
         public float GetMovingHazardShare(StageType type)
         {
             if (hazardSplits != null)

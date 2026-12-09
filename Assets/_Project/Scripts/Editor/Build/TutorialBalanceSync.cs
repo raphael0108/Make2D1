@@ -29,10 +29,13 @@ namespace Poinpy.Editor.Build
         public static void ApplyBatch() => Apply();
 
         /// <summary>Số trường đã ghi mới vào asset.</summary>
-        public static int Apply()
+        public static int Apply() => Apply(FieldPrefixes);
+
+        /// <summary>Như <see cref="Apply()"/> nhưng cho các tiền tố trường tuỳ ý (vd. <c>coop</c>).</summary>
+        public static int Apply(string[] prefixes)
         {
             var balance = AssetDatabase.LoadAssetAtPath<GameBalance>(GameBalance.AssetPath) ?? ProjectSetupMenu.CreateOrGetGameBalance();
-            var present = MissingFields(File.ReadAllText(GameBalance.AssetPath));
+            var present = MissingFields(File.ReadAllText(GameBalance.AssetPath), prefixes);
 
             var defaults = ScriptableObject.CreateInstance<GameBalance>();
             var source = new SerializedObject(defaults);
@@ -40,7 +43,7 @@ namespace Poinpy.Editor.Build
             var written = 0;
             for (var it = source.GetIterator(); it.NextVisible(true);)
             {
-                if (!HasPrefix(it.name) || !present.Contains(it.name)) continue;
+                if (!HasPrefix(it.name, prefixes) || !present.Contains(it.name)) continue;
                 var destination = target.FindProperty(it.name);
                 if (destination == null || destination.propertyType != it.propertyType) continue;
                 switch (it.propertyType)
@@ -65,10 +68,13 @@ namespace Poinpy.Editor.Build
 
         /// <summary>Tên các trường <c>tutorial*</c> của GameBalance chưa xuất hiện trong YAML của asset.</summary>
         public static System.Collections.Generic.HashSet<string> MissingFields(string assetYaml) =>
+            MissingFields(assetYaml, FieldPrefixes);
+
+        public static System.Collections.Generic.HashSet<string> MissingFields(string assetYaml, string[] prefixes) =>
             new System.Collections.Generic.HashSet<string>(
                 typeof(GameBalance).GetFields().Select(f => f.Name)
-                    .Where(n => HasPrefix(n) && !assetYaml.Contains($"\n  {n}:")));
+                    .Where(n => HasPrefix(n, prefixes) && !assetYaml.Contains($"\n  {n}:")));
 
-        private static bool HasPrefix(string name) => System.Array.Exists(FieldPrefixes, p => name.StartsWith(p));
+        private static bool HasPrefix(string name, string[] prefixes) => System.Array.Exists(prefixes, p => name.StartsWith(p));
     }
 }

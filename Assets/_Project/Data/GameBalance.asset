@@ -240,3 +240,18 @@ MonoBehaviour:
   teamRescueBonusPerSave: 0.1
   teamMultiplierCap: 1.5
   coopLoseOnlyWhenBothFall: 1
+  coopRopeMaxLength: 4
+  coopRopeSlackLength: 3.5
+  coopRopeSpringStiffness: 40
+  coopRopeSpringDamping: 4
+  coopRopeAnchorMassRatio: 3
+  coopRopeReelDelay: 0.4
+  coopRopeReelSpeed: 3
+  coopRopeRangeStackCap: 3
+  coopDownedSeconds: 3
+  coopRespawnInvulnerableSeconds: 2
+  coopFallLineMargin: 1
+  coopZoomMin: 6
+  coopZoomMax: 10
+  coopZoomPadding: 3
+  coopReconnectGraceSeconds: 10

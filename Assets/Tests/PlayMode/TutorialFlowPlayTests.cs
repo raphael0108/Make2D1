@@ -20,7 +20,9 @@ namespace Poinpy.Tests.PlayMode
         private const int MaxWaitFrames = 1800;
         private const float MinWaitSeconds = 8f;
         private const float BotTimeoutSeconds = 300f;
-        private const int BotFrameRate = 60;
+        /// <summary>fps ghim cho test có bot (mặc định 60). Đặt biến môi trường <c>POINPY_BOT_FPS=30</c> để chạy lại ở 30 fps.</summary>
+        internal static readonly int BotFrameRate =
+            int.TryParse(System.Environment.GetEnvironmentVariable("POINPY_BOT_FPS"), out var fps) && fps > 0 ? fps : 60;
 
         private readonly List<string> errors = new List<string>();
         private string saveDir;
