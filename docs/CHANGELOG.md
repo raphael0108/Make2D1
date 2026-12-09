@@ -256,3 +256,8 @@
 - `RopeLink`/`RopeRenderer`/`CoopSandbox` (Poinpy.Coop) + `RopeRules.SagDepth/SagOffset`; menu `Poinpy/Debug/Coop Sandbox` tạo scene `Debug/CoopSandbox.unity` để chơi thử 2 người (P1 nửa trái, P2 nửa phải màn hình; S/↓ dậm; B bot P2; R hồi). Runtime không tham chiếu Coop; Editor + test PlayMode tham chiếu thêm `Poinpy.Coop`.
 - Bài học: Rigidbody2D đóng băng (constraints) nuốt vận tốc phóng → ghim neo bằng đặt lại vị trí mỗi tick. Cuộn dây phải "có chốt" (rút ngắn dây làm dây hết căng → cuộn tự dừng và lặp dao động). Sprite COOP_Rope không tile được.
 - Kiểm tra: 915 EditMode + 112 PlayMode pass ở 60 và 30 fps, 0 `error CS`; chữ ký `SoloRun_FixedSeed` giữ nguyên.
+
+## 2026-12-09 – Phase 5d (CoopGame ngang + camera + Hub)
+- Scene `CoopGame` dựng bởi `Poinpy/Build/Coop Game Scene` (tái dùng builder Solo + `CoopGameBootstrap` sinh P2, dây, camera nhóm, vùng chạm P1/P2); Hub bật nút "2 người" + chọn skin P2; seam Runtime `ICameraFramingProvider`, `FallDeathLine.Exempt`, `CoopLaunchIntent`. Hub ép dọc, CoopGame ép ngang. Số dây giữ nguyên sau test tay 5c.
+- Lỗi FTUE chập chờn ở 5c không tái hiện (3 lần PlayMode liên tiếp đạt) – chưa có gốc, theo dõi.
+- Kiểm tra: 928 EditMode + 113 PlayMode pass ở 60 và 30 fps, 0 `error CS`; chữ ký `SoloRun_FixedSeed` giữ nguyên.

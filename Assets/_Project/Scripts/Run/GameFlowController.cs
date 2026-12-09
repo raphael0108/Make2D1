@@ -306,7 +306,7 @@ namespace Poinpy.Run
         {
             var run = director != null ? director.Run : null;
             var sameBiome = run != null && !run.Won ? run.BiomeIndex : (int?)null;
-            Leave(SceneId.Game, () => RunLauncher.Begin(balance, biomeIndex: sameBiome));
+            Leave(CoopLaunchIntent.RunScene, () => RunLauncher.Begin(balance, biomeIndex: sameBiome));
         }
 
         private void GoHome() => Leave(SceneId.Hub);

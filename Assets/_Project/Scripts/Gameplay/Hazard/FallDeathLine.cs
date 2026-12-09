@@ -26,6 +26,12 @@ namespace Poinpy.Gameplay
             set => roster = value;
         }
 
+        /// <summary>Co-op: người được miễn (vd. đang được dây giữ) không bị xét rơi vực. Null = không miễn ai (Solo).</summary>
+        public System.Func<PlayerHandle, bool> Exempt { get; set; }
+
+        /// <summary>Co-op: lề vạch rơi nhóm (<c>coopFallLineMargin</c>); null = <c>cameraFallMargin</c> như Solo.</summary>
+        public float? MarginOverride { get; set; }
+
         private void Awake() => roster ??= PlayerRoster.Solo(life);
 
         private void OnEnable()
@@ -49,13 +55,13 @@ namespace Poinpy.Gameplay
         {
             if (Time.frameCount < ignoreUntilFrame || viewCamera == null || (director != null && director.Transitioning)) return;
             var balance = GameContext.Balance;
-            var margin = balance != null ? balance.cameraFallMargin : 1.5f;
+            var margin = MarginOverride ?? (balance != null ? balance.cameraFallMargin : 1.5f);
             var bottom = viewCamera.transform.position.y - viewCamera.orthographicSize;
             var players = Roster.Players;
             for (var i = 0; i < players.Count; i++)
             {
                 var life = players[i].Life;
-                if (life.IsDead) continue;
+                if (life.IsDead || (Exempt != null && Exempt(players[i]))) continue;
                 if (FallRules.IsFallen(life.transform.position.y, bottom, margin)) life.Die(DeathCause.Fall);
             }
         }

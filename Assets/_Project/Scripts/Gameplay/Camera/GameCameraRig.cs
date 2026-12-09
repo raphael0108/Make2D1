@@ -25,6 +25,9 @@ namespace Poinpy.Gameplay
         private float defaultScreenY = -1f;
         private float? aspectOverride;
 
+        /// <summary>Co-op gán bộ đóng khung hai người; null (Solo) = bám <c>target</c> + cỡ theo bề rộng màn chơi như cũ.</summary>
+        public ICameraFramingProvider FramingProvider { get; set; }
+
         private void Awake()
         {
             followProxy = new GameObject("CameraFollowY").transform;
@@ -43,7 +46,7 @@ namespace Poinpy.Gameplay
 
         private void LateUpdate()
         {
-            if (Screen.width != lastScreen.x || Screen.height != lastScreen.y) ApplySize();
+            if (FramingProvider != null || Screen.width != lastScreen.x || Screen.height != lastScreen.y) ApplySize(); // co-op: zoom đổi mỗi frame
             lastProxyPosition = followProxy.position;
             SyncProxy();
         }
@@ -51,9 +54,11 @@ namespace Poinpy.Gameplay
         private void SyncProxy()
         {
             if (target == null) return;
-            highestY = FallRules.RiseOnly(highestY, target.position.y);
+            highestY = FallRules.RiseOnly(highestY, FocusY());
             followProxy.position = new Vector3(levelCenterX, highestY, target.position.z);
         }
+
+        private float FocusY() => FramingProvider != null ? FramingProvider.FocusY : target.position.y;
 
         private void ApplySize()
         {
@@ -62,7 +67,8 @@ namespace Poinpy.Gameplay
             if (vcam == null || balance == null) return;
             if (aspectOverride == null && Screen.height <= 0) return;
             var aspect = aspectOverride ?? (float)Screen.width / Screen.height;
-            vcam.m_Lens.OrthographicSize = CameraFraming.OrthoSize(balance.levelWidth, balance.cameraWidthMargin, aspect);
+            var size = FramingProvider != null ? FramingProvider.OrthoSize(aspect) : 0f;
+            vcam.m_Lens.OrthographicSize = size > 0f ? size : CameraFraming.OrthoSize(balance.levelWidth, balance.cameraWidthMargin, aspect);
         }
 
         /// <summary>Test: ép tỉ lệ khung (vd. dọc 9:16 khi chạy batch với cửa sổ ngang). <c>null</c> = theo màn hình.</summary>
@@ -88,7 +94,7 @@ namespace Poinpy.Gameplay
         private void OnRespawned()
         {
             if (vcam == null || target == null) return;
-            highestY = target.position.y; // hồi sinh/sang ải: camera theo player ở vị trí mới, kể cả thấp hơn
+            highestY = FocusY(); // hồi sinh/sang ải: camera theo player ở vị trí mới, kể cả thấp hơn
             SyncProxy();
             vcam.OnTargetObjectWarped(followProxy, followProxy.position - lastProxyPosition);
             lastProxyPosition = followProxy.position;

@@ -6,6 +6,7 @@ namespace Poinpy.Core
         Boot = 0,
         Hub = 1,
         Game = 2,
-        Tutorial = 3
+        Tutorial = 3,
+        CoopGame = 4
     }
 }

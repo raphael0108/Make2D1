@@ -65,11 +65,11 @@ Kế hoạch chi tiết + chia phiên 4a–4d: `docs/archive/PHASE4_PLAN.md` (11
 
 ## Phase 5 – Co-op 1 thiết bị
 **Xong khi:** hai người thật chơi được trên một điện thoại ngang, dây hoạt động, camera zoom đúng, kéo bạn lên được.
-Kế hoạch chi tiết + chia phiên 5a–5f (và 6a–6d): `docs/PHASE5_PLAN.md` (Q1–Q20 đã chốt 2026-12-09, GDD §10 #75; **5a xong**, tiếp theo 5b).
-- [ ] Hỗ trợ đa chạm: 2 vùng joystick độc lập (P1 trái, P2 phải), multi-touch ID tracking.
+Kế hoạch chi tiết + chia phiên 5a–5f (và 6a–6d): `docs/PHASE5_PLAN.md` (Q1–Q20 đã chốt 2026-12-09, GDD §10 #75; **5a–5d xong**, tiếp theo 5e).
+- [x] Hỗ trợ đa chạm: 2 vùng joystick độc lập (P1 trái, P2 phải), multi-touch ID tracking.
 - [ ] `RopeLink`: DistanceJoint2D (maxDistanceOnly) + lực lò xo khi căng; render bằng LineRenderer nhiều đoạn / sprite COOP_Rope, căng–chùng liền mạch; điểm neo dây chung mọi skin.
 - [ ] Cứu bạn: người rơi được kéo lên nếu người kia bám platform; chỉ thua khi cả hai cùng rơi (mặc định).
-- [ ] Camera Cinemachine TargetGroup, zoom theo khoảng cách, giới hạn min/max; tăng viền/tương phản nếu cần.
+- [x] Camera Cinemachine TargetGroup, zoom theo khoảng cách, giới hạn min/max; tăng viền/tương phản nếu cần.
 - [ ] Biến thể màu P1/P2, điểm riêng + điểm đội (GDD §10 #3), HUD 2 người, layout landscape.
 
 ## Phase 6 – Co-op 2 thiết bị (Photon PUN 2)

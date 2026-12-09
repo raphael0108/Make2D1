@@ -89,9 +89,9 @@ namespace Poinpy.Tests
         }
 
         [Test]
-        public void SceneBuildOrder_IsBootHubGameTutorial()
+        public void SceneBuildOrder_IsBootHubGameTutorialCoopGame()
         {
-            CollectionAssert.AreEqual(new[] { SceneId.Boot, SceneId.Hub, SceneId.Game, SceneId.Tutorial }, SceneLoader.BuildOrder);
+            CollectionAssert.AreEqual(new[] { SceneId.Boot, SceneId.Hub, SceneId.Game, SceneId.Tutorial, SceneId.CoopGame }, SceneLoader.BuildOrder);
             for (var i = 0; i < SceneLoader.BuildOrder.Length; i++)
                 Assert.AreEqual(i, (int)SceneLoader.BuildOrder[i]);
             Assert.AreEqual("Assets/_Project/Scenes/Hub.unity", SceneLoader.GetScenePath(SceneId.Hub));

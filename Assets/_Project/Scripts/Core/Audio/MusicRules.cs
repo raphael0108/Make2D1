@@ -7,7 +7,8 @@ namespace Poinpy.Core
         {
             switch (scene)
             {
-                case SceneId.Game: return MusicId.Gameplay;
+                case SceneId.Game:
+                case SceneId.CoopGame: return MusicId.Gameplay;
                 case SceneId.Hub:
                 case SceneId.Tutorial:
                     return MusicId.Hub; // Tutorial dùng lại nhạc Hub (plan 7d)

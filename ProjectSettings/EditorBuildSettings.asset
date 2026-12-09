@@ -17,4 +17,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Tutorial.unity
     guid: af8bbfe7bf61a424ea48ad1b10d62391
+  - enabled: 1
+    path: Assets/_Project/Scenes/CoopGame.unity
+    guid: 915f5deba29f33e409420b0661a2a6c1
   m_configObjects: {}

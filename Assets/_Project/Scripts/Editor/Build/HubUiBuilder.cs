@@ -47,7 +47,7 @@ namespace Poinpy.Editor.Build
             var topBar = BuildTopBar(safe, roles);
             var bottomBar = BuildBottomBar(safe, roles, out var tabs);
 
-            var mode = BuildModePopup(root, out var solo, out var coop, out var modeClose);
+            var mode = BuildModePopup(root, out var solo, out var coop, out var modeClose, out var p2Prev, out var p2Next, out var p2Name);
             var settings = SettingsUiBuilder.Build(root, includeReplayTutorial: true, out var settingsClose, out var replayTutorial);
             var rateTable = HubGachaUiBuilder.BuildRateTable(root);
             EditorSerialized.Set(gacha.GetComponent<GachaScreen>(), "rateTable", rateTable);
@@ -72,6 +72,9 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(hub, "modePopup", mode);
             EditorSerialized.Set(hub, "soloButton", solo);
             EditorSerialized.Set(hub, "coopButton", coop);
+            EditorSerialized.Set(hub, "p2PrevButton", p2Prev);
+            EditorSerialized.Set(hub, "p2NextButton", p2Next);
+            EditorSerialized.Set(hub, "p2SkinName", p2Name);
             EditorSerialized.Set(hub, "modeCloseButton", modeClose);
             EditorSerialized.Set(hub, "settingsPopup", settings);
             EditorSerialized.Set(hub, "settingsCloseButton", settingsClose);
@@ -319,24 +322,39 @@ namespace Poinpy.Editor.Build
 
         // ---------- Popup ----------
 
-        private static PopupAnimator BuildModePopup(Transform parent, out Button solo, out Button coop, out Button close)
+        private static PopupAnimator BuildModePopup(Transform parent, out Button solo, out Button coop, out Button close,
+            out Button p2Prev, out Button p2Next, out TMP_Text p2Name)
         {
             var overlay = UiFactory.Panel(parent, "ModePopup", new Color(0f, 0f, 0f, 0.65f), false);
             UiFactory.Stretch(overlay.rectTransform);
             overlay.gameObject.AddComponent<CanvasGroup>();
             var card = UiFactory.Popup(overlay.transform, "Card");
-            UiFactory.Place(card.rectTransform, Center, Vector2.zero, new Vector2(840f, 900f));
+            UiFactory.Place(card.rectTransform, Center, Vector2.zero, new Vector2(840f, 1090f));
 
             var buttonSize = new Vector2(660f, 180f);
             var title = UiFactory.Text(card.transform, "Title", "mode.title", 80, Color.white);
             title.rectTransform.sizeDelta = new Vector2(740f, 110f);
             solo = UiFactory.Button(card.transform, "SoloButton", "mode.solo", UiFactory.Orange, buttonSize);
             coop = UiFactory.Button(card.transform, "CoopButton", "mode.coop", UiFactory.Purple, buttonSize);
-            var soon = UiFactory.Text(card.transform, "ComingSoon", "mode.coming_soon", 40, new Color(1f, 1f, 1f, 0.75f));
-            soon.rectTransform.sizeDelta = new Vector2(600f, 56f);
+            // Chọn skin Người chơi 2 (Q10): ‹ tên skin › quay vòng trong skin đã sở hữu.
+            var pickLabel = UiFactory.Text(card.transform, "P2SkinLabel", "coop.skin.pick_p2", 40, new Color(1f, 1f, 1f, 0.85f));
+            pickLabel.rectTransform.sizeDelta = new Vector2(700f, 56f);
+            var p2Row = UiFactory.Rect(card.transform, "P2SkinRow");
+            p2Row.sizeDelta = new Vector2(700f, 120f);
+            var rowLayout = p2Row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            rowLayout.spacing = 20f;
+            rowLayout.childAlignment = TextAnchor.MiddleCenter;
+            rowLayout.childControlWidth = rowLayout.childControlHeight = false;
+            rowLayout.childForceExpandWidth = rowLayout.childForceExpandHeight = false;
+            p2Prev = UiFactory.Button(p2Row, "P2PrevButton", null, UiFactory.Blue, new Vector2(120f, 120f));
+            p2Prev.GetComponentInChildren<TMP_Text>().text = "<";
+            p2Name = UiFactory.Text(p2Row, "P2SkinName", null, 46, Color.white);
+            p2Name.rectTransform.sizeDelta = new Vector2(380f, 120f);
+            p2Next = UiFactory.Button(p2Row, "P2NextButton", null, UiFactory.Blue, new Vector2(120f, 120f));
+            p2Next.GetComponentInChildren<TMP_Text>().text = ">";
             close = UiFactory.Button(card.transform, "CloseButton", "common.close", UiFactory.Blue, new Vector2(500f, 130f));
             UiFactory.Stack(card.rectTransform, 36f, 60f, 60f, title.rectTransform, (RectTransform)solo.transform,
-                (RectTransform)coop.transform, soon.rectTransform, (RectTransform)close.transform);
+                (RectTransform)coop.transform, pickLabel.rectTransform, p2Row, (RectTransform)close.transform);
             return Animator(overlay.gameObject, card.rectTransform);
         }
 

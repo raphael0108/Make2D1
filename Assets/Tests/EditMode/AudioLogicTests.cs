@@ -105,6 +105,7 @@ namespace Poinpy.Tests
         [TestCase(SceneId.Hub, MusicId.Hub)]
         [TestCase(SceneId.Tutorial, MusicId.Hub)]
         [TestCase(SceneId.Game, MusicId.Gameplay)]
+        [TestCase(SceneId.CoopGame, MusicId.Gameplay)]
         [TestCase(SceneId.Boot, MusicId.None)]
         public void MusicRules_ForScene(SceneId scene, MusicId expected) => Assert.AreEqual(expected, MusicRules.ForScene(scene));
 

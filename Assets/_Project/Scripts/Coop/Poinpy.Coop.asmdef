@@ -2,7 +2,9 @@
     "name": "Poinpy.Coop",
     "rootNamespace": "Poinpy.Coop",
     "references": [
-        "Poinpy.Runtime"
+        "Poinpy.Runtime",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -45,7 +45,10 @@ namespace Poinpy.Editor.Build
             Debug.Log($"[Poinpy] Đã dựng {path}. Mở scene và bấm Play.");
         }
 
-        public static void Build()
+        public static void Build() => Build(SceneId.Game, null);
+
+        /// <summary>Dựng scene hệ thống vào <paramref name="target"/>; <paramref name="extend"/> chạy sau khi UI dựng xong, trước kiểm tra + lưu (CoopGame gắn bootstrap ở đây).</summary>
+        public static void Build(SceneId target, System.Action extend)
         {
             LayerSetup.Configure();
             if (!GameplayPrefabBuilder.AllExist()) GameplayPrefabBuilder.BuildAll();
@@ -84,12 +87,13 @@ namespace Poinpy.Editor.Build
             var killZone = BuildKillZone();
             var builder = BuildSystems(player, cam, vcam, confiner, bounds, killZone, catalog, pool);
             GameUiBuilder.AddToActiveScene();
+            extend?.Invoke();
 
             var ok = ValidatePlayerCollider(player);
             ok &= ValidateLevelWidth(balance);
             ok &= ValidateReferencesAssigned();
             ok &= ValidateGeneratedStages(builder, balance, catalog, pool);
-            EditorSceneManager.SaveScene(scene, SceneLoader.GetScenePath(SceneId.Game));
+            EditorSceneManager.SaveScene(scene, SceneLoader.GetScenePath(target));
             if (ok) Debug.Log("[GameSceneBuilder] Kiểm tra tự động: tất cả OK.");
             else Debug.LogError("[GameSceneBuilder] Scene đã lưu nhưng KIỂM TRA TỰ ĐỘNG THẤT BẠI – xem lỗi đỏ phía trên.");
         }

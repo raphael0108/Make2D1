@@ -126,7 +126,7 @@ namespace Poinpy.Tests.PlayMode
             ButtonNamed("PlayButton").onClick.Invoke();
             yield return null;
             Assert.IsTrue(hub.IsModePopupOpen, "Play phải mở popup chọn chế độ.");
-            Assert.IsFalse(ButtonNamed("CoopButton").interactable, "2 người chơi phải khoá.");
+            Assert.IsTrue(ButtonNamed("CoopButton").interactable, "5d: 2 người – 1 máy đã mở.");
             Assert.IsTrue(hub.HandleBack());
             Assert.IsFalse(hub.IsModePopupOpen);
 

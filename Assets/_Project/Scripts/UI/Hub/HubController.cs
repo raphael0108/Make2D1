@@ -32,6 +32,10 @@ namespace Poinpy.UI
         [SerializeField] private Button soloButton;
         [SerializeField] private Button coopButton;
         [SerializeField] private Button modeCloseButton;
+        [Header("Co-op 1 máy – skin Người chơi 2 (Q10)")]
+        [SerializeField] private Button p2PrevButton;
+        [SerializeField] private Button p2NextButton;
+        [SerializeField] private TMPro.TMP_Text p2SkinName;
         [SerializeField] private PopupAnimator settingsPopup;
         [SerializeField] private Button settingsCloseButton;
         [Tooltip("Xem lại hướng dẫn (trong Cài đặt) mở màn Tutorial Hub.")]
@@ -39,6 +43,8 @@ namespace Poinpy.UI
         [SerializeField] private ConfirmPopup confirmPopup;
         [SerializeField] private RateTablePopup rateTablePopup;
         [SerializeField] private Toast toast;
+
+        private string p2SkinId;
 
         public static HubController Current { get; private set; }
 
@@ -81,12 +87,19 @@ namespace Poinpy.UI
             playButton.onClick.AddListener(modePopup.Open);
             modeCloseButton.onClick.AddListener(modePopup.Close);
             soloButton.onClick.AddListener(StartSolo);
-            coopButton.interactable = false; // "Sắp ra mắt" – Co-op làm ở Phase 5
+            coopButton.onClick.AddListener(StartCoop);
+            p2PrevButton.onClick.AddListener(() => StepP2Skin(-1));
+            p2NextButton.onClick.AddListener(() => StepP2Skin(1));
+            CoopLaunchIntent.Clear(); // về Hub = hết phiên co-op; Hub luôn dọc
+            Screen.orientation = ScreenOrientation.Portrait;
             topBar.SettingsButton.onClick.AddListener(settingsPopup.Open);
             settingsCloseButton.onClick.AddListener(settingsPopup.Close);
             replayTutorialButton.onClick.AddListener(OpenTutorialHub);
             foreach (var back in backButtons) back.onClick.AddListener(() => Show(HubScreen.Home));
 
+            var data = SaveSystem.Instance != null ? SaveSystem.Instance.Data : null;
+            p2SkinId = data != null ? data.equippedSkin : null;
+            RefreshP2Skin();
             modePopup.Close();
             settingsPopup.Close();
             confirmPopup.Close();
@@ -134,8 +147,37 @@ namespace Poinpy.UI
             return false;
         }
 
+        private void StepP2Skin(int step)
+        {
+            var data = SaveSystem.Instance != null ? SaveSystem.Instance.Data : null;
+            if (data == null) return;
+            p2SkinId = Meta.SkinCycler.Step(data.ownedSkins, p2SkinId, step);
+            RefreshP2Skin();
+        }
+
+        private void RefreshP2Skin()
+        {
+            if (p2SkinName == null) return;
+            var skin = Bootstrap.SkinCatalog != null && !string.IsNullOrEmpty(p2SkinId) ? Bootstrap.SkinCatalog.Find(p2SkinId) : null;
+            p2SkinName.text = skin != null ? Localization.Get(skin.nameKey) : string.Empty;
+        }
+
+        private void StartCoop()
+        {
+            coopButton.interactable = false;
+            CoopLaunchIntent.Begin(p2SkinId);
+            Run.RunLauncher.Begin(Bootstrap.Balance);
+            if (!SceneLoader.Load(SceneId.CoopGame))
+            {
+                Run.RunLauncher.Clear();
+                CoopLaunchIntent.Clear();
+                coopButton.interactable = true;
+            }
+        }
+
         private void StartSolo()
         {
+            CoopLaunchIntent.Clear();
             soloButton.interactable = false; // chặn bấm đúp khi đang load
             Run.RunLauncher.Begin(Bootstrap.Balance); // chọn biome theo #28, ghi lastBiomeIndex
             if (!SceneLoader.Load(SceneId.Game))
