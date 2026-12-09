@@ -88,6 +88,24 @@ namespace Poinpy.Tests
         }
 
         [Test]
+        public void SagDepth_IsZeroWhenTaut_AndGrowsAsPointsApproach()
+        {
+            Assert.AreEqual(0f, RopeRules.SagDepth(3.5f, 3.5f), 1e-5f);
+            Assert.AreEqual(0f, RopeRules.SagDepth(4f, 3.5f), 1e-5f, "dây đã căng: không võng");
+            Assert.AreEqual(1.75f, RopeRules.SagDepth(0f, 3.5f), 1e-5f, "hai điểm trùng: dây gập đôi, võng L/2");
+            Assert.Greater(RopeRules.SagDepth(1f, 3.5f), RopeRules.SagDepth(3f, 3.5f));
+        }
+
+        [Test]
+        public void SagOffset_IsParabola_ZeroAtEnds()
+        {
+            Assert.AreEqual(0f, RopeRules.SagOffset(0f, 2f), 1e-5f);
+            Assert.AreEqual(0f, RopeRules.SagOffset(1f, 2f), 1e-5f);
+            Assert.AreEqual(2f, RopeRules.SagOffset(0.5f, 2f), 1e-5f);
+            Assert.AreEqual(0f, RopeRules.SagOffset(-1f, 2f), 1e-5f, "t ngoài [0,1] bị kẹp");
+        }
+
+        [Test]
         public void Balance_Defaults_AreConsistent()
         {
             var b = ScriptableObject.CreateInstance<GameBalance>();

@@ -67,5 +67,20 @@ namespace Poinpy.Coop
         /// </summary>
         public static float MinZoomMaxForRope(float effectiveMaxLength, float padding) =>
             (Math.Max(0f, effectiveMaxLength) + Math.Max(0f, padding)) * 0.5f;
+
+        /// <summary>Độ võng (units) của dây chùng dài <paramref name="restLength"/> giữa hai điểm cách nhau <paramref name="distance"/>: đỉnh tam giác cân. 0 khi đã căng.</summary>
+        public static float SagDepth(float distance, float restLength)
+        {
+            var d = Math.Max(0f, distance);
+            var l = Math.Max(0f, restLength);
+            return d >= l ? 0f : (float)Math.Sqrt(l * l - d * d) * 0.5f;
+        }
+
+        /// <summary>Độ lệch xuống dưới tại vị trí <paramref name="t"/> (0..1) dọc dây: parabol, 0 ở hai đầu, <paramref name="depth"/> ở giữa.</summary>
+        public static float SagOffset(float t, float depth)
+        {
+            t = Math.Min(1f, Math.Max(0f, t));
+            return depth * 4f * t * (1f - t);
+        }
     }
 }

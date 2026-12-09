@@ -3,6 +3,7 @@
     "rootNamespace": "Poinpy.Editor",
     "references": [
         "Poinpy.Runtime",
+        "Poinpy.Coop",
         "Cinemachine",
         "Unity.2D.Sprite.Editor",
         "UnityEngine.UI",
