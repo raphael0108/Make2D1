@@ -76,3 +76,7 @@ crashlytics-build.properties
 
 # Poinpy contact sheets (Poinpy/Art/Build Contact Sheets)
 /ContactSheets~/
+
+# Temp scenes created by Unity Test Runner
+/Assets/InitTestScene*.unity
+/Assets/InitTestScene*.unity.meta

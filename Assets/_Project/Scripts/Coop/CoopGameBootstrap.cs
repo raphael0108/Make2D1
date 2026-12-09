@@ -34,6 +34,7 @@ namespace Poinpy.Coop
         private RopeLink rope;
         private CoopCameraRig framing;
         private PointerZoneRouter router;
+        private IPointerSource innerSource = new LegacyPointerSource();
         private Vector2Int routerScreen;
         private readonly CoopBot bot = new CoopBot();
         private bool botPlayer2;
@@ -76,6 +77,7 @@ namespace Poinpy.Coop
             RopeRenderer.Attach(rope);
             spawned.Add(rope.gameObject);
 
+            flow.DeathPolicy = new CoopTeamDeathPolicy(this, flow, balance);
             fallLine.MarginOverride = balance.coopFallLineMargin;
             fallLine.Exempt = handle => rope.IsHeld(handle.Index);
             framing = new CoopCameraRig(roster, balance, rope);
@@ -136,8 +138,15 @@ namespace Poinpy.Coop
         private void SetupInput()
         {
             routerScreen = new Vector2Int(Screen.width, Screen.height);
-            router = new PointerZoneRouter(new LegacyPointerSource(), CoopLayout.Zones(routerScreen.x, routerScreen.y));
+            router = new PointerZoneRouter(innerSource, CoopLayout.Zones(routerScreen.x, routerScreen.y));
             AssignPointerSources();
+        }
+
+        /// <summary>Thay nguồn con trỏ vật lý (test PlayMode đưa nguồn giả lập qua đúng router chia vùng như thật).</summary>
+        public void UseInputSource(IPointerSource inner)
+        {
+            innerSource = inner;
+            SetupInput();
         }
 
         private void AssignPointerSources()

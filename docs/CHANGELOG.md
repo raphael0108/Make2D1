@@ -261,3 +261,7 @@
 - Scene `CoopGame` dựng bởi `Poinpy/Build/Coop Game Scene` (tái dùng builder Solo + `CoopGameBootstrap` sinh P2, dây, camera nhóm, vùng chạm P1/P2); Hub bật nút "2 người" + chọn skin P2; seam Runtime `ICameraFramingProvider`, `FallDeathLine.Exempt`, `CoopLaunchIntent`. Hub ép dọc, CoopGame ép ngang. Số dây giữ nguyên sau test tay 5c.
 - Lỗi FTUE chập chờn ở 5c không tái hiện (3 lần PlayMode liên tiếp đạt) – chưa có gốc, theo dõi.
 - Kiểm tra: 928 EditMode + 113 PlayMode pass ở 60 và 30 fps, 0 `error CS`; chữ ký `SoloRun_FixedSeed` giữ nguyên.
+
+## 2026-12-09 – Phase 5e (phần 1)
+- fix(coop): bot P2 làm P1 hết điều khiển – co-op dùng luật chết Solo nên P2 rơi = bảng Hồi sinh + timeScale 0. Thêm `CoopTeamDeathPolicy` (gục → hồi cạnh bạn; cả hai chết mới thua), test PlayMode bot P2 + P1 phóng nhiều lần. Dọn InitTestScene*.
+- Chưa làm: HUD 2 người, popup ngang, hồi sinh chung đội, buff/boss/coin đội (xem PHASE5_PLAN). Chưa chạy lại full suite.
