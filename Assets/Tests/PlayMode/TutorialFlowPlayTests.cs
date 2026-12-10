@@ -135,7 +135,7 @@ namespace Poinpy.Tests.PlayMode
             yield return bot.Run(BotTimeoutSeconds);
 
             Assert.IsNull(bot.Failure, bot.Failure);
-            Assert.AreEqual(TutorialSteps.StepCount, started.Count, $"Số bước đã bắt đầu: {string.Join(",", started)}");
+            Assert.AreEqual(TutorialSteps.StepCount, started.Count, $"Số bước đã bắt đầu: {string.Join(",", started)} | Flow.Skipped={director.Flow.Skipped} IsFinished={director.Flow.IsFinished} Index={director.Flow.Index} Finished={director.Finished}\n{string.Join("\n", director.DiagLog)}");
             for (var i = 0; i < TutorialSteps.StepCount; i++)
                 Assert.AreEqual((TutorialStepId)i, started[i], $"Thứ tự bước sai ở vị trí {i}: {string.Join(",", started)}");
 

@@ -457,6 +457,7 @@ namespace Poinpy.Run
         /// <summary>Bỏ qua ngay, không hỏi (đã xác nhận).</summary>
         public void Skip()
         {
+            DiagCall("Skip");
             if (finishing) return;
             if (Flow.IsRunning) Flow.Skip();
             else Exit();
@@ -634,8 +635,21 @@ namespace Poinpy.Run
             Exit();
         }
 
+        /// <summary>Chẩn đoán lỗi FTUE chập chờn (Finished mà thiếu bước): ghi mỗi lần Skip()/Exit() được gọi kèm stack ngắn + trạng thái flow.</summary>
+        public readonly System.Collections.Generic.List<string> DiagLog = new System.Collections.Generic.List<string>();
+
+        private void DiagCall(string what)
+        {
+            var frames = new System.Diagnostics.StackTrace(2, false).ToString().Split(new[] { '\n' });
+            var shortStack = string.Join(" < ", System.Linq.Enumerable.Take(System.Linq.Enumerable.Select(frames, f => f.Trim()), 4));
+            var line = $"[TutorialDiag] {what} frame={Time.frameCount} finishing={finishing} flow(index={Flow.Index} finished={Flow.IsFinished} skipped={Flow.Skipped}) stack={shortStack}";
+            DiagLog.Add(line);
+            Debug.Log(line);
+        }
+
         private void Exit()
         {
+            DiagCall("Exit");
             if (finishing) return;
             finishing = true;
             launcher.InputEnabled = false;
