@@ -43,7 +43,8 @@ namespace Poinpy.Coop
         public PlayerRoster Roster => roster;
         public RopeLink Rope => rope;
         public CoopCameraRig Framing => framing;
-        public bool BotPlayer2 { get => botPlayer2; set { botPlayer2 = value; AssignPointerSources(); } }
+        public PointerZoneRouter Router => router;
+        public bool BotPlayer2 { get => botPlayer2; set { botPlayer2 = value; SetupInput(); } }
 
         private void Awake()
         {
@@ -86,7 +87,7 @@ namespace Poinpy.Coop
             life2.Respawned += OnPartnerMoved;
             GameEvents.StageStarted += OnStageStarted;
             SetupInput();
-            spawned.Add(CoopZoneOverlay.Create(viewCamera, balance.levelWidth).gameObject);
+            spawned.Add(CoopZoneOverlay.Create(viewCamera, balance.levelWidth, this).gameObject);
         }
 
         private void OnDestroy()
@@ -138,7 +139,7 @@ namespace Poinpy.Coop
         private void SetupInput()
         {
             routerScreen = new Vector2Int(Screen.width, Screen.height);
-            router = new PointerZoneRouter(innerSource, CoopLayout.Zones(routerScreen.x, routerScreen.y));
+            router = new PointerZoneRouter(innerSource, CoopLayout.Zones(routerScreen.x, routerScreen.y, botPlayer2));
             AssignPointerSources();
         }
 

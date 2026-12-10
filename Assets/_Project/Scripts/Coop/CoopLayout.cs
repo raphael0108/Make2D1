@@ -10,9 +10,11 @@ namespace Poinpy.Coop
     /// </summary>
     public static class CoopLayout
     {
-        /// <summary>Hai vùng chạm (pixel, gốc dưới-trái): [0] P1 nửa trái, [1] P2 nửa phải.</summary>
-        public static Rect[] Zones(float screenWidth, float screenHeight)
+        /// <summary>Hai vùng chạm (pixel, gốc dưới-trái): [0] P1 nửa trái, [1] P2 nửa phải. Bot P2 bật: [0] toàn màn hình, [1] rỗng.</summary>
+        public static Rect[] Zones(float screenWidth, float screenHeight, bool botPlayer2 = false)
         {
+            // Bot điều khiển P2: P1 được cả màn hình (một người chơi thật), P2 không có vùng (Rect rỗng không chứa điểm nào).
+            if (botPlayer2) return new[] { new Rect(0f, 0f, screenWidth, screenHeight), Rect.zero };
             var half = screenWidth * 0.5f;
             return new[] { new Rect(0f, 0f, half, screenHeight), new Rect(half, 0f, half, screenHeight) };
         }

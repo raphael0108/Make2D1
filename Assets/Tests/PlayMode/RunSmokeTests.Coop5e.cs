@@ -8,7 +8,7 @@ using UnityEngine.TestTools;
 
 namespace Poinpy.Tests.PlayMode
 {
-    /// <summary>5e: lỗi 0a – bật bot P2 thì P1 phải vẫn điều khiển được sau mỗi lần phóng/đáp (input đi qua đúng router chia vùng như thật).</summary>
+    /// <summary>Vùng chạm: bot P2 bật → P1 phóng được cả khi nhấn ở NỬA PHẢI màn hình (vùng toàn màn hình). 5e: lỗi 0a – bật bot P2 thì P1 phải vẫn điều khiển được sau mỗi lần phóng/đáp (input đi qua đúng router chia vùng như thật).</summary>
     public partial class RunSmokeTests
     {
         private const int Coop5eLaunches = 6;
@@ -23,7 +23,7 @@ namespace Poinpy.Tests.PlayMode
                 else Assert.IsTrue(SceneLoader.Load(SceneId.Hub));
                 yield return WaitForScene(SceneId.Hub.ToString());
                 CoopLaunchIntent.Begin(null);
-                Poinpy.Run.RunLauncher.Begin(Bootstrap.Balance);
+                Poinpy.Run.RunLauncher.Begin(Bootstrap.Balance, 315184509); // ghim seed: run ngẫu nhiên có thể cho đội thua sớm hợp lệ → test chập chờn
                 Assert.IsTrue(SceneLoader.Load(SceneId.CoopGame));
                 yield return WaitForScene(SceneId.CoopGame.ToString());
                 yield return null;
@@ -37,7 +37,7 @@ namespace Poinpy.Tests.PlayMode
 
                 var launched = 0;
                 p1.Launcher.Launched += _ => launched++;
-                var left = new Vector2(Screen.width * 0.25f, Screen.height * 0.4f);
+                var left = new Vector2(Screen.width * 0.75f, Screen.height * 0.4f);
 
                 for (var i = 0; i < Coop5eLaunches; i++)
                 {

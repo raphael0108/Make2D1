@@ -17,6 +17,15 @@ namespace Poinpy.Tests
             Assert.AreEqual(new Rect(960, 0, 960, 1080), z[1]);
         }
 
+        [Test]
+        public void Zones_BotPlayer2_FullScreenForP1_EmptyForP2()
+        {
+            var z = CoopLayout.Zones(1920f, 1080f, true);
+            Assert.IsTrue(z[0].Contains(new Vector2(1500f, 300f)));
+            Assert.IsFalse(z[1].Contains(new Vector2(1500f, 300f)));
+            Assert.IsFalse(z[1].Contains(Vector2.zero));
+        }
+
         [TestCase(1920f, 1080f)]
         [TestCase(2340f, 1080f)]
         [TestCase(2400f, 1080f)]

@@ -19,6 +19,8 @@ namespace Poinpy.Gameplay
         private readonly List<PointerSample>[] perZone;
         private readonly List<PointerSample> raw = new List<PointerSample>();
         private int pumpedFrame = int.MinValue;
+        private readonly Vector2[] startPos;
+        private readonly Vector2[] curPos;
 
         public PointerZoneRouter(IPointerSource inner, Rect[] zones, Func<int> frameProvider = null)
         {
@@ -26,11 +28,21 @@ namespace Poinpy.Gameplay
             this.zones = zones;
             frame = frameProvider ?? (() => Time.frameCount);
             zoneBusy = new bool[zones.Length];
+            startPos = new Vector2[zones.Length];
+            curPos = new Vector2[zones.Length];
             perZone = new List<PointerSample>[zones.Length];
             for (var i = 0; i < zones.Length; i++) perZone[i] = new List<PointerSample>();
         }
 
         public int ZoneCount => zones.Length;
+
+        /// <summary>Vùng đang có ngón giữ? Kèm điểm bắt đầu kéo và vị trí hiện tại (pixel) – để vẽ chấm/mũi tên chỉ dẫn.</summary>
+        public bool IsActive(int zone, out Vector2 start, out Vector2 current)
+        {
+            start = startPos[zone];
+            current = curPos[zone];
+            return zoneBusy[zone];
+        }
 
         public IPointerSource Source(int zone) => new ZonedPointerSource(this, zone);
 
@@ -59,9 +71,11 @@ namespace Poinpy.Gameplay
                     if (z < 0 || zoneBusy[z]) continue;
                     owner[s.Id] = z;
                     zoneBusy[z] = true;
+                    startPos[z] = s.ScreenPos;
                 }
                 if (!owner.TryGetValue(s.Id, out var zone)) continue;
                 perZone[zone].Add(s);
+                curPos[zone] = s.ScreenPos;
                 if (s.Phase == PointerPhase.Ended || s.Phase == PointerPhase.Canceled)
                 {
                     owner.Remove(s.Id);
