@@ -233,7 +233,8 @@ MonoBehaviour:
   tutorialRespawnFadeSeconds: 0.3
   tutorialRespawnInvulnerableSeconds: 1
   tutorialHazardWarnSeconds: 1
-  tutorialPanelSwitchSeconds: 1
+  tutorialPanelDimAlpha: 0.35
+  tutorialTextFadeSeconds: 0.2
   tutorialReadySeconds: 2
   stageGoalHoldSeconds: 2.5
   stageGoalFadeSeconds: 0.6

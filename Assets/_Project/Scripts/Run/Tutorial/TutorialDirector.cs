@@ -225,7 +225,8 @@ namespace Poinpy.Run
             GameEvents.RaiseStageHeightsConfigured(Framing.TargetHeight, Array.Empty<float>());
 
             if (overlay != null)
-                overlay.Bind(Camera.main, life.transform, balance != null ? balance.tutorialPanelSwitchSeconds : 1f);
+                overlay.Bind(Camera.main, life.transform, balance != null ? balance.tutorialPanelDimAlpha : 0.35f,
+                    balance != null ? balance.tutorialTextFadeSeconds : 0.2f);
             lastFeetY = Feet.y;
             Flow.Begin(lessonFirst, lessonLast);
             if (fader != null) yield return fader.FadeIn(balance != null ? balance.stageFadeSeconds : 0.35f);

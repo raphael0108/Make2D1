@@ -1,6 +1,7 @@
 using System;
 using Poinpy.Core;
 using Poinpy.Run;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,7 +10,8 @@ namespace Poinpy.UI
     /// <summary>
     /// Toàn bộ lớp hướng dẫn trên màn Tutorial (PHASE4_PLAN §3.5): khung hướng dẫn (tiêu đề + 1–2 dòng + dòng nhắc), lớp tối chặn chạm ngoài vùng
     /// (<see cref="SpotlightMask"/>), viền sáng quanh mục tiêu, gợi ý Tap/Drag (<see cref="HintGesture"/>), nút Bỏ qua + hộp xác nhận.
-    /// Khung đặt ở một trong hai khe nằm NGOÀI HUD (<see cref="TutorialPanelPlacement"/>) và tự đổi khe để né player/highlight.
+    /// Khung CỐ ĐỊNH một chỗ (đáy ngay trên ô Lượt phóng, trong safe area; chiều cao co theo nội dung – <see cref="TutorialPanelPlacement"/>):
+    /// không đổi chỗ theo bước/nhân vật, chỉ mờ xuống khi player/vùng highlight nằm sau khung; đổi bước thì chữ fade vào.
     /// <see cref="ShowStep"/> luôn dọn sạch mọi thứ của bước trước trước khi hiện bước mới, và <see cref="HideAll"/> tắt hết –
     /// không có đường nào để chữ/gợi ý của bước cũ còn sót lại.
     /// </summary>
@@ -17,12 +19,14 @@ namespace Poinpy.UI
     {
         private const float PlayerHalfWidth = 0.12f;
         private const float PlayerHalfHeight = 0.07f;
-        private const float PanelFollowRate = 12f;
+        private const float PanelDimRate = 10f;
         private const float GlowPaddingViewport = 0.01f;
         private const float GlowPulseHz = 1.2f;
         private static readonly Vector2 GestureAnchor = new Vector2(0.5f, 0.4f);
 
         [SerializeField] private RectTransform panel;
+        [Tooltip("CanvasGroup của khung: alpha mờ xuống khi che player/highlight (không đổi chỗ).")]
+        [SerializeField] private CanvasGroup panelGroup;
         [SerializeField] private LocalizedText titleText;
         [SerializeField] private LocalizedText bodyText;
         [SerializeField] private LocalizedText hintLine;
@@ -41,20 +45,24 @@ namespace Poinpy.UI
         [SerializeField] private LocalizedText finaleTitle;
         [SerializeField] private LocalizedText finaleBody;
         [SerializeField] private Button finaleButton;
-        [Tooltip("Ô lượt phóng của HUD (highlight bước Lượt phóng).")]
+        [Tooltip("Ô lượt phóng của HUD (khung đứng ngay trên ô này; highlight bước Lượt phóng).")]
         [SerializeField] private RectTransform chargesTarget;
 
         private Camera cam;
         private Transform player;
-        private float switchSeconds = 1f;
-        private PanelSlot slot = PanelSlot.Bottom;
-        private float slotChangedAt = float.NegativeInfinity;
-        private float panelY = TutorialPanelPlacement.BottomSlot.center.y;
-        private bool centered;
+        private float dimAlpha = 0.35f;
+        private float textFadeSeconds = 0.2f;
+        private float textFade = 1f;
+        private bool alwaysOpaque;
+        private bool hasConfirm;
+        private bool layoutDirty = true;
+        private float lastLayoutWidth = -1f;
+        private TMP_Text title, body, hint;
         private bool hasGlowWorld;
         private Rect glowWorld;
         private bool useChargesGlow;
         private float hintLineUntil = float.PositiveInfinity;
+        private readonly Vector3[] corners = new Vector3[4];
 
         public event Action ConfirmClicked;
         public event Action SkipClicked;
@@ -70,7 +78,8 @@ namespace Poinpy.UI
         public SpotlightMask Mask => mask;
         public HintGesture Gesture => gesture;
         public bool GlowVisible => glow != null && glow.gameObject.activeSelf;
-        public PanelSlot Slot => slot;
+        /// <summary>Độ đục hiện tại của khung (1 = rõ; <c>tutorialPanelDimAlpha</c> khi che player/highlight).</summary>
+        public float PanelAlpha => panelGroup != null ? panelGroup.alpha : 1f;
         public Button SkipButton => skipButton;
         public bool FinaleVisible => finale != null && finale.activeSelf;
         public string FinaleTitleKey => finaleTitle != null ? finaleTitle.Key : null;
@@ -82,15 +91,19 @@ namespace Poinpy.UI
             if (skipButton != null) skipButton.onClick.AddListener(() => SkipClicked?.Invoke());
             if (noteButton != null) noteButton.onClick.AddListener(() => NoteTapped?.Invoke());
             if (finaleButton != null) finaleButton.onClick.AddListener(() => NoteTapped?.Invoke());
+            title = titleText != null ? titleText.GetComponent<TMP_Text>() : null;
+            body = bodyText != null ? bodyText.GetComponent<TMP_Text>() : null;
+            hint = hintLine != null ? hintLine.GetComponent<TMP_Text>() : null;
             HideAll();
         }
 
-        /// <summary>Camera game + player để tính vị trí viewport (né player, đặt highlight/gợi ý theo thế giới).</summary>
-        public void Bind(Camera gameCamera, Transform playerTransform, float panelSwitchSeconds)
+        /// <summary>Camera game + player để tính vị trí viewport (mờ khung khi che player, đặt highlight/gợi ý theo thế giới).</summary>
+        public void Bind(Camera gameCamera, Transform playerTransform, float panelDimAlpha, float fadeSeconds)
         {
             cam = gameCamera;
             player = playerTransform;
-            switchSeconds = Mathf.Max(0f, panelSwitchSeconds);
+            dimAlpha = Mathf.Clamp01(panelDimAlpha);
+            textFadeSeconds = Mathf.Max(0f, fadeSeconds);
         }
 
         // ---------- Bước ----------
@@ -101,18 +114,22 @@ namespace Poinpy.UI
             ClearVisuals();
             if (finale != null) finale.SetActive(false);
             panel.gameObject.SetActive(true);
+            if (panel.parent is RectTransform safe) PlaceAboveLaunchBox(safe); // đúng chỗ ngay từ frame đầu của bước
             titleText.Key = step.titleKey;
             bodyText.Key = step.bodyKey;
 
-            var hasConfirm = !string.IsNullOrEmpty(confirmKey);
+            hasConfirm = !string.IsNullOrEmpty(confirmKey);
             confirmButton.gameObject.SetActive(hasConfirm);
             if (hasConfirm) confirmLabel.Key = confirmKey;
             panelImage.raycastTarget = step.isNote;
             if (noteButton != null) noteButton.interactable = step.isNote;
             skipButton.gameObject.SetActive(true);
 
-            centered = hasConfirm;
-            if (centered) panelY = 0.5f;
+            // Khung đứng yên; chỉ chữ fade vào. Bước ghi chú/xác nhận không có gì phía sau cần nhìn → khung luôn rõ.
+            alwaysOpaque = hasConfirm || step.isNote;
+            textFade = textFadeSeconds > 0f ? 0f : 1f;
+            ApplyTextAlpha();
+            layoutDirty = true;
 
             if (step.gate.hasPressArea) mask.Show(step.gate.pressArea);
             useChargesGlow = step.highlight == TutorialHighlight.HudCharges && chargesTarget != null;
@@ -160,12 +177,14 @@ namespace Poinpy.UI
             hintLine.Key = key;
             hintLine.gameObject.SetActive(true);
             hintLineUntil = Time.unscaledTime + seconds;
+            layoutDirty = true;
         }
 
         public void HideHintLine()
         {
             hintLineUntil = float.PositiveInfinity;
             if (hintLine != null) hintLine.gameObject.SetActive(false);
+            layoutDirty = true;
         }
 
         /// <summary>Tắt gợi ý/lớp tối/viền sáng/dòng nhắc (không tắt khung chữ).</summary>
@@ -244,9 +263,8 @@ namespace Poinpy.UI
             return r;
         }
 
-        private static Rect ViewportOf(RectTransform target)
+        private Rect ViewportOf(RectTransform target)
         {
-            var corners = new Vector3[4];
             target.GetWorldCorners(corners); // Canvas Overlay: world = pixel màn hình
             var w = Mathf.Max(1f, Screen.width);
             var h = Mathf.Max(1f, Screen.height);
@@ -255,22 +273,95 @@ namespace Poinpy.UI
 
         private void UpdatePanel(Rect? highlight)
         {
-            if (!centered && cam != null && player != null)
+            var safe = panel.parent as RectTransform;
+            if (safe == null) return;
+
+            PlaceAboveLaunchBox(safe);
+            var width = panel.rect.width;
+            if (layoutDirty || !Mathf.Approximately(width, lastLayoutWidth)) LayoutContent(width);
+
+            if (textFade < 1f)
             {
-                var p = cam.WorldToViewportPoint(player.position);
-                var playerRect = TutorialPanelPlacement.Around(new Vector2(p.x, p.y), new Vector2(PlayerHalfWidth, PlayerHalfHeight));
-                var wanted = TutorialPanelPlacement.Choose(slot, playerRect, highlight);
-                if (wanted != slot && Time.unscaledTime - slotChangedAt >= switchSeconds)
-                {
-                    slot = wanted;
-                    slotChangedAt = Time.unscaledTime;
-                }
+                textFade = textFadeSeconds > 0f ? Mathf.Min(1f, textFade + Time.unscaledDeltaTime / textFadeSeconds) : 1f;
+                ApplyTextAlpha();
             }
 
-            var targetY = centered ? 0.5f : TutorialPanelPlacement.SlotRect(slot).center.y;
-            panelY = Mathf.Lerp(panelY, targetY, 1f - Mathf.Exp(-PanelFollowRate * Time.unscaledDeltaTime));
-            panel.anchorMin = panel.anchorMax = new Vector2(0.5f, panelY);
-            panel.anchoredPosition = Vector2.zero;
+            Rect? playerRect = null;
+            if (cam != null && player != null)
+            {
+                var p = cam.WorldToViewportPoint(player.position);
+                playerRect = TutorialPanelPlacement.Around(new Vector2(p.x, p.y), new Vector2(PlayerHalfWidth, PlayerHalfHeight));
+            }
+            var target = TutorialPanelPlacement.TargetAlpha(alwaysOpaque, ViewportOf(panel), playerRect, highlight, dimAlpha);
+            if (panelGroup != null)
+                panelGroup.alpha = Mathf.Lerp(panelGroup.alpha, target, 1f - Mathf.Exp(-PanelDimRate * Time.unscaledDeltaTime));
+        }
+
+        private void ApplyTextAlpha()
+        {
+            var a = textFade * textFade * (3f - 2f * textFade); // smoothstep
+            if (title != null) title.alpha = a;
+            if (body != null) body.alpha = a;
+        }
+
+        /// <summary>Xếp tiêu đề (cùng hàng nút Bỏ qua), mô tả, dòng nhắc từ trên xuống; chiều cao khung = vừa nội dung (nút xác nhận neo đáy khung).</summary>
+        private void LayoutContent(float panelWidth)
+        {
+            lastLayoutWidth = panelWidth;
+            layoutDirty = false;
+            if (title == null || body == null) return;
+            var hintOn = hint != null && hint.gameObject.activeSelf;
+
+            var titleH = MeasuredHeight(title, TutorialPanelPlacement.TitleWidth(panelWidth));
+            var bodyH = MeasuredHeight(body, TutorialPanelPlacement.BodyWidth(panelWidth));
+            var hintH = hintOn ? MeasuredHeight(hint, TutorialPanelPlacement.BodyWidth(panelWidth)) : 0f;
+
+            var y = TutorialPanelPlacement.PadTop;
+            Stretch(title.rectTransform, y, titleH, TutorialPanelPlacement.PadX,
+                TutorialPanelPlacement.PadX + TutorialPanelPlacement.SkipWidth + TutorialPanelPlacement.SkipMargin);
+            y += TutorialPanelPlacement.HeaderHeight(titleH) + TutorialPanelPlacement.LineGap;
+            Stretch(body.rectTransform, y, bodyH, TutorialPanelPlacement.PadX, TutorialPanelPlacement.PadX);
+            y += bodyH;
+            if (hintOn)
+            {
+                y += TutorialPanelPlacement.LineGap;
+                Stretch(hint.rectTransform, y, hintH, TutorialPanelPlacement.PadX, TutorialPanelPlacement.PadX);
+            }
+
+            panel.sizeDelta = new Vector2(0f, TutorialPanelPlacement.PanelHeight(titleH, bodyH, hintH, hasConfirm));
+        }
+
+        private static float MeasuredHeight(TMP_Text text, float width) =>
+            text == null || string.IsNullOrEmpty(text.text) ? 0f : text.GetPreferredValues(text.text, width, 0f).y;
+
+        /// <summary>Kéo giãn ngang giữa hai lề, đỉnh cách mép trên khung <paramref name="top"/>, cao <paramref name="height"/>.</summary>
+        private static void Stretch(RectTransform rt, float top, float height, float left, float right)
+        {
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0f, 1f);
+            rt.offsetMin = new Vector2(left, -(top + height));
+            rt.offsetMax = new Vector2(-right, -top);
+        }
+
+        /// <summary>Đáy khung = đỉnh ô Lượt phóng + khoảng hở (đo ở toạ độ safe area nên đúng mọi tỉ lệ màn); không có ô đó thì dùng mốc dự phòng.</summary>
+        private void PlaceAboveLaunchBox(RectTransform safe)
+        {
+            float bottom;
+            if (chargesTarget != null)
+            {
+                chargesTarget.GetWorldCorners(corners);
+                var topLeft = safe.InverseTransformPoint(corners[1]);
+                bottom = Mathf.Max(0f, topLeft.y - safe.rect.yMin) + TutorialPanelPlacement.GapAboveLaunchBox;
+            }
+            else
+            {
+                bottom = safe.rect.height * TutorialPanelPlacement.FallbackBottom;
+            }
+            panel.anchorMin = new Vector2(TutorialPanelPlacement.SideMargin, 0f);
+            panel.anchorMax = new Vector2(1f - TutorialPanelPlacement.SideMargin, 0f);
+            panel.pivot = new Vector2(0.5f, 0f);
+            panel.anchoredPosition = new Vector2(0f, bottom);
         }
     }
 }

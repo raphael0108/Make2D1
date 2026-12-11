@@ -148,7 +148,6 @@ namespace Poinpy.Editor.Build
         private const string EffectStrips = ArtPaths.TutorialStripsRoot + "/Effects";
         private const string StageStrips = ArtPaths.TutorialStripsRoot + "/Stage";
         private static readonly Color DimColor = new Color(0.03f, 0.02f, 0.1f, 0.55f);
-        private static readonly Vector2 PanelSize = TutorialPanelPlacement.PanelSize;
         private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
 
         /// <summary>
@@ -192,55 +191,53 @@ namespace Poinpy.Editor.Build
             EditorSerialized.SetSprites(gesture, "tapFrames", LoadStrip($"{HandStrips}/TUT_Tap_Strip_6f_96px.png"));
             EditorSerialized.SetSprites(gesture, "dragFrames", LoadStrip($"{HandStrips}/TUT_Drag_Strip_8f_96px.png"));
 
-            // Khung hướng dẫn: nằm trong vùng an toàn, đặt lại theo khe ở runtime.
+            // Khung hướng dẫn: nằm trong vùng an toàn, CỐ ĐỊNH ngay trên ô Lượt phóng. Vị trí + kích thước từng phần tử do TutorialOverlay tính lúc chạy
+            // (chiều cao co theo nội dung; xem TutorialPanelPlacement) – ở đây chỉ dựng cây + kiểu chữ.
             var safe = UiFactory.Rect(root, "Safe");
             UiFactory.Stretch(safe);
             safe.gameObject.AddComponent<SafeAreaFitter>();
 
             var panelImage = UiFactory.Popup(safe, "InstructionPanel");
             panelImage.raycastTarget = false;
-            UiFactory.Place(panelImage.rectTransform, new Vector2(0.5f, 0.2f), Vector2.zero, PanelSize);
-            panelImage.rectTransform.pivot = new Vector2(0.5f, 0.5f); // anchor = TÂM khung (TutorialOverlay dời anchor theo khe)
+            var panel = panelImage.rectTransform;
+            panel.anchorMin = new Vector2(TutorialPanelPlacement.SideMargin, 0f);
+            panel.anchorMax = new Vector2(1f - TutorialPanelPlacement.SideMargin, 0f);
+            panel.pivot = new Vector2(0.5f, 0f);
+            panel.anchoredPosition = new Vector2(0f, 300f);
+            panel.sizeDelta = new Vector2(0f, 220f);
+            var panelGroup = panelImage.gameObject.AddComponent<CanvasGroup>(); // mờ khi che player/highlight (không chặn chạm)
+            panelGroup.interactable = true;
+            panelGroup.blocksRaycasts = true;
             var noteButton = panelImage.gameObject.AddComponent<Button>();
             noteButton.targetGraphic = panelImage;
             noteButton.transition = Selectable.Transition.None;
-            var panel = panelImage.rectTransform;
 
-            var title = UiFactory.Text(panel, "Title", null, 54, new Color(1f, 0.85f, 0.3f), TextAlignmentOptions.TopLeft);
-            UiFactory.Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(0f, -16f), new Vector2(660f, 70f));
-            title.rectTransform.pivot = new Vector2(0f, 1f);
-            title.rectTransform.anchoredPosition = new Vector2(34f, -16f);
+            var title = UiFactory.Text(panel, "Title", null, 46, new Color(1f, 0.85f, 0.3f), TextAlignmentOptions.TopLeft);
+            title.enableWordWrapping = true;
+            title.enableAutoSizing = false;
+            title.fontStyle = FontStyles.Bold;
             var titleText = title.gameObject.AddComponent<LocalizedText>();
-            title.enableAutoSizing = true;
-            title.fontSizeMax = 54;
-            title.fontSizeMin = 34;
 
-            var body = UiFactory.Text(panel, "Body", null, 40, Color.white, TextAlignmentOptions.Top);
-            UiFactory.Place(body.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -92f), new Vector2(890f, 124f));
-            body.rectTransform.pivot = new Vector2(0.5f, 1f);
-            var bodyText = body.gameObject.AddComponent<LocalizedText>();
+            var body = UiFactory.Text(panel, "Body", null, 36, Color.white, TextAlignmentOptions.TopLeft);
             body.enableWordWrapping = true;
-            body.enableAutoSizing = true;
-            body.fontSizeMax = 40;
-            body.fontSizeMin = 26;
+            body.enableAutoSizing = false;
+            var bodyText = body.gameObject.AddComponent<LocalizedText>();
 
-            var hint = UiFactory.Text(panel, "HintLine", null, 36, new Color(1f, 0.6f, 0.5f));
-            UiFactory.Place(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 12f), new Vector2(890f, 52f));
-            hint.rectTransform.pivot = new Vector2(0.5f, 0f);
+            var hint = UiFactory.Text(panel, "HintLine", null, 32, new Color(1f, 0.6f, 0.5f), TextAlignmentOptions.TopLeft);
+            hint.enableWordWrapping = true;
+            hint.enableAutoSizing = false;
             var hintText = hint.gameObject.AddComponent<LocalizedText>();
-            hint.enableAutoSizing = true;
-            hint.fontSizeMax = 36;
-            hint.fontSizeMin = 24;
 
-            // Bỏ qua: góc trên-phải BÊN TRONG khung (không đè nhãn ải / HUD).
-            var skip = UiFactory.Button(panel, "SkipButton", "tut.skip", UiFactory.Purple, new Vector2(200f, 66f));
-            UiFactory.Place((RectTransform)skip.transform, new Vector2(1f, 1f), new Vector2(-18f, -16f), new Vector2(200f, 66f));
-            ((RectTransform)skip.transform).pivot = new Vector2(1f, 1f);
+            // Bỏ qua: nút nhỏ gọn ở góc trên-phải BÊN TRONG khung (không đè nhãn ải / HUD).
+            var skipSize = new Vector2(TutorialPanelPlacement.SkipWidth, TutorialPanelPlacement.SkipHeight);
+            var skip = UiFactory.Button(panel, "SkipButton", "tut.skip", UiFactory.Purple, skipSize);
+            UiFactory.Place((RectTransform)skip.transform, new Vector2(1f, 1f),
+                new Vector2(-TutorialPanelPlacement.SkipMargin, -TutorialPanelPlacement.SkipMargin * 0.5f), skipSize);
 
-            // Nút xác nhận (Welcome/Complete): ngay dưới khung đang ở giữa màn.
-            var confirm = UiFactory.Button(panel, "ConfirmButton", null, UiFactory.Orange, new Vector2(560f, 130f));
-            UiFactory.Place((RectTransform)confirm.transform, new Vector2(0.5f, 0f), new Vector2(0f, -24f), new Vector2(560f, 130f));
-            ((RectTransform)confirm.transform).pivot = new Vector2(0.5f, 1f); // treo ngay dưới đáy khung
+            // Nút xác nhận (Welcome/Complete): nằm TRONG khung ở đáy (khung vẫn đứng yên một chỗ, chỉ cao thêm).
+            var confirmSize = new Vector2(TutorialPanelPlacement.ConfirmWidth, TutorialPanelPlacement.ConfirmHeight);
+            var confirm = UiFactory.Button(panel, "ConfirmButton", null, UiFactory.Orange, confirmSize);
+            UiFactory.Place((RectTransform)confirm.transform, new Vector2(0.5f, 0f), new Vector2(0f, TutorialPanelPlacement.PadBottom * 0.5f), confirmSize);
             var confirmLabel = confirm.GetComponentInChildren<TMP_Text>().gameObject;
             var confirmText = confirmLabel.GetComponent<LocalizedText>();
             if (confirmText == null) confirmText = confirmLabel.AddComponent<LocalizedText>();
@@ -270,6 +267,7 @@ namespace Poinpy.Editor.Build
 
             EditorSerialized.Set(overlay, "panel", panel);
             EditorSerialized.Set(overlay, "panelImage", panelImage);
+            EditorSerialized.Set(overlay, "panelGroup", panelGroup);
             EditorSerialized.Set(overlay, "titleText", titleText);
             EditorSerialized.Set(overlay, "bodyText", bodyText);
             EditorSerialized.Set(overlay, "hintLine", hintText);

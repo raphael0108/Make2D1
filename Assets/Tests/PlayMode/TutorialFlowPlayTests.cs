@@ -131,10 +131,26 @@ namespace Poinpy.Tests.PlayMode
             // Thẻ ghi chú tự chuyển theo thời gian nên bot có thể bận leo lúc thẻ đổi: ghi nhận bước theo sự kiện của flow, không theo vòng lặp bot.
             var started = new List<TutorialStepId> { director.Flow.Current.id };
             director.Flow.StepStarted += step => started.Add(step.id);
+            // Thẻ hướng dẫn đứng yên một chỗ: đáy + tâm ngang giống nhau ở mọi bước (chỉ cao/thấp theo chữ, mờ khi che player).
+            var panelRt = (RectTransform)director.Overlay.transform.Find("Safe/InstructionPanel");
+            var panelBottoms = new List<float>();
+            var panelCenters = new List<float>();
+            void SamplePanel(TutorialStepSpec _)
+            {
+                if (!director.Overlay.PanelVisible) return;
+                var r = ViewportRect(panelRt);
+                panelBottoms.Add(r.yMin);
+                panelCenters.Add(r.center.x);
+            }
+            director.Flow.StepStarted += SamplePanel;
             var bot = new TutorialBot(director);
             yield return bot.Run(BotTimeoutSeconds);
+            director.Flow.StepStarted -= SamplePanel;
 
             Assert.IsNull(bot.Failure, bot.Failure);
+            Assert.Greater(panelBottoms.Count, 3, "Phải lấy mẫu vị trí thẻ ở nhiều bước.");
+            Assert.AreEqual(0f, Mathf.Max(panelBottoms.ToArray()) - Mathf.Min(panelBottoms.ToArray()), 0.01f, $"Đáy thẻ nhảy chỗ giữa các bước: {string.Join(",", panelBottoms)}");
+            Assert.AreEqual(0f, Mathf.Max(panelCenters.ToArray()) - Mathf.Min(panelCenters.ToArray()), 0.01f, "Thẻ lệch ngang giữa các bước.");
             Assert.AreEqual(TutorialSteps.StepCount, started.Count, $"Số bước đã bắt đầu: {string.Join(",", started)} | Flow.Skipped={director.Flow.Skipped} IsFinished={director.Flow.IsFinished} Index={director.Flow.Index} Finished={director.Finished}\n{string.Join("\n", director.DiagLog)}");
             for (var i = 0; i < TutorialSteps.StepCount; i++)
                 Assert.AreEqual((TutorialStepId)i, started[i], $"Thứ tự bước sai ở vị trí {i}: {string.Join(",", started)}");
@@ -285,8 +301,8 @@ namespace Poinpy.Tests.PlayMode
             }
             else
             {
-                var slot = Poinpy.UI.TutorialPanelPlacement.SlotRect(overlay.Slot);
-                Assert.AreEqual(slot.center.y, panel.center.y, 0.03f, "Khung nằm ở khe đã chọn.");
+                var launchBox = ViewportRect((RectTransform)hud.transform.Find("SafeArea/LaunchBox"));
+                Assert.GreaterOrEqual(panel.yMin, launchBox.yMax - 0.005f, "Khung nằm ngay trên ô Lượt phóng.");
             }
             Assert.IsTrue(overlay.SkipVisible);
             AssertNoErrors();

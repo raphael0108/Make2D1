@@ -299,8 +299,10 @@ namespace Poinpy.Core
         public float tutorialRespawnInvulnerableSeconds = 1f;
         [Tooltip("Khung dừng cảnh báo bẫy (bước Né bẫy).")]
         public float tutorialHazardWarnSeconds = 1f;
-        [Tooltip("Khung hướng dẫn đổi chỗ (trên/dưới) để né player: tối thiểu bấy nhiêu giây giữa hai lần đổi.")]
-        public float tutorialPanelSwitchSeconds = 1f;
+        [Tooltip("Khung hướng dẫn đứng yên ngay trên ô Lượt phóng; khi player/vùng highlight nằm sau khung thì khung mờ xuống độ đục này (0..1).")]
+        public float tutorialPanelDimAlpha = 0.35f;
+        [Tooltip("Đổi bước: khung đứng yên, chữ fade vào trong bấy nhiêu giây.")]
+        public float tutorialTextFadeSeconds = 0.2f;
         [Tooltip("Màn kết \"Bạn đã sẵn sàng!\": tự chuyển sau bấy nhiêu giây (hoặc chạm).")]
         public float tutorialReadySeconds = 2f;
 
