@@ -159,7 +159,10 @@ namespace Poinpy.Tests.PlayMode
                     break;
                 case TutorialStepId.Portal:
                     // Chạm Cổng → mới hiện chọn buff (game tạm dừng) → chọn 1 thẻ.
+                    Debug.Log($"[TutorialDiag] Bot Portal try#{attempts[step.id]} feet={Feet} standing={Standing} charges={launcher.Charges.Remaining} " +
+                              $"dead={life.IsDead} respawning={director.Respawning} inputEnabled={launcher.InputEnabled} gate={launcher.Gate.AllowsLaunch} buffOpen={director.BuffOpen}");
                     yield return LaunchTo(Top, 0.3f, 2.7f);
+                    Debug.Log($"[TutorialDiag] Bot Portal after launch feet={Feet} standing={Standing} step={director.Flow.Current?.id} buffOpen={director.BuffOpen}");
                     yield return PickBuff();
                     break;
                 default:

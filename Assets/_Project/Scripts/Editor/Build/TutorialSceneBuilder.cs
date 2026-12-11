@@ -200,17 +200,14 @@ namespace Poinpy.Editor.Build
             var panelImage = UiFactory.Popup(safe, "InstructionPanel");
             panelImage.raycastTarget = false;
             var panel = panelImage.rectTransform;
-            panel.anchorMin = new Vector2(TutorialPanelPlacement.SideMargin, 0f);
-            panel.anchorMax = new Vector2(1f - TutorialPanelPlacement.SideMargin, 0f);
-            panel.pivot = new Vector2(0.5f, 0f);
-            panel.anchoredPosition = new Vector2(0f, 300f);
+            panel.anchorMin = new Vector2(TutorialPanelPlacement.SideMargin, 1f);
+            panel.anchorMax = new Vector2(1f - TutorialPanelPlacement.SideMargin, 1f);
+            panel.pivot = new Vector2(0.5f, 1f);
+            panel.anchoredPosition = new Vector2(0f, -300f);
             panel.sizeDelta = new Vector2(0f, 220f);
-            var panelGroup = panelImage.gameObject.AddComponent<CanvasGroup>(); // mờ khi che player/highlight (không chặn chạm)
+            var panelGroup = panelImage.gameObject.AddComponent<CanvasGroup>(); // mờ khi che player/highlight; nền không raycast nên chỉ nút con nhận chạm
             panelGroup.interactable = true;
             panelGroup.blocksRaycasts = true;
-            var noteButton = panelImage.gameObject.AddComponent<Button>();
-            noteButton.targetGraphic = panelImage;
-            noteButton.transition = Selectable.Transition.None;
 
             var title = UiFactory.Text(panel, "Title", null, 46, new Color(1f, 0.85f, 0.3f), TextAlignmentOptions.TopLeft);
             title.enableWordWrapping = true;
@@ -274,7 +271,6 @@ namespace Poinpy.Editor.Build
             EditorSerialized.Set(overlay, "confirmButton", confirm);
             EditorSerialized.Set(overlay, "confirmLabel", confirmText);
             EditorSerialized.Set(overlay, "skipButton", skip);
-            EditorSerialized.Set(overlay, "noteButton", noteButton);
             EditorSerialized.Set(overlay, "mask", mask);
             EditorSerialized.Set(overlay, "gesture", gesture);
             EditorSerialized.Set(overlay, "glow", glow);
@@ -286,6 +282,9 @@ namespace Poinpy.Editor.Build
             var charges = hud.transform.Find("SafeArea/LaunchBox");
             if (charges != null) EditorSerialized.Set(overlay, "chargesTarget", charges);
             else Debug.LogError("[TutorialSceneBuilder] Không tìm thấy Hud/SafeArea/LaunchBox để highlight ô lượt phóng.");
+            var stageLabel = hud.transform.Find("SafeArea/StageLabel");
+            if (stageLabel != null) EditorSerialized.Set(overlay, "stageLabel", stageLabel);
+            else Debug.LogError("[TutorialSceneBuilder] Không tìm thấy Hud/SafeArea/StageLabel để neo thẻ hướng dẫn.");
 
             confirm.gameObject.SetActive(false);
             hint.gameObject.SetActive(false);

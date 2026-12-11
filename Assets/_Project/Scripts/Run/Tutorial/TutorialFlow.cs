@@ -111,6 +111,16 @@ namespace Poinpy.Run
             TryComplete();
         }
 
+        /// <summary>
+        /// Dải độ cao: mỗi bước có một dải kết thúc ở <see cref="TutorialStepSpec.passHeight"/> + <paramref name="margin"/>. Gọi mỗi frame với độ cao chân
+        /// player (kể cả khi đang bay): bay vào dải của bước sau thì mọi bước trước tự hoàn thành. Bước cuối của dải đang chạy (bài luyện tập) và các bước
+        /// không có <c>passHeight</c> (Welcome, Portal, màn kết) không bao giờ tự qua theo độ cao.
+        /// </summary>
+        public void UpdateHeight(float height, float margin)
+        {
+            while (IsRunning && Index < last && steps[Index].passHeight >= 0 && height > steps[Index].passHeight + margin) Advance();
+        }
+
         /// <summary>Bỏ qua toàn bộ (sau khi người chơi đã xác nhận). Không làm gì nếu đã kết thúc.</summary>
         public void Skip()
         {

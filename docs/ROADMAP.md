@@ -61,7 +61,7 @@ Kế hoạch chi tiết + chia phiên 4a–4d: `docs/archive/PHASE4_PLAN.md` (11
 - [x] (4d) Cài đặt Hub: Xem lại hướng dẫn, âm lượng Nhạc/Hiệu ứng (lưu save), ngôn ngữ vi/en đổi ngay toàn UI, "Hiện mục tiêu ải".
 - [x] (4d) Tutorial Hub 5 bài + "Chơi toàn bộ" (mode Lesson/Replay không ghi save, xong/thoát về Tutorial Hub); nút "Xem lại hướng dẫn" trong Cài đặt.
 - [x] Dòng mục tiêu đầu ải (banner ~2.5s, mờ dần, không chặn input) theo loại ải, vi/en, tắt được trong Cài đặt.
-- [x] Thẻ hướng dẫn cố định ngay trên ô Lượt phóng, co theo nội dung, mờ 35% khi che player/highlight, chữ fade khi đổi bước (sửa sau test tay; xem CHANGELOG 2026-12-11).
+- [x] Thẻ hướng dẫn co theo nội dung, mờ 35% khi che player/highlight, chữ fade khi đổi bước; sửa sau test tay lần 2: Welcome ở giữa màn → trượt lên neo dưới nhãn "Hướng dẫn" (không ở đáy), không chặn input, bước đồng bộ theo dải độ cao khi bay (xem CHANGELOG 2026-12-11).
 - **Phase 4 hoàn thành 2026-12-06** (tự động: 628 EditMode + 65 PlayMode pass; checklist test tay 4d chờ người dùng xác nhận; kế hoạch lưu ở `docs/archive/PHASE4_PLAN.md`).
 
 ## Phase 5 – Co-op 1 thiết bị

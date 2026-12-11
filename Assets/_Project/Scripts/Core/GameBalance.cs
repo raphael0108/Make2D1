@@ -305,6 +305,10 @@ namespace Poinpy.Core
         public float tutorialTextFadeSeconds = 0.2f;
         [Tooltip("Màn kết \"Bạn đã sẵn sàng!\": tự chuyển sau bấy nhiêu giây (hoặc chạm).")]
         public float tutorialReadySeconds = 2f;
+        [Tooltip("Thẻ hướng dẫn: sau Welcome, thẻ trượt từ giữa màn lên dưới nhãn \"Hướng dẫn\" trong bấy nhiêu giây.")]
+        public float tutorialCardSlideSeconds = 0.3f;
+        [Tooltip("Dải độ cao của bước: player bay cao hơn mặt bục đích + giá trị này (đơn vị thế giới, tính cả khi đang bay) thì bước đó tự hoàn thành. ≤ nửa khoảng cách giữa hai bục (2.5).")]
+        public float tutorialBandMargin = 2.5f;
 
         [Header("Dòng mục tiêu đầu ải (tham số UX; lưu trong GameBalance.asset qua menu Poinpy/Build/Apply Tutorial Balance)")]
         [Tooltip("Banner giữ nguyên bấy nhiêu giây rồi mờ dần.")]

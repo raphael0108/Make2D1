@@ -236,6 +236,8 @@ MonoBehaviour:
   tutorialPanelDimAlpha: 0.35
   tutorialTextFadeSeconds: 0.2
   tutorialReadySeconds: 2
+  tutorialCardSlideSeconds: 0.3
+  tutorialBandMargin: 2.5
   stageGoalHoldSeconds: 2.5
   stageGoalFadeSeconds: 0.6
   teamRescueBonusPerSave: 0.1

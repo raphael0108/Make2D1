@@ -189,6 +189,53 @@ namespace Poinpy.Tests
             CollectionAssert.AreEqual(new[] { 2, 3 }, started);
         }
 
+        private const float Margin = 2.5f;
+
+        [Test]
+        public void UpdateHeight_FlyingIntoALaterBand_CompletesEveryEarlierStepAtOnce()
+        {
+            var flow = new TutorialFlow(TutorialSteps.CreateDefault());
+            var started = new List<TutorialStepId>();
+            var completed = new List<TutorialStepId>();
+            flow.StepStarted += s => started.Add(s.id);
+            flow.StepCompleted += s => completed.Add(s.id);
+            flow.Begin();
+            flow.Notify(S(TutorialSignalKind.Confirm));
+            flow.Tick(10f);
+            Assert.AreEqual(TutorialStepId.Launch, flow.Current.id);
+
+            // Bay (chưa đáp) tới độ cao nằm trong dải bước Stomp (sau mặt bục Combo 31 + lề, trước mặt bục Stomp 36 + lề).
+            flow.UpdateHeight(TutorialChunkLibrary.Z7.S + Margin + 0.5f, Margin);
+            Assert.AreEqual(TutorialStepId.Stomp, flow.Current.id, "Thẻ nhảy thẳng tới bước ứng với độ cao.");
+            CollectionAssert.AreEqual(new[] { TutorialStepId.Launch, TutorialStepId.Charges, TutorialStepId.WallBounce, TutorialStepId.Dive, TutorialStepId.Fruit, TutorialStepId.Combo },
+                completed.GetRange(1, 6), "Mọi bước trước tự hoàn thành, đúng thứ tự.");
+        }
+
+        [Test]
+        public void UpdateHeight_HoveringAboveTheGoalButInsideTheMargin_KeepsTheStep()
+        {
+            var flow = new TutorialFlow(TutorialSteps.CreateDefault());
+            flow.Begin((int)TutorialStepId.Dive, TutorialSteps.StepCount - 1);
+            flow.UpdateHeight(TutorialChunkLibrary.Z5.S + Margin - 0.1f, Margin); // bay cao hơn bục Dậm xuống để dậm xuống: vẫn là bước Dậm xuống
+            Assert.AreEqual(TutorialStepId.Dive, flow.Current.id);
+            flow.UpdateHeight(TutorialChunkLibrary.Z5.S + Margin + 0.1f, Margin);
+            Assert.AreEqual(TutorialStepId.Fruit, flow.Current.id);
+        }
+
+        [Test]
+        public void UpdateHeight_NeverSkipsPortal_NorFinishesAtTheLastStepOfALesson()
+        {
+            var flow = new TutorialFlow(TutorialSteps.CreateDefault());
+            flow.Begin((int)TutorialStepId.Hazard, TutorialSteps.StepCount - 1);
+            flow.UpdateHeight(TutorialChunkLibrary.Top.S + 50f, Margin);
+            Assert.AreEqual(TutorialStepId.Portal, flow.Current.id, "Bước Portal vẫn phải chạm Cổng.");
+
+            var lesson = new TutorialFlow(TutorialSteps.CreateDefault());
+            lesson.Begin((int)TutorialStepId.Launch, (int)TutorialStepId.Launch);
+            lesson.UpdateHeight(100f, Margin);
+            Assert.IsTrue(lesson.IsRunning, "Bài luyện tập chỉ kết thúc khi đáp, không kết thúc giữa lúc bay.");
+        }
+
         [Test]
         public void Charges_GroundLaunchDoesNotCount()
         {

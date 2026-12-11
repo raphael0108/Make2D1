@@ -50,6 +50,7 @@ namespace Poinpy.Tests.PlayMode
         public IEnumerator TearDown()
         {
             Application.logMessageReceived -= OnLog;
+            Localization.SetLanguage(SaveSettings.LanguageVi);
             LogAssert.ignoreFailingMessages = false;
             TutorialDirector.AspectOverride = null;
             Time.captureFramerate = 0;
@@ -131,15 +132,15 @@ namespace Poinpy.Tests.PlayMode
             // Thẻ ghi chú tự chuyển theo thời gian nên bot có thể bận leo lúc thẻ đổi: ghi nhận bước theo sự kiện của flow, không theo vòng lặp bot.
             var started = new List<TutorialStepId> { director.Flow.Current.id };
             director.Flow.StepStarted += step => started.Add(step.id);
-            // Thẻ hướng dẫn đứng yên một chỗ: đáy + tâm ngang giống nhau ở mọi bước (chỉ cao/thấp theo chữ, mờ khi che player).
+            // Thẻ hướng dẫn đứng yên một chỗ sau khi đã trượt lên: ĐỈNH + tâm ngang giống nhau ở mọi bước (chỉ cao/thấp theo chữ, mờ khi che player).
             var panelRt = (RectTransform)director.Overlay.transform.Find("Safe/InstructionPanel");
             var panelBottoms = new List<float>();
             var panelCenters = new List<float>();
             void SamplePanel(TutorialStepSpec _)
             {
-                if (!director.Overlay.PanelVisible) return;
+                if (!director.Overlay.PanelVisible || director.Overlay.Slide < 1f) return;
                 var r = ViewportRect(panelRt);
-                panelBottoms.Add(r.yMin);
+                panelBottoms.Add(r.yMax);
                 panelCenters.Add(r.center.x);
             }
             director.Flow.StepStarted += SamplePanel;
@@ -149,7 +150,7 @@ namespace Poinpy.Tests.PlayMode
 
             Assert.IsNull(bot.Failure, bot.Failure);
             Assert.Greater(panelBottoms.Count, 3, "Phải lấy mẫu vị trí thẻ ở nhiều bước.");
-            Assert.AreEqual(0f, Mathf.Max(panelBottoms.ToArray()) - Mathf.Min(panelBottoms.ToArray()), 0.01f, $"Đáy thẻ nhảy chỗ giữa các bước: {string.Join(",", panelBottoms)}");
+            Assert.AreEqual(0f, Mathf.Max(panelBottoms.ToArray()) - Mathf.Min(panelBottoms.ToArray()), 0.01f, $"Đỉnh thẻ nhảy chỗ giữa các bước:{string.Join(",", panelBottoms)}");
             Assert.AreEqual(0f, Mathf.Max(panelCenters.ToArray()) - Mathf.Min(panelCenters.ToArray()), 0.01f, "Thẻ lệch ngang giữa các bước.");
             Assert.AreEqual(TutorialSteps.StepCount, started.Count, $"Số bước đã bắt đầu: {string.Join(",", started)} | Flow.Skipped={director.Flow.Skipped} IsFinished={director.Flow.IsFinished} Index={director.Flow.Index} Finished={director.Finished}\n{string.Join("\n", director.DiagLog)}");
             for (var i = 0; i < TutorialSteps.StepCount; i++)
@@ -290,7 +291,8 @@ namespace Poinpy.Tests.PlayMode
             // Cửa sổ test có thể là ngang; HUD/khung chỉ có nghĩa hình học trên canvas dọc (xem TutorialOverlayLayoutTests cho hằng số).
             if (Screen.height > Screen.width * 1.6f)
             {
-                foreach (var name in new[] { "TopRow", "StagePlate", "StageLabel", "ComboPlate", "LaunchBox" })
+                // Thẻ neo NGAY DƯỚI nhãn "Hướng dẫn" (không còn ở đáy): không che hàng trên, khung điểm, nhãn, ô Lượt phóng.
+                foreach (var name in new[] { "TopRow", "StagePlate", "StageLabel", "LaunchBox" })
                 {
                     var rt = (RectTransform)hud.transform.Find("SafeArea/" + name);
                     if (rt == null || !rt.gameObject.activeInHierarchy) continue;
@@ -298,13 +300,167 @@ namespace Poinpy.Tests.PlayMode
                 }
                 var stage = ViewportRect((RectTransform)hud.transform.Find("SafeArea/StageLabel"));
                 Assert.IsFalse(Overlaps(skip, stage), "Nút Bỏ qua không được đè nhãn ải.");
+                Assert.LessOrEqual(panel.yMax, stage.yMin + 0.001f, "Thẻ nằm dưới nhãn.");
+                Assert.Less(stage.yMin - panel.yMax, 0.03f, "Thẻ nằm NGAY dưới nhãn.");
             }
             else
             {
-                var launchBox = ViewportRect((RectTransform)hud.transform.Find("SafeArea/LaunchBox"));
-                Assert.GreaterOrEqual(panel.yMin, launchBox.yMax - 0.005f, "Khung nằm ngay trên ô Lượt phóng.");
+                var stage = ViewportRect((RectTransform)hud.transform.Find("SafeArea/StageLabel"));
+                Assert.LessOrEqual(panel.yMax, stage.yMin + 0.005f, "Thẻ nằm dưới nhãn.");
             }
-            Assert.IsTrue(overlay.SkipVisible);
+            var launchBoxRect = ViewportRect((RectTransform)hud.transform.Find("SafeArea/LaunchBox"));
+            Assert.Greater(panel.yMin, launchBoxRect.yMax, "Thẻ không còn ở đáy: nằm trên hẳn ô Lượt phóng (vùng kéo phóng).");            Assert.IsTrue(overlay.SkipVisible);
+            AssertNoErrors();
+        }
+
+        /// <summary>Không Graphic nào của thẻ (ngoài nút Bỏ qua/xác nhận) được raycast: chạm xuyên xuống game, cú kéo phóng không bị nuốt.</summary>
+        private static void AssertCardNeverBlocksInput(Poinpy.UI.TutorialOverlay overlay, RectTransform panelRt)
+        {
+            Assert.IsFalse(overlay.PanelRaycastBlocking, "Nền thẻ không được raycast.");
+            foreach (var g in panelRt.GetComponentsInChildren<UnityEngine.UI.Graphic>(true))
+                if (g.raycastTarget)
+                    Assert.IsNotNull(g.GetComponentInParent<UnityEngine.UI.Button>(true), $"{g.name} trên thẻ đang raycast nhưng không thuộc nút nào.");
+
+            var es = UnityEngine.EventSystems.EventSystem.current;
+            if (es == null) return;
+            var corners = new Vector3[4];
+            panelRt.GetWorldCorners(corners);
+            var probe = Vector2.Lerp(corners[0], corners[2], 0.08f); // góc dưới-trái của thẻ, xa nút Bỏ qua/xác nhận
+            var hits = new List<UnityEngine.EventSystems.RaycastResult>();
+            es.RaycastAll(new UnityEngine.EventSystems.PointerEventData(es) { position = probe }, hits);
+            foreach (var hit in hits)
+                Assert.IsFalse(hit.gameObject.transform.IsChildOf(panelRt), $"Chạm lên thẻ bị {hit.gameObject.name} của thẻ chặn.");
+        }
+
+        [UnityTest]
+        public IEnumerator Welcome_CardCentered_SlidesUpOnStart_ThenStaysDocked_NeverBlocksInput()
+        {
+            yield return EnterTutorial();
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            var overlay = director.Overlay;
+            var panelRt = (RectTransform)overlay.transform.Find("Safe/InstructionPanel");
+            var hud = Object.FindObjectOfType<Poinpy.UI.HudView>();
+            var label = (RectTransform)hud.transform.Find("SafeArea/StageLabel");
+
+            yield return RealSeconds(0.3f);
+            Assert.AreEqual(TutorialStepId.Welcome, director.Flow.Current.id);
+            Assert.AreEqual(0f, overlay.Slide, "Thẻ Chào mừng ở giữa màn.");
+            var welcome = ViewportRect(panelRt);
+            Assert.AreEqual(0.5f, welcome.center.y, 0.04f, $"Thẻ Chào mừng phải ở GIỮA màn: {welcome}");
+            Assert.AreEqual(Poinpy.UI.TutorialPanelPlacement.WelcomeScale, panelRt.localScale.x, 0.001f, "Thẻ Chào mừng to hơn thẻ thường.");
+            Assert.IsTrue(overlay.ConfirmVisible);
+            AssertCardNeverBlocksInput(overlay, panelRt);
+
+            yield return RealSeconds(1.2f);
+            director.Confirm();
+            Assert.AreEqual(TutorialStepId.Launch, director.Flow.Current.id);
+
+            var start = Time.unscaledTime;
+            var previousTop = welcome.yMax;
+            var sawMiddle = false;
+            while (overlay.Slide < 1f && Time.unscaledTime - start < 2f)
+            {
+                yield return null;
+                var top = ViewportRect(panelRt).yMax;
+                Assert.GreaterOrEqual(top, previousTop - 0.0005f, "Thẻ trượt mượt một chiều lên trên, không giật lùi.");
+                previousTop = top;
+                sawMiddle |= overlay.Slide > 0f && overlay.Slide < 1f;
+            }
+            var slideTime = Time.unscaledTime - start;
+            Assert.IsTrue(sawMiddle, "Thẻ phải trượt qua các vị trí trung gian (không nhảy tức thì).");
+            Assert.AreEqual(GameContext.Balance.tutorialCardSlideSeconds, slideTime, 0.15f, "Trượt ~0.3s.");
+
+            yield return RealSeconds(0.2f);
+            var docked = ViewportRect(panelRt);
+            var labelRect = ViewportRect(label);
+            Assert.LessOrEqual(docked.yMax, labelRect.yMin + 0.002f, "Thẻ neo dưới nhãn Hướng dẫn.");
+            Assert.AreEqual(1f, panelRt.localScale.x, 0.001f);
+            AssertCardNeverBlocksInput(overlay, panelRt);
+
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        [UnityTest]
+        public IEnumerator English_WelcomeAndStepCards_FitOnScreen_UnderTheLabel()
+        {
+            yield return EnterTutorial();
+            var director = Object.FindObjectOfType<TutorialDirector>();
+            var overlay = director.Overlay;
+            var panelRt = (RectTransform)overlay.transform.Find("Safe/InstructionPanel");
+            var hud = Object.FindObjectOfType<Poinpy.UI.HudView>();
+            var label = ViewportRect((RectTransform)hud.transform.Find("SafeArea/StageLabel"));
+            var launchBox = ViewportRect((RectTransform)hud.transform.Find("SafeArea/LaunchBox"));
+
+            Localization.SetLanguage("en");
+            director.Flow.Begin(0, TutorialSteps.StepCount - 1); // dựng lại thẻ Chào mừng với chữ tiếng Anh
+            yield return RealSeconds(0.5f);
+            var welcome = ViewportRect(panelRt);
+            Assert.GreaterOrEqual(welcome.yMin, 0f);
+            Assert.LessOrEqual(welcome.yMax, 1f);
+            Assert.IsTrue(welcome.Contains(ViewportRect((RectTransform)panelRt.Find("ConfirmButton")).center), "Nút Bắt đầu nằm trong thẻ.");
+
+            for (var step = (int)TutorialStepId.Launch; step <= (int)TutorialStepId.Portal; step++)
+            {
+                director.Flow.Begin(step, TutorialSteps.StepCount - 1);
+                yield return RealSeconds(0.45f);
+                var card = ViewportRect(panelRt);
+                if (Screen.height > Screen.width * 1.6f)
+                    Assert.LessOrEqual(card.yMax, label.yMin + 0.002f, $"Bước {step} (en): thẻ dưới nhãn.");
+                Assert.Greater(card.yMin, launchBox.yMax, $"Bước {step} (en): thẻ không chạm vùng kéo phóng/ô Lượt phóng.");
+                var body = ViewportRect((RectTransform)panelRt.Find("Body"));
+                Assert.GreaterOrEqual(body.yMin, card.yMin - 0.002f, $"Bước {step} (en): chữ nằm trọn trong thẻ.");
+            }
+
+            Localization.SetLanguage("vi");
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
+            AssertNoErrors();
+        }
+
+        /// <summary>Thẻ luôn là bước ứng với độ cao player ĐANG Ở (cả khi đang bay): vượt 2–3 bước liền → nhảy thẳng tới bước đúng trong ≤0.2s.</summary>
+        [UnityTest]
+        public IEnumerator FlyingPastSeveralSteps_CardJumpsStraightToTheStepOfThatHeight_Within200ms()
+        {
+            TutorialDirector director = null;
+            yield return EnterLaunchStep(d => director = d);
+            var overlay = director.Overlay;
+            var life = director.Life;
+            var rb = life.GetComponent<Rigidbody2D>();
+            var body = life.GetComponent<Collider2D>();
+            var baseY = TutorialZone.Find(TutorialChunkLibrary.ZoneStart).transform.position.y;
+            var margin = GameContext.Balance.tutorialBandMargin;
+            var completed = new List<TutorialStepId>();
+            director.Flow.StepCompleted += step => completed.Add(step.id);
+            rb.constraints = RigidbodyConstraints2D.FreezeAll; // lơ lửng giữa không trung như đang bay
+
+            // (độ cao chân so với sàn xuất phát, bước mong đợi, số bước vượt qua)
+            var cases = new[]
+            {
+                (TutorialChunkLibrary.Z4.S + 1f, TutorialStepId.WallBounce, 2), // Launch, Charges
+                (TutorialChunkLibrary.Z7.S + 1f, TutorialStepId.Combo, 3),      // WallBounce, Dive, Fruit
+                (TutorialChunkLibrary.Z9.S + margin + 1f, TutorialStepId.Portal, 3), // Combo, Stomp, Hazard
+            };
+            foreach (var (height, expected, skipped) in cases)
+            {
+                var before = completed.Count;
+                var feetOffset = body.bounds.min.y - life.transform.position.y;
+                var target = new Vector2(-3f, baseY + height - feetOffset);
+                rb.position = target;
+                life.transform.position = target;
+                var t0 = Time.unscaledTime;
+                var titleKey = $"tut.step.{TutorialSteps.StepKey(expected)}.title";
+                while (overlay.TitleKey != titleKey && Time.unscaledTime - t0 < 1f) yield return null;
+                Assert.AreEqual(titleKey, overlay.TitleKey, $"Độ cao {height}: thẻ phải là {expected}.");
+                Assert.LessOrEqual(Time.unscaledTime - t0, 0.2f, $"Độ cao {height}: thẻ phải nhảy tới {expected} trong ≤0.2s.");
+                Assert.AreEqual(expected, director.Flow.Current.id);
+                Assert.AreEqual(skipped, completed.Count - before, $"Độ cao {height}: số bước tự hoàn thành.");
+            }
+
+            rb.constraints = RigidbodyConstraints2D.None;
+            director.Flow.Skip();
+            yield return WaitForScene(SceneId.Hub);
             AssertNoErrors();
         }
 
@@ -421,6 +577,7 @@ namespace Poinpy.Tests.PlayMode
             Assert.IsTrue(overlay.PanelVisible);
             Assert.AreEqual("tut.step.fruit.title", overlay.TitleKey);
             Assert.IsTrue(overlay.NoteTappable, "Chạm thẻ để đóng.");
+            Assert.IsFalse(overlay.PanelRaycastBlocking, "Thẻ ghi chú không nuốt cú kéo: nền không raycast, chạm thẻ đọc theo toạ độ.");
             Assert.IsFalse(overlay.ConfirmVisible, "Thẻ ghi chú không có nút xác nhận.");
             Assert.IsFalse(overlay.Mask.IsShown, "Thẻ ghi chú không chặn chạm.");
             Assert.IsTrue(director.Launcher.Gate.AllowsAimView && director.Launcher.Gate.AllowsLaunch && director.Launcher.Gate.AllowsDive);

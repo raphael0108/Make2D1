@@ -61,6 +61,7 @@ namespace Poinpy.Run
         private bool pendingEnemyHint;
         private int furthestZone;
         private float thinSurfaceY;
+        private float surfaceBaseY;
         private float lastFeetY;
         private int lessonIndex = -1;
         private int lessonFirst;
@@ -212,6 +213,7 @@ namespace Poinpy.Run
             var thinReference = TutorialZone.Find(TutorialChunkLibrary.ZoneStart);
             var floorY = thinReference != null ? thinReference.transform.position.y : Stage.PlayerStart.y;
             thinSurfaceY = floorY + TutorialChunkLibrary.Thin.S;
+            surfaceBaseY = floorY;
 
             var first = steps[lessonFirst];
             furthestZone = first.respawnZoneId >= 0 ? first.respawnZoneId : TutorialChunkLibrary.ZoneStart;
@@ -226,7 +228,7 @@ namespace Poinpy.Run
 
             if (overlay != null)
                 overlay.Bind(Camera.main, life.transform, balance != null ? balance.tutorialPanelDimAlpha : 0.35f,
-                    balance != null ? balance.tutorialTextFadeSeconds : 0.2f);
+                    balance != null ? balance.tutorialTextFadeSeconds : 0.2f, balance != null ? balance.tutorialCardSlideSeconds : 0.3f);
             lastFeetY = Feet.y;
             Flow.Begin(lessonFirst, lessonLast);
             if (fader != null) yield return fader.FadeIn(balance != null ? balance.stageFadeSeconds : 0.35f);
@@ -317,7 +319,12 @@ namespace Poinpy.Run
             RefreshPause();
             if (SkipPromptOpen) return; // game đang dừng: không đếm thời gian bước/thẻ, không nhắc
 
-            if (!respawning) Flow.Tick(Time.unscaledDeltaTime);
+            if (!respawning)
+            {
+                // Dải độ cao: cập nhật cả khi đang bay, thẻ luôn ứng với độ cao player đang ở (không chờ đáp).
+                Flow.UpdateHeight(Feet.y - surfaceBaseY, balance != null ? balance.tutorialBandMargin : 2.5f);
+                Flow.Tick(Time.unscaledDeltaTime);
+            }
             UpdateDivePrompt();
             UpdatePassThroughHint();
             UpdateHazardWarn();

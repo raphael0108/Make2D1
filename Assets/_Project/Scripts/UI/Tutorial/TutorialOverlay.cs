@@ -10,8 +10,9 @@ namespace Poinpy.UI
     /// <summary>
     /// Toàn bộ lớp hướng dẫn trên màn Tutorial (PHASE4_PLAN §3.5): khung hướng dẫn (tiêu đề + 1–2 dòng + dòng nhắc), lớp tối chặn chạm ngoài vùng
     /// (<see cref="SpotlightMask"/>), viền sáng quanh mục tiêu, gợi ý Tap/Drag (<see cref="HintGesture"/>), nút Bỏ qua + hộp xác nhận.
-    /// Khung CỐ ĐỊNH một chỗ (đáy ngay trên ô Lượt phóng, trong safe area; chiều cao co theo nội dung – <see cref="TutorialPanelPlacement"/>):
-    /// không đổi chỗ theo bước/nhân vật, chỉ mờ xuống khi player/vùng highlight nằm sau khung; đổi bước thì chữ fade vào.
+    /// Thẻ Chào mừng to ở GIỮA màn; bấm Bắt đầu thì trượt (~0.3s) lên NEO dưới nhãn "Hướng dẫn" và đứng yên ở đó cho mọi bước sau
+    /// (chiều cao co theo nội dung – <see cref="TutorialPanelPlacement"/>): không đổi chỗ theo bước/nhân vật, chỉ mờ xuống khi player/vùng highlight
+    /// nằm sau thẻ; đổi bước thì chữ fade vào. Thẻ không raycast (không chặn kéo phóng); chỉ nút Bỏ qua/xác nhận nhận chạm, thẻ ghi chú đóng bằng chạm theo toạ độ.
     /// <see cref="ShowStep"/> luôn dọn sạch mọi thứ của bước trước trước khi hiện bước mới, và <see cref="HideAll"/> tắt hết –
     /// không có đường nào để chữ/gợi ý của bước cũ còn sót lại.
     /// </summary>
@@ -33,9 +34,8 @@ namespace Poinpy.UI
         [SerializeField] private Button confirmButton;
         [SerializeField] private LocalizedText confirmLabel;
         [SerializeField] private Button skipButton;
-        [Tooltip("Nền khung: chỉ nhận chạm (đóng thẻ ghi chú) ở bước ghi chú; các bước khác để chạm xuyên xuống game (vùng ngắm).")]
+        [Tooltip("Nền khung: raycastTarget luôn tắt (chạm xuyên xuống game). Chạm thẻ ghi chú được phát hiện bằng toạ độ, không nuốt cú kéo.")]
         [SerializeField] private Image panelImage;
-        [SerializeField] private Button noteButton;
         [SerializeField] private SpotlightMask mask;
         [SerializeField] private HintGesture gesture;
         [SerializeField] private Image glow;
@@ -45,10 +45,18 @@ namespace Poinpy.UI
         [SerializeField] private LocalizedText finaleTitle;
         [SerializeField] private LocalizedText finaleBody;
         [SerializeField] private Button finaleButton;
-        [Tooltip("Ô lượt phóng của HUD (khung đứng ngay trên ô này; highlight bước Lượt phóng).")]
+        [Tooltip("Ô lượt phóng của HUD (highlight bước Lượt phóng).")]
         [SerializeField] private RectTransform chargesTarget;
+        [Tooltip("Nhãn \"Hướng dẫn\" của HUD: thẻ neo ngay dưới nhãn này. Trống thì tự tìm HudView.")]
+        [SerializeField] private RectTransform stageLabel;
 
         private Camera cam;
+        private float slideSeconds = 0.3f;
+        private float slide = 1f; // 0 = giữa màn (Chào mừng), 1 = neo dưới nhãn
+        private bool holdCentered; // đang ở bước Chào mừng: giữ thẻ ở giữa màn, chưa trượt
+        private float? slideFromTop; // đỉnh thẻ (cách mép trên safe area) lúc bắt đầu trượt
+        private float slideFromScale = TutorialPanelPlacement.WelcomeScale;
+        private bool noteTapEnabled;
         private Transform player;
         private float dimAlpha = 0.35f;
         private float textFadeSeconds = 0.2f;
@@ -74,7 +82,11 @@ namespace Poinpy.UI
         public bool PanelVisible => panel != null && panel.gameObject.activeSelf;
         public bool ConfirmVisible => confirmButton != null && confirmButton.gameObject.activeInHierarchy;
         public bool SkipVisible => skipButton != null && skipButton.gameObject.activeInHierarchy;
-        public bool NoteTappable => noteButton != null && noteButton.interactable && panelImage != null && panelImage.raycastTarget;
+        /// <summary>Thẻ ghi chú đang hiện: chạm vào thẻ = đóng (không chặn chạm xuống game).</summary>
+        public bool NoteTappable => noteTapEnabled && PanelVisible;
+        /// <summary>Độ trượt hiện tại: 0 = thẻ ở giữa màn (Chào mừng), 1 = đã neo dưới nhãn "Hướng dẫn".</summary>
+        public float Slide => slide;
+        public bool PanelRaycastBlocking => panelImage != null && panelImage.raycastTarget;
         public SpotlightMask Mask => mask;
         public HintGesture Gesture => gesture;
         public bool GlowVisible => glow != null && glow.gameObject.activeSelf;
@@ -89,7 +101,7 @@ namespace Poinpy.UI
         {
             if (confirmButton != null) confirmButton.onClick.AddListener(() => ConfirmClicked?.Invoke());
             if (skipButton != null) skipButton.onClick.AddListener(() => SkipClicked?.Invoke());
-            if (noteButton != null) noteButton.onClick.AddListener(() => NoteTapped?.Invoke());
+            if (panelImage != null) panelImage.raycastTarget = false; // thẻ không bao giờ chặn chạm; chỉ nút Bỏ qua/xác nhận nhận chạm
             if (finaleButton != null) finaleButton.onClick.AddListener(() => NoteTapped?.Invoke());
             title = titleText != null ? titleText.GetComponent<TMP_Text>() : null;
             body = bodyText != null ? bodyText.GetComponent<TMP_Text>() : null;
@@ -98,12 +110,19 @@ namespace Poinpy.UI
         }
 
         /// <summary>Camera game + player để tính vị trí viewport (mờ khung khi che player, đặt highlight/gợi ý theo thế giới).</summary>
-        public void Bind(Camera gameCamera, Transform playerTransform, float panelDimAlpha, float fadeSeconds)
+        public void Bind(Camera gameCamera, Transform playerTransform, float panelDimAlpha, float fadeSeconds, float cardSlideSeconds = 0.3f)
         {
             cam = gameCamera;
             player = playerTransform;
             dimAlpha = Mathf.Clamp01(panelDimAlpha);
             textFadeSeconds = Mathf.Max(0f, fadeSeconds);
+            slideSeconds = Mathf.Max(0f, cardSlideSeconds);
+            if (stageLabel == null)
+            {
+                var hud = FindObjectOfType<HudView>();
+                var label = hud != null ? hud.transform.Find("SafeArea/StageLabel") : null;
+                if (label != null) stageLabel = (RectTransform)label;
+            }
         }
 
         // ---------- Bước ----------
@@ -114,15 +133,28 @@ namespace Poinpy.UI
             ClearVisuals();
             if (finale != null) finale.SetActive(false);
             panel.gameObject.SetActive(true);
-            if (panel.parent is RectTransform safe) PlaceAboveLaunchBox(safe); // đúng chỗ ngay từ frame đầu của bước
+            // Chào mừng: to ở giữa màn. Bước kế: trượt lên neo dưới nhãn (nếu đang ở giữa) rồi đứng yên cho mọi bước sau.
+            holdCentered = step.id == TutorialStepId.Welcome;
+            if (holdCentered)
+            {
+                slide = 0f;
+                slideFromTop = null;
+            }
+            else if (slide >= 1f || slideSeconds <= 0f) slide = 1f;
+            else if (!slideFromTop.HasValue)
+            {
+                // Bắt đầu trượt: xuất phát đúng từ chỗ thẻ Chào mừng đang đứng (đổi chữ/chiều cao không làm thẻ giật xuống).
+                slideFromTop = -panel.anchoredPosition.y;
+                slideFromScale = panel.localScale.x;
+            }
             titleText.Key = step.titleKey;
             bodyText.Key = step.bodyKey;
 
             hasConfirm = !string.IsNullOrEmpty(confirmKey);
             confirmButton.gameObject.SetActive(hasConfirm);
             if (hasConfirm) confirmLabel.Key = confirmKey;
-            panelImage.raycastTarget = step.isNote;
-            if (noteButton != null) noteButton.interactable = step.isNote;
+            panelImage.raycastTarget = false;
+            noteTapEnabled = step.isNote;
             skipButton.gameObject.SetActive(true);
 
             // Khung đứng yên; chỉ chữ fade vào. Bước ghi chú/xác nhận không có gì phía sau cần nhìn → khung luôn rõ.
@@ -141,6 +173,7 @@ namespace Poinpy.UI
         {
             ClearVisuals();
             if (panel != null) panel.gameObject.SetActive(false);
+            noteTapEnabled = false;
             if (skipPopup != null) skipPopup.Close();
             finaleTitle.Key = step.titleKey;
             finaleBody.Key = step.bodyKey;
@@ -202,6 +235,9 @@ namespace Poinpy.UI
         public void HideAll()
         {
             ClearVisuals();
+            noteTapEnabled = false;
+            slide = 1f;
+            slideFromTop = null;
             if (panel != null) panel.gameObject.SetActive(false);
             if (finale != null) finale.SetActive(false);
             if (skipPopup != null) skipPopup.Close();
@@ -228,6 +264,26 @@ namespace Poinpy.UI
 
             var glowView = UpdateGlow();
             UpdatePanel(glowView);
+            if (noteTapEnabled && PressedOnCard()) NoteTapped?.Invoke();
+        }
+
+        /// <summary>Có cú chạm/nhấn MỚI nằm trong thẻ (trừ nút Bỏ qua) không – đọc toạ độ, thẻ không raycast nên cú kéo vẫn xuống game.</summary>
+        private bool PressedOnCard()
+        {
+            if (skipPopup != null && skipPopup.IsOpen) return false;
+            if (Input.GetMouseButtonDown(0) && InCard(Input.mousePosition)) return true;
+            for (var i = 0; i < Input.touchCount; i++)
+            {
+                var touch = Input.GetTouch(i);
+                if (touch.phase == TouchPhase.Began && InCard(touch.position)) return true;
+            }
+            return false;
+        }
+
+        private bool InCard(Vector2 screenPoint)
+        {
+            if (!RectTransformUtility.RectangleContainsScreenPoint(panel, screenPoint, null)) return false;
+            return skipButton == null || !RectTransformUtility.RectangleContainsScreenPoint((RectTransform)skipButton.transform, screenPoint, null);
         }
 
         private Rect? UpdateGlow()
@@ -276,9 +332,11 @@ namespace Poinpy.UI
             var safe = panel.parent as RectTransform;
             if (safe == null) return;
 
-            PlaceAboveLaunchBox(safe);
+            AnchorCard(safe); // anchors/pivot trước để panel.rect.width đúng khi đo chữ
             var width = panel.rect.width;
             if (layoutDirty || !Mathf.Approximately(width, lastLayoutWidth)) LayoutContent(width);
+            if (!holdCentered && slide < 1f) slide = slideSeconds > 0f ? Mathf.Min(1f, slide + Time.unscaledDeltaTime / slideSeconds) : 1f;
+            PlaceCard(safe);
 
             if (textFade < 1f)
             {
@@ -344,24 +402,37 @@ namespace Poinpy.UI
             rt.offsetMax = new Vector2(-right, -top);
         }
 
-        /// <summary>Đáy khung = đỉnh ô Lượt phóng + khoảng hở (đo ở toạ độ safe area nên đúng mọi tỉ lệ màn); không có ô đó thì dùng mốc dự phòng.</summary>
-        private void PlaceAboveLaunchBox(RectTransform safe)
+        /// <summary>Neo đỉnh thẻ ở mép trên safe area (pivot đỉnh-giữa), rộng theo lề hai bên.</summary>
+        private void AnchorCard(RectTransform safe)
         {
-            float bottom;
-            if (chargesTarget != null)
+            panel.anchorMin = new Vector2(TutorialPanelPlacement.SideMargin, 1f);
+            panel.anchorMax = new Vector2(1f - TutorialPanelPlacement.SideMargin, 1f);
+            panel.pivot = new Vector2(0.5f, 1f);
+        }
+
+        /// <summary>
+        /// Đỉnh thẻ = nội suy từ GIỮA màn (Chào mừng, to hơn) tới ngay dưới nhãn "Hướng dẫn" (đo ở toạ độ safe area nên đúng mọi tỉ lệ màn);
+        /// không có nhãn thì dùng mốc dự phòng. Không bao giờ ở đáy màn (ngón tay che, đè vùng kéo phóng).
+        /// </summary>
+        private void PlaceCard(RectTransform safe)
+        {
+            float docked;
+            if (stageLabel != null)
             {
-                chargesTarget.GetWorldCorners(corners);
-                var topLeft = safe.InverseTransformPoint(corners[1]);
-                bottom = Mathf.Max(0f, topLeft.y - safe.rect.yMin) + TutorialPanelPlacement.GapAboveLaunchBox;
+                stageLabel.GetWorldCorners(corners);
+                var labelBottom = safe.InverseTransformPoint(corners[0]).y;
+                docked = TutorialPanelPlacement.DockedTopOffset(safe.rect.yMax, labelBottom);
             }
             else
             {
-                bottom = safe.rect.height * TutorialPanelPlacement.FallbackBottom;
+                docked = safe.rect.height * TutorialPanelPlacement.FallbackTop;
             }
-            panel.anchorMin = new Vector2(TutorialPanelPlacement.SideMargin, 0f);
-            panel.anchorMax = new Vector2(1f - TutorialPanelPlacement.SideMargin, 0f);
-            panel.pivot = new Vector2(0.5f, 0f);
-            panel.anchoredPosition = new Vector2(0f, bottom);
+            var from = slideFromTop ?? TutorialPanelPlacement.CenteredTopOffset(safe.rect.height, panel.rect.height * TutorialPanelPlacement.WelcomeScale);
+            var fromScale = slideFromTop.HasValue ? slideFromScale : TutorialPanelPlacement.WelcomeScale;
+            var ease = TutorialPanelPlacement.SlideEase(slide);
+            panel.anchoredPosition = new Vector2(0f, -Mathf.Lerp(from, docked, ease));
+            panel.localScale = Vector3.one * Mathf.Lerp(fromScale, 1f, ease);
+            if (slide >= 1f) slideFromTop = null;
         }
     }
 }

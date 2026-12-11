@@ -63,6 +63,52 @@ namespace Poinpy.Tests
             Assert.IsFalse(TutorialPanelPlacement.Blocks(PanelRect, graze, null));
         }
 
+        // Canvas 1080 rộng, match 0.5 (xem GameUiBuilder): chiều cao canvas theo tỉ lệ màn; safe area ~ toàn màn (trừ tai thỏ ~ 0..100).
+        private static float CanvasHeight(float aspectW, float aspectH)
+        {
+            var screenW = 1080f;
+            var screenH = 1080f * aspectH / aspectW;
+            var scale = Mathf.Pow(screenW / 1080f, 0.5f) * Mathf.Pow(screenH / 1920f, 0.5f);
+            return screenH / scale;
+        }
+
+        [TestCase(9f, 16f)]
+        [TestCase(9f, 19.5f)]
+        [TestCase(9f, 20f)]
+        [TestCase(3f, 4f)]
+        public void Card_CenteredThenDocked_StaysBetweenLabelAndLaunchBox_OnEveryAspect(float w, float h)
+        {
+            var canvasH = CanvasHeight(w, h);
+            var safeH = canvasH - 100f; // chừa tai thỏ
+            var labelBottom = safeH - 214f; // nhãn "Hướng dẫn": đáy ở -214 so với đỉnh safe (GameUiBuilder)
+            const float launchBoxTop = 30f + 110f;
+            const float maxCard = 400f; // thẻ 2 dòng + dòng nhắc, chữ tiếng Anh dài
+            var docked = TutorialPanelPlacement.DockedTopOffset(safeH, labelBottom);
+            Assert.AreEqual(214f + TutorialPanelPlacement.GapBelowStageLabel, docked, 0.01f, "đỉnh thẻ ngay dưới nhãn");
+            Assert.Less(docked + maxCard, safeH - launchBoxTop, "thẻ neo trên không chạm ô Lượt phóng/khu kéo phóng phía dưới");
+
+            var welcomeH = TutorialPanelPlacement.PanelHeight(55f, 130f, 0f, true) * TutorialPanelPlacement.WelcomeScale;
+            var centered = TutorialPanelPlacement.CenteredTopOffset(safeH, welcomeH);
+            Assert.GreaterOrEqual(centered, docked, "thẻ Chào mừng ở giữa màn, thấp hơn vị trí neo → trượt LÊN");
+            Assert.AreEqual(safeH * 0.5f, centered + welcomeH * 0.5f, 0.01f, "tâm thẻ Chào mừng đúng giữa màn");
+            Assert.Less(centered + welcomeH, safeH, "thẻ Chào mừng nằm trọn trong màn");
+        }
+
+        [Test]
+        public void SlideEase_StartsAtZero_EndsAtOne_AndIsMonotonic()
+        {
+            Assert.AreEqual(0f, TutorialPanelPlacement.SlideEase(0f));
+            Assert.AreEqual(1f, TutorialPanelPlacement.SlideEase(1f));
+            Assert.AreEqual(1f, TutorialPanelPlacement.SlideEase(3f));
+            var prev = 0f;
+            for (var t = 0.05f; t <= 1f; t += 0.05f)
+            {
+                var v = TutorialPanelPlacement.SlideEase(t);
+                Assert.GreaterOrEqual(v, prev);
+                prev = v;
+            }
+        }
+
         [Test]
         public void GameBalanceAsset_StoresEveryTutorialField()
         {
