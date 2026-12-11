@@ -39,7 +39,7 @@ namespace Poinpy.Run
         private readonly System.Collections.Generic.List<(PlayerLife life, System.Action<DeathCause> handler)> deathHandlers =
             new System.Collections.Generic.List<(PlayerLife, System.Action<DeathCause>)>();
 
-        private readonly RunRewards rewards = new RunRewards();
+        private IRunRewards rewards = new RunRewards();
         /// <summary>Kết quả ghi sổ của run vừa chốt (hạng, kỷ lục mới) – panel Game Over / Kết quả đọc để hiện "Kỷ lục mới!".</summary>
         private RunRecordResult record = new RunRecordResult();
         private IAdService adService;
@@ -59,6 +59,15 @@ namespace Poinpy.Run
 
         /// <summary>Luật "ai chết thì đội thua". Solo: <see cref="SoloDeathPolicy"/> (chết = mở hồi sinh như cũ).</summary>
         public IDeathPolicy DeathPolicy { get; set; } = SoloDeathPolicy.Instance;
+
+        /// <summary>Bộ chốt thưởng của run (Co-op thay bằng bộ chốt theo run id, Q9). Gán trước khi chốt.</summary>
+        public IRunRewards Rewards { get => rewards; set => rewards = value ?? new RunRewards(); }
+
+        /// <summary>false (Co-op, Q14): không ghi Xếp hạng; chỉ số/thành tựu của chủ máy vẫn tính.</summary>
+        public bool RecordsLeaderboard { get; set; } = true;
+
+        /// <summary>Số lần cứu bạn của run (Co-op); Solo luôn 0. Đưa vào kết quả run.</summary>
+        public int RunRescues => session != null && session.Team != null ? session.Team.Rescues : 0;
 
         private void Awake()
         {
@@ -331,14 +340,14 @@ namespace Poinpy.Run
             if (run == null)
             {
                 // Scene cũ không có RunDirector: chốt #22 trên ải hiện tại như Phase 1.
-                if (rewards.TrySettleLoss(session.Coins, session.Score.Total, EquippedSkinCoinBonus(), PointsPerFruitCoin, out coins)
+                if (rewards.TrySettleLoss(session.Coins, session.StageScoreTotal, EquippedSkinCoinBonus(), PointsPerFruitCoin, out coins)
                     && SaveSystem.Instance != null)
                     SaveSystem.Instance.AddCoins(coins);
                 return;
             }
 
             if (!run.Won) run.Fail();
-            if (!RunSettlement.TrySettle(rewards, run, session.Coins, session.Score.Total, EquippedSkinCoinBonus(),
+            if (!RunSettlement.TrySettle(rewards, run, session.Coins, session.StageScoreTotal, EquippedSkinCoinBonus(),
                     PointsPerFruitCoin, balance != null ? balance.fullRunCoinMultiplier : 2f,
                     balance != null ? balance.badgesPerFullRun : 1, out coins, out badges))
                 return;
@@ -355,7 +364,7 @@ namespace Poinpy.Run
             var service = AchievementService.Instance;
             if (service != null)
                 record = service.RecordRunEnd(new RunSummary(session.RunDisplayScore, run.BiomeIndex, run.Won,
-                    !string.IsNullOrEmpty(run.Skin.SkinId) ? run.Skin.SkinId : save.Data.equippedSkin));
+                    !string.IsNullOrEmpty(run.Skin.SkinId) ? run.Skin.SkinId : save.Data.equippedSkin, RecordsLeaderboard));
         }
 
         private int PointsPerFruitCoin => balance != null ? balance.pointsPerFruitCoin : 100;

@@ -90,7 +90,7 @@ namespace Poinpy.Gameplay
         private static int[] PickLanes(int wanted, int slots) =>
             BossLanes.PickSlots(slots, BossLanes.PickCount(wanted, slots, MinFreeLanes), n => Random.Range(0, n));
 
-        private float PlayerX() => playerCollider != null ? playerCollider.bounds.center.x : life.transform.position.x;
+        private float PlayerX() => TargetCollider != null ? TargetCollider.bounds.center.x : Target.transform.position.x;
 
         private void AddLane(BossSkillKind skill, float x, float width, Color color, bool tracks)
         {
@@ -140,6 +140,7 @@ namespace Poinpy.Gameplay
                 c.a = w.Locked ? BossWarning.BlinkAlpha(Time.time, Brain.PhaseProgress, 0.45f, 0.8f)
                                : BossWarning.BlinkAlpha(Time.time, Brain.PhaseProgress, 0.2f, 0.4f);
                 w.Block.color = c;
+                ApplyAimTint(w.Block);
             }
         }
 
@@ -174,7 +175,7 @@ namespace Poinpy.Gameplay
         }
 
         private void AddStrike(Vector2 position, Vector2 velocity, Vector2 size, float lifetime, Color color) =>
-            strikes.Add(BossStrike.Spawn(transform.parent, position, velocity, size, lifetime, cam, life, color));
+            strikes.Add(BossStrike.Spawn(transform.parent, position, velocity, size, lifetime, cam, Target, color));
 
         private void ClearStrikes()
         {

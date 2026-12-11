@@ -9,7 +9,7 @@ namespace Poinpy.Run
         /// <param name="stageCoins">Coin nhặt trong ải đang chơi (chưa cộng vào <paramref name="run"/>).</param>
         /// <param name="stageScore">Điểm ải đang chơi (chưa cộng vào <paramref name="run"/>).</param>
         /// <returns>false nếu đã chốt trước đó.</returns>
-        public static bool TrySettle(RunRewards rewards, RunState run, int stageCoins, double stageScore,
+        public static bool TrySettle(IRunRewards rewards, RunState run, int stageCoins, double stageScore,
             float skinCoinBonus, int pointsPerFruitCoin, float fullRunMultiplier, int badgesPerWin,
             out int coins, out int badges)
         {

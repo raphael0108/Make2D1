@@ -46,7 +46,7 @@ namespace Poinpy.Gameplay
                 enemy.Kill();
                 BounceOff();
                 launcher.ApplyRefill(RefillSource.Stomp);
-                GameEvents.RaiseEnemyKilled(enemyPos);
+                GameEvents.RaiseEnemyKilled(launcher.PlayerIndex, enemyPos);
             }
             else
             {

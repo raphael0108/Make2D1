@@ -51,6 +51,29 @@ namespace Poinpy.Gameplay
         private BossBalance data;
         private GameBalance balance;
         private PlayerLife life;
+        private PlayerLife aimTarget;
+        private Color? aimTint;
+
+        /// <summary>Luật chọn mục tiêu (Co-op luân phiên P1/P2, Q12); null = Solo, luôn nhắm người duy nhất.</summary>
+        public IBossAim Aim { get; set; }
+        /// <summary>Người đang bị nhắm (chốt lúc bắt đầu báo hiệu skill).</summary>
+        public PlayerLife Target => aimTarget != null ? aimTarget : life;
+        private Collider2D TargetCollider => Target != null ? Target.GetComponent<Collider2D>() : playerCollider;
+        private bool Frozen => Aim != null ? !Aim.AnyAlive : life == null || life.IsDead;
+
+        private void PickAimTarget()
+        {
+            if (Aim == null) return;
+            aimTarget = Aim.PickTarget() ?? aimTarget;
+            aimTint = aimTarget != null ? Aim.TintFor(aimTarget) : null;
+        }
+
+        private void ApplyAimTint(SpriteRenderer sr)
+        {
+            if (!aimTint.HasValue || sr == null) return;
+            var c = sr.color;
+            sr.color = new Color(aimTint.Value.r, aimTint.Value.g, aimTint.Value.b, c.a);
+        }
         private Collider2D playerCollider;
         private Camera cam;
         private bool initialized;
@@ -132,7 +155,7 @@ namespace Poinpy.Gameplay
 
         private void Update()
         {
-            if (!initialized || life == null || life.IsDead) return;
+            if (!initialized || life == null || Frozen) return;
 
             Brain.Tick(Time.deltaTime);
             UpdateWarnings();
@@ -213,6 +236,7 @@ namespace Poinpy.Gameplay
                     PlayLoop(isMoving ? MoveState : IdleState);
                     break;
                 case BossPhase.Telegraph:
+                    PickAimTarget();
                     BeginTelegraph(skill);
                     PlayLoop(TelegraphState);
                     break;
@@ -275,7 +299,7 @@ namespace Poinpy.Gameplay
 
         // ---------- JumpSlamShockwave: dậm tạo sóng quét ngang vùng đang chơi ----------
 
-        private float PlayerBandY() => playerCollider != null ? playerCollider.bounds.center.y : life.transform.position.y;
+        private float PlayerBandY() => TargetCollider != null ? TargetCollider.bounds.center.y : Target.transform.position.y;
 
         private float HalfView() => cam.orthographicSize * cam.aspect + 1f;
 
@@ -305,6 +329,7 @@ namespace Poinpy.Gameplay
                 c.a = row.Locked ? BossWarning.BlinkAlpha(Time.time, Brain.PhaseProgress, 0.45f, 0.8f)
                                  : BossWarning.BlinkAlpha(Time.time, Brain.PhaseProgress, 0.2f, 0.4f);
                 row.Strip.color = c;
+                ApplyAimTint(row.Strip);
             }
         }
 
@@ -315,7 +340,7 @@ namespace Poinpy.Gameplay
             var centerX = cam.transform.position.x;
             foreach (var row in rows)
                 waves.Add(BossShockwave.Spawn(transform.parent, centerX - waveDirection * halfView, centerX + waveDirection * halfView,
-                    row.LockedY, StripHeight, data.shockwaveSpeed, life, new Color(1f, 0.45f, 0.2f, 0.95f)));
+                    row.LockedY, StripHeight, data.shockwaveSpeed, Target, new Color(1f, 0.45f, 0.2f, 0.95f)));
         }
 
         // ---------- SpawnMinions ----------

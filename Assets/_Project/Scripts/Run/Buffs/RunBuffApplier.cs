@@ -10,18 +10,29 @@ namespace Poinpy.Run
     /// </summary>
     public sealed class RunBuffApplier
     {
-        private readonly PlayerLauncher launcher;
+        private readonly System.Collections.Generic.List<PlayerLauncher> launchers = new System.Collections.Generic.List<PlayerLauncher>();
         private readonly GameBalance balance;
         private readonly SkinLoadout skin;
 
         public RunBuffApplier(PlayerLauncher launcher, GameBalance balance, SkinLoadout skin = default)
+            : this(new[] { launcher }, balance, skin)
         {
-            this.launcher = launcher;
+        }
+
+        /// <summary>Buff roguelike áp cho MỌI người chơi (Co-op, Q8); buff skin (lượt thêm, độ cao) chỉ người đầu (skin P1, Q10).</summary>
+        public RunBuffApplier(System.Collections.Generic.IEnumerable<PlayerLauncher> launchers, GameBalance balance, SkinLoadout skin = default)
+        {
+            foreach (var l in launchers) if (l != null) this.launchers.Add(l);
             this.balance = balance;
             this.skin = skin;
         }
 
         public void Apply(RunBuffs buffs)
+        {
+            for (var i = 0; i < launchers.Count; i++) ApplyTo(launchers[i], buffs, i == 0 ? skin : default);
+        }
+
+        private void ApplyTo(PlayerLauncher launcher, RunBuffs buffs, SkinLoadout skin)
         {
             launcher.MaxLaunchHeightBonus = buffs.LaunchHeightBonus;
             launcher.SkinLaunchHeightBonus = skin.LaunchHeightBonus;

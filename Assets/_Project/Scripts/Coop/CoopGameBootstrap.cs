@@ -39,6 +39,10 @@ namespace Poinpy.Coop
         private readonly CoopBot bot = new CoopBot();
         private bool botPlayer2;
         private bool placePartner;
+        private CoopTeamScoring scoring;
+        private readonly RescueTracker rescueTracker = new RescueTracker();
+
+        public CoopTeamScoring Scoring => scoring;
 
         public PlayerRoster Roster => roster;
         public RopeLink Rope => rope;
@@ -78,6 +82,14 @@ namespace Poinpy.Coop
             RopeRenderer.Attach(rope);
             spawned.Add(rope.gameObject);
 
+            // 5e-2b – luật đội (Runtime không biết Coop; mọi thứ cắm qua seam).
+            scoring = new CoopTeamScoring(balance.teamRescueBonusPerSave, balance.teamMultiplierCap);
+            session.ConfigurePlayers(roster.Count, scoring);                            // điểm + combo riêng từng người, điểm đội (#3)
+            flow.Rewards = new CoopRunRewards(() => director.Run != null ? director.Run.Seed : 0); // Q9: coin theo điểm đội, 1 lần/run, vào save máy, buff skin P1
+            flow.RecordsLeaderboard = false;                                             // Q14: Co-op không ghi Xếp hạng
+            director.BuffMode = BuffMode.Coop;                                           // Q8: pool Co-op (có RopeRange), buff áp cả đội
+            director.BossAim = new CoopBossAim(roster);                                  // Q12: boss nhắm luân phiên
+            GameEvents.BuffsChanged += OnBuffsChanged;
             flow.DeathPolicy = new CoopTeamDeathPolicy(this, flow, balance);
             fallLine.MarginOverride = balance.coopFallLineMargin;
             fallLine.Exempt = handle => rope.IsHeld(handle.Index);
@@ -93,6 +105,7 @@ namespace Poinpy.Coop
         private void OnDestroy()
         {
             GameEvents.StageStarted -= OnStageStarted;
+            GameEvents.BuffsChanged -= OnBuffsChanged;
             if (roster != null && roster.Count > 1 && roster.Players[1].Life != null) roster.Players[1].Life.Respawned -= OnPartnerMoved;
             TimeScaleService.SlowMoAllowed = true;
             TimeScaleService.ClearSlowMo();
@@ -118,7 +131,39 @@ namespace Poinpy.Coop
 
         // ---------- P2 cạnh P1 khi sang ải / hồi sinh ----------
 
-        private void OnStageStarted(int index, int total, StageType type, int biome) => placePartner = true;
+        private void OnStageStarted(int index, int total, StageType type, int biome)
+        {
+            placePartner = true;
+            rescueTracker.ClearArmed();
+        }
+
+        /// <summary>Buff RopeRange cộng dồn (đã chặn ở trần trong <c>RunBuffs</c>) → độ dài dây hiệu dụng.</summary>
+        private void OnBuffsChanged(IReadOnlyList<BuffChip> chips)
+        {
+            if (rope != null && director.Run != null) rope.RangeBonus = director.Run.Buffs.RopeRangeBonus;
+        }
+
+        /// <summary>Cứu bạn (Q7): treo dưới vạch rơi (đáy camera) hoặc hết lượt đang rơi, rồi được giữ và đáp an toàn → +1 cho đội.</summary>
+        private void TrackRescues()
+        {
+            if (rope == null || viewCamera == null) return;
+            var bottom = viewCamera.transform.position.y - viewCamera.orthographicSize;
+            for (var i = 0; i < roster.Count && i < RescueTracker.PlayerCount; i++)
+            {
+                var p = roster.Players[i];
+                var body = p.Life.GetComponent<Rigidbody2D>();
+                var sample = new RescueSample
+                {
+                    Grounded = p.Life.GetComponent<PlayerGroundSensor>().IsGrounded,
+                    Hanging = rope.IsHanging(i),
+                    BelowFallLine = p.Transform.position.y < bottom,
+                    OutOfLaunches = !p.Launcher.Charges.HasCharge,
+                    Falling = body.velocity.y < 0f,
+                    Downed = p.Life.IsDead,
+                };
+                if (rescueTracker.Update(i, sample)) scoring.AddRescue();
+            }
+        }
 
         private void OnPartnerMoved() => placePartner = true;
 
@@ -177,6 +222,7 @@ namespace Poinpy.Coop
         {
             if (roster == null) return;
             if (placePartner) PlacePartner();
+            TrackRescues();
             if (botPlayer2) bot.Step(roster.Players[1], roster.Players[0]);
         }
     }

@@ -49,6 +49,10 @@ namespace Poinpy.Run
         private readonly List<RoguelikeBuff> pickedBuffs = new List<RoguelikeBuff>();
 
         public RunState Run { get; private set; }
+        /// <summary>Bộ buff để rút thẻ: Solo mặc định; Co-op đặt <see cref="Poinpy.Run.BuffMode.Coop"/> (có RopeRange).</summary>
+        public BuffMode BuffMode { get; set; } = BuffMode.Solo;
+        /// <summary>Luật chọn mục tiêu của boss (Co-op luân phiên P1/P2); null = Solo.</summary>
+        public IBossAim BossAim { get; set; }
         /// <summary>Khiên của player (skin Legendary); luôn có sau Awake, 0 khiên với skin khác.</summary>
         public PlayerShield Shield { get; private set; }
         public BiomeConfig Biome { get; private set; }
@@ -79,7 +83,12 @@ namespace Poinpy.Run
             Run = new RunState(request.BiomeIndex, seed, balance != null ? balance.stagesPerRun : 4, buffRules, skin);
             if (launcher != null) PlayerSkinApplier.Apply(launcher.gameObject, GameContext.SkinCatalog, skin.SkinId);
             Shield = life != null ? life.GetComponent<PlayerShield>() ?? life.gameObject.AddComponent<PlayerShield>() : null;
-            if (balance != null && launcher != null) buffApplier = new RunBuffApplier(launcher, balance, skin);
+            if (balance != null && launcher != null)
+            {
+                var launchers = new List<PlayerLauncher>();
+                foreach (var p in Roster.Players) launchers.Add(p.Launcher != null ? p.Launcher : launcher);
+                buffApplier = new RunBuffApplier(launchers, balance, skin); // Co-op: buff áp cả đội (Q8), buff skin chỉ P1
+            }
             Biome = catalog != null ? catalog.Get(Run.BiomeIndex) : null;
             Debug.Log($"[RunDirector] Run mới: biome {Run.BiomeIndex} ({(Biome != null ? Biome.biomeId : "?")}), seed {Run.Seed}.");
         }
@@ -122,7 +131,7 @@ namespace Poinpy.Run
             foreach (var p in Roster.Players) p.Life.Freeze();
             TimeScaleService.ClearSlowMo();
 
-            var hasNext = Run.CompleteStage(session.Coins, session.Score.Total);
+            var hasNext = Run.CompleteStage(session.Coins, session.StageScoreTotal);
             // Điểm/coin ải vừa qua đã cộng vào RunState: session chuyển sang "tổng run" ngay để không tính hai lần.
             session.BeginStage(Run.CompletedCoins, Run.CompletedScore);
             StartCoroutine(AfterPortalRoutine(hasNext));
@@ -149,7 +158,7 @@ namespace Poinpy.Run
         {
             var rng = new SeededRandom(SeededRandom.SubSeed(Run.Seed, BuffSeedSalt + Run.StageIndex));
             var count = balance != null ? balance.buffChoicesPerStage : 3;
-            var choices = BuffPool.Draw(buffPanel.Pool, Run.Buffs, BuffMode.Solo, count, rng);
+            var choices = BuffPool.Draw(buffPanel.Pool, Run.Buffs, BuffMode, count, rng);
             if (choices.Count == 0) yield break;
 
             RoguelikeBuff picked = null;
@@ -285,6 +294,7 @@ namespace Poinpy.Run
                 Debug.LogError($"[RunDirector] Prefab boss '{definition.bossId}' thiếu BossController.", this);
                 return;
             }
+            boss.Aim = BossAim;
             boss.Initialize(definition, data, balance, life, cam, Stage.PlayerStart.y, Framing.TargetHeight);
         }
 

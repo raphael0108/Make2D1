@@ -7,7 +7,7 @@ namespace Poinpy.Run
     /// cờ <see cref="Settled"/> chặn cộng coin hai lần (vd. Game Over rồi bấm Về sảnh).
     /// Thắng cả run: <see cref="TrySettleWin"/> (×2 + Huy hiệu, #21, #29); coin/điểm là tổng cả run.
     /// </summary>
-    public class RunRewards
+    public class RunRewards : IRunRewards
     {
         private const double Epsilon = 1e-6;
 

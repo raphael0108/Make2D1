@@ -11,9 +11,12 @@ namespace Poinpy.Meta
         public readonly int BiomeIndex;
         public readonly bool Won;
         public readonly string SkinId;
+        /// <summary>false (Co-op, Q14): không ghi Xếp hạng nhưng vẫn cộng bộ đếm/thành tựu cho chủ máy.</summary>
+        public readonly bool Ranked;
 
-        public RunSummary(int score, int biomeIndex, bool won, string skinId)
+        public RunSummary(int score, int biomeIndex, bool won, string skinId, bool ranked = true)
         {
+            Ranked = ranked;
             Score = score;
             BiomeIndex = biomeIndex;
             Won = won;
@@ -49,6 +52,12 @@ namespace Poinpy.Meta
             });
 
             data.leaderboard ??= new List<LeaderboardEntry>();
+            if (!run.Ranked)
+            {
+                result.Rank = -1;
+                result.Unlocked.AddRange(AchievementTracker.Unlock(data, null, table ?? AchievementTable.Current, isLegendary));
+                return result;
+            }
             var entry = new LeaderboardEntry
             {
                 score = run.Score,

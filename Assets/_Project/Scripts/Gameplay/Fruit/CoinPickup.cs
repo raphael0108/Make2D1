@@ -23,7 +23,8 @@ namespace Poinpy.Gameplay
             if (life == null || life.IsDead) return;
 
             collected = true;
-            GameEvents.RaiseCoinCollected(transform.position);
+            var launcher = other.GetComponentInParent<PlayerLauncher>();
+            GameEvents.RaiseCoinCollected(launcher != null ? launcher.PlayerIndex : 0, transform.position);
             Destroy(gameObject);
         }
     }

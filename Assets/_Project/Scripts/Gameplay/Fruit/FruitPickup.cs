@@ -38,6 +38,12 @@ namespace Poinpy.Gameplay
             transform.position = basePosition + Vector3.up * (Mathf.Sin(Time.time * bobSpeed + phase) * bobAmplitude);
         }
 
+        private static int PlayerIndexOf(Collider2D other)
+        {
+            var launcher = other.GetComponentInParent<PlayerLauncher>();
+            return launcher != null ? launcher.PlayerIndex : 0;
+        }
+
         private void OnTriggerEnter2D(Collider2D other)
         {
             if (collected) return;
@@ -45,7 +51,7 @@ namespace Poinpy.Gameplay
             if (life == null || life.IsDead) return;
 
             collected = true;
-            GameEvents.RaiseFruitCollected(type, transform.position);
+            GameEvents.RaiseFruitCollected(PlayerIndexOf(other), type, transform.position);
             Destroy(gameObject);
         }
     }

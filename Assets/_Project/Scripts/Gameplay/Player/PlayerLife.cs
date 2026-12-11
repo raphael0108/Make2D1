@@ -60,6 +60,8 @@ namespace Poinpy.Gameplay
             IsDead = false;
             Respawned?.Invoke();
             GameEvents.RaisePlayerRespawned();
+            var launcher = GetComponent<PlayerLauncher>();
+            GameEvents.RaisePlayerRespawnedIndexed(launcher != null ? launcher.PlayerIndex : 0);
             SetInvulnerable(invulnerableSeconds);
         }
 

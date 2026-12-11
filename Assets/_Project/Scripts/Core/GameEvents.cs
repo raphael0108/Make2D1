@@ -40,6 +40,12 @@ namespace Poinpy.Core
         public static event Action<Vector3> CoinCollected;
         public static event Action<Vector3> EnemyKilled;
         public static event Action<Vector3> CheckpointActivated;
+        /// <summary>Song song <see cref="FruitCollected"/>/<see cref="CoinCollected"/>/<see cref="EnemyKilled"/> nhưng kèm chỉ số người chơi (Co-op); Solo luôn index 0. Event Solo cũ vẫn bắn trước.</summary>
+        public static event Action<int, FruitType, Vector3> FruitCollectedIndexed;
+        public static event Action<int, Vector3> CoinCollectedIndexed;
+        public static event Action<int, Vector3> EnemyKilledIndexed;
+        /// <summary>Song song <see cref="PlayerRespawned"/> kèm chỉ số người vừa hồi (Co-op: người kia không mất combo).</summary>
+        public static event Action<int> PlayerRespawnedIndexed;
 
         // Ải – HUD nghe các event này
         public static event Action<int> ScoreChanged;
@@ -84,9 +90,25 @@ namespace Poinpy.Core
         internal static void RaiseShieldBroken(Vector3 position) => ShieldBroken?.Invoke(position);
         internal static void RaiseShieldsChanged(int remaining, int max) => ShieldsChanged?.Invoke(remaining, max);
 
-        internal static void RaiseFruitCollected(FruitType type, Vector3 position) => FruitCollected?.Invoke(type, position);
-        internal static void RaiseCoinCollected(Vector3 position) => CoinCollected?.Invoke(position);
-        internal static void RaiseEnemyKilled(Vector3 position) => EnemyKilled?.Invoke(position);
+        internal static void RaiseFruitCollected(FruitType type, Vector3 position) => RaiseFruitCollected(0, type, position);
+        internal static void RaiseCoinCollected(Vector3 position) => RaiseCoinCollected(0, position);
+        internal static void RaiseEnemyKilled(Vector3 position) => RaiseEnemyKilled(0, position);
+        internal static void RaiseFruitCollected(int index, FruitType type, Vector3 position)
+        {
+            FruitCollected?.Invoke(type, position);
+            FruitCollectedIndexed?.Invoke(index, type, position);
+        }
+        internal static void RaiseCoinCollected(int index, Vector3 position)
+        {
+            CoinCollected?.Invoke(position);
+            CoinCollectedIndexed?.Invoke(index, position);
+        }
+        internal static void RaiseEnemyKilled(int index, Vector3 position)
+        {
+            EnemyKilled?.Invoke(position);
+            EnemyKilledIndexed?.Invoke(index, position);
+        }
+        internal static void RaisePlayerRespawnedIndexed(int index) => PlayerRespawnedIndexed?.Invoke(index);
         internal static void RaiseCheckpointActivated(Vector3 respawnPoint) => CheckpointActivated?.Invoke(respawnPoint);
 
         internal static void RaiseScoreChanged(int score) => ScoreChanged?.Invoke(score);
